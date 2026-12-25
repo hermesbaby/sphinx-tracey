@@ -1,0 +1,3 @@
+# Test strategy
+
+Unit tests for classifier, grammar, number policy, range/forest algorithms, direction and filters; integration tests for MyST/Sphinx lifecycle, native labels, source edits and diagnostics; E2E tests for actual projects, live watcher, clean/incremental/parallel and HTML/PDF. Verify PDF hyperlink annotations/destinations, not merely LaTeX compilation. Use an established automated framework (candidate pytest, reporting plugin such as pytest-html; choose and document after experiment). Reports must be navigable per run with input, expected, actual, logs and artifacts. Test cases shall have stable TR-TC IDs and explicitly trace to SyRS requirements. No invented passing results.

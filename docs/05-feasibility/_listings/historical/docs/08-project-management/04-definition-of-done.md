@@ -1,0 +1,3 @@
+# Definition of done
+
+Each released capability has normative requirements, architecture and detailed design, documented test techniques and rationale, concrete traceable test cases, automated unit/integration/E2E execution, navigable test reports, verification of HTML/PDF outputs and actual link destinations, clean/incremental/parallel equivalence, and user documentation. Release management uses chronological Git-tag-derived versions; reproducible CI verifies source integrity and strict validation. Feasibility experiments must have evidence before architectural commitments. No production code in this initial documentation commit.

@@ -1,0 +1,5 @@
+# Semantic data model
+
+Objects: canonical ID, original ID, type, qualifier, integer number (optional), document instance, source range, content scope, parent ID, anchor and label. Scope: kind, logical structural node and exact source ranges; may span includes only under explicitly supported provenance. Anchor: docname, destination, exposed native label. ReferenceOccurrence: target key, owning object (nullable), source range, origin, resolution status. TypedEdge: canonical source/type/target; RelationshipOccurrence: matched vocabulary, authored direction, source range, constituent occurrence IDs. GenericEdge separately deduplicates source/target. NumberSpace: type/qualifier key and occupied integer slots. Configuration: type patterns, policies and relationship vocabulary/signatures.
+
+Persist no raw mutable doctree nodes as global identity; determine serializable representation during design. Source offsets should refer to unchanged snapshots, with one-based diagnostics and half-open ranges.

@@ -1,0 +1,31 @@
+# sphinx-tracey
+
+**DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Markdown is the source of truth. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
+
+Status: specification baseline, 2026-12-25; production implementation and verification pending. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
+
+## Documentation
+
+- [User guide](01-user-guide.md): authoring patterns, syntax, workflows and diagnostics.
+- [Software requirements](02-software-requirements.md): normative behavior, decision tables and acceptance conditions.
+- [Software design](03-software-design.md): architecture, design decisions, risks, infrastructure and release procedure.
+- [Software test specification](04-software-test-specification.md): verification scenarios and explicit traces.
+- [Technical feasibility](05-feasibility/index.md): hypotheses, evidence status and experiment plans.
+- [Continuation](06-continuation.md): decision coverage, unresolved technical gates and provenance.
+
+## Document conventions
+
+Definitions use the leading caret convention in the first column of tables or at the boundary of a heading or paragraph. References use full identifiers. REQ identifies requirements, DD design decisions, ADR rationale-bearing architectural decisions, RSK risks, TST verification scenarios, EXP experiments and OD open technical questions. An identifier is defined once; links are not inferred from containment. Code examples are literal and do not define project artifacts.
+
+The project follows the documentation organization of [sphinx-filetree](https://github.com/basejumpa/sphinx-filetree/tree/main/docs). Production documentation shall eventually exercise both extensions directly. Until then, bootstrap with ordinary Sphinx/MyST; the source remains readable.
+
+~~~{toctree}
+:hidden:
+
+01-user-guide
+02-software-requirements
+03-software-design
+04-software-test-specification
+05-feasibility/index
+06-continuation
+~~~

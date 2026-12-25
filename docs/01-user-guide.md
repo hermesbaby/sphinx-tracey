@@ -1,0 +1,152 @@
+# User guide
+
+**DR;TL:** Append or prepend a caret-prefixed identifier to a structural Markdown element. Use its bare, case-sensitive identifier anywhere an authored reference is intended. No per-family configuration is necessary.
+
+Status: intended behavior, not an installed product. Examples are independent literal fixtures.
+
+## Purpose and workflow
+
+Tracey supports requirements, decisions, risks, test cases, work orders and arbitrary engineering artifacts. It does not interpret prose as engineering evidence or certify regulatory compliance. Authors continue to use Markdown, Git, Sphinx and their usual editors. Foam and Obsidian share the trailing-anchor convention for some blocks; Tracey's leading anchors, section scope, table rows, wider grammar and bare references deliberately extend that convention. No full wikilink interoperability is promised.
+
+Enable the extension alongside MyST when available:
+
+~~~python
+extensions = ["myst_parser", "sphinx_tracey"]
+~~~
+
+Most projects need no Tracey-specific configuration. To participate in distributed traceability, configure the Git inventory URL (proposed public name: tracey_inventory_url). Project identity is derived from standard Sphinx project metadata; no separately configured project or branch is required.
+
+## Definitions and references
+
+~~~markdown
+## Authentication ^REQ-001
+
+The system shall authenticate the operator.
+
+## ^TC-001 Authentication test
+
+Verifies REQ-001.
+~~~
+
+Case matters. `REQ-001` is different from `req-001`. A misspelling produces an actionable warning when detected, never an automatically corrected reference. Identity is independent of files and headings.
+
+### Structural scopes
+
+~~~markdown
+^REQ-001 The system shall authenticate
+the operator before measurement.
+
+The system shall log failed attempts. ^REQ-002
+~~~
+
+Both examples identify whole paragraphs. Blank lines separate paragraphs. Two source lines without a blank line are not two artifacts. Use separate paragraphs or list items.
+
+~~~markdown
+## Authentication ^REQ-001
+
+Description of the requirement.
+
+### Rationale
+
+Prevent unauthorized access.
+
+## Next topic
+~~~
+
+`REQ-001` encompasses the section including subordinate sections, figures and tables; the next equal or higher heading ends it. Nesting does not create engineering traces. If a nested artifact is independently identified, its references belong to that most-specific artifact.
+
+~~~markdown
+- ^SC-001 Camera subsystem
+  - ^SC-002 Camera controller
+  - ^SC-003 Image acquisition
+~~~
+
+An identified list item includes its child blocks and items. Whole-list, quotation, table, display-math, code and other supported structured blocks may have a detached trailing anchor; a detached anchor never attaches forward.
+
+~~~markdown
+| ID       | Requirement |
+|----------|-------------|
+| ^REQ-001 | Authentication |
+| ^REQ-002 | Authorization  |
+~~~
+
+~~~markdown
+| Requirement | ID       |
+|-------------|----------|
+| Authentication | ^REQ-001 |
+~~~
+
+Row anchors belong at the outer boundary of the first or last cell; a middle column, table header or second anchor for the same row is invalid. No special heading such as ID is required.
+
+~~~markdown
+| Parameter | Value |
+|-----------|-------|
+| Cameras   | 32    |
+
+^HW-001
+~~~
+
+This identifies the whole table, independently of any row artifacts. For a figure, listing or admonition, the caption/title may identify the whole structured element. Native MyST containers may explicitly delimit multi-block content. The full scope table is normative in the requirements.
+
+### Invalid placements
+
+~~~markdown
+Content ^REQ-001 more content.
+
+The system shall authenticate.
+
+^REQ-002
+
+Another paragraph.
+~~~
+
+The embedded anchor and detached paragraph anchor are invalid. A caret inside a linking expression, code, math, comment or literal context does not define an artifact. A single physical newline inside a paragraph does not create another scope. For Setext headings, put the identifier at the end or beginning of the heading text; unsupported or ambiguous marker placement warns.
+
+## Identifier families and allocation
+
+Allowed identifier characters are ASCII letters/digits with internal hyphen, underscore, dot or colon separators. Slash, whitespace, empty segments and terminating separators are not allowed. The final contiguous decimal digits form a number; absence of such a suffix gives a non-numbered singleton identity.
+
+Numbered family selection ignores the kind of delimiter, including the separator immediately before the numeric suffix. Case and internal segment boundaries remain significant (see termination and family rules in the requirements). `REQ-001` and `REQ_002` share the same number space. An identifier without numbers, such as `AUTHENTICATION`, is a valid singleton. Exact references still require the authored spelling.
+
+~~~markdown
+^REQ-000 New requirement.
+
+^REQ:0000 New requirement with a wider preferred number.
+~~~
+
+An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are completed IDs. A bare `^REQ` defines the singleton `REQ`; `^REQ-` is malformed. Allocate via the explicit authoring command or the live-save pre-build workflow. Ordinary preview and release builds never edit authored sources. In live mode the allocator changes only the pending anchor token. It chooses the next sequential number by default, respecting occupied slots, existing width, request width, and delimiter choice. Completed IDs never change automatically. Retire a definition by keeping it in an ordinary retirement chapter if its number must stay reserved.
+
+## Relationships
+
+An ordinary recognized identifier mention creates a generic authored reference. Explicit controlled declarations create typed edges. For example:
+
+~~~markdown
+## Verification ^TC-001
+
+Verifies REQ-001 and REQ-002.
+REQ-003 is verified by TC-001.
+See ADR-001.
+~~~
+
+Explicit subjects and inverse vocabulary are supported; direction is canonicalized. No arbitrary sentence parsing, implied hierarchy, satisfaction or test success is inferred. A full declaration may appear in a cell, or a recognized column header can supply its predicate.
+
+~~~markdown
+| ID       | Description | Verifies |
+|----------|-------------|----------|
+| ^TC-001  | Test A      | REQ-001, REQ-002 |
+| ^TC-002  | Test B      | REQ-003 |
+~~~
+
+Multiple relationship columns, explicit cell predicates, English and German vocabulary, additive conjunctions and optional allowed family directions are supported. See the normative grammar. Unknown or invalid declarations are diagnosed as specified; mere mention is not a typed verification result.
+
+## Distributed traceability
+
+A configured inventory URL identifies a Git repository. The extension discovers the current project's branch and selects one snapshot per external project: matching branch if present, otherwise the external project's default branch. Missing artifacts do not fall back within another snapshot. A committed, successfully validated source revision can publish its snapshot; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs. Offline builds may use cache with a warning or proceed with local data. No force-push or implicit renumbering occurs.
+
+## Views, diagnostics and compatibility
+
+Generated indexes, lists, next-number views, matrices, backlinks and machine-readable data are derived from the semantic model; generated links are not authored occurrences. Native Sphinx targets and rendering should be preserved. HTML and PDF must expose visible definition identifiers and working destinations where supported.
+
+Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
+
+The production implementation and supported version matrix will be established by the feasibility and verification gates. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
