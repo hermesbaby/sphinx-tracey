@@ -1,0 +1,468 @@
+"""Output of real builders."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+from html.parser import HTMLParser
+
+import pytest
+from sphinx.util.inventory import InventoryFile
+
+BOOK = {
+    "index.md": """\
+        # Book ^DOC-001
+
+        Start with REQ-001 and req-001, see {ref}`REQ-002` and {numref}`FIG-001`.
+
+        ```{toctree}
+        :numbered:
+        reqs
+        tests
+        ```
+        """,
+    "reqs.md": """\
+        # Requirements
+
+        ## Login ^REQ-001
+
+        Text with [native](#login-req-001).
+
+        ## ^REQ-002 Logout after REQ-001
+
+        | ID | Text |
+        |---|---|
+        | ^req-001 | lower |
+        | ^REQ:003 | [bracket] |
+
+        ^TAB-001
+
+        ```{figure} dot.png
+        Figure caption for REQ-001 ^FIG-001
+        ```
+
+        - ^LI-001 item REQ-002
+        """,
+    "tests.md": """\
+        # Tests
+
+        | ID | Verifies |
+        |---|---|
+        | ^TC-001 | REQ-001, REQ:003 |
+        | TC-009 | |
+        | ^TC-010 | |
+        | ^TC-002 | is verified by TC-010 |
+
+        ```python
+        print("REQ-001")
+        ```
+
+        ^LST-001
+
+        > Quote FIG-001 ^Q-001
+        """,
+}
+DIAGNOSTICS = ["11:similar_family", "6:undefined_reference", "8:relationship_conflict"]
+PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de0000000c4944415408d763f8"
+    "cfc000000301010018dd8db00000000049454e44ae426082")
+
+
+@pytest.fixture
+def book(site):
+    site.conf("numfig = True\nmyst_heading_anchors = 3\n")
+    site.put("dot.png", PNG)
+    for name, text in BOOK.items():
+        site.put(name, text)
+    return site
+
+
+class Links(HTMLParser):
+    """Collect identifiers and internal link targets."""
+
+    def __init__(self, text):
+        super().__init__()
+        self.ids, self.links, self.stack = [], [], 0
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
+        if tag == "a":
+            assert self.stack == 0, "nested link"
+            self.stack += 1
+            self.links.append(attrs.get("href", ""))
+
+    def handle_endtag(self, tag):
+        self.stack -= tag == "a"
+
+
+def test_html_links(book):
+    """TST-19 (REQ-005, REQ-022, REQ-023, REQ-024): visible IDs, exact destinations."""
+    result = book.build()
+    assert result.codes == DIAGNOSTICS
+    pages = {name: Links(result.html(name)) for name in ("index", "reqs", "tests")}
+    for name, page in pages.items():
+        assert len(page.ids) == len(set(page.ids)), name
+        for link in page.links:
+            target, _, anchor = link.partition("#")
+            if anchor and "://" not in link:
+                assert anchor in pages[target.removesuffix(".html") or name].ids, link
+    index = result.body("index")
+    assert 'href="reqs.html#REQ-001"' in index and 'href="reqs.html#req-001"' in index
+    assert '<h1>Book <span class="tracey-id">[DOC-001]</span>' in index
+    # Native labels, titles and numbers.
+    assert 'href="reqs.html#REQ-002"><span class="std std-ref">Logout after REQ-001</span>' \
+        in index
+    assert re.search(r'href="reqs.html#(id\d+|FIG-001)"><span class="std std-numref">Fig. 1.1',
+                     index)
+    reqs = result.body("reqs")
+    # The authored placement is preserved, the native heading anchor as well.
+    assert '<span class="tracey-id">[REQ-002]</span> Logout after' in reqs
+    assert 'id="login-req-001"' in reqs and 'id="logout-after-req-001"' not in reqs
+    assert '<span class="tracey-id">[REQ:003]</span>' in reqs
+    assert '<table class="docutils align-default" id="TAB-001">' in reqs
+    # Tooltips show titles.
+    assert 'href="#REQ-002" title="Logout after REQ-001"' in reqs
+    assert "tracey-undefined" in result.body("tests")
+    assert (result.out / "_static" / "tracey.css").exists()
+
+
+def test_native_inventories(book):
+    """TST-19 (REQ-023): labels for native roles, objects for the search."""
+    result = book.build()
+    with (result.out / "objects.inv").open("rb") as file:
+        inventory = InventoryFile.load(file, "", lambda a, b: b)
+    assert {"req-002", "fig-001", "tc-001"} <= set(inventory["std:label"])
+    # Native labels cannot distinguish case, therefore neither is offered.
+    assert "req-001" not in inventory["std:label"]
+    assert {"REQ-001", "req-001", "REQ:003"} <= set(inventory["tracey:artifact"])
+
+
+def test_native_label_collision(site):
+    """TST-19 (REQ-023): authored labels win and the conflict is reported."""
+    site.index("# Title\n\n(req-001)=\n## Other\n\nText\n\n## Section ^REQ-001\n\nREQ-001\n"
+               "{ref}`req-001`\n")
+    result = site.build()
+    assert result.codes == ["8:anchor_collision"]
+    assert 'href="#REQ-001"' in result.body()
+    assert '<span class="std std-ref">Other</span>' in result.body()
+
+
+def test_identifiers_in_lower_case_avoid_native_ids(site):
+    """TST-19 (REQ-023)."""
+    site.index("# Title\n\n## req 1\n\n^req-1 Text\n\n^A-1 req-1\n")
+    page = Links(site.build().html())
+    assert "tracey-req-1" in page.ids and "#tracey-req-1" in page.links
+
+
+def test_id_format(site):
+    """TST-19 (REQ-022): presentation only."""
+    site.conf('tracey_id_format = "<{id}>"')
+    site.index("# Title\n\n^REQ-001 Text REQ-001\n")
+    assert '<span class="tracey-id">&lt;REQ-001&gt;</span> Text <a' in site.build().body()
+
+
+@pytest.mark.parametrize("builder", ["dirhtml", "singlehtml", "text", "man", "latex", "epub",
+                                     "texinfo", "xml", "gettext", "tracey"])
+def test_all_builders(book, builder):
+    """TST-19 (REQ-023, REQ-024, REQ-025): the semantics are independent of the builder."""
+    if builder == "epub":
+        book.conf("numfig = True\nmyst_heading_anchors = 3\nepub_identifier = 'urn:x'\n")
+    result = book.build(builder)
+    assert result.codes == DIAGNOSTICS
+    others = [w for w in result.warnings.splitlines()
+              if w and "[tracey." not in w and "conf value" not in w and "epub" not in w]
+    assert others == []
+
+
+def test_translation(site):
+    """TST-19 (REQ-019, REQ-023): the authored language defines the semantics."""
+    source = ("# Title ^DOC-001\n\n^REQ-001 The system logs, see TC-001.\n\n"
+              "## Test ^TC-001\n\nVerifies REQ-001.\n\nUntranslated REQ-001.\n")
+    site.index(source)
+    expected = site.model().model
+    catalog = {
+        "Title ^DOC-001": "Titel ^DOC-001",
+        "^REQ-001 The system logs, see TC-001.": "Das System protokolliert, TC-001. ^REQ-001",
+        "Verifies REQ-001.": "Prüft REQ-001.",
+        "Test ^TC-001": "Prüfung ^TC-001",
+    }
+    entries = "".join(f'msgid "{k}"\nmsgstr "{v}"\n\n' for k, v in catalog.items())
+    site.put("locale/de/LC_MESSAGES/index.po",
+             'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n' + entries)
+    from babel.messages import mofile, pofile
+    po = site.src / "locale/de/LC_MESSAGES/index.po"
+    with po.open("rb") as source_file, po.with_suffix(".mo").open("wb") as target:
+        mofile.write_mo(target, pofile.read_po(source_file))
+    site.conf('language = "de"\nlocale_dirs = ["locale"]\n')
+    result = site.build()
+    assert result.warnings == ""
+    body = result.body()
+    assert '<h1>Titel <span class="tracey-id">[DOC-001]</span>' in body
+    assert 'id="REQ-001"' in body and '[REQ-001]</span></p>' in body
+    assert "Prüft <a" in body and "Untranslated <a" in body
+    assert 'id="TC-001"' in body
+    assert site.model().model == expected
+
+
+VIEWS = """\
+# Title
+
+```{trace-next-id}
+```
+
+```{trace-index}
+:columns: id, title, document, family, scope, outgoing, incoming
+:family: REQ
+```
+
+```{trace-list}
+:id: "*-01*"
+:sort: document
+```
+
+```{trace-matrix}
+:rows: TC
+:columns: REQ
+:type: verifies
+```
+
+```{trace-matrix}
+:rows: REQ
+:columns: TC
+:type: verifies
+:direction: incoming
+:within: REQ-010
+```
+
+```{trace-list}
+:family: XYZ
+```
+
+```{trace-list}
+:within: XYZ-1
+```
+
+## ^REQ-010 Ten
+
+^REQ-2 Two, see TC-1
+
+LOGIN
+
+^LOGIN Singleton
+
+## Test ^TC-1
+
+Verifies REQ-2, REQ-010.
+"""
+
+
+def cells(html):
+    rows = re.findall(r"<tr.*?</tr>", html, re.DOTALL)
+    return [[" ".join(re.sub("<.*?>", "", c).split())
+             for c in re.findall(r"<t[dh].*?</t[dh]>", row, re.DOTALL)] for row in rows]
+
+
+def test_views(site):
+    """TST-20 (REQ-025, REQ-026): deterministic views without authored occurrences."""
+    site.index(VIEWS)
+    result = site.build()
+    assert result.warnings == ""
+    tables = re.findall(r"<table.*?</table>", result.body(), re.DOTALL)
+    assert cells(tables[0]) == [
+        ["Family", "Next ID", "Last ID", "Artifacts"],
+        ["REQ", "REQ-011", "REQ-010", "2"], ["TC", "TC-2", "TC-1", "1"]]
+    assert cells(tables[1]) == [
+        ["ID", "Title", "Document", "Family", "Scope", "Outgoing", "Incoming"],
+        ["REQ-2", "Two, see TC-1", "Title", "REQ", "paragraph", "references: TC-1",
+         "verifies: TC-1"],
+        ["REQ-010", "Ten", "Title", "REQ", "section", "references: LOGIN", "verifies: TC-1"]]
+    assert cells(tables[2]) == [
+        ["", "REQ-2", "REQ-010", "Total"], ["TC-1", "×", "×", "2"], ["Total", "1", "1", "2"]]
+    assert cells(tables[3]) == [["", "TC-1", "Total"], ["REQ-2", "×", "1"], ["Total", "1", "1"]]
+    assert "No matching artifacts." in result.body()
+    assert "Unknown artifact XYZ-1." in result.body()
+    model = site.model()
+    assert len(model.model["occurrences"]) == 4
+    assert model.model["valid"] is True
+
+
+@pytest.mark.parametrize("options", [
+    ":columns: id, price", ":family: -", ":sort: size", ":family: A,,B", ":unknown: x"])
+def test_invalid_view_options(site, options):
+    """TST-20 (REQ-021, REQ-026)."""
+    site.index(f"# Title\n\n```{{trace-index}}\n{options}\n```\n")
+    assert site.build(strict=True).statuscode == 1
+
+
+def test_incomplete_matrix(site):
+    """TST-20 (REQ-026)."""
+    site.index("# Title\n\n```{trace-matrix}\n:rows: A\n```\n")
+    assert "needs the option :columns:" in site.build().warnings
+
+
+def test_export(site):
+    """TST-20 (REQ-025): complete, versioned and deterministic."""
+    result = site.model("# T\n\n^REQ-001 One\n\n^REQ-000 New\n\n^TC-001 See REQ-001 REQ-9\n")
+    model = result.model
+    assert model["schema_version"] == 1 and model["project"] == "Fixture"
+    assert model["valid"] is True
+    assert [p["id"] for p in model["pending"]] == ["REQ-000"]
+    assert [d["code"] for d in model["diagnostics"]] == [
+        "tracey.pending_allocation", "tracey.undefined_reference"]
+    first = (result.out / "tracey.json").read_bytes()
+    assert (site.model().out / "tracey.json").read_bytes() == first
+
+
+def test_strict_mode_and_suppression(site):
+    """TST-02 (REQ-021): native handling of warnings."""
+    site.index("# Title\n\n^REQ- x\n")
+    assert site.build().statuscode == 0
+    assert site.build(name="strict", strict=True).statuscode == 1
+    site.conf('suppress_warnings = ["tracey.malformed_definition"]')
+    assert site.build(name="strict", strict=True).statuscode == 0
+
+
+def test_configuration(site):
+    """TST-15 (REQ-018, REQ-019, REQ-027): project settings reach the model."""
+    site.conf("""
+        tracey_relationships = {"mitigates": {"forward": ["mitigates"], "neutral": ["Mitigation"],
+                                              "families": [("DD", "RSK")]}}
+        tracey_conjunctions = ["plus"]
+        tracey_constraints = [{"family": "RSK", "type": "mitigates"}]
+        """)
+    result = site.model("""\
+        # Title
+
+        | ID | Mitigation | Verifies |
+        |---|---|---|
+        | ^DD-1 | RSK-1 | |
+        | ^RSK-1 | | is verified by TC-1 |
+        | ^RSK-2 | mitigates RSK-1 | text |
+        | ^TC-1 | – | RSK-1 plus RSK-2 |
+        | none | text | text |
+        """)
+    assert result.edges == {("DD-1", "mitigates", "RSK-1"), ("TC-1", "verifies", "RSK-1"),
+                            ("TC-1", "verifies", "RSK-2"),
+                            # Rejected declarations remain ordinary mentions.
+                            ("RSK-1", "references", "TC-1"), ("RSK-2", "references", "RSK-1")}
+    assert result.codes == ["6:relationship_conflict", "7:constraint_violation",
+                            "7:invalid_relationship_cell", "7:relationship_conflict"]
+    site.conf('tracey_relationships = {"x": 1}\ntracey_id_format = "x"')
+    result = site.model("# Title\n\n^REQ-001 x\n")
+    assert result.codes == ["invalid_configuration"] * 2
+
+
+def test_relationship_tables(site):
+    """TST-17 (REQ-016, REQ-017, REQ-018): headers, explicit cells and mixed styles."""
+    result = site.model("""\
+        # Title ^DOC-1
+
+        | ID | Verifies | Satisfied by | Notes |
+        |---|---|---|---|
+        | ^TC-1 | REQ-1, REQ-2 | | mentions REQ-1 |
+        | ^TC-2 | verifies REQ-1 | is satisfied by TC-1 | Depends on TC-1 |
+        | ^TC-3 | satisfies REQ-1 | **REQ-1** | REQ-1 is verified by TC-3 |
+        | ^TC-4 | REQ-1 and `REQ-2` | REQ-1 unknown | |
+
+        | Item | Verifies |
+        |---|---|
+        | row | REQ-2 |
+
+        ^REQ-1 One
+
+        ^REQ-2 Two
+        """)
+    assert result.codes == ["7:relationship_conflict", "8:invalid_relationship_cell",
+                            "8:invalid_relationship_cell"]
+    typed = {e for e in result.edges if e[1] != "references"}
+    assert typed == {
+        ("TC-1", "verifies", "REQ-1"), ("TC-1", "verifies", "REQ-2"),
+        ("TC-2", "verifies", "REQ-1"), ("TC-1", "satisfies", "TC-2"),
+        ("TC-2", "depends-on", "TC-1"), ("REQ-1", "satisfies", "TC-3"),
+        ("TC-3", "verifies", "REQ-1"), ("DOC-1", "verifies", "REQ-2")}
+    assert ("TC-1", "references", "REQ-1") in result.edges
+
+
+def test_lines_with_declarations(site):
+    """TST-14, TST-16 (REQ-015, REQ-016): anchors do not hide a declaration."""
+    result = site.model("""\
+        # Title
+
+        ## Test ^TC-1
+
+        Verifies REQ-1
+        and nothing else.
+        REQ-2 is verified by TC-1.
+        See also ADR-1.
+
+        - Verifies ADR-1
+
+        ^TC-2 Verifies REQ-1.
+
+        Verifies REQ-2. ^TC-3
+
+        ^REQ-1 x
+
+        ^REQ-2 x
+
+        ^ADR-1 x
+        """)
+    assert result.warnings == ""
+    typed = {e for e in result.edges if e[1] != "references"}
+    assert typed == {("TC-1", "verifies", "REQ-1"), ("TC-1", "verifies", "REQ-2"),
+                     ("TC-1", "see", "ADR-1"), ("TC-1", "verifies", "ADR-1"),
+                     ("TC-2", "verifies", "REQ-1"), ("TC-3", "verifies", "REQ-2")}
+
+
+def compile_pdf(directory, name):
+    subprocess.run(
+        ["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", f"{name}.tex"],
+        cwd=directory, check=True, capture_output=True)
+    return directory / f"{name}.pdf"
+
+
+@pytest.mark.pdf
+def test_pdf(book, require_pdf):
+    """TST-19 (REQ-022, REQ-024): links of a compiled PDF reach the right places."""
+    from pypdf import PdfReader
+
+    result = book.build("latex")
+    reader = PdfReader(compile_pdf(result.out, "fixture"))
+    aux = (result.out / "fixture.aux").read_text(encoding="utf-8")
+    labels = dict(re.findall(r"\\newlabel\{(\w+:[^}]*)\}\{\{.*?\}\{\d+\}\{.*?\}\{([^{}]+)\}\{\}\}",
+                             aux))
+    for name in ("reqs:REQ-001", "reqs:req-001", "reqs:REQ-002", "reqs:REQ:003", "reqs:TAB-001",
+                 "reqs:FIG-001", "reqs:LI-001", "tests:TC-001", "tests:LST-001", "tests:Q-001"):
+        assert labels[name] in reader.named_destinations, name
+    assert labels["reqs:REQ-001"] != labels["reqs:req-001"]
+    used = {a.get_object()["/A"].get("/D") for page in reader.pages
+            for a in page.get("/Annots") or [] if "/A" in a.get_object()}
+    assert {labels["reqs:REQ-001"], labels["reqs:req-001"], labels["reqs:FIG-001"]} <= used
+    text = "\n".join(page.extract_text() for page in reader.pages)
+    assert "[REQ-001]" in text and "[req-001]" in text
+
+    def titles(items):
+        for item in items:
+            if isinstance(item, list):
+                yield from titles(item)
+            else:
+                yield item.title
+
+    assert "Login [REQ-001]" in list(titles(reader.outline))
+    log = (result.out / "fixture.log").read_text(encoding="utf-8", errors="replace")
+    assert "Token not allowed in a PDF string" not in log
+    assert "undefined references" not in log
+
+
+@pytest.fixture
+def require_pdf():
+    import os
+
+    if not (shutil.which("latexmk") and shutil.which("pdflatex")):
+        if os.environ.get("TRACEY_REQUIRE_PDF"):
+            pytest.fail("latexmk is required")
+        pytest.skip("needs latexmk and pdflatex")

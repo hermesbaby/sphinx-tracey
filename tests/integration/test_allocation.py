@@ -1,0 +1,246 @@
+"""The allocation command edits exactly the pending tokens."""
+
+from __future__ import annotations
+
+import os
+import stat
+import sys
+
+import pytest
+
+from sphinx_tracey import allocation, cli
+from sphinx_tracey.locking import LockTimeout, file_lock
+
+
+def run(site, *args):
+    return cli.main(["allocate", str(site.src), *args])
+
+
+def test_numbers(site, capsys):
+    """TST-11 (REQ-008, REQ-009, REQ-010, REQ-011): next number, width and delimiters."""
+    site.index("""\
+        # Title
+
+        ^REQ-009 Completed, see REQ_CAM-41 and REQ-020
+
+        ^REQ-0 New
+
+        ^REQ:0000 Wider
+
+        ^NEW.00 First
+
+        ^REQ-CAM000 Compound
+
+        ^REQ_CAM_7 Existing
+
+        ^LOGIN Singleton
+        """)
+    assert run(site) == 0
+    text = site.read().decode()
+    assert [line.split()[0] for line in text.splitlines() if line.startswith("^")] == [
+        "^REQ-009", "^REQ-021", "^REQ:0022", "^NEW.01", "^REQ-CAM042", "^REQ_CAM_7", "^LOGIN"]
+    assert "index.md:5:1: REQ-0 -> REQ-021" in capsys.readouterr().out
+    assert run(site) == 0
+    assert "No pending numbers." in capsys.readouterr().out
+    assert site.read().decode() == text
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+@pytest.mark.parametrize("bom", [b"", b"\xef\xbb\xbf"])
+def test_exact_bytes(site, newline, bom):
+    """TST-12 (REQ-011, REQ-013, REQ-036): only the token changes."""
+    text = """\
+# Tïtle ^DOC-0
+
+日本語 `^REQ-000` text
+trailing ^REQ-000\t
+
+>  - ü ^REQ-000 *x*
+>
+>    ^REQ-000 deep
+
+| a \\| b | ID |
+|---|---|
+| é \\| `^REQ-000` | ü ^REQ-000 |
+
+:::{admonition} Tïtle ^REQ-000
+^REQ-000 inner
+:::
+
+```{code-block} text
+:caption: Caption ^REQ-000
+
+^REQ-000
+```
+
+Term ^REQ-000
+: ^REQ-000 Definition
+
+## ^REQ-000 Heading ##
+
+Setext ^REQ-000
+===
+
+```{include} a/part.inc
+```
+
+last ^REQ-000"""
+    text = text.replace("- ü ^REQ-000", "- ü").replace("\n", newline)
+    site.put("index.md", bom + text.encode())
+    site.put("a/part.inc", "^REQ-000 ä\n")
+    before = site.snapshot()
+    assert run(site, "--dry-run") == 0
+    assert site.snapshot() == before
+    assert run(site) == 0
+    # The order is the path, then the position: a/part.inc is the first file.
+    assert site.read("a/part.inc") == "^REQ-001 ä\n".encode()
+    expected, number = text.replace("^DOC-0", "^DOC-1"), 1
+    protected = ("`^REQ-000`", f"{newline}{newline}^REQ-000{newline}```")
+    for index, literal in enumerate(protected):
+        expected = expected.replace(literal, f"<{index}>")
+    while "^REQ-000" in expected:
+        number += 1
+        expected = expected.replace("^REQ-000", f"^REQ-{number:03d}", 1)
+    for index, literal in enumerate(protected):
+        expected = expected.replace(f"<{index}>", literal)
+    assert site.read() == bom + expected.encode()
+    assert number == 12
+
+
+def test_batches_are_deterministic(site):
+    """TST-12 (REQ-011): the order of discovery is irrelevant."""
+    site.index("# T\n\n```{toctree}\nb\na\nsub/c\n```\n\n^REQ-000 x\n")
+    for name in ("sub/c", "b", "a"):
+        site.put(f"{name}.md", f"# {name}\n\n^REQ-000 x\n\n^REQ-000 y\n")
+    unrelated = site.put("z.md", "---\norphan: true\n---\n# Z\n\n^REQ-001 done\n")
+    before = unrelated.stat().st_mtime_ns
+    assert run(site) == 0
+    assert unrelated.stat().st_mtime_ns == before
+    found = {n: site.read(f"{n}.md").decode().count("^REQ-") for n in ("a", "b", "sub/c")}
+    assert set(found.values()) == {2}
+    assert "^REQ-002 x\n\n^REQ-003 y" in site.read("a.md").decode()
+    assert "^REQ-004 x\n\n^REQ-005 y" in site.read("b.md").decode()
+    assert "^REQ-006 x" in site.read("index.md").decode()
+    assert "^REQ-007 x\n\n^REQ-008 y" in site.read("sub/c.md").decode()
+
+
+@pytest.mark.parametrize("problem", [
+    "^REQ- x", "^A-1 x\n\n^A-1 y", "^A-1 x\n\n^A_1 y", "x ^A-1 y",
+    "```{include} part.inc\n```\n\n```{include} part.inc\n```"])
+def test_unsafe_baselines_are_refused(site, capsys, problem):
+    """TST-13 (REQ-002, REQ-013): validate everything before the first write."""
+    site.put("part.inc", "^INC-000 x\n")
+    site.index(f"# T\n\n^REQ-000 x\n\n{problem}\n")
+    before = site.snapshot()
+    assert run(site) == 1
+    assert "nothing was changed" in capsys.readouterr().err
+    assert site.snapshot() == before
+
+
+def test_live_workflow_converges(site):
+    """TST-13 (REQ-012, REQ-013): saving, allocating and building alternate."""
+    cache = site.base / "live"
+    for expected in ("^REQ-001", "^REQ-002", "^REQ-003"):
+        text = site.read().decode() if (site.src / "index.md").exists() else "# T\n"
+        site.index(f"{text}\n^REQ-000 x\n")
+        assert run(site, "-d", str(cache)) == 0
+        assert expected in site.read().decode()
+        before = site.snapshot()
+        assert run(site, "-d", str(cache)) == 0
+        assert site.snapshot() == before
+        assert site.build(strict=True).statuscode == 0
+
+
+def test_pending_requests_in_ordinary_builds(site):
+    """TST-13 (REQ-012): builds are read-only and warn."""
+    site.index("# T\n\n^REQ-000 x\n")
+    result = site.build(strict=True)
+    assert result.statuscode == 1 and result.codes == ["3:pending_allocation"]
+    assert '<span class="tracey-pending">[REQ-000]</span>' in result.body()
+
+
+def test_lock(site, monkeypatch):
+    """TST-13 (REQ-013): cooperating writers exclude each other."""
+    path = site.base / "lock"
+    with file_lock(path), pytest.raises(LockTimeout), file_lock(path, timeout=0.2):
+        pass
+    with file_lock(path, timeout=0):
+        pass
+
+
+@pytest.fixture
+def plan(site):
+    site.index("# T\n\n```{toctree}\nb\n```\n\n^REQ-000 x\n")
+    site.put("b.md", "# B\n\n^REQ-000 x\n")
+    return site
+
+
+def test_concurrent_change(plan, monkeypatch, capsys):
+    """TST-13 (REQ-013): a change after reading aborts before any write."""
+    original = cli.apply
+
+    def interfere(*args):
+        plan.put("index.md", plan.read() + b"\nedited\n")
+        return original(*args)
+
+    monkeypatch.setattr(cli, "apply", interfere)
+    assert run(plan) == 1
+    assert "changed while it was read" in capsys.readouterr().err
+    assert b"^REQ-000" in plan.read("b.md") and b"edited" in plan.read()
+
+
+def test_partial_write_is_reported(plan, monkeypatch, capsys):
+    """TST-13 (REQ-013): no claim of atomicity across files."""
+    replace = os.replace
+
+    def fail(source, target):
+        if str(target).endswith("index.md"):
+            raise PermissionError("locked")
+        replace(source, target)
+
+    monkeypatch.setattr(allocation.os, "replace", fail)
+    assert run(plan) == 1
+    error = capsys.readouterr().err
+    assert "tracey.allocation_write_failed" in error and "b.md" in error.partition("completed")[2]
+    assert b"^REQ-001" in plan.read("b.md") and b"^REQ-000" in plan.read()
+    assert not list(plan.src.glob(".tracey*"))
+    monkeypatch.undo()
+    assert run(plan) == 0
+    assert b"^REQ-002" in plan.read()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="needs symbolic links and modes")
+def test_links_and_modes(site, capsys, tmp_path):
+    """TST-13 (REQ-013): links are kept, but not followed out of the project."""
+    outside = tmp_path / "outside.md"
+    outside.write_text("# O\n\n^REQ-000 x\n")
+    (site.src / "real.txt").write_text("# R\n\n^REQ-000 x\n")
+    (site.src / "real.txt").chmod(0o640)
+    (site.src / "link.md").symlink_to("real.txt")
+    site.index("# T\n\n```{toctree}\nlink\n```\n")
+    assert run(site) == 0
+    assert (site.src / "link.md").is_symlink()
+    assert "^REQ-001" in (site.src / "real.txt").read_text()
+    assert stat.S_IMODE((site.src / "real.txt").stat().st_mode) == 0o640
+    (site.src / "evil.md").symlink_to(outside)
+    assert run(site) == 1
+    assert "is outside of" in capsys.readouterr().err
+    assert "^REQ-000" in outside.read_text()
+
+
+def test_usage_errors(site, capsys):
+    """TST-13 (REQ-012)."""
+    site.index("# T\n")
+    assert run(site, "-D", "x") == 2
+    assert run(site, "-c", str(site.base)) == 2
+    assert "error" in capsys.readouterr().err
+
+
+def test_entry_point(site):
+    """TST-29 (REQ-012, REQ-038): the command works in a separate process."""
+    import subprocess
+
+    site.index("# T\n\n^REQ-000 x\n")
+    subprocess.run([sys.executable, "-m", "sphinx_tracey.cli", "allocate", str(site.src)],
+                   check=True, capture_output=True)
+    assert b"^REQ-001" in site.read()
