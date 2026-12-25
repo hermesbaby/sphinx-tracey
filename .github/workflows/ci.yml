@@ -1,0 +1,80 @@
+# Validation of pull requests, main and release candidates (REQ-038, DD-14, DD-16).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON_PREFERENCE: managed
+
+jobs:
+  lint:
+    name: Static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --python 3.13
+      - run: uv run --no-sync ruff check .
+
+  test:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}, Sphinx ${{ matrix.sphinx }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        # Oldest and newest combination first.
+        key: [oldest, sphinx-8.2, sphinx-9.0, sphinx-9.1, newest]
+        include:
+          - { key: oldest, python: "3.11", sphinx: "8.1.*", myst: "4.*" }
+          - { key: sphinx-8.2, python: "3.12", sphinx: "8.2.*", myst: "5.0.*" }
+          - { key: sphinx-9.0, python: "3.12", sphinx: "9.0.*", myst: "5.2.*" }
+          - { key: sphinx-9.1, python: "3.12", sphinx: "9.1.*", myst: "5.2.*" }
+          - { key: newest, python: "3.13", sphinx: "9.2.*", myst: "5.2.*" }
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --python ${{ matrix.python }}
+      - run: uv pip install "sphinx==${{ matrix.sphinx }}" "myst-parser==${{ matrix.myst }}"
+      - run: uv run --no-sync pytest
+
+  locked:
+    name: Locked environment, PDF and documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install the LaTeX toolchain
+        run: >
+          sudo apt-get update && sudo apt-get install --yes --no-install-recommends
+          latexmk make texlive-latex-recommended texlive-latex-extra
+          texlive-fonts-recommended tex-gyre poppler-utils
+      - run: uv sync --locked --python 3.13
+      - run: uv run --no-sync pytest
+        env:
+          TRACEY_REQUIRE_PDF: "1"
+      - name: Build this documentation with sphinx-filetree and sphinx-tracey (REQ-040)
+        run: |
+          uv run --no-sync sphinx-build -W --keep-going -j auto docs docs/_build/html
+          uv run --no-sync sphinx-build -W --keep-going -b latex docs docs/_build/latex
+          make -C docs/_build/latex LATEXMKOPTS="-interaction=nonstopmode -halt-on-error"
+          uv run --no-sync python tools/check_pdf.py docs/_build/latex/sphinx-tracey.pdf
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: documentation
+          path: |
+            docs/_build/html
+            docs/_build/latex/sphinx-tracey.pdf
