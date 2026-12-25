@@ -181,6 +181,14 @@ Use uv sync --locked, uv run pytest, uv run sphinx-build, uv build and uv publis
 4. Separate protected publishing job downloads those artifacts and runs uv publish using PyPI Trusted Publishing OIDC, minimal job-only publication authority. No ordinary PR/branch publication.
 5. Record tag, commit, test results and workflow provenance. Retry failed publication only same version/artifacts when possible; corrections require new tag. Never replace published version with different content. Protect tags; configure PyPI publisher and GitHub release rules first.
 
+### Development and maintenance workflow
+
+During development of the first production-grade version, make incremental commits for minor steps and use feature branches for major steps. Integrate completed feature branches directly into the default branch (main) after successful applicable tests; no pull requests during this phase. Keep commits coherent and reviewable, preserve the history of incremental work and keep the default branch buildable. The implementation and release acceptance gates remain mandatory.
+
+Once the first production-grade version has been accepted and the maintenance phase begins, switch to a pull-request workflow: changes are developed on branches, reviewed and checked by CI before merging into the default branch. Configure repository protections to support this workflow at the transition. The release tag and publication procedure remains unchanged.
+
+Create and maintain a root CONTRIBUTING.md linked from README, covering onboarding, development commands, conventions, tests and traceability, the two-phase contribution workflow, documentation/evidence, and release procedure. Its creation and verification are mandatory tasks in the [continuation](06-continuation.md).
+
 ### Dogfooding
 
 Bootstrap docs with MyST and filetree. Obtain sphinx-filetree from PyPI when available; if it is not available on PyPI at the time, use its [Git repository](https://github.com/basejumpa/sphinx-filetree) as a direct documentation/development dependency, pinned to a specific Git commit and recorded in uv.lock. This is not a production runtime dependency of sphinx-tracey. Native toctree fallback is permitted only for an interim preview when filetree cannot be obtained; it does not satisfy the dogfooding or release gate. Enable Tracey capabilities progressively only once implemented; final release candidate must build its own docs under strict HTML and actual PDF with both extensions. Documentation artifacts exercise row/heading scopes and test coverage; examples remain literal. This is supplementary integration evidence, not independent exhaustive verification.
