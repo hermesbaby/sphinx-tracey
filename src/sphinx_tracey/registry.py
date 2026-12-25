@@ -1,0 +1,439 @@
+"""Derive the project model from the facts of all documents.
+
+The functions are pure and deterministic: the result depends neither on the
+order of the documents nor on how they were read (REQ-037, DD-04, DD-13).
+"""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from .diagnostics import ERROR, WARNING, Diagnostic, Location
+from .model import (
+    Artifact,
+    Definition,
+    DocumentData,
+    Edge,
+    Evidence,
+    External,
+    Mention,
+    Model,
+    Occurrence,
+    Statement,
+)
+from .relationships import (
+    FORWARD,
+    GENERIC,
+    ConfigurationError,
+    Vocabulary,
+    parse_family,
+)
+from .similarity import MAX_SUGGESTIONS, FamilyIndex, closest
+from .syntax import Family, Identifier, natural_key, parse_identifier
+
+
+@dataclass(frozen=True)
+class Constraint:
+    """An explicit limit for the number of relationships (REQ-027)."""
+
+    family: Family
+    direction: str
+    type: str
+    minimum: int
+    maximum: int | None
+    severity: str
+
+    @classmethod
+    def create(cls, spec: Any) -> Constraint:
+        if not isinstance(spec, Mapping):
+            raise ConfigurationError("tracey_constraints must be a list of dictionaries")
+        unknown = set(spec) - {"family", "direction", "type", "min", "max", "severity"}
+        if unknown:
+            raise ConfigurationError(f"unknown keys of a constraint: {', '.join(sorted(unknown))}")
+        if "family" not in spec:
+            raise ConfigurationError("a constraint needs 'family'")
+        direction = spec.get("direction", "incoming")
+        severity = spec.get("severity", WARNING)
+        minimum, maximum = spec.get("min", 1), spec.get("max")
+        if direction not in ("incoming", "outgoing"):
+            raise ConfigurationError(f"direction {direction!r} of a constraint is invalid")
+        if severity not in (WARNING, ERROR):
+            raise ConfigurationError(f"severity {severity!r} of a constraint is invalid")
+        if not isinstance(minimum, int) or not isinstance(maximum, int | None):
+            raise ConfigurationError("'min' and 'max' of a constraint must be numbers")
+        return cls(parse_family(spec["family"]), direction, str(spec.get("type", GENERIC)),
+                   minimum, maximum, severity)
+
+
+@dataclass
+class _Builder:
+    documents: Mapping[str, DocumentData]
+    external: Sequence[External]
+    vocabulary: Vocabulary
+    constraints: Sequence[Constraint]
+    model: Model = field(default_factory=Model)
+    #: Valid definitions as (docname, index) for the attribution of blocks.
+    owners: dict[tuple[str, int], str] = field(default_factory=dict)
+
+    def report(self, code: str, message: str, location: Location | None = None,
+               related: Iterable[Location] = (), severity: str | None = None) -> None:
+        self.model.diagnostics.append(
+            Diagnostic(code, message, location, tuple(related), severity))
+
+    def build(self) -> Model:
+        for name in sorted(self.documents):
+            self.model.diagnostics.extend(self.documents[name].diagnostics)
+        self.collect_definitions()
+        self.check_numbers()
+        self.families = {a.identifier.family for a in self.model.artifacts.values()}
+        self.families |= {parse_identifier(text).family for text in self.model.ambiguous}
+        self.families |= {parse_identifier(d.id).family for d in self.model.pending}
+        self.index = FamilyIndex(self.families)
+        self.members: dict[Family, list[str]] = defaultdict(list)
+        for text in sorted(self.model.artifacts, key=natural_key):
+            self.members[self.model.artifacts[text].identifier.family].append(text)
+        self.check_similarity()
+        self.resolve()
+        self.check_constraints()
+        self.model.occurrences.sort(key=lambda o: (o.location, o.target, o.docname))
+        self.model.edges = dict(sorted(
+            self.model.edges.items(), key=lambda item: tuple(map(natural_key, item[0]))))
+        self.model.diagnostics = sorted(
+            dict.fromkeys(self.model.diagnostics), key=lambda d: d.sort_key)
+        return self.model
+
+    # Definitions (REQ-004, REQ-005, REQ-031, REQ-036)
+
+    def collect_definitions(self) -> None:
+        model = self.model
+        instances: dict[object, list[tuple[str, int, Definition]]] = defaultdict(list)
+        for name in sorted(self.documents):
+            for index, item in enumerate(self.documents[name].definitions):
+                key = (item.location, item.span, item.id)
+                instances[key].append((name, index, item))
+        by_id: dict[str, list[tuple[str, int, Definition]]] = defaultdict(list)
+        ambiguous: set[str] = set()
+        for key in sorted(instances, key=lambda k: (k[0], k[2])):
+            group = instances[key]
+            name, index, item = group[0]
+            if len(group) > 1:
+                documents = ", ".join(sorted({n for n, _, _ in group}))
+                self.report("repeated_definition",
+                            f"{item.id} is instantiated {len(group)} times by includes "
+                            f"(documents: {documents}); define it in a document that is "
+                            "included only once", item.location)
+                if not parse_identifier(item.id).pending:
+                    ambiguous.add(item.id)
+            elif parse_identifier(item.id).pending:
+                model.pending.append(item)
+                self.report("pending_allocation",
+                            f"{item.id} requests a number; run 'sphinx-tracey allocate'",
+                            item.location)
+            else:
+                by_id[item.id].append((name, index, item))
+        external: dict[str, list[External]] = defaultdict(list)
+        for entry in self.external:
+            external[entry.id].append(entry)
+        for text in sorted({*by_id, *external}, key=natural_key):
+            local, remote = by_id.get(text, []), external.get(text, [])
+            identifier = parse_identifier(text)
+            if len(local) > 1:
+                first = local[0][2].location
+                for _, _, item in local[1:]:
+                    self.report("duplicate_id", f"{text} is already defined",
+                                item.location, [first])
+            if remote and (local or len(remote) > 1):
+                projects = ", ".join(sorted(f"{e.project} ({e.branch})" for e in remote))
+                location = local[0][2].location if local else None
+                self.report("inventory_conflict",
+                            f"{text} is also defined in the inventory by {projects}"
+                            if local else f"{text} is defined by several projects: {projects}",
+                            location)
+            if text in ambiguous or len(local) + len(remote) > 1:
+                ambiguous.add(text)
+            elif local:
+                name, index, item = local[0]
+                self.owners[name, index] = text
+                model.artifacts[text] = Artifact(identifier, item.kind, item.title, item)
+            else:
+                entry = remote[0]
+                model.artifacts[text] = Artifact(
+                    identifier, entry.kind, entry.title, external=entry)
+        model.ambiguous = frozenset(ambiguous)
+        for (name, index), text in self.owners.items():
+            parent = self.documents[name].definitions[index].parent
+            while parent is not None and (name, parent) not in self.owners:
+                parent = self.documents[name].definitions[parent].parent
+            if parent is not None:
+                model.artifacts[text].parent = self.owners[name, parent]
+
+    def check_numbers(self) -> None:
+        """Reject two spellings of the same number in a family (REQ-009).
+
+        Retired artifacts that remain documented are ordinary definitions and
+        keep their numbers (REQ-028).
+        """
+        model = self.model
+        spellings: dict[tuple[Family, int], list[str]] = defaultdict(list)
+        for text in sorted({*model.artifacts, *model.ambiguous}, key=natural_key):
+            identifier = parse_identifier(text)
+            if identifier.number is not None:
+                self.occupy(identifier)
+                family = identifier.family
+                model.widths[family] = max(model.widths.get(family, 0), identifier.width)
+                spellings[family, identifier.number].append(text)
+        for (family, number), texts in spellings.items():
+            for text in texts[1:]:
+                self.report("duplicate_number",
+                            f"{text} and {texts[0]} both occupy number {number} of "
+                            f"family {family}", self.location(text),
+                            filter(None, [self.location(texts[0])]))
+
+    def occupy(self, identifier: Identifier) -> None:
+        self.model.slots.setdefault(identifier.family, set()).add(identifier.number)
+
+    def location(self, text: str) -> Location | None:
+        artifact = self.model.artifacts.get(text)
+        if artifact and artifact.definition:
+            return artifact.definition.location
+        return None
+
+    # Similarity (REQ-020)
+
+    def check_similarity(self) -> None:
+        """Report every pair of similar families once, at the smaller local one."""
+        local = {
+            family: next(filter(None, map(self.location, texts)), None)
+            for family, texts in self.members.items()
+        }
+        seen: set[tuple[Family, Family]] = set()
+        for family in sorted(local):
+            for other in self.index.similar(family):
+                pair = (min(family, other), max(family, other))
+                if other not in local or pair in seen:
+                    continue
+                seen.add(pair)
+                known, suspect = pair
+                if len(self.members[suspect]) > len(self.members[known]):
+                    known, suspect = suspect, known
+                if local[suspect] is None:
+                    known, suspect = suspect, known
+                if local[suspect] is None:
+                    continue  # Both belong to other projects.
+                code, what = ("similar_family", "family ") if family.numbered \
+                    else ("similar_definition", "")
+                self.report(code, f"{what}{suspect} is similar to {what}{known}; "
+                            "check the spelling", local[suspect], filter(None, [local[known]]))
+
+    def suggest(self, identifier: Identifier) -> list[str]:
+        """Rank corrections of an unresolved reference to a known family."""
+        members = self.members[identifier.family]
+        same = [t for t in members
+                if self.model.artifacts[t].identifier.number == identifier.number]
+        near = [t for t in closest(identifier.text, members) if t not in same]
+        return (same + near)[:MAX_SUGGESTIONS]
+
+    def typo(self, identifier: Identifier) -> list[str]:
+        """Suggest existing artifacts for a word of an unknown family."""
+        if not identifier.family.numbered and not any(c in identifier.text for c in "-_.:"):
+            return []  # an ordinary word
+        found = []
+        for family in self.index.similar(identifier.family):
+            found += [t for t in self.members[family]
+                      if self.model.artifacts[t].identifier.number == identifier.number]
+        return found[:MAX_SUGGESTIONS]
+
+    # References and relationships (REQ-007, REQ-014 to REQ-018)
+
+    def resolve(self) -> None:
+        for name in sorted(self.documents):
+            document = self.documents[name]
+            status: dict[str, str] = {}
+            for word in document.words:
+                known = self.classify(word)
+                if known:
+                    status[word] = known
+                    if known != "resolved":
+                        self.model.unresolved.add(word)
+            typed: dict[Mention, str] = {}
+            for statement in document.statements:
+                self.evaluate(name, document, statement, status, typed)
+            for word, state in status.items():
+                for mention in document.mentions(word):
+                    self.record(name, document, mention, state, typed.get(mention))
+            self.report_typos(document, status)
+
+    def classify(self, word: str) -> str | None:
+        """Decide whether a word is a reference, using the complete registry."""
+        if word in self.model.artifacts:
+            return "resolved"
+        if word in self.model.ambiguous:
+            return "ambiguous"
+        if not word[-1].isdecimal():
+            return None
+        identifier = parse_identifier(word)
+        if identifier is None or identifier.family not in self.families:
+            return None
+        if not identifier.pending:
+            self.occupy(identifier)
+        return "undefined"
+
+    def record(self, name: str, document: DocumentData, mention: Mention, state: str,
+               relationship: str | None) -> None:
+        block = document.blocks[mention.block]
+        location = Location(block.path, mention.line, mention.column)
+        owner = self.owner(name, block.owner)
+        self.model.occurrences.append(
+            Occurrence(mention.word, name, location, owner, state, relationship))
+        if state == "undefined":
+            identifier = parse_identifier(mention.word)
+            if identifier.pending:
+                message = f"{mention.word} has no number yet and cannot be referenced"
+            else:
+                message = f"{mention.word} is not defined"
+                suggestions = self.suggest(identifier)
+                if suggestions:
+                    message += f"; did you mean {' or '.join(suggestions)}?"
+            self.report("undefined_reference", message, location)
+        elif state == "resolved":
+            external = self.model.artifacts[mention.word].external
+            if external and not external.uri:  # Never invent a URL (REQ-035).
+                self.report("missing_destination",
+                            f"{mention.word} of project {external.project} has no published "
+                            "destination", location)
+            if relationship is None and owner:
+                self.edge(Edge(owner, GENERIC, mention.word),
+                          Evidence(location, "", FORWARD))
+
+    def owner(self, name: str, index: int | None) -> str | None:
+        return None if index is None else self.owners.get((name, index))
+
+    def edge(self, edge: Edge, evidence: Evidence) -> None:
+        known = self.model.edges.get(edge, ())
+        if evidence not in known:
+            self.model.edges[edge] = tuple(
+                sorted((*known, evidence), key=lambda e: (e.location, e.phrase)))
+
+    def report_typos(self, document: DocumentData, status: Mapping[str, str]) -> None:
+        for word in document.words:
+            if word in status:
+                continue
+            identifier = parse_identifier(word)
+            suggestions = self.typo(identifier) if identifier else []
+            if suggestions:
+                for mention in document.mentions(word):
+                    path = document.blocks[mention.block].path
+                    self.report("potential_typo",
+                                f"{word} is not a reference; did you mean "
+                                f"{' or '.join(suggestions)}?",
+                                Location(path, mention.line, mention.column))
+
+    def evaluate(self, name: str, document: DocumentData, statement: Statement,
+                 status: Mapping[str, str], typed: dict[Mention, str]) -> None:
+        """Turn a complete controlled declaration into canonical edges."""
+        block = document.blocks[statement.block]
+        location = Location(block.path, statement.line, statement.column)
+        header, predicate = statement.header, statement.predicate
+        if statement.invalid is not None:
+            mentioned = any(
+                m.block == statement.block for w in status for m in document.mentions(w))
+            if statement.in_row or mentioned:
+                self.report("invalid_relationship_cell",
+                            f"cell {statement.invalid!r} below {header.phrase!r} is neither "
+                            "empty nor a list of identifiers; separate them with commas",
+                            location)
+            return
+        words = [*statement.targets, *filter(None, [statement.subject])]
+        if not all(m.word in status for m in words):
+            # Ordinary prose such as "See chapter 3." or "Depends on weather."
+            if header and (statement.in_row or any(m.word in status for m in words)):
+                unknown = ", ".join(m.word for m in words if m.word not in status)
+                self.report("invalid_relationship_cell",
+                            f"cell below {header.phrase!r} contains unknown identifiers: "
+                            f"{unknown}", location)
+            return
+        if header and predicate:
+            opposed = {header.direction, predicate.direction} == {"forward", "inverse"}
+            if header.type != predicate.type or opposed:
+                self.report("relationship_conflict",
+                            f"{predicate.phrase!r} contradicts the column header "
+                            f"{header.phrase!r}", location)
+                return
+            if predicate.direction == "neutral":
+                predicate = header._replace(phrase=predicate.phrase)
+        predicate = predicate or header
+        if statement.subject:
+            subject = statement.subject.word
+        elif block.owner is not None:
+            subject = self.owner(name, block.owner)
+            if subject is None:
+                return  # The invalid or pending definition is reported already.
+        else:
+            self.report("missing_subject",
+                        f"{predicate.phrase!r} has no subject; name it explicitly or place the "
+                        "declaration inside an artifact", location)
+            return
+        if statement.subject:
+            typed[statement.subject] = predicate.type
+            if status[subject] != "resolved":
+                return
+        family = parse_identifier(subject).family
+        for mention in statement.targets:
+            if status[mention.word] != "resolved":
+                continue
+            target = parse_identifier(mention.word).family
+            direction = self.vocabulary.orient(predicate, family, target)
+            place = Location(block.path, mention.line, mention.column)
+            if direction is None:
+                self.report("ambiguous_predicate",
+                            f"{predicate.phrase!r} between {subject} and {mention.word} has no "
+                            "unique direction; use a directed phrase or configure 'families'",
+                            place)
+                continue
+            source, sink = (subject, mention.word) if direction == FORWARD \
+                else (mention.word, subject)
+            if not self.vocabulary.allows(
+                    predicate.type, parse_identifier(source).family,
+                    parse_identifier(sink).family):
+                self.report("relationship_conflict",
+                            f"{source} {predicate.type} {sink} violates the configured "
+                            "families", place)
+                continue
+            typed[mention] = predicate.type
+            self.edge(Edge(source, predicate.type, sink),
+                      Evidence(place, predicate.phrase, direction))
+
+    # Constraints (REQ-027)
+
+    def check_constraints(self) -> None:
+        for constraint in self.constraints:
+            counts: Counter[str] = Counter()
+            for edge in self.model.edges:
+                if edge.type == constraint.type:
+                    counts[edge.target if constraint.direction == "incoming" else edge.source] += 1
+            for text in self.members.get(constraint.family, ()):
+                location, count = self.location(text), counts[text]
+                if location is None:
+                    continue
+                limits = [f"at least {constraint.minimum}"] if count < constraint.minimum else []
+                if constraint.maximum is not None and count > constraint.maximum:
+                    limits.append(f"at most {constraint.maximum}")
+                if limits:
+                    self.report("constraint_violation",
+                                f"{text} has {count} {constraint.direction} "
+                                f"{constraint.type!r} relationships, expected {limits[0]}",
+                                location, severity=constraint.severity)
+
+
+def build_model(
+    documents: Mapping[str, DocumentData],
+    vocabulary: Vocabulary | None = None,
+    external: Sequence[External] = (),
+    constraints: Sequence[Constraint] = (),
+) -> Model:
+    """Resolve the facts of all *documents* and the selected *external* artifacts."""
+    return _Builder(documents, external, vocabulary or Vocabulary.create(), constraints).build()
+

@@ -1,0 +1,184 @@
+"""Picklable facts about single documents and the resolved project model.
+
+Reading a document produces a :class:`DocumentData`, which depends on nothing
+but its sources and the configuration. Everything that needs the complete
+corpus is derived afterwards in :mod:`sphinx_tracey.registry` (REQ-037, DD-13).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import NamedTuple
+
+from .diagnostics import UNSAFE, Diagnostic, Location
+from .relationships import Predicate
+from .syntax import Identifier
+
+#: The owner of a block inside a scope whose definition is invalid or pending.
+NO_OWNER = -1
+
+
+class Span(NamedTuple):
+    """The exact bytes of an anchor in its physical file (REQ-011)."""
+
+    start: int
+    end: int
+
+
+@dataclass(slots=True)
+class Definition:
+    """A valid anchor with its structural scope (REQ-003)."""
+
+    id: str
+    docname: str
+    location: Location
+    #: ``None`` if the token could not be found in the physical file.
+    span: Span | None
+    #: The kind of the structural element, e.g. ``section`` or ``row``.
+    kind: str
+    placement: str
+    title: str
+    scope_line: int
+    #: Index of the closest enclosing definition in the same document.
+    parent: int | None
+    #: The destination in the rendered document.
+    anchor: str = ""
+
+
+class Block(NamedTuple):
+    """A paragraph, title, caption or term with text that can contain references."""
+
+    path: str
+    #: Index of the innermost definition or ``None``.
+    owner: int | None
+
+
+class Mention(NamedTuple):
+    """A complete identifier-shaped word in eligible text."""
+
+    word: str
+    block: int
+    line: int
+    column: int
+
+
+class Statement(NamedTuple):
+    """A possible relationship declaration in a line or a table cell."""
+
+    block: int
+    line: int
+    column: int
+    #: The predicate of the column header.
+    header: Predicate | None
+    predicate: Predicate | None
+    subject: Mention | None
+    targets: tuple[Mention, ...]
+    #: The text of a nonempty cell that is no declaration.
+    invalid: str | None
+    #: The cell belongs to a row that is an artifact.
+    in_row: bool
+
+
+@dataclass(slots=True)
+class DocumentData:
+    """Everything that reading one document yields."""
+
+    definitions: list[Definition] = field(default_factory=list)
+    blocks: list[Block] = field(default_factory=list)
+    #: ``word -> (block, line, column, block, line, column, ...)``; compact,
+    #: because nearly every word is an identifier by its grammar.
+    words: dict[str, tuple[int, ...]] = field(default_factory=dict)
+    statements: list[Statement] = field(default_factory=list)
+    diagnostics: list[Diagnostic] = field(default_factory=list)
+    #: ``path -> SHA-256`` of the sources with definitions (REQ-013).
+    sources: dict[str, str] = field(default_factory=dict)
+    #: The document contains generated views.
+    views: bool = False
+
+    def mentions(self, word: str) -> list[Mention]:
+        flat = self.words[word]
+        return [Mention(word, *flat[i : i + 3]) for i in range(0, len(flat), 3)]
+
+
+@dataclass(frozen=True, slots=True)
+class External:
+    """An artifact of another project (REQ-031)."""
+
+    id: str
+    project: str
+    branch: str
+    kind: str
+    title: str
+    uri: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Occurrence:
+    """An authored reference (REQ-014)."""
+
+    target: str
+    docname: str
+    location: Location
+    #: The innermost artifact that contains the reference (REQ-015).
+    owner: str | None
+    #: ``resolved``, ``undefined`` or ``ambiguous``.
+    status: str
+    #: The declared relationship type, or ``None`` for an ordinary mention.
+    relationship: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Evidence:
+    """Where and how a relationship was authored (REQ-017)."""
+
+    location: Location
+    phrase: str
+    direction: str
+
+
+class Edge(NamedTuple):
+    """A canonical directed relationship."""
+
+    source: str
+    type: str
+    target: str
+
+
+@dataclass(slots=True)
+class Artifact:
+    """A resolvable identity, local or external."""
+
+    identifier: Identifier
+    kind: str
+    title: str
+    definition: Definition | None = None
+    external: External | None = None
+    parent: str | None = None
+
+    @property
+    def id(self) -> str:
+        return self.identifier.text
+
+
+@dataclass(slots=True)
+class Model:
+    """The semantic model of the project, independent of any builder (REQ-025)."""
+
+    artifacts: dict[str, Artifact] = field(default_factory=dict)
+    pending: list[Definition] = field(default_factory=list)
+    #: Identities without an unambiguous target.
+    ambiguous: frozenset[str] = frozenset()
+    occurrences: list[Occurrence] = field(default_factory=list)
+    edges: dict[Edge, tuple[Evidence, ...]] = field(default_factory=dict)
+    diagnostics: list[Diagnostic] = field(default_factory=list)
+    #: Words that are references without a target.
+    unresolved: set[str] = field(default_factory=set)
+    #: Occupied numbers of each family, including unresolved references (REQ-009).
+    slots: dict[object, set[int]] = field(default_factory=dict)
+    #: Width of the widest completed member of each family (REQ-010).
+    widths: dict[object, int] = field(default_factory=dict)
+
+    @property
+    def unsafe(self) -> list[Diagnostic]:
+        """Findings that forbid allocation and publication."""
+        return [item for item in self.diagnostics if item.code in UNSAFE]
