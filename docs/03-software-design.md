@@ -2,29 +2,19 @@
 
 **DR;TL:** Use one source-aware recognizer and structural scope adapter, an exact identity registry and directed relationship model, a deterministic allocator, and a Git snapshot adapter. Reuse Sphinx's native nodes, collectors and builders. Keep similarity strictly diagnostic.
 
-Status: accepted conceptual design, preliminary implementation mechanisms pending the feasibility gates. Normative behavior is in the [requirements](02-software-requirements.md). No production source code exists yet.
+Status: accepted and implemented, 2026-12-26. Normative behavior is in the [requirements](02-software-requirements.md). The code and its tests cite the items of this document.
 
 ## 1. Context and component model
 
 The author writes Markdown and saves in a Git worktree. Sphinx/MyST parse source; Tracey interprets eligible syntax and structural scope, produces a registry and occurrence/edge model, and renders native references, views and exports. The optional Git adapter imports and publishes project/branch snapshots. The allocation CLI/pre-build workflow reuses the same recognition contract and is the only component authorized to edit source tokens.
 
-~~~mermaid
-flowchart TD
-    A["Markdown sources"] --> P["Source-aware MyST / structural adapter"]
-    P --> D["Definitions and scope discovery"]
-    I["Git inventory adapter"] --> R["Effective case-sensitive registry"]
-    D --> R
-    R --> X["References and relationship resolution"]
-    P --> X
-    R --> S["Similarity diagnostics"]
-    X --> V["Native Sphinx rendering, views, JSON"]
-    R --> N["Allocation planner"]
-    N --> E["Explicit authoring write"]
-    E --> A
-    X --> I
-~~~
+```{figure} _figures/components.*
+:alt: Data flow between the modules, the sources, Git and the Sphinx builders
 
-This illustrates logical dependencies; exact Sphinx event integration is not yet fixed. The registry and relationship core must be builder-independent. Do not treat generated links or labels as authored occurrences.
+Components and data flow
+```
+
+The registry and the relationship core are independent of any builder, and even of Sphinx. Generated links and labels are never authored occurrences.
 
 ## 2. Terminology and model
 
@@ -72,7 +62,7 @@ Accepted. Previous definitions with paired exclamation marks and partial physica
 
 ### ^ADR-002 — Family equivalence is not identity equivalence
 
-Accepted. Exact case-sensitive references avoid accidental semantic aliasing. Delimiter normalization is only for family number spaces. For example, `REQ-001` and `REQ_001` differ lexically but cannot both occupy family REQ slot 1. A singleton REQ is distinct from the numbered family key REQ. Similarity suggestions are advisory. See DD-03, DD-04 and DD-08. Preserving internal segment boundaries and distinguishing family kinds was proposed as a refinement; carried into this baseline explicitly for review.
+Accepted. Exact case-sensitive references avoid accidental semantic aliasing. Delimiter normalization is only for family number spaces. For example, `REQ-001` and `REQ_001` differ lexically but cannot both occupy family REQ slot 1. A singleton REQ is distinct from the numbered family key REQ. Similarity suggestions are advisory. See DD-03, DD-04 and DD-08. Preserving internal segment boundaries and distinguishing family kinds was proposed as a refinement; both are implemented.
 
 ### ^ADR-003 — Git-based distributed inventory
 
@@ -86,77 +76,102 @@ Accepted. Containment, generic reference mentions, typed edges and verification 
 
 Accepted. Reuse native reference and builder machinery rather than injecting HTML or replacing Sphinx's documentation pipeline. Validate real PDF destinations. Use the project itself as a living corpus together with sphinx-filetree, but bootstrap without unimplemented Tracey features. See DD-09 and DD-17.
 
-## 5. Public interfaces and candidate internal organization
+### ^ADR-006 — Narrow parser hook and semantics from the document tree
 
-Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. Optional inventory setting proposed as tracey_inventory_url, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. Exact option names and directive API are detailed-design decisions.
+Accepted, resolves OD-01 and OD-02. A caret cannot be recognized in the finished document tree, because Markdown has removed the escapes by then. A preprocessor of the source text cannot know which text is code, a link or a table. Therefore, recognition is divided:
 
-Proposed directives: trace-next-id, trace-index, trace-list, trace-matrix. Common filtering by family, qualifier/ID pattern, document path, scope, within/exclude-within and deterministic sorting. Matrix selects row/column families and direction; incoming means edge from column to row. Empty results readable, generated hyperlinks excluded from occurrence collection. External objects need provenance and a destination if available. Machine-readable model exports deterministic ordering and schema version; failure policy must not claim validity if errors affected semantics.
+- **Tokens:** One inline rule consumes the caret candidates inside the native MyST parser. Two core rules keep escapes and protect strikethrough text and raw links.
+- **Tree:** A transform derives scopes, mentions and declarations from the resulting document tree, where all directives, includes and nested structures are already expanded.
 
-Candidate modules (not yet implemented):
+MyST-Parser offers no extension point for additional Markdown rules. `MystParser.parse` creates its Markdown parser through a function in its module. Tracey derives a parser class whose copy of this method finds an extended function instead. MyST itself is not patched, and an incompatible version fails at import with a clear message. Alternatives: a full copy of the method, which diverges between MyST versions, and replacing the function globally, which affects other users of MyST. Consequence: `parser.py` depends on MyST internals, the supported versions have an upper bound, and CI covers the oldest and newest ones.
 
-~~~text
-src/sphinx_tracey/
-    __init__.py
-    syntax.py
-    scopes.py
-    model.py
-    registry.py
-    relationships.py
-    diagnostics.py
-    allocation.py
-    inventory.py
-    sphinx_adapter.py
-    views.py
-    export.py
-    cli.py
-~~~
+### ^ADR-007 — The allocator runs Sphinx
 
-Do not prematurely select undocumented parser monkey patches. Establish the narrowest stable source-aware hook with EXP-01 and EXP-02. Preserve native Markdown protected constructs. Scope parser must map tokens/structured nodes to source ranges including physical includes, Unicode and CRLF. Alternate leading/trailing placements map to the same structural span but retain distinct source anchor offsets.
+Accepted, resolves OD-04. The allocation command reads the documentation with the real Sphinx application, the project's `conf.py` and a builder without output. Thus it shares the recognition, exclusions, includes and scopes with every other build by construction. A separate scanner would be faster, but could edit a caret in a code block or miss an include. Consequence: the command needs as long as reading the documentation. A cache directory (`-d`) limits this to the changed documents.
+
+## 5. Public interfaces and internal organization
+
+The [user guide](01-user-guide.md) is the reference of the settings, directives, commands and diagnostics. These interfaces are public:
+
+| Interface | Stability |
+|---|---|
+| Settings `tracey_*`, directives `trace-*`, command `sphinx-tracey` | Changed only with a note in the release |
+| Diagnostic codes | Stable, because projects suppress and evaluate them |
+| `tracey.json` and `snapshot.json` | Versioned by `schema_version` |
+| CSS classes `tracey-*`, HTML anchors equal to the identifiers | Stable |
+| Python modules | Internal |
+
+| Module | Responsibility | Sphinx |
+|---|---|---|
+| `syntax.py` | Grammar of identifiers, token boundaries, families | no |
+| `relationships.py` | Vocabulary and grammar of declarations | no |
+| `similarity.py` | Similar families, ranked suggestions | no |
+| `diagnostics.py`, `model.py` | Codes, severities, facts and model | no |
+| `registry.py` | Derivation of the model from the facts of all documents | no |
+| `sources.py` | Exact positions in physical files | no |
+| `parser.py` | Hook into MyST-Parser | MyST |
+| `collector.py` | Scopes, mentions and declarations of one document, link destinations | yes |
+| `domain.py` | Storage in the environment, native labels, invalidation | yes |
+| `links.py`, `views.py`, `export.py` | References, generated views, JSON builder | yes |
+| `git.py`, `inventory.py` | Git commands, snapshots, selection and publication | log only |
+| `allocation.py`, `cli.py`, `locking.py` | Plan and safe edits, command, advisory locks | command |
+| `extension.py` | Registration and validation of the settings | yes |
 
 ## 6. Algorithms and lifecycle
 
 ### 6.1 Discovery and resolution
 
-1. Discover effective sources via Sphinx's native project inclusion/discovery semantics, including sphinx-filetree virtual documents without generating semantic artifacts from them.
-2. Parse valid anchor candidates and structural scopes. Collect pending requests but keep them out of completed identity index.
-3. Synchronize and select external snapshots; distinguish local current corpus from old self-snapshot.
-4. Construct exact ID dictionary, family keys and integer slot sets. Reject duplicate identities/slots and invalid scopes. Freeze registry for recognition.
-5. Scan eligible bare candidates with exact token boundaries. Classify exact match or known family; retain unresolved known occurrences. Unknown-family candidate similarity is a diagnostic only.
-6. Attribute occurrences to innermost scope; parse full eligible declarations after removing anchor token and structural markers; apply typed predicates/headers and canonical direction.
-7. Emit deterministic diagnostics and model. Render using native Sphinx cross-reference nodes where feasible. Link unresolved targets visibly without invented destination.
+1. The parser marks each caret candidate and remembers for each inline content its file, line, text and table cell.
+2. The collector runs after parsing and before translation. It rejects malformed, generated, conditional and misplaced anchors, assigns the others to a structural element, and rejects elements with several anchors.
+3. For each eligible text, the collector stores every identifier-shaped word with its owner and position. Nearly all words of a text are identifiers by the grammar. Therefore they are stored in a compact form and only the complete registry decides which of them are references.
+4. A second transform adds the link destinations, after translation has replaced the texts.
+5. When all documents are read and merged, the registry derives the model: unique identities, number spaces, external artifacts, references, typed edges, similarity and constraints.
+6. Before a document is written, its texts are searched again for the words that the model contains. They become native reference nodes.
 
-Family key for numbered `REQ_CAMERA.001` is (numbered, ["REQ","CAMERA"]); key for singleton `REQ` is (singleton,"REQ"). The maximal trailing decimal suffix gives integer slot, width and original spelling. Define separator punctuation boundaries using parsed source contexts. A dot/colon after bare ID may be prose punctuation; do not strip an internal separator or match a prefix within a longer valid candidate. Conservative arbitrary numeric-only safeguard is provisional (requirements grammar).
+The family key of `REQ_CAMERA.001` is (numbered, REQ, CAMERA), and that of the singleton `REQ` is (singleton, REQ).
 
-### 6.2 Allocation
+### 6.2 Source positions
 
-Discover all definitions and recognized references, validate the baseline, collect zero-valued pending requests. Determine occupied numeric slots including valid selected external definitions and unresolved recognized references. Sort requests by normalized project-relative physical path then source offset. For each, allocate next sequential/default (or an explicitly supported alternative), reserve in memory; width max existing/request/required. Preserve exact nonnumeric spelling and delimiters. Revalidate complete plan. Lock cooperating allocators across snapshot/plan/write, compare saved byte snapshots, reject out-of-root unsafe symlinks, write atomically per file, preserve unrelated bytes. On partial write stop and report completed paths; do not claim multi-file atomicity. Unsaved editor changes and independent branches are inherent risks. No ordinary preview or release source mutation; live auto-allocation is an explicit authoring workflow. Idempotence and watcher convergence are required.
+MyST knows the lines of blocks, but not the columns, and for some directive arguments and options only an approximate line. Therefore, the text of an inline content is searched in the physical file, starting at the reported line. Table cells are found by their index. An anchor has an exact position only if the bytes at the result are exactly its token. Otherwise the allocator refuses to edit it. This also covers extensions that change the text before it is parsed.
 
-### 6.3 Similarity
+### 6.3 Allocation
 
-RapidFuzz (MIT) is the selected library. Compare case-preserving exact identifiers and canonical numbered family shapes; case-folded comparison may aid warnings only. Use edit distance including transpositions as a candidate metric. Suppress nominal numeric-only variations in one family for near-definition warnings. For unresolved known-family occurrences, rank candidate corrections (including alternate delimiter spelling and padding). For unknown families, compare only defensible identifier-shaped lexical candidates to known family shapes; do not count them as references or numeric reservations. Prioritize precision over recall. Stable sorting/tie-breaking by exact ID and source provenance; cap suggestion count. Threshold, short-ID heuristics and workload performance must be determined empirically, not treated as semantic grammar. EXP-07.
+The plan sorts the pending requests by path and position and assigns the highest occupied number of the family plus one. Unresolved references and external artifacts occupy numbers. The width is the maximum of the existing members, the request and the necessary digits.
 
-### 6.4 Git inventory
+Before the first write, the command holds a lock against other allocators, refuses any unsafe finding, compares the checksums of all files with definitions, resolves symbolic links and rejects files outside of the Git worktree. Each file is replaced atomically through a temporary file in the same directory, after another checksum comparison. A failure reports the completed files, because several files cannot be replaced atomically together. The remaining window between comparison and replacement, and unsaved buffers of editors, are inherent risks (RSK-004).
 
-Proposed storage shape on inventory default branch:
+### 6.4 Similarity
+
+RapidFuzz computes edit distances including transpositions. General thresholds are unusable for short identifiers: `HWREQ` and `SWREQ` differ by one letter, just like a typing error. Therefore, families are compared segment by segment with the rules in the requirements. An index of deletion variants finds the candidates, so that not all pairs are compared. See EXP-07.
+
+### 6.5 Git inventory
 
 ~~~text
 projects/
-    <encoded-project-key>/
-        <encoded-source-branch>/
+    <encoded-project>/
+        <encoded-branch>/
             snapshot.json
 ~~~
 
-Use reversible safe encoding for branch/project path segments; slash-containing branches are not path traversal. Derive project name from standard Sphinx project; detect different source repository provenance reusing one project key. Derive current branch and remote default branch via Git; detached CI checkouts must establish the actual source branch through trustworthy CI/Git context, or warn and avoid publication if ambiguous. Do not invent a branch. Snapshot schema includes project metadata, branch/default branch, committed source revision, source repository provenance where available, model/schema version, exact exported IDs plus destinations if known, and enough family metadata for discovery. Publication destinations should use native Sphinx publication settings such as html_baseurl where valid; absence is diagnosed when an external hyperlink is needed, not filled with a guessed host. Scope/content transclusion is not promised.
+Project and branch names are percent-encoded, including dots. All operations use a bare cache repository, so that these names never become local paths.
 
-Synchronize from validated cache/remote automatically; select match by source branch name then default branch per project. Never merge artifact sets across snapshots. Use cache on failure and mark stale/unavailable. Publishing uses a complete validated, clean committed source snapshot, not dirty local text. Ordinary builds are source-read-only; automatic inventory publication is a separate external side effect when configured and eligibility holds. Never publish from an invalid build. Use atomic Git commits against fetched inventory head; re-fetch, detect competing changes to same project/branch, merge unrelated updates safely, never force-push. Reject stale source revision overwrites; if ancestry cannot be safely established diagnose instead of guessing. Preserve previous valid snapshot on failure. Retry policy, credential handling, cache location/revision and schema migration require EXP-06. Do not send source contents beyond the necessary inventory fields.
+**Reading:** `git ls-remote` determines the default branch, and a shallow fetch updates the cache. A snapshot is validated completely before use. An invalid matching snapshot is reported and not replaced by the default one.
 
-### 6.5 Sphinx lifecycle
+**Branch of the sources:** The checked-out branch, or for a detached checkout the context of GitHub Actions or GitLab CI, provided that its commit is the checked-out one. Pull requests use their source branch for reading only.
 
-Use native environment extension data, invalidation and merging mechanisms to collect deterministic model across documents. Track affected references, generated views, label destinations and external selected snapshot fingerprint. Add/move/delete/rename and config change invalidate affected outputs; compare clean/parallel/incremental model, emitted diagnostics and actual output. Reject builder-dependent semantics; preserve native numbering, toctree behavior and builder-specific formatting. Use a collision-checked native label mapping and independent internal anchor namespace that distinguishes case reliably, even where builder slugs normalize characters. HTML and PDF link destinations must be tested, including heading links, ToC/bookmark restrictions and native label collisions.
+**Publication:** The new snapshot is committed on top of the fetched revision, changes exactly one file and is pushed without force. If another project was faster, the push fails, and the sequence is repeated up to five times. A snapshot is replaced only if its commit is an ancestor of the current one. After a branch was rewritten, its directory must be removed from the inventory once. A different source repository with the same project name is a conflict.
+
+**Security:** Git runs without prompts and with a time limit. Messages contain no credentials. Destinations from foreign snapshots must be HTTP or HTTPS addresses, and titles are inserted as text.
+
+### 6.6 Sphinx lifecycle
+
+The facts of the documents are stored in a Sphinx domain. Sphinx purges, merges and pickles them with the environment. The model is derived again in every build, so that all diagnostics are reported each time and incremental, parallel and clean builds agree. A fingerprint per document contains the destinations and titles of its references, and the whole model for documents with views. Only documents with a changed fingerprint are written again.
+
+Link destinations are the identifiers themselves, in their authored case. Native identifiers are always in lower case; in case of a conflict, Tracey adds the prefix `tracey-`. Sections, figures, tables and listings carry the destination directly, other elements get a native target node, which all builders understand. In addition, native labels are registered for roles such as `ref`. An authored label with the same name is never replaced.
 
 ## 7. Infrastructure, versioning and publication
 
-Adopt the exact [sphinx-filetree infrastructure and release design](https://github.com/basejumpa/sphinx-filetree/blob/main/docs/03-software-design.md#71-project-infrastructure-and-technology), adapted to the package name and MyST-dependent semantics. Use Python, Sphinx, MyST, RapidFuzz, Git, MIT license, uv as single environment/dependency/package workflow, committed uv.lock, pytest, GitHub Actions. Linux and Windows initial acceptance targets; dependency matrix established by experiments. Actual PDF compilation in at least one CI environment with TinyTeX or equivalent. Installed users need neither uv nor a PDF toolchain for ordinary package use.
+The infrastructure follows the [sphinx-filetree infrastructure and release design](https://github.com/basejumpa/sphinx-filetree/blob/main/docs/03-software-design.md#71-project-infrastructure-and-technology). Use Python, Sphinx, MyST, RapidFuzz, Git, MIT license, uv as single environment/dependency/package workflow, committed uv.lock, pytest, GitHub Actions. CI covers Linux and Windows with the versions in the [test specification](04-software-test-specification.md#supported-versions), and compiles actual PDFs with TeX Live on Linux. Ruff provides static checks. Installed users need neither uv nor a PDF toolchain for ordinary package use.
 
 ~~~text
 sphinx-tracey/
@@ -168,6 +183,8 @@ sphinx-tracey/
     tests/unit/
     tests/integration/
     tools/chronver.py
+    tools/check_pdf.py
+    tools/benchmark.py
     docs/
     .github/workflows/ci.yml
     .github/workflows/release.yml
@@ -183,23 +200,23 @@ Use uv sync --locked, uv run pytest, uv run sphinx-build, uv build and uv publis
 
 ### Dogfooding
 
-Bootstrap docs with MyST and filetree. Obtain sphinx-filetree from PyPI when available; if it is not available on PyPI at the time, use its [Git repository](https://github.com/basejumpa/sphinx-filetree) as a direct documentation/development dependency, pinned to a specific Git commit and recorded in uv.lock. This is not a production runtime dependency of sphinx-tracey. Native toctree fallback is permitted only for an interim preview when filetree cannot be obtained; it does not satisfy the dogfooding or release gate. Enable Tracey capabilities progressively only once implemented; final release candidate must build its own docs under strict HTML and actual PDF with both extensions. Documentation artifacts exercise row/heading scopes and test coverage; examples remain literal. This is supplementary integration evidence, not independent exhaustive verification.
+Obtain sphinx-filetree from PyPI when available; if it is not available on PyPI at the time, use its [Git repository](https://github.com/basejumpa/sphinx-filetree) as a direct documentation/development dependency, pinned to a specific Git commit and recorded in uv.lock. This is not a production runtime dependency of sphinx-tracey. CI and the release workflow build this documentation under strict HTML and actual PDF with both extensions, and check the links of the PDF. A constraint requires that a scenario verifies each requirement. Documentation artifacts exercise row/heading scopes and test coverage; examples remain literal. This is supplementary integration evidence, not independent exhaustive verification.
 
-## 8. Explicit risks and technical gates
+## 8. Explicit risks
 
-| ID | Risk | Mitigation / gate |
+| ID | Risk | Mitigation |
 |---|---|---|
-| ^RSK-001 | Nonstandard caret parsing damages native syntax, link boundaries or offsets. | EXP-01, EXP-02; protected contexts, grammar fixtures and round-trip byte checks. |
-| ^RSK-002 | Nested directives, rows, includes and virtual indexes are assigned wrong scope. | EXP-02, EXP-08; reject unsupported ambiguous cases. |
-| ^RSK-003 | Native labels normalize case or PDF links target wrong anchors. | EXP-03; collision-checked mapping, verify actual destinations. |
-| ^RSK-004 | Source editing races, unsafe symlinks, unsaved buffer overwritten or rebuild loop. | EXP-04; snapshot checks, explicit operations, per-file atomic writes and lock; disclose buffer limitation. |
-| ^RSK-005 | Dirty cache/parallel state hides missing references or stale outputs. | EXP-05; clean-equivalence regressions. |
-| ^RSK-006 | Inventory publishes conflicting, stale or incomplete data; offline builds misleading. | EXP-06; atomic Git commits, provenance, no force, cache warnings; strict release. |
-| ^RSK-007 | Similarity warnings flood engineering text or miss significant case/typo issues. | EXP-07; precision-first corpus/benchmark, no semantic fuzzy matches. |
-| ^RSK-008 | Independent branch allocations collide when merged. | Diagnose duplicate slots; manual resolution, no automatic completed ID change. |
-| ^RSK-009 | External project key collision, detached HEAD or unsafe path encoding. | EXP-06; provenance, safe encoding and no publication when ambiguous. |
-| ^RSK-010 | Filetree virtual docs or generated navigation affect trace discovery. | EXP-08; dedicated integration fixture and dogfood. |
-| ^RSK-011 | Release artifact metadata or publishing identity diverges. | TST-30; strict tag and tested-artifact provenance. |
-| ^RSK-012 | Historical feasibility outputs unavailable or use superseded semantics. | Preserve status honestly; re-run critical probes before commitment. |
+| ^RSK-001 | Nonstandard caret parsing damages native syntax, link boundaries or offsets. | ADR-006: additions to the native parser only, upper version bounds, version matrix, TST-01, TST-02, TST-07. |
+| ^RSK-002 | Nested directives, rows, includes and virtual indexes are assigned wrong scope. | Scopes from the expanded document tree, unsupported contexts are errors, TST-03 to TST-06. |
+| ^RSK-003 | Native labels normalize case or PDF links target wrong anchors. | Destinations in authored case, conflicts with native labels reported, links in HTML and compiled PDF checked by TST-19. |
+| ^RSK-004 | Source editing races, unsafe symlinks, unsaved buffer overwritten or rebuild loop. | Checksums, lock, exact-token check, atomic replacement of single files, TST-12, TST-13. Unsaved buffers remain the responsibility of the author. |
+| ^RSK-005 | Dirty cache/parallel state hides missing references or stale outputs. | Model derived in every build, comparison with clean builds for each kind of change, TST-28. |
+| ^RSK-006 | Inventory publishes conflicting, stale or incomplete data; offline builds misleading. | Eligibility rules, provenance, no force push, visible cache use, TST-24 to TST-26. |
+| ^RSK-007 | Similarity warnings flood engineering text or miss significant case/typo issues. | Rules that prefer precision, measured with typical identifiers and prose, TST-18, TST-31. |
+| ^RSK-008 | Independent branch allocations collide when merged. | Duplicates are reported after the merge; completed identifiers never change automatically. |
+| ^RSK-009 | External project key collision, detached HEAD or unsafe path encoding. | Encoded names in a bare repository, comparison of the source repositories, no publication without a known branch, TST-22, TST-25, TST-26. |
+| ^RSK-010 | Filetree virtual docs or generated navigation affect trace discovery. | Documents outside of the sources are not interpreted, TST-29. |
+| ^RSK-011 | Release artifact metadata or publishing identity diverges. | Strict tags, exact version check, smoke test of the artifacts that are published, TST-30. |
+| ^RSK-012 | Historical feasibility outputs unavailable or use superseded semantics. | The experiments were repeated with the current syntax; the [feasibility report](05-feasibility/index.md) separates old and new evidence. |
 
-See the [technical feasibility plan](05-feasibility/index.md) and [continuation](06-continuation.md). Implementation interfaces, supported dependency versions, exact diagnostic/Sphinx event mapping, experimental thresholds and failure-export details remain technical gates, not silently assumed product behavior.
+The [continuation](06-continuation.md) lists the known limitations and the resolved questions.

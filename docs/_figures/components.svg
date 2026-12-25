@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+  </defs>
+  <rect width="760" height="470" fill="#ffffff"/>
+  <g stroke="#94a3b8" fill="#f8fafc">
+    <rect x="20" y="20" width="170" height="60" rx="6"/>
+    <rect x="570" y="20" width="170" height="60" rx="6"/>
+  </g>
+  <g stroke="#3b82f6" fill="#eff6ff">
+    <rect x="295" y="20" width="170" height="60" rx="6"/>
+    <rect x="295" y="125" width="170" height="60" rx="6"/>
+    <rect x="295" y="230" width="170" height="70" rx="6"/>
+    <rect x="570" y="230" width="170" height="70" rx="6"/>
+    <rect x="20" y="230" width="170" height="70" rx="6"/>
+    <rect x="295" y="355" width="170" height="60" rx="6"/>
+  </g>
+  <g stroke="#94a3b8" fill="#f8fafc">
+    <rect x="570" y="355" width="170" height="60" rx="6"/>
+  </g>
+  <g text-anchor="middle" fill="#0f172a">
+    <text x="105" y="46" font-weight="bold">Markdown sources</text><text x="105" y="65">authored, under Git</text>
+    <text x="380" y="46" font-weight="bold">parser</text><text x="380" y="65">carets in native MyST</text>
+    <text x="655" y="46" font-weight="bold">Inventory repository</text><text x="655" y="65">one snapshot per branch</text>
+    <text x="380" y="151" font-weight="bold">collector</text><text x="380" y="170">scopes, facts per document</text>
+    <text x="380" y="256" font-weight="bold">registry</text><text x="380" y="275">model of the project</text><text x="380" y="291" font-size="11">syntax, relationships, similarity</text>
+    <text x="655" y="261" font-weight="bold">inventory</text><text x="655" y="280">read and publish</text>
+    <text x="105" y="261" font-weight="bold">allocation, cli</text><text x="105" y="280">the only writer of sources</text>
+    <text x="380" y="381" font-weight="bold">links, views, export</text><text x="380" y="400">native nodes and JSON</text>
+    <text x="655" y="381" font-weight="bold">Sphinx builders</text><text x="655" y="400">HTML, PDF, EPUB</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M190 50H293"/>
+    <path d="M380 80V123"/>
+    <path d="M380 185V228"/>
+    <path d="M380 300V353"/>
+    <path d="M465 385H568"/>
+    <path d="M295 265H192"/>
+    <path d="M105 230V82"/>
+    <path d="M655 150V228"/><path d="M655 150V82"/>
+    <path d="M517 265H568"/><path d="M517 265H467"/>
+  </g>
+  <g fill="#475569" font-size="11">
+    <text x="112" y="160">edits pending numbers</text>
+    <text x="664" y="160">Git</text>
+    <text x="199" y="256">pending requests</text>
+    <text x="478" y="256">artifacts</text>
+  </g>
+  <text x="20" y="452" fill="#475569" font-size="12">Blue: modules of sphinx-tracey. Gray: existing files and programs.</text>
+</svg>

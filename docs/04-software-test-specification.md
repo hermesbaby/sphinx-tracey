@@ -2,7 +2,7 @@
 
 **DR;TL:** Verify each requirement with deterministic fixtures, actual Sphinx builds and inspected model/link outputs. Historical feasibility does not equal acceptance.
 
-Status: specified, not executed against production implementation. Test cases reference full requirement IDs. Use unit tests for lexical/model logic and integration/E2E for actual parser lifecycle, files, builders, inventory and installation. Include negative controls; one case can contain independent subfixtures.
+Status: all scenarios are automated and pass, 2026-12-26. The docstring of each test names its scenario and the verified requirements. `tests/unit/test_traceability.py` fails if a scenario has no test, or if a requirement is not cited in both the implementation and the tests.
 
 | ID | Scenario and input | Expected result | Verifies |
 |---|---|---|---|
@@ -40,9 +40,62 @@ Status: specified, not executed against production implementation. Test cases re
 
 ## Verification approach
 
-- Unit: grammar, token boundaries, family/slot semantics, ownership, direction, edge deduplication, similarity ranking, inventory schema and allocation plans.
-- Integration: actual MyST/Sphinx documents, native targets, complex contexts, source positions and edits, local disposable Git remotes, CI-compatible auth failure simulation, filetree coexistence.
-- End-to-end: real HTML and LaTeX/PDF links and bookmarks, live save/rebuild convergence, clean/incremental/parallel equivalence, installation of distributions and strict dogfooding.
-- Record exact Python/Sphinx/MyST versions, OS, inputs, commands, actual results and artifacts. No claim of passing from scenario specification alone.
-- Use isolated temporary repositories and sources for destructive/race tests; do not run historical allocators on production documentation.
-- Maintain direct test-to-requirement traces; a declared verification relation is not proof of a passing test. Before release every normative requirement has passing evidence or a formally approved change; critical feasibility gates must precede irreversible implementation commitments.
+- **Unit tests** (`tests/unit/`): grammar, token boundaries, families, declarations, model, similarity, versioning and packaging.
+- **Integration tests** (`tests/integration/`): the real Sphinx application builds small temporary projects. They cover all scopes and protected contexts, eleven builders, translation, clean, incremental and parallel builds, byte-exact edits and disposable Git repositories.
+- **Every build** in these tests also verifies that the sources did not change.
+- **PDF:** a compiled document is inspected for destinations, links and bookmarks. The PDF of this documentation is checked by `tools/check_pdf.py`.
+- **Installation:** wheel and source distribution are compared, installed and used by the release workflow.
+- A declared verification is a statement of the specification, not a proof that the test passed. The proof is the result of the CI run of a commit.
+
+| File | Scenarios |
+|---|---|
+| `test_syntax.py` | TST-01, TST-02, TST-07, TST-09, TST-20 |
+| `test_relationships.py` | TST-15, TST-16 |
+| `test_registry.py` | TST-08, TST-10, TST-13, TST-14, TST-15, TST-16, TST-20, TST-21, TST-23, TST-28, TST-31 |
+| `test_similarity.py` | TST-18, TST-31 |
+| `test_scopes.py` | TST-01, TST-02, TST-03, TST-04, TST-05, TST-06, TST-07, TST-12, TST-27 |
+| `test_rendering.py` | TST-02, TST-14, TST-15, TST-16, TST-17, TST-19, TST-20 |
+| `test_incremental.py` | TST-27, TST-28 |
+| `test_allocation.py` | TST-11, TST-12, TST-13, TST-29 |
+| `test_inventory.py` | TST-11, TST-22, TST-23, TST-24, TST-25, TST-26, TST-28 |
+| `test_coexistence.py`, `test_traceability.py` | TST-28, TST-29 |
+| `test_chronver.py`, `test_packaging.py` | TST-30 |
+
+## Supported versions
+
+CI runs the complete tests on Linux and Windows with these combinations:
+
+| Python | Sphinx | MyST-Parser |
+|---|---|---|
+| 3.11 | 8.1 | 4 |
+| 3.12 | 8.2 | 5.0 |
+| 3.12 | 9.0 | 5.2 |
+| 3.12 | 9.1 | 5.2 |
+| 3.13 | 9.2 | 5.2 |
+
+An additional run on Linux uses the locked dependencies, requires the PDF tests and builds this documentation. Sphinx builds serially on Windows, so parallel builds are tested on Linux.
+
+## Performance
+
+`tools/benchmark.py` generates a project with ten artifacts and thirty references per page. Results on two cores of a cloud computer with Python 3.13 and Sphinx 9.2, serial HTML build:
+
+| Measurement | 100 pages, 1,000 artifacts | 1,000 pages, 10,000 artifacts |
+|---|---|---|
+| Clean build without Tracey | 1.3 s | 12.1 s |
+| Clean build with Tracey | 2.2 s | 25.2 s |
+| Rebuild without changes | 0.2 s | 3.9 s |
+| Derivation of the model | 0.05 s | 1.8 s |
+| Stored facts | 0.6 MB | 6.2 MB |
+| False similarity findings | 0 | 0 |
+
+A part of the additional time is spent by Sphinx on the additional links. **Acceptance:** a clean build takes at most three times as long as without Tracey, the model of 10,000 artifacts is derived in less than 30 seconds even on a slow CI computer, and the generated corpus causes no similarity finding.
+
+## Coverage of the requirements
+
+This table is generated by the extension from the last column of the scenarios.
+
+```{trace-index}
+:family: REQ
+:columns: id, incoming
+:type: verifies
+```

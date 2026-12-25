@@ -2,7 +2,7 @@
 
 **DR;TL:** Tracey shall derive a deterministic, case-sensitive engineering artifact and relationship model from authored Markdown, support safe automatic allocation and distributed traceability, and expose actionable diagnostics and native Sphinx outputs.
 
-Status: normative specification baseline, 2026-12-25. Requirements marked provisional identify a specific outstanding design choice, not verified behavior. The tables and grammar below are normative; examples are independent fixtures rather than project artifacts. Test coverage is specified separately. No production implementation is claimed.
+Status: normative and implemented, 2026-12-26. The tables and grammar below are normative; examples are independent fixtures rather than project artifacts. The [test specification](04-software-test-specification.md) shows the verification of each requirement. Rules marked *refined* were added or made precise during implementation.
 
 ## Requirements
 
@@ -64,7 +64,7 @@ alphanumeric = ASCII letter | ASCII decimal digit ;
 
 A definition has no internal whitespace, repeated separator, trailing separator or slash. Do not accept a prefix of a longer malformed candidate as a valid identifier. Carets inside native syntax are protected. A leading/trailing anchor lies at a logical content boundary (after structural Markdown markers), not merely at the start/end of an arbitrary wrapped line. Whitespace outside the token is permitted. A detached leading marker warns. For a table row the first cell must start with the anchor or the last cell end with it; one-column tables permit either. Header cells are not row artifacts. Explicit captions/title associations take precedence.
 
-The maximal nonempty decimal suffix determines a numbered identity; zero is reserved for pending allocations. Separator type before the suffix is immaterial, and the other separators separate family segments irrespective of kind. Case and segment boundaries remain significant. A contiguous prefix without internal delimiter is one segment. A non-numbered identity is a singleton with a distinct family kind. **Provisional lexical safeguard:** a numbered identifier must have a nonempty prefix containing at least one ASCII letter, to avoid reserving ordinary numbers; confirm through EXP-01 before implementation freeze. Family membership does not normalize the exact identifier used for linking.
+The maximal nonempty decimal suffix determines a numbered identity; zero is reserved for pending allocations. Separator type before the suffix is immaterial, and the other separators separate family segments irrespective of kind. Case and segment boundaries remain significant. A contiguous prefix without internal delimiter is one segment. A non-numbered identity is a singleton with a distinct family kind. A numbered identifier must have a nonempty prefix containing at least one ASCII letter, to avoid reserving ordinary numbers (confirmed by EXP-01), and at most 18 digits in its number (*refined*). Family membership does not normalize the exact identifier used for linking.
 
 | Literal candidate | Interpretation |
 |---|---|
@@ -78,6 +78,11 @@ The maximal nonempty decimal suffix determines a numbered identity; zero is rese
 | `^REQ-, ^REQ., ^REQ:, ^REQ_, ^REQ--001, ^REQ/001` | Malformed, no definition |
 | `REQ-001. or REQ-001:` | Recognized reference plus ordinary punctuation, when exact candidate/boundary permits |
 | `REQ-001abc` | Never recognize a shorter substring |
+| `REQ-001/REQ-002` | Two references, because each part is a numbered identifier (*refined*) |
+| `docs/REQ-001, REQ-001.md, #REQ-001, x@REQ-001` | Path, file, fragment or address, no reference |
+| `REQ-001--REQ-005` | Two references separated by a dash (*refined*) |
+| `x^2, REQ^001` | Exponent, ordinary text (*refined*) |
+| `^123, ^^REQ-001` | Malformed, no definition |
 | `[[requirements#^REQ-001]], ![[requirements#^REQ-001]], [^REQ-001]` | Native/wikilink/footnote expression, not a Tracey definition |
 | `escaped caret, inline/fenced code, math, comment` | Literal, no Tracey expression |
 
@@ -108,7 +113,18 @@ Reference tokenization uses the maximal eligible candidate, distinguishing termi
 
 Blank-line separation is allowed for structured detached trailing anchors only, never forward; attachment must be unambiguous and remain within the same structural container/document. A marker-only line within the same ordinary paragraph is a paragraph-boundary candidate, not a separate scope. Setext anchors on text are supported; a separate following anchor whose association cannot be determined must warn. No inferred hierarchy semantics. An identified parent may contain independently identified children: each occurrence belongs only to its innermost owner.
 
-Protected contexts: inline/fenced/indented literal code, math content, comments, raw HTML/LaTeX, YAML frontmatter, native explicit targets, substitutions, strikethrough, URL/path/link/image destinations and text, wikilink/embeds, native footnote marker syntax, escaped anchors. Ordinary text in supported headings, emphasis, table cells and parsed MyST directive bodies remains eligible. Exact complex nested structural precedence is a feasibility question; the intended rule is the applicable nearest specialized structure, never a partial line.
+Protected contexts: inline/fenced/indented literal code, math content, comments, raw HTML/LaTeX, YAML frontmatter, native explicit targets, substitutions, strikethrough, URL/path/link/image destinations and text, wikilink/embeds, native footnote marker syntax, escaped anchors. Ordinary text in supported headings, emphasis, table cells and parsed MyST directive bodies remains eligible. The applicable nearest specialized structure takes precedence, never a partial line.
+
+The following details are *refined*:
+
+- Emphasis at the boundary of an element does not hide an anchor: `**^REQ-001 Title** text` identifies the paragraph.
+- The first paragraph of a list item, quotation or footnote introduces it, whether the anchor is leading or trailing. The trailing anchor of the last paragraph of a quotation also identifies the quotation.
+- The first heading identifies the document only if it is the only top-level heading.
+- An anchor directly below a table, without a blank line, would become a row of the table. It is reported as ambiguous.
+- Nothing except blank lines may separate a detached anchor from its element. Comments and native targets make the scope ambiguous.
+- Rubrics, attributions and other elements that are not in the table are unsupported contexts.
+- The results of substitutions are neither definitions nor references. Content of `only` and `ifconfig` cannot define artifacts, and its mentions are not references.
+- Documents in other markups, `eval-rst` and virtual documents of other extensions are not interpreted.
 
 ## Relationships
 
@@ -121,7 +137,14 @@ terminator = "." | ";" ;
 
 Match complete eligible lines (after removing structural markers/defining anchors) or complete cells, normalized whitespace and case-insensitive predicate vocabulary, not case-insensitive IDs. Accept comma-plus-conjunction including Oxford comma. A row definition supplies the implicit cell subject, otherwise nearest enclosing identified scope. Recognized header predicates supply types for bare reference lists; compatible explicit direction may refine neutral header. Opposing typed directions/conflicting relations are invalid. Ordinary prose references still produce generic occurrences. A complete implicit declaration without owner is a diagnostic.
 
-Canonical directions: forward subject to target, inverse target to subject. Neutral vocabulary requires exactly one allowed orientation; if neither or both are permitted, warn/error rather than infer. Optional allowed family pairs validate direction; no type is inferred from identifier spelling alone. The vocabulary includes see/see also, satisfies/is satisfied by, verifies/is verified by, implements/is implemented by, depends on/is required by, supersedes/is superseded by, German equivalents and optional user phrases. See is distinct from verification/satisfaction. Arbitrary single-word conjunction support is explicitly opt-in if retained; the default recognizes only enabled additive words. No inferred negation or natural-language qualifiers.
+The following details are *refined*:
+
+- A line is a declaration only if each of its identifiers is recognized as a reference. `See chapter 3.` and `Depends on weather.` remain prose.
+- A rejected declaration makes no typed claim, but its mentions remain ordinary references.
+- Below a relationship header, a hyphen or dash counts as empty. An invalid cell is reported if its row is an artifact or if it contains a reference.
+- A declaration inside an artifact whose own definition is invalid or pending is ignored, because the definition is reported already.
+
+Canonical directions: forward subject to target, inverse target to subject. Neutral vocabulary requires exactly one allowed orientation; if neither or both are permitted, warn/error rather than infer. Optional allowed family pairs validate direction; no type is inferred from identifier spelling alone. The vocabulary includes see/see also, satisfies/is satisfied by, verifies/is verified by, implements/is implemented by, depends on/is required by, supersedes/is superseded by, German equivalents and optional user phrases. See is distinct from verification/satisfaction. The default conjunctions are "and" and "und"; projects can add others. No inferred negation or natural-language qualifiers.
 
 ## Diagnostics
 
@@ -141,6 +164,14 @@ Canonical directions: forward subject to target, inverse target to subject. Neut
 | constraint_violation | Configured | Explicit coverage constraint not satisfied |
 
 No unknown-family typo or similar-definition warning constitutes an occurrence, a relationship or an allocation request. Strict builds fail warnings; ordinary builds remain source-read-only. Allocator shall refuse invalid configuration, malformed anchors, duplicate slots or unsafe snapshots, even if ordinary preview could proceed.
+
+The following details are *refined*:
+
+- Similar identifiers are reported once per pair of families, not for each member. Identifiers without a number are compared as `similar_definition`.
+- An unknown word is a potential typing error only if an artifact with the same number exists in a similar family.
+- Similarity means a difference in case, in the delimiters, or by one edit within one segment, except for differences that usually are deliberate: the first letter, the last letter and digits.
+- Unresolved references do not prevent the publication of a snapshot. Otherwise, two projects that refer to each other's new artifacts could never publish.
+- Only `html` and `dirhtml` builds publish snapshots, because their pages are the destinations. Snapshots contain titles of headings and captions, but no other text.
 
 ## Acceptance and out of scope
 

@@ -1,21 +1,53 @@
 # Technical feasibility
 
-**DR;TL:** The historical six probes established useful mechanisms on one limited configuration. The new caret grammar, structural scope, case-sensitive identity, Git inventory and similarity diagnostics are not verified. These experiments gate production design commitments.
+**DR;TL:** All eight experiments were executed on 2026-12-26 as automated tests of the production code. The hypotheses hold, with the limitations below. The six older probes used a superseded syntax and are historical.
 
-## Current experiment plan
+## Experiments
 
-| ID | Hypothesis and experiment | Acceptance / evidence |
-|---|---|---|
-| ^EXP-01 | Source-aware caret recognition and bare references preserve native MyST semantics. Include all supported grammar, escapes, malformed tokens, punctuation, frontmatter, extensions and protected contexts; compare token/doctree output before/after. | TST-01, TST-02, TST-07, TST-09, TST-10; documented hook and supported version range, exact diagnostics. Decide numeric-only lexical safeguard. |
-| ^EXP-02 | Structural association and byte provenance survive wrapping, nested lists, rows, captions, directives, Setext, detached anchors and includes. | TST-03, TST-04, TST-05, TST-06, TST-12, TST-14, TST-27; exact whole scopes, no forward association, UTF-8/LF/CRLF ranges. |
-| ^EXP-03 | Native Sphinx can render case-distinct identities and actual HTML/PDF links, including rows and headings, without native collision or broken bookmarks. | TST-08, TST-19; actual PDF links/outline, HTML IDs and inventory. |
-| ^EXP-04 | A shared explicit allocator and pre-build workflow safely edit only pending zero-suffix tokens and converge. | TST-11, TST-12, TST-13, TST-21; clean no-op, byte-level assertions, snapshot conflict and partial failure. |
-| ^EXP-05 | Global registry and outputs converge in clean, incremental and parallel Sphinx builds. | TST-20, TST-27, TST-28; compare model/diagnostics and affected actual HTML/PDF, external snapshot changes. |
-| ^EXP-06 | Directory snapshots in a Git inventory can synchronize automatically, tolerate offline cache, preserve branch selection and survive concurrent publication. | TST-22, TST-23, TST-24, TST-25, TST-26; disposable remotes and concurrency fixtures, no force push, provenance and cache. |
-| ^EXP-07 | RapidFuzz can provide useful exact-case/typo diagnostics without flooding realistic technical content. | TST-18, TST-31; measure precision/recall, suggestion bounds and deterministic order, select threshold empirically. |
-| ^EXP-08 | sphinx-filetree and sphinx-tracey coexist, virtual navigation introduces no semantic artifacts, both can dogfood with strict HTML/PDF. | TST-27, TST-28, TST-29; real fixture, docs and supported versions/platforms. |
+| ID | Hypothesis | Evidence | Result |
+|---|---|---|---|
+| ^EXP-01 | Carets and bare references are recognized while native MyST semantics are preserved. | TST-01, TST-02, TST-07, TST-09, TST-10 | Confirmed with an inline rule, see ADR-006 |
+| ^EXP-02 | Scopes and byte positions survive wrapping, nesting, tables, directives and includes. | TST-03, TST-04, TST-05, TST-06, TST-12, TST-14, TST-27 | Confirmed, with a refusal to edit if the position is not exact |
+| ^EXP-03 | Native Sphinx links distinguish case in HTML and PDF, including rows and headings. | TST-08, TST-19 | Confirmed; native labels cannot distinguish case |
+| ^EXP-04 | An explicit allocator edits only pending tokens and converges. | TST-11, TST-12, TST-13, TST-21 | Confirmed, see ADR-007 |
+| ^EXP-05 | Clean, incremental and parallel builds agree. | TST-20, TST-27, TST-28 | Confirmed for 16 kinds of changes |
+| ^EXP-06 | A Git repository synchronizes snapshots safely. | TST-22, TST-23, TST-24, TST-25, TST-26 | Confirmed with local repositories |
+| ^EXP-07 | Similarity findings are useful and do not flood technical text. | TST-18, TST-31 | Confirmed with specific rules instead of a threshold |
+| ^EXP-08 | sphinx-filetree and sphinx-tracey coexist. | TST-27, TST-28, TST-29 | Confirmed; this documentation uses both |
 
-All current experiments are planned, not executed. Record hypothesis, exact versions/platform, inputs, commands, assertions, logs and output artifacts; retain failed controls and limitations. Isolate historical code from production.
+The tests and their input are the reproducible record of each experiment. The versions are listed in the [test specification](../04-software-test-specification.md#supported-versions).
+
+## Findings
+
+### Parser (EXP-01)
+
+- Markdown removes the backslash of an escaped caret before the document tree exists. The intent must be preserved in the token stream.
+- In the alternative text of images, the native renderer expects text tokens. The same applies to heading anchors, which are computed from text tokens. Therefore, anchors become ordinary text tokens with additional data at the end of the Markdown phase. The native heading anchors stay the same as without Tracey.
+- Plain numbers such as `^2` or `1.2.3` occur in ordinary text. A letter is required before the number.
+- Sphinx parses each translated message as a separate document with the same parser. These fragments must only render anchors, not define them.
+
+### Positions (EXP-02)
+
+- MyST reports the line of some directive arguments one line too late, and that of a code block caption after the actual line. Searching the physical file and verifying the bytes solves both.
+- Two identical captions with a pending number within 40 lines have no exact position. The allocator reports them and changes nothing.
+
+### Links (EXP-03)
+
+- LaTeX writers ignore the identifiers of table rows, list items and paragraphs. Native target nodes work in all builders.
+- Numbered references need the destination to be registered in the document tree, not only in the output.
+
+### Builds (EXP-05)
+
+- Sphinx does not update the sidebars of unchanged pages after an incremental build. This is native behavior and also occurs without Tracey. The comparison covers the main content.
+
+### Inventory (EXP-06)
+
+- The experiments use local repositories, including refused logins, refused pushes and competing publications. A hosted service with real credentials was not tested.
+
+### Similarity (EXP-07)
+
+- The rules were calibrated with 16 typical typing errors and 30 pairs of families that are used side by side in real projects, such as HWREQ and SWREQ. All 46 pairs are classified as intended. The author of the rules selected the pairs, so this is no independent measurement of precision.
+- A generated corpus with 10,000 artifacts and typical technical words, such as names of standards, encodings and units, causes no finding.
 
 ## Historical evidence migrated from sphinx-tracey-old
 

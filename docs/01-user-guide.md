@@ -1,152 +1,311 @@
 # User guide
 
-**DR;TL:** Append or prepend a caret-prefixed identifier to a structural Markdown element. Use its bare, case-sensitive identifier anywhere an authored reference is intended. No per-family configuration is necessary.
+**DR;TL:** Put `^REQ-001` at the beginning or end of a heading, paragraph, list item or table row to define an artifact. Write `REQ-001` anywhere else to refer to it. Everything else is optional.
 
-Status: intended behavior, not an installed product. Examples are independent literal fixtures.
+Audience: Authors and maintainers of Sphinx documentation in Markdown. All identifiers in the examples are fictitious.
 
-## Purpose and workflow
+## 1. Set up
 
-Tracey supports requirements, decisions, risks, test cases, work orders and arbitrary engineering artifacts. It does not interpret prose as engineering evidence or certify regulatory compliance. Authors continue to use Markdown, Git, Sphinx and their usual editors. Foam and Obsidian share the trailing-anchor convention for some blocks; Tracey's leading anchors, section scope, table rows, wider grammar and bare references deliberately extend that convention. No full wikilink interoperability is promised.
+Install the package and enable it in `conf.py`. It activates MyST-Parser by itself.
 
-Enable the extension alongside MyST when available:
+```python
+extensions = ["sphinx_tracey"]
+```
 
-~~~python
-extensions = ["myst_parser", "sphinx_tracey"]
-~~~
+Until the first release, install it from the repository:
 
-Most projects need no Tracey-specific configuration. To participate in distributed traceability, configure the Git inventory URL (proposed public name: tracey_inventory_url). Project identity is derived from standard Sphinx project metadata; no separately configured project or branch is required.
+```sh
+pip install git+https://github.com/basejumpa/sphinx-tracey
+```
 
-## Definitions and references
+No other setting is necessary. You need not declare types, prefixes or number formats.
 
-~~~markdown
+## 2. Define artifacts
+
+A definition is a caret directly followed by the identifier. It must stand at the beginning or the end of a structural element. Both positions mean the same.
+
+```markdown
 ## Authentication ^REQ-001
 
 The system shall authenticate the operator.
 
-## ^TC-001 Authentication test
+^REQ-002 The system shall log
+failed attempts.
 
-Verifies REQ-001.
-~~~
+The log shall be readable by auditors. ^REQ-003
+```
 
-Case matters. `REQ-001` is different from `req-001`. A misspelling produces an actionable warning when detected, never an automatically corrected reference. Identity is independent of files and headings.
+### 2.1 What belongs to an artifact
 
-### Structural scopes
+The anchor identifies the complete element, never a line or a sentence.
 
-~~~markdown
-^REQ-001 The system shall authenticate
-the operator before measurement.
+| Position of the anchor | Artifact |
+|---|---|
+| Title of the document | The whole document |
+| Heading | The section with all its subsections |
+| Paragraph | The whole paragraph |
+| First paragraph of a list item | The item with everything inside |
+| Start of the first or end of the last cell of a row | The row |
+| Caption of a figure, table or listing, title of an admonition | The whole element |
+| First paragraph of a quotation or a footnote | The whole quotation or footnote |
+| Term of a definition list | The term with its definitions |
+| Separate line after a list, table, figure, quotation, admonition, code block, formula or container | The preceding element |
 
-The system shall log failed attempts. ^REQ-002
-~~~
-
-Both examples identify whole paragraphs. Blank lines separate paragraphs. Two source lines without a blank line are not two artifacts. Use separate paragraphs or list items.
-
-~~~markdown
-## Authentication ^REQ-001
-
-Description of the requirement.
-
-### Rationale
-
-Prevent unauthorized access.
-
-## Next topic
-~~~
-
-`REQ-001` encompasses the section including subordinate sections, figures and tables; the next equal or higher heading ends it. Nesting does not create engineering traces. If a nested artifact is independently identified, its references belong to that most-specific artifact.
-
-~~~markdown
+```markdown
 - ^SC-001 Camera subsystem
   - ^SC-002 Camera controller
   - ^SC-003 Image acquisition
-~~~
 
-An identified list item includes its child blocks and items. Whole-list, quotation, table, display-math, code and other supported structured blocks may have a detached trailing anchor; a detached anchor never attaches forward.
+| ID       | Requirement    |
+|----------|----------------|
+| ^REQ-004 | Authentication |
+| ^REQ-005 | Authorization  |
 
-~~~markdown
-| ID       | Requirement |
-|----------|-------------|
-| ^REQ-001 | Authentication |
-| ^REQ-002 | Authorization  |
-~~~
+^TAB-001
+```
 
-~~~markdown
-| Requirement | ID       |
-|-------------|----------|
-| Authentication | ^REQ-001 |
-~~~
+`TAB-001` is the whole table. Keep the blank line before a separate anchor, otherwise Markdown makes it a part of the element.
 
-Row anchors belong at the outer boundary of the first or last cell; a middle column, table header or second anchor for the same row is invalid. No special heading such as ID is required.
+Artifacts can be nested. A reference belongs to the innermost artifact that contains it. Nesting itself is no relationship.
 
-~~~markdown
-| Parameter | Value |
-|-----------|-------|
-| Cameras   | 32    |
+### 2.2 Identifiers
 
-^HW-001
-~~~
+- Letters `A-Z`, `a-z` and digits, in segments separated by a single `-`, `_`, `.` or `:`.
+- At least one letter must precede the number. Plain numbers are never identifiers.
+- Case matters: `REQ-001` and `req-001` are different.
+- `REQ-001`, `REQ_001` and `REQ:1` are different names of the same number in the family `REQ`. Only one of them can exist.
+- Identifiers without a number, such as `^LOGIN`, are allowed. Prefer distinctive names, because every occurrence of the word becomes a reference.
 
-This identifies the whole table, independently of any row artifacts. For a figure, listing or admonition, the caption/title may identify the whole structured element. Native MyST containers may explicitly delimit multi-block content. The full scope table is normative in the requirements.
+### 2.3 Text that looks like an identifier
 
-### Invalid placements
+Code, formulas, link texts, URLs, paths, comments, raw HTML, strikethrough text, footnote labels and wikilinks are never interpreted. Escape the caret or a delimiter to write an identifier literally:
 
-~~~markdown
-Content ^REQ-001 more content.
+```markdown
+\^REQ-001 is no definition and REQ\-001 is no reference.
+```
 
-The system shall authenticate.
+An exponent such as `x^2` is ordinary text.
 
-^REQ-002
+## 3. Refer to artifacts
 
-Another paragraph.
-~~~
+Write the identifier. The output shows a link with the title as a tooltip.
 
-The embedded anchor and detached paragraph anchor are invalid. A caret inside a linking expression, code, math, comment or literal context does not define an artifact. A single physical newline inside a paragraph does not create another scope. For Setext headings, put the identifier at the end or beginning of the heading text; unsupported or ambiguous marker placement warns.
+```markdown
+The rationale is described in ADR-004. See REQ-001, REQ-002 and REQ-003/REQ-004.
+```
 
-## Identifier families and allocation
+Tracey recognizes an identifier if it is defined, or if its family has at least one member. `REQ-999` is reported as undefined, whereas `UTF-8` stays ordinary text.
 
-Allowed identifier characters are ASCII letters/digits with internal hyphen, underscore, dot or colon separators. Slash, whitespace, empty segments and terminating separators are not allowed. The final contiguous decimal digits form a number; absence of such a suffix gives a non-numbered singleton identity.
+Native references work as well, for example `` {ref}`REQ-001` `` or `` {numref}`FIG-001` ``. Native labels ignore case, so they are not available for identifiers that differ only by case.
 
-Numbered family selection ignores the kind of delimiter, including the separator immediately before the numeric suffix. Case and internal segment boundaries remain significant (see termination and family rules in the requirements). `REQ-001` and `REQ_002` share the same number space. An identifier without numbers, such as `AUTHENTICATION`, is a valid singleton. Exact references still require the authored spelling.
+## 4. State relationships
 
-~~~markdown
-^REQ-000 New requirement.
+An ordinary mention creates a generic reference from the surrounding artifact. A stronger claim needs a complete line in a controlled form:
 
-^REQ:0000 New requirement with a wider preferred number.
-~~~
-
-An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are completed IDs. A bare `^REQ` defines the singleton `REQ`; `^REQ-` is malformed. Allocate via the explicit authoring command or the live-save pre-build workflow. Ordinary preview and release builds never edit authored sources. In live mode the allocator changes only the pending anchor token. It chooses the next sequential number by default, respecting occupied slots, existing width, request width, and delimiter choice. Completed IDs never change automatically. Retire a definition by keeping it in an ordinary retirement chapter if its number must stay reserved.
-
-## Relationships
-
-An ordinary recognized identifier mention creates a generic authored reference. Explicit controlled declarations create typed edges. For example:
-
-~~~markdown
-## Verification ^TC-001
+```markdown
+## Authentication test ^TC-001
 
 Verifies REQ-001 and REQ-002.
 REQ-003 is verified by TC-001.
-See ADR-001.
-~~~
+See also ADR-001.
+```
 
-Explicit subjects and inverse vocabulary are supported; direction is canonicalized. No arbitrary sentence parsing, implied hierarchy, satisfaction or test success is inferred. A full declaration may appear in a cell, or a recognized column header can supply its predicate.
+Without an explicit subject, the innermost artifact is the subject. Anything beyond this form is prose and creates generic references only: `Partly verifies REQ-001` makes no claim.
 
-~~~markdown
-| ID       | Description | Verifies |
-|----------|-------------|----------|
-| ^TC-001  | Test A      | REQ-001, REQ-002 |
-| ^TC-002  | Test B      | REQ-003 |
-~~~
+| Type | Forward | Inverse |
+|---|---|---|
+| `see` | see, see also; siehe, siehe auch | |
+| `satisfies` | satisfies; erfüllt | (is) satisfied by; wird erfüllt durch, wird erfüllt von, (ist) erfüllt durch |
+| `verifies` | verifies; verifiziert, prüft | (is) verified by; (wird) verifiziert durch, (wird) geprüft durch |
+| `implements` | implements; implementiert | (is) implemented by; (wird) implementiert durch |
+| `depends-on` | depends on; hängt ab von | (is) required by; wird benötigt durch, (wird) benötigt von |
+| `supersedes` | supersedes; ersetzt | (is) superseded by; (wird) ersetzt durch |
 
-Multiple relationship columns, explicit cell predicates, English and German vocabulary, additive conjunctions and optional allowed family directions are supported. See the normative grammar. Unknown or invalid declarations are diagnosed as specified; mere mention is not a typed verification result.
+Separate several targets with commas, `&`, `+`, `and` or `und`.
 
-## Distributed traceability
+### 4.1 Tables
 
-A configured inventory URL identifies a Git repository. The extension discovers the current project's branch and selects one snapshot per external project: matching branch if present, otherwise the external project's default branch. Missing artifacts do not fall back within another snapshot. A committed, successfully validated source revision can publish its snapshot; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs. Offline builds may use cache with a warning or proceed with local data. No force-push or implicit renumbering occurs.
+A phrase as column header applies to all cells below it:
 
-## Views, diagnostics and compatibility
+```markdown
+| ID      | Description | Verifies         | Depends on |
+|---------|-------------|------------------|------------|
+| ^TC-001 | Login       | REQ-001, REQ-002 |            |
+| ^TC-002 | Logout      | REQ-003          | TC-001     |
+```
 
-Generated indexes, lists, next-number views, matrices, backlinks and machine-readable data are derived from the semantic model; generated links are not authored occurrences. Native Sphinx targets and rendering should be preserved. HTML and PDF must expose visible definition identifiers and working destinations where supported.
+Such a cell must contain only identifiers. Leave it empty or write a dash if there is no relationship. In other columns, a cell can contain a complete declaration, such as `is verified by TC-003`.
 
-Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
+### 4.2 Your own vocabulary
 
-The production implementation and supported version matrix will be established by the feasibility and verification gates. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+```python
+tracey_relationships = {
+    "mitigates": {
+        "forward": ["mitigates", "reduces"],
+        "inverse": ["is mitigated by"],
+        "neutral": ["mitigation"],
+        "families": [("DD", "RSK")],
+    },
+    "verifies": {"forward": ["checks"]},  # adds a phrase to a built-in type
+}
+tracey_conjunctions = ["as well as"]
+```
+
+`families` restricts a type to pairs of source and target. A neutral phrase has no direction of its own, so it needs `families` to determine one.
+
+## 5. Number automatically
+
+Write a number that consists of zeros and let the command replace it:
+
+```markdown
+^REQ-000 New requirement
+```
+
+```sh
+sphinx-tracey allocate docs --dry-run   # only show the new numbers
+sphinx-tracey allocate docs
+```
+
+- The new number follows the highest one of the family, including unresolved references, so that a number is never reused by accident.
+- The width follows the existing members. `^REQ-0000` requests at least four digits.
+- Only the token changes. Existing identifiers are never renumbered.
+- Nothing is written if the documentation contains malformed or contradictory definitions.
+- Ordinary builds never change your sources. They warn about pending numbers.
+
+For live editing, combine it with [sphinx-autobuild](https://github.com/sphinx-doc/sphinx-autobuild). The cache directory accelerates the repeated calls:
+
+```sh
+sphinx-autobuild --pre-build "sphinx-tracey allocate docs -d .tracey-cache" docs _build/html
+```
+
+Save your editor's buffer before the command runs, and let the editor reload the file afterwards. If two branches allocate the same number, the first build after the merge reports the duplicate. Decide yourself which artifact gets a new number.
+
+To retire an artifact, move its definition to a chapter for retired items. Its number stays reserved.
+
+## 6. Generate views
+
+| Directive | Content |
+|---|---|
+| `trace-index` | Table of artifacts |
+| `trace-list` | List of artifacts |
+| `trace-matrix` | Direct relationships between two groups of families |
+| `trace-next-id` | Next free number of each family |
+
+````markdown
+```{trace-index}
+:family: REQ
+:columns: id, title, incoming
+:type: verifies
+```
+
+```{trace-matrix}
+:rows: TC
+:columns: REQ
+:type: verifies
+```
+````
+
+| Option | Meaning |
+|---|---|
+| `family` | Families, separated by commas |
+| `id`, `document` | Patterns such as `REQ-1*` or `tests/*` |
+| `scope` | Kinds of elements, such as `section` or `row` |
+| `within`, `exclude-within` | Only artifacts inside, or not inside, of another artifact |
+| `sort` | `id` (default) or `document` |
+| `external` | Include artifacts of other projects |
+| `type` | Relationship types of `trace-index` and `trace-matrix`; `references` are generic ones |
+| `columns` | For `trace-index`: `id`, `title`, `document`, `family`, `scope`, `outgoing`, `incoming`. For `trace-matrix`: families |
+| `rows` | Families in the rows of `trace-matrix` (required) |
+| `direction` | `outgoing` (default) marks relationships from row to column, `incoming` those from column to row |
+
+The filters of a matrix apply to its rows. Views only show declared relationships. They do not prove that a test was executed or passed.
+
+`sphinx-build -b tracey docs _build/tracey` writes the complete model to `tracey.json`. The field `valid` is false if errors affected it.
+
+## 7. Check coverage
+
+Constraints turn missing relationships into warnings:
+
+```python
+tracey_constraints = [
+    {"family": "REQ", "type": "verifies"},  # at least one incoming relationship
+    {"family": "TC", "type": "verifies", "direction": "outgoing", "min": 1, "max": 5,
+     "severity": "error"},
+]
+```
+
+## 8. Connect projects
+
+Projects exchange their artifacts through a common Git repository. Create an empty repository and enter its URL in each project:
+
+```python
+project = "camera-software"  # unique among all projects
+tracey_inventory_url = "https://github.com/example/tracey-inventory.git"
+html_baseurl = "https://docs.example.org/camera-software/"
+```
+
+`html_baseurl` is the address of the published documentation, which is the destination of links from other projects.
+
+**Reading:** Each build fetches the inventory. For every other project, it uses the snapshot of the branch with the same name as yours, or the snapshot of the default branch if there is none. Without a connection it uses the last fetched state and warns.
+
+**Publishing:** A successful `html` or `dirhtml` build publishes the artifacts of your project if all of these conditions are met:
+
+- The sources are committed. Uncommitted changes stay local.
+- The definitions are valid, and there are no pending numbers. A strict build (`-W`) has no warnings at all.
+- The build belongs to a branch. Pull requests, tags and detached checkouts only read.
+- The published snapshot is not newer than your commit.
+
+The build log states why a snapshot was not published. It contains identifiers, kinds of elements, titles of headings and captions, and destinations, but no other text.
+
+Identifiers must be unique in all connected projects. Use a prefix for each project.
+
+Git handles the login. Automated builds need a credential helper or an SSH key with write access to the inventory, and the complete history of the sources (`fetch-depth: 0` in GitHub Actions). The cache is in the user's cache directory; `SPHINX_TRACEY_CACHE` changes its location.
+
+## 9. Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `tracey_relationships` | `{}` | Additional relationship types and phrases |
+| `tracey_conjunctions` | `[]` | Additional words between targets |
+| `tracey_constraints` | `[]` | Limits for the number of relationships |
+| `tracey_id_format` | `"[{id}]"` | Appearance of an identifier at its definition |
+| `tracey_inventory_url` | `""` | Git repository that connects projects |
+
+The style sheet uses the classes `tracey-id`, `tracey-ref`, `tracey-pending`, `tracey-invalid`, `tracey-undefined` and `tracey-view`.
+
+## 10. Diagnostics
+
+All findings are native Sphinx warnings with file, line and column. `sphinx-build -W` fails on each of them. `suppress_warnings = ["tracey.similar_family"]` hides a kind.
+
+| Code (`tracey.`) | What to do |
+|---|---|
+| `malformed_definition` | Correct the identifier as described in the message |
+| `misplaced_anchor` | Move the anchor to the beginning or end of its element |
+| `stray_identifier` | Attach the separate anchor to a paragraph, or remove it |
+| `ambiguous_scope` | Insert a blank line, or remove what separates the anchor from its element |
+| `multiple_definitions` | Keep one anchor per element |
+| `unsupported_context` | Do not generate definitions by substitutions or conditional content |
+| `duplicate_id`, `duplicate_number` | Give one of the artifacts another number |
+| `repeated_definition` | Include the file only once, or exclude it from the documents |
+| `anchor_collision` | Rename the native label or the artifact |
+| `undefined_reference` | Correct the reference or define the artifact |
+| `potential_typo`, `similar_definition`, `similar_family` | Check the spelling. Nothing is corrected automatically |
+| `pending_allocation` | Run `sphinx-tracey allocate` |
+| `allocation_conflict`, `allocation_write_failed` | Read the message and repeat the command |
+| `relationship_conflict` | The cell contradicts its header, or the families are not allowed |
+| `missing_subject` | Name the subject, or move the declaration into an artifact |
+| `ambiguous_predicate` | Use a directed phrase, or configure `families` |
+| `invalid_relationship_cell` | Write only identifiers, separated by commas |
+| `constraint_violation` | Add the missing relationship |
+| `inventory_unavailable`, `inventory_stale`, `inventory_authentication` | Check the connection to the inventory |
+| `inventory_conflict` | Resolve the duplicate, or publish from the newest commit |
+| `missing_destination` | Set `html_baseurl` in the other project |
+| `invalid_configuration` | Correct the setting; its default is used instead |
+
+## 11. Limitations
+
+- Only Markdown documents are interpreted. reStructuredText, docstrings and `eval-rst` blocks remain native.
+- Extensions with a Markdown parser of their own, such as MyST-NB, are not supported and reported.
+- A declaration must fit in one source line.
+- LaTeX output shows references in headings and captions as text, because links would damage the bookmarks.
+- In translated output, a translator must keep the identifiers and carets of the message. The relationships always come from the authored language.
