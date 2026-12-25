@@ -47,7 +47,7 @@ Status: normative specification baseline, 2026-12-25. Requirements marked provis
 | ^REQ-037 | Produce equivalent models, diagnostics, and affected outputs for clean, incremental and parallel builds, including add/delete/move/rename, configuration changes and external snapshot changes. |
 | ^REQ-038 | Keep runtime independent of uv and PDF toolchain. Initial acceptance targets Linux and Windows; supported Python/Sphinx/MyST versions shall be explicitly established and verified. |
 | ^REQ-039 | Use committed dependency resolution, automated tests, immutable tag-derived versions and release-gated tested distributions as specified in the design. Publish only validated release tags reachable from main. |
-| ^REQ-040 | Build the project's own documentation with sphinx-filetree and sphinx-tracey once supported; strict HTML and actual PDF builds with the release candidate are mandatory release gates alongside independent tests. |
+| ^REQ-040 | Build the project's own documentation with sphinx-filetree and sphinx-tracey once supported; when sphinx-filetree is unavailable on PyPI, obtain it directly from its Git repository as a pinned documentation/development dependency. Strict HTML and actual PDF builds with both extensions and the release candidate are mandatory release gates alongside independent tests. |
 | ^REQ-041 | Keep source and inventory operations reproducible, non-destructive and independent of output builder. No AI/NLP inference, proprietary database, central reservation service, lifecycle/approval system or certification claim. |
 | ^REQ-042 | Ensure similarity diagnostics and allocation plans are deterministic and practical for realistic corpora; benchmark and document performance and false-positive behavior before release. |
 

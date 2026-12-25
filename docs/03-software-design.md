@@ -62,7 +62,7 @@ Store definitions with authored ID, family kind/key, numeric suffix/width, docum
 | ^DD-14 | Adopt filetree development infrastructure: uv, committed lock, pytest, Sphinx/MyST, Linux/Windows matrix, MIT, actual PDF verification. | REQ-038, REQ-039 |
 | ^DD-15 | Git-tag-authoritative ChronVer, global release counter, setuptools-scm dynamic PEP 440 versions, immutable tags. | REQ-039 |
 | ^DD-16 | Only publish exact validated tag artifacts after tests, using PyPI Trusted Publishing and protected environment. | REQ-039 |
-| ^DD-17 | Dogfood both filetree and Tracey; strict self-documentation HTML/PDF with release candidate mandatory, not a replacement for tests. | REQ-040 |
+| ^DD-17 | Dogfood both filetree and Tracey; use filetree directly from its Git repository if unavailable on PyPI; strict self-documentation HTML/PDF with release candidate mandatory, not a replacement for tests. | REQ-040 |
 
 ## 4. Architecture decision records
 
@@ -183,7 +183,7 @@ Use uv sync --locked, uv run pytest, uv run sphinx-build, uv build and uv publis
 
 ### Dogfooding
 
-Bootstrap docs with MyST and optional filetree (native toctree fallback where filetree unavailable). Enable Tracey capabilities progressively only once implemented; final release candidate must build its own docs under strict HTML and actual PDF with both extensions. Documentation artifacts exercise row/heading scopes and test coverage; examples remain literal. This is supplementary integration evidence, not independent exhaustive verification.
+Bootstrap docs with MyST and filetree. Obtain sphinx-filetree from PyPI when available; if it is not available on PyPI at the time, use its [Git repository](https://github.com/basejumpa/sphinx-filetree) as a direct documentation/development dependency, pinned to a specific Git commit and recorded in uv.lock. This is not a production runtime dependency of sphinx-tracey. Native toctree fallback is permitted only for an interim preview when filetree cannot be obtained; it does not satisfy the dogfooding or release gate. Enable Tracey capabilities progressively only once implemented; final release candidate must build its own docs under strict HTML and actual PDF with both extensions. Documentation artifacts exercise row/heading scopes and test coverage; examples remain literal. This is supplementary integration evidence, not independent exhaustive verification.
 
 ## 8. Explicit risks and technical gates
 
