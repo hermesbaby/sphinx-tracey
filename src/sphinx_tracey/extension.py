@@ -1,0 +1,113 @@
+"""Connect Tracey to the Sphinx build (design section 6.5)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from myst_parser.parsers.sphinx_ import MystParser
+
+from .collector import Collector, Destinations
+from .diagnostics import Diagnostic
+from .domain import ConfigurationError, TraceyDomain
+from .export import ModelBuilder
+from .inventory import Synchronizer
+from .links import ResolveReferences
+from .parser import Parser
+from .views import DIRECTIVES, tracey_view
+
+if TYPE_CHECKING:
+    from sphinx.application import Sphinx
+    from sphinx.config import Config
+    from sphinx.environment import BuildEnvironment
+
+
+def register(app: Sphinx) -> None:
+    app.setup_extension("myst_parser")
+    app.add_source_parser(Parser, override=True)
+    app.add_config_value("tracey_inventory_url", "", "", frozenset({str}))
+    app.add_config_value("tracey_relationships", {}, "env", frozenset({dict}))
+    app.add_config_value("tracey_conjunctions", [], "env", frozenset({list, tuple}))
+    app.add_config_value("tracey_constraints", [], "", frozenset({list, tuple}))
+    app.add_config_value("tracey_id_format", "[{id}]", "env", frozenset({str}))
+    app.add_domain(TraceyDomain)
+    app.add_transform(Collector)
+    app.add_transform(Destinations)
+    app.add_post_transform(ResolveReferences)
+    app.add_node(tracey_view)
+    for name, directive in DIRECTIVES.items():
+        app.add_directive(name, directive)
+    app.add_builder(ModelBuilder)
+    app.add_css_file("tracey.css")
+    app.connect("config-inited", check_configuration)
+    app.connect("builder-inited", initialize)
+    # After the handlers of other extensions that complete the environment.
+    app.connect("env-updated", update, priority=900)
+    app.connect("build-finished", publish)
+
+
+def check_configuration(app: Sphinx, config: Config) -> None:
+    """Use the defaults instead of invalid settings and report them."""
+    from .registry import Constraint
+    from .relationships import Vocabulary
+
+    checks = {
+        "tracey_relationships": lambda v: Vocabulary.create(v),
+        "tracey_conjunctions": lambda v: Vocabulary.create(None, v),
+        "tracey_constraints": lambda v: [Constraint.create(spec) for spec in v],
+        "tracey_id_format": _check_format,
+    }
+    app._tracey_problems = problems = []
+    for name, check in checks.items():
+        try:
+            check(getattr(config, name))
+        except (ConfigurationError, TypeError, AttributeError) as exc:
+            problems.append(Diagnostic("invalid_configuration", f"{name}: {exc}"))
+            config[name] = config.values[name].default
+    static = str(Path(__file__).parent / "static")
+    if static not in config.html_static_path:
+        config.html_static_path.append(static)
+
+
+def _check_format(value: str) -> None:
+    try:
+        text = value.format(id="ID")
+    except (LookupError, ValueError) as exc:
+        raise ConfigurationError(f"{value!r} is no valid format: {exc!r}") from exc
+    if "ID" not in text:
+        raise ConfigurationError(f"{value!r} must contain '{{id}}'")
+
+
+def _domain(env: BuildEnvironment) -> TraceyDomain:
+    return env.get_domain("tracey")
+
+
+def initialize(app: Sphinx) -> None:
+    """Synchronize the inventory before anything is read (REQ-032)."""
+    domain = _domain(app.env)
+    domain.app = app
+    for suffix, name in app.config.source_suffix.items():
+        parser = app.registry.source_parsers.get(name)
+        if parser is not None and issubclass(parser, MystParser) \
+                and not issubclass(parser, Parser):
+            app._tracey_problems.append(Diagnostic(
+                "invalid_configuration",
+                f"{suffix} documents are read by {parser.__module__}.{parser.__name__}, which "
+                "does not know the syntax of sphinx-tracey"))
+    app._tracey_inventory = Synchronizer.create(app)
+    domain.external = app._tracey_inventory.load()
+
+
+def update(app: Sphinx, env: BuildEnvironment) -> list[str]:
+    """Derive the model when all documents are read and merged."""
+    domain = _domain(env)
+    domain.app = app
+    return domain.update([*app._tracey_problems, *app._tracey_inventory.diagnostics])
+
+
+def publish(app: Sphinx, exception: Exception | None) -> None:
+    """Publish a snapshot of a valid, committed state (REQ-033)."""
+    inventory = getattr(app, "_tracey_inventory", None)
+    if exception is None and inventory is not None:
+        for diagnostic in inventory.publish(app):
+            _domain(app.env).log(diagnostic)
