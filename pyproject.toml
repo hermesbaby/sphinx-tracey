@@ -1,0 +1,85 @@
+# Project metadata and tooling (REQ-038, REQ-039, DD-14, DD-15; design section 7).
+[build-system]
+requires = ["setuptools>=80", "setuptools-scm>=10.3.4"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sphinx-tracey"
+description = "Sphinx extension for engineering traceability in plain Markdown."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Alexander Mann-Wahrenberg" }]
+keywords = ["sphinx", "documentation", "traceability", "requirements", "myst"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Sphinx",
+    "Framework :: Sphinx :: Extension",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Documentation :: Sphinx",
+]
+# REQ-038: neither uv nor a PDF toolchain is a runtime dependency. The upper bounds are deliberate: the parser hook is a version-sensitive
+# integration boundary (ADR-006, RSK-001).
+dependencies = ["sphinx>=8.1,<10", "myst-parser>=4,<6", "rapidfuzz>=3.9"]
+dynamic = ["version"]
+
+[project.scripts]
+sphinx-tracey = "sphinx_tracey.cli:main"
+
+[project.urls]
+Repository = "https://github.com/basejumpa/sphinx-tracey"
+
+[dependency-groups]
+dev = ["pypdf>=5", "pytest>=8", "ruff>=0.14"]
+docs = ["furo", "sphinx-filetree"]
+
+[tool.uv]
+default-groups = ["dev", "docs"]
+# The version is derived from Git, so commits and tags invalidate the build cache.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { git = { commit = true, tags = true } },
+]
+
+# REQ-040, DD-17: not on PyPI yet, therefore pinned to a commit. Not a runtime dependency.
+[tool.uv.sources]
+sphinx-filetree = { git = "https://github.com/basejumpa/sphinx-filetree", rev = "81fada1660079ab76d6228d6a7192fd49dc53492" }
+
+# DD-15: release tags (vYYYY.MM.DD.i) are the only version authority.
+[tool.setuptools_scm]
+tag.regex = '^v(?P<version>[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[1-9][0-9]*)$'
+tag.strict = true
+# Unrelated tags must not influence the version.
+scm.git.describe_command = [
+    "git", "describe", "--dirty", "--tags", "--long", "--abbrev=40",
+    "--match", "v[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9][0-9].[1-9]*",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sphinx_tracey = ["py.typed", "static/*.css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "pdf: compiles an actual PDF and needs latexmk (TST-19, TST-29)",
+    "packaging: builds distributions with uv (TST-30)",
+]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "PIE", "RUF", "SIM", "UP", "W"]
+ignore = ["RUF001"]  # The tests contain typographic characters on purpose.
