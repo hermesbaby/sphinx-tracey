@@ -2,61 +2,156 @@
 
 **DR;TL:** Tracey shall derive a deterministic, case-sensitive engineering artifact and relationship model from authored documentation and incorporated source resources, support safe automatic allocation and distributed traceability, and expose actionable diagnostics and native Sphinx outputs.
 
-Status: normative specification baseline, 2026-12-26. Requirements marked provisional identify a specific outstanding design choice, not verified behavior. The tables and grammar below are normative; examples are independent fixtures rather than project artifacts. Test coverage is specified separately. No production implementation is claimed.
+Status: normative specification baseline, 2026-12-26. Requirements marked provisional identify a specific outstanding design choice, not verified behavior. The requirements, tables and grammar below are normative; examples are independent fixtures rather than project artifacts. Test coverage is specified separately. No production implementation is claimed.
 
 ## Requirements
 
-| ID | Requirement |
-|---|---|
-| ^REQ-001 | Recognize a definition only as a single unescaped caret immediately followed by a valid identifier, at an eligible leading or trailing structural boundary. Bare complete identifiers are references. No legacy or configurable syntax. |
-| ^REQ-002 | Apply the lexical grammar and protected-context rules below; consume malformed definition candidates once, warn with location and correction guidance, and create no artifact, reference or allocation from their spans. |
-| ^REQ-003 | Determine the entire artifact scope using the structural scope table; leading and trailing placements yield equivalent identity and scope. No physical-line or partial-paragraph scopes, no forward attachment, no sentence parsing. |
-| ^REQ-004 | Permit one defining anchor per structural element; reject identical or partially overlapping identified scopes. Arbitrarily nested disjoint/contained scopes are valid. |
-| ^REQ-005 | Require case-sensitive exact identifier uniqueness within the effective inventory; preserve authored spelling and location-independent identity. Never normalize spelling for semantic resolution. |
-| ^REQ-006 | Derive numbered and singleton families automatically, without author-specified patterns; use delimiter-independent, case-sensitive family keys, preserving internal segment boundaries and distinguishing singleton from numbered families. |
-| ^REQ-007 | Discover definitions, pending requests and selected external inventory before classifying references; recognize all known exact IDs and known-family candidates independent of document processing order. Unknown unrelated text remains ordinary prose. |
-| ^REQ-008 | Allocate only a definition whose entire trailing decimal suffix has value zero; a non-numbered definition remains a valid singleton. Reject trailing separators. |
-| ^REQ-009 | Enforce unique integer slots within an effective numbered family, even when two spellings or zero padding differ; reserve slots of recognized unresolved references. |
-| ^REQ-010 | Allocate the highest occupied slot plus one by default, starting at one; a first-free policy may be offered as a non-mandatory option only if explicitly specified. Compute width as the maximum of existing completed family member width, request width, and required digits; preserve authored delimiters and capitalization. |
-| ^REQ-011 | Allocate batches deterministically by normalized project-relative physical path and source offset, reserve planned assignments, update only pending token spans, preserve all other bytes/encoding/line endings, and never automatically rename or renumber completed IDs. |
-| ^REQ-012 | Support an explicit allocation CLI, dry-run, and live-save pre-build workflow using the same recognition/allocator contract; ordinary preview, CI and release builds shall not edit authored sources. Pending requests in ordinary builds warn and are not reference targets. |
-| ^REQ-013 | Validate the complete effective source corpus, including eligible unchanged sources, supported includes, external CSV tables and read-only diagram references, before allocation. Reject invalid or conflicting plans before writes; lock cooperating writers, compare source snapshots, atomically replace individual files, stop/report partial writes, preserve unchanged file mtimes, and converge without rebuild loops. |
-| ^REQ-014 | Identify all authored bare reference occurrences and resolve exactly against the selected local/external registry. Unresolved recognized references warn; preserve occurrences, and emit generic directed edges only for resolved references with a structural owner. |
-| ^REQ-015 | Attribute each reference to the innermost identified scope; do not inherit references into enclosing artifacts. Expose structural containment as metadata only, never as semantic links. An explicit typed subject does not alter structural ownership. |
-| ^REQ-016 | Recognize typed relationships exclusively from complete controlled declarations and typed table columns as specified below. Support explicit/implicit subjects, active/passive direction, compatible neutral vocabulary and multiple full target identifiers. |
-| ^REQ-017 | Resolve and validate both endpoints of typed edges; deduplicate canonical source/type/target edges but preserve each authored occurrence, matched vocabulary, source provenance and direction. Compute transitive reachability only on request. |
-| ^REQ-018 | Support multiple typed table columns, explicit cell declarations, neutral headers, mixed styles, redundant compatible predicates, and empty cells. Diagnose conflicting header/cell predicates, invalid nonempty typed cells or missing implicit subjects. |
-| ^REQ-019 | Supply reusable English and German vocabulary including see/see also and their German equivalents. Support optional additive vocabulary, allowed family pairs and conjunction rules independent of output language. Do not infer negation, conditional assertions or semantic type solely from spelling/containment. |
-| ^REQ-020 | Emit deterministic, actionable diagnostics for similar completed definitions, similar families and unresolved references with sufficiently similar candidates. Suppress ordinary numeric variations within a family from definition similarity. Use a similarity library; never fuzzy-resolve, auto-correct, allocate, or create semantic occurrences for unknown-family typo candidates. |
-| ^REQ-021 | Use stable diagnostic codes, physical source path, line/column or format-native location and related inclusion locations where available. Invalid semantic data shall be excluded; preserve useful preview when safe; strict Sphinx warning mode shall fail as native Sphinx does. |
-| ^REQ-022 | Render definition IDs visibly, preserving authored leading/trailing placement, with default format [ID]; render references visibly as ID and link to proper destinations where supported. Formatting affects presentation only. |
-| ^REQ-023 | Preserve native Sphinx/MyST processing, labels, heading/figure/table numbering, links, roles, directives, protected contexts and builder semantics. Register compatible native labels and separate safe internal destinations; reject collisions. Only bare Tracey reference syntax creates custom authored trace occurrences. |
-| ^REQ-024 | Support builder-independent semantics in HTML and LaTeX/PDF including actual link destinations. Suppress unsafe nested links/bookmark markup as needed. Native links are not rewritten; wikilink/embedded expressions are protected, not interpreted as Tracey relationships. |
-| ^REQ-025 | Expose a project-wide machine-readable deterministic versioned JSON model of definitions, scopes, occurrences, direct edges, structural metadata, diagnostics and provenance. Generated links shall never become authored occurrences. |
-| ^REQ-026 | Provide next-ID, index, list and trace matrix views; support sensible filtering/sorting, incoming/outgoing direct coverage and empty results. Next-ID includes inferred numbered families, excluding singletons; no mandatory configured family catalog. |
-| ^REQ-027 | Support optional explicit relationship-count constraints over selected families, direction and relationship type; never treat a generic mention or declared verification as successful execution. Unreferenced objects, self-references and semantic cycles are allowed. |
-| ^REQ-028 | Treat retired identities as ordinary definitions when retained in retirement documentation; no special retirement database or central reservation service. |
-| ^REQ-029 | Support an optional Git inventory URL as the only mandatory inventory-specific setting when enabled; no type, protocol, project, branch or manual synchronization setting. Derive project identity from standard Sphinx project metadata; derive branch/default branch from Git context. |
-| ^REQ-030 | Store each contributing project/branch snapshot in directories within the inventory repository, not one inventory Git branch per source branch. Select a matching branch snapshot per external project, or its default-branch snapshot if the matching snapshot is absent. Never fall back for individual missing IDs. |
-| ^REQ-031 | Use the selected external snapshots and current local state as the effective registry; do not let an older self-snapshot compete with current local definitions. Reject globally ambiguous exact identities across projects; no implicit local precedence or project-qualified reference dialect. |
-| ^REQ-032 | Synchronize automatically when an inventory URL is configured; on remote failure, warn and use the last valid cached snapshot if available; otherwise continue local processing with diagnostic. Authentication failures, stale/unavailable data and unresolved external IDs shall not be silently treated as success. |
-| ^REQ-033 | Publish only a successfully validated snapshot corresponding to a committed source revision; dirty working-tree previews and uncommitted allocations remain local. Record project, branch, default branch, source commit, version/schema and available destinations; publication must not require rewriting authored sources. |
-| ^REQ-034 | Preserve unrelated project/branch snapshots and the last valid publication. Detect conflicting concurrent updates, refuse stale overwrites, do not force-push, and report conflicts. Do not claim collision-free cross-branch allocation; diagnose conflicts when observed and require explicit author resolution. |
-| ^REQ-035 | Resolve external references semantically when an exact target is available; use a verified publication destination when provided; diagnose absent/unavailable destination rather than invent a URL. Inventory absence must not break local artifact processing. |
-| ^REQ-036 | Reject repeated instantiated definitions in definition-bearing sources or unsupported conditional/builder-dependent authored semantics. Read-only figure reuse is governed by REQ-047. Preserve source/instance provenance for includes and diagnostics. Generated substitutions producing IDs are unsupported initially. |
-| ^REQ-037 | Produce equivalent models, diagnostics, and affected outputs for clean, incremental and parallel builds, including add/delete/move/rename, configuration changes and external snapshot changes. |
-| ^REQ-038 | Keep runtime independent of uv and PDF toolchain. Initial acceptance targets Linux and Windows; supported Python/Sphinx/MyST versions shall be explicitly established and verified. |
-| ^REQ-039 | Use committed dependency resolution, automated tests, immutable tag-derived versions and release-gated tested distributions as specified in the design. Publish only validated release tags reachable from main. |
-| ^REQ-040 | Build the project's own documentation with sphinx-filetree and sphinx-tracey once supported; when sphinx-filetree is unavailable on PyPI, obtain it directly from its Git repository as a pinned documentation/development dependency. Strict HTML and actual PDF builds with both extensions and the release candidate are mandatory release gates alongside independent tests. Use Sphinx HTML and LaTeX/PDF builders, a single complete manual-style PDF (latex_documents document type manual) and TinyTeX as the required LaTeX distribution. Archive the actual HTML and PDF artifacts and verify links and bookmarks; LaTeX source generation alone does not satisfy the gate. |
-| ^REQ-041 | Keep source and inventory operations reproducible, non-destructive and independent of output builder. No AI/NLP inference, proprietary database, central reservation service, lifecycle/approval system or certification claim. |
-| ^REQ-042 | Ensure similarity diagnostics and allocation plans are deterministic and practical for realistic corpora; benchmark and document performance and false-positive behavior before release. |
-| ^REQ-043 | Provide equivalent artifact definitions, references, scopes, typed relationships and safe allocation for Markdown pipe tables, supported table directives (table, list-table, inline and local external csv-table), and parsed reStructuredText in eval-rst including supported local includes. Use format-native provenance and preserve original source bytes outside pending anchor spans. Excel and other spreadsheet formats are excluded entirely from Tracey semantics. |
-| ^REQ-044 | Apply the directive compatibility and structural scope rules below to ordinary and nested MyST/Sphinx containers, glossary entries and Sphinx Design directives. Recognize compatible parsed structures in unknown directives without granting an unknown wrapper artifact scope by default; preserve native and protected syntax. Test both backtick and enabled colon fences. |
-| ^REQ-045 | Discover the effective corpus from documentation and transitively incorporated supported local resources, including figure and image references, embedded/external PlantUML and Mermaid, SVG, Draw.io and editable Draw.io SVG. Exclude unused assets, generated copies, unsupported formats and remote resources from semantic discovery; diagnose unsupported variants or unreadable resources of supported formats without claiming complete evidence. Track resource changes and inclusion provenance in clean, incremental and parallel builds. |
-| ^REQ-046 | Treat graphical source contents (embedded or external) as read-only reference sources: recognize eligible bare identifiers, resolve and diagnose them using the same registry, retain source provenance and generic references only; never define artifacts, allocate IDs, write back, infer typed edges from diagram content, or interpret graphical topology as relationships. Preserve definitions in authored figure captions and external trailing anchors. |
-| ^REQ-047 | Attribute diagram references to the innermost identified scope of each figure placement, or leave unowned as appropriate. Parse each physical resource once per build state; preserve distinct authored occurrences and all placements; deduplicate canonical generic edges without losing placement evidence. Reuse shall not produce duplicate definitions; generated or duplicate graphical representations shall not create additional authored occurrences. |
-| ^REQ-048 | Extract eligible authored text from supported graphical formats as specified below, not arbitrary identifiers in markup, generated geometry, URLs, internal aliases, nor escaped/caret-prefixed definition candidates. Support compressed and uncompressed Draw.io; prefer embedded editable diagram data over its rendered SVG representation. No OCR, code execution or network retrieval is required. |
-| ^REQ-049 | Expose diagram-reference provenance and resolved destinations in traceability views and JSON; maintain native rendering, figure caption definitions and links to identified figure/owner artifacts in HTML/PDF. No element-level clickable image navigation or rewriting binary/graphical sources is required. |
+^REQ-001
+: Recognize a definition only as a single unescaped caret immediately followed by a valid identifier, at an eligible leading or trailing structural boundary. Bare complete identifiers are references. No legacy or configurable syntax.
+
+^REQ-002
+: Apply the lexical grammar and protected-context rules below; consume malformed definition candidates once, warn with location and correction guidance, and create no artifact, reference or allocation from their spans.
+
+^REQ-003
+: Determine the entire artifact scope using the structural scope table; leading and trailing placements yield equivalent identity and scope. No physical-line or partial-paragraph scopes, no forward attachment, no sentence parsing.
+
+^REQ-004
+: Permit one defining anchor per structural element; reject identical or partially overlapping identified scopes. Arbitrarily nested disjoint/contained scopes are valid.
+
+^REQ-005
+: Require case-sensitive exact identifier uniqueness within the effective inventory; preserve authored spelling and location-independent identity. Never normalize spelling for semantic resolution.
+
+^REQ-006
+: Derive numbered and singleton families automatically, without author-specified patterns; use delimiter-independent, case-sensitive family keys, preserving internal segment boundaries and distinguishing singleton from numbered families.
+
+^REQ-007
+: Discover definitions, pending requests and selected external inventory before classifying references; recognize all known exact IDs and known-family candidates independent of document processing order. Unknown unrelated text remains ordinary prose.
+
+^REQ-008
+: Allocate only a definition whose entire trailing decimal suffix has value zero; a non-numbered definition remains a valid singleton. Reject trailing separators.
+
+^REQ-009
+: Enforce unique integer slots within an effective numbered family, even when two spellings or zero padding differ; reserve slots of recognized unresolved references.
+
+^REQ-010
+: Allocate the highest occupied slot plus one by default, starting at one; a first-free policy may be offered as a non-mandatory option only if explicitly specified. Compute width as the maximum of existing completed family member width, request width, and required digits; preserve authored delimiters and capitalization.
+
+^REQ-011
+: Allocate batches deterministically by normalized project-relative physical path and source offset, reserve planned assignments, update only pending token spans, preserve all other bytes/encoding/line endings, and never automatically rename or renumber completed IDs.
+
+^REQ-012
+: Support an explicit allocation CLI, dry-run, and live-save pre-build workflow using the same recognition/allocator contract; ordinary preview, CI and release builds shall not edit authored sources. Pending requests in ordinary builds warn and are not reference targets.
+
+^REQ-013
+: Validate the complete effective source corpus, including eligible unchanged sources, supported includes, external CSV tables and read-only diagram references, before allocation. Reject invalid or conflicting plans before writes; lock cooperating writers, compare source snapshots, atomically replace individual files, stop/report partial writes, preserve unchanged file mtimes, and converge without rebuild loops.
+
+^REQ-014
+: Identify all authored bare reference occurrences and resolve exactly against the selected local/external registry. Unresolved recognized references warn; preserve occurrences, and emit generic directed edges only for resolved references with a structural owner.
+
+^REQ-015
+: Attribute each reference to the innermost identified scope; do not inherit references into enclosing artifacts. Expose structural containment as metadata only, never as semantic links. An explicit typed subject does not alter structural ownership.
+
+^REQ-016
+: Recognize typed relationships exclusively from complete controlled declarations and typed table columns as specified below. Support explicit/implicit subjects, active/passive direction, compatible neutral vocabulary and multiple full target identifiers.
+
+^REQ-017
+: Resolve and validate both endpoints of typed edges; deduplicate canonical source/type/target edges but preserve each authored occurrence, matched vocabulary, source provenance and direction. Compute transitive reachability only on request.
+
+^REQ-018
+: Support multiple typed table columns, explicit cell declarations, neutral headers, mixed styles, redundant compatible predicates, and empty cells. Diagnose conflicting header/cell predicates, invalid nonempty typed cells or missing implicit subjects.
+
+^REQ-019
+: Supply reusable English and German vocabulary including see/see also and their German equivalents. Support optional additive vocabulary, allowed family pairs and conjunction rules independent of output language. Do not infer negation, conditional assertions or semantic type solely from spelling/containment.
+
+^REQ-020
+: Emit deterministic, actionable diagnostics for similar completed definitions, similar families and unresolved references with sufficiently similar candidates. Suppress ordinary numeric variations within a family from definition similarity. Use a similarity library; never fuzzy-resolve, auto-correct, allocate, or create semantic occurrences for unknown-family typo candidates.
+
+^REQ-021
+: Use stable diagnostic codes, physical source path, line/column or format-native location and related inclusion locations where available. Invalid semantic data shall be excluded; preserve useful preview when safe; strict Sphinx warning mode shall fail as native Sphinx does.
+
+^REQ-022
+: Render definition IDs visibly, preserving authored leading/trailing placement, with default format [ID]; render references visibly as ID and link to proper destinations where supported. Formatting affects presentation only.
+
+^REQ-023
+: Preserve native Sphinx/MyST processing, labels, heading/figure/table numbering, links, roles, directives, protected contexts and builder semantics. Register compatible native labels and separate safe internal destinations; reject collisions. Only bare Tracey reference syntax creates custom authored trace occurrences.
+
+^REQ-024
+: Support builder-independent semantics in HTML and LaTeX/PDF including actual link destinations. Suppress unsafe nested links/bookmark markup as needed. Native links are not rewritten; wikilink/embedded expressions are protected, not interpreted as Tracey relationships.
+
+^REQ-025
+: Expose a project-wide machine-readable deterministic versioned JSON model of definitions, scopes, occurrences, direct edges, structural metadata, diagnostics and provenance. Generated links shall never become authored occurrences.
+
+^REQ-026
+: Provide next-ID, index, list and trace matrix views; support sensible filtering/sorting, incoming/outgoing direct coverage and empty results. Next-ID includes inferred numbered families, excluding singletons; no mandatory configured family catalog.
+
+^REQ-027
+: Support optional explicit relationship-count constraints over selected families, direction and relationship type; never treat a generic mention or declared verification as successful execution. Unreferenced objects, self-references and semantic cycles are allowed.
+
+^REQ-028
+: Treat retired identities as ordinary definitions when retained in retirement documentation; no special retirement database or central reservation service.
+
+^REQ-029
+: Support an optional Git inventory URL as the only mandatory inventory-specific setting when enabled; no type, protocol, project, branch or manual synchronization setting. Derive project identity from standard Sphinx project metadata; derive branch/default branch from Git context.
+
+^REQ-030
+: Store each contributing project/branch snapshot in directories within the inventory repository, not one inventory Git branch per source branch. Select a matching branch snapshot per external project, or its default-branch snapshot if the matching snapshot is absent. Never fall back for individual missing IDs.
+
+^REQ-031
+: Use the selected external snapshots and current local state as the effective registry; do not let an older self-snapshot compete with current local definitions. Reject globally ambiguous exact identities across projects; no implicit local precedence or project-qualified reference dialect.
+
+^REQ-032
+: Synchronize automatically when an inventory URL is configured; on remote failure, warn and use the last valid cached snapshot if available; otherwise continue local processing with diagnostic. Authentication failures, stale/unavailable data and unresolved external IDs shall not be silently treated as success.
+
+^REQ-033
+: Publish only a successfully validated snapshot corresponding to a committed source revision; dirty working-tree previews and uncommitted allocations remain local. Record project, branch, default branch, source commit, version/schema and available destinations; publication must not require rewriting authored sources.
+
+^REQ-034
+: Preserve unrelated project/branch snapshots and the last valid publication. Detect conflicting concurrent updates, refuse stale overwrites, do not force-push, and report conflicts. Do not claim collision-free cross-branch allocation; diagnose conflicts when observed and require explicit author resolution.
+
+^REQ-035
+: Resolve external references semantically when an exact target is available; use a verified publication destination when provided; diagnose absent/unavailable destination rather than invent a URL. Inventory absence must not break local artifact processing.
+
+^REQ-036
+: Reject repeated instantiated definitions in definition-bearing sources or unsupported conditional/builder-dependent authored semantics. Read-only figure reuse is governed by REQ-047. Preserve source/instance provenance for includes and diagnostics. Generated substitutions producing IDs are unsupported initially.
+
+^REQ-037
+: Produce equivalent models, diagnostics, and affected outputs for clean, incremental and parallel builds, including add/delete/move/rename, configuration changes and external snapshot changes.
+
+^REQ-038
+: Keep runtime independent of uv and PDF toolchain. Initial acceptance targets Linux and Windows; supported Python/Sphinx/MyST versions shall be explicitly established and verified.
+
+^REQ-039
+: Use committed dependency resolution, automated tests, immutable tag-derived versions and release-gated tested distributions as specified in the design. Publish only validated release tags reachable from main.
+
+^REQ-040
+: Build the project's own documentation with sphinx-filetree and sphinx-tracey once supported; when sphinx-filetree is unavailable on PyPI, obtain it directly from its Git repository as a pinned documentation/development dependency. Strict HTML and actual PDF builds with both extensions and the release candidate are mandatory release gates alongside independent tests. Use Sphinx HTML and LaTeX/PDF builders, a single complete article-style PDF (latex_documents document type howto) and TinyTeX as the required LaTeX distribution. Archive the actual HTML and PDF artifacts and verify links and bookmarks; LaTeX source generation alone does not satisfy the gate.
+
+^REQ-041
+: Keep source and inventory operations reproducible, non-destructive and independent of output builder. No AI/NLP inference, proprietary database, central reservation service, lifecycle/approval system or certification claim.
+
+^REQ-042
+: Ensure similarity diagnostics and allocation plans are deterministic and practical for realistic corpora; benchmark and document performance and false-positive behavior before release.
+
+^REQ-043
+: Provide equivalent artifact definitions, references, scopes, typed relationships and safe allocation for Markdown pipe tables, supported table directives (table, list-table, inline and local external csv-table), and parsed reStructuredText in eval-rst including supported local includes. Use format-native provenance and preserve original source bytes outside pending anchor spans. Excel and other spreadsheet formats are excluded entirely from Tracey semantics.
+
+^REQ-044
+: Apply the directive compatibility and structural scope rules below to ordinary and nested MyST/Sphinx containers, glossary entries and Sphinx Design directives. Recognize compatible parsed structures in unknown directives without granting an unknown wrapper artifact scope by default; preserve native and protected syntax. Test both backtick and enabled colon fences.
+
+^REQ-045
+: Discover the effective corpus from documentation and transitively incorporated supported local resources, including figure and image references, embedded/external PlantUML and Mermaid, SVG, Draw.io and editable Draw.io SVG. Exclude unused assets, generated copies, unsupported formats and remote resources from semantic discovery; diagnose unsupported variants or unreadable resources of supported formats without claiming complete evidence. Track resource changes and inclusion provenance in clean, incremental and parallel builds.
+
+^REQ-046
+: Treat graphical source contents (embedded or external) as read-only reference sources: recognize eligible bare identifiers, resolve and diagnose them using the same registry, retain source provenance and generic references only; never define artifacts, allocate IDs, write back, infer typed edges from diagram content, or interpret graphical topology as relationships. Preserve definitions in authored figure captions and external trailing anchors.
+
+^REQ-047
+: Attribute diagram references to the innermost identified scope of each figure placement, or leave unowned as appropriate. Parse each physical resource once per build state; preserve distinct authored occurrences and all placements; deduplicate canonical generic edges without losing placement evidence. Reuse shall not produce duplicate definitions; generated or duplicate graphical representations shall not create additional authored occurrences.
+
+^REQ-048
+: Extract eligible authored text from supported graphical formats as specified below, not arbitrary identifiers in markup, generated geometry, URLs, internal aliases, nor escaped/caret-prefixed definition candidates. Support compressed and uncompressed Draw.io; prefer embedded editable diagram data over its rendered SVG representation. No OCR, code execution or network retrieval is required.
+
+^REQ-049
+: Expose diagram-reference provenance and resolved destinations in traceability views and JSON; maintain native rendering, figure caption definitions and links to identified figure/owner artifacts in HTML/PDF. No element-level clickable image navigation or rewriting binary/graphical sources is required.
 
 ## Syntax and boundaries
 

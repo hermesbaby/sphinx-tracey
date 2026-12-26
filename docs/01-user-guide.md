@@ -88,6 +88,20 @@ Row anchors belong at the outer boundary of the first or last cell; a middle col
 
 This identifies the whole table, independently of any row artifacts. For a figure, listing or admonition, the caption/title may identify the whole structured element. Native MyST containers may explicitly delimit multi-block content. The full scope table is normative in the requirements.
 
+### Definition lists
+
+Enable MyST's `deflist` extension in `conf.py` (`myst_enable_extensions = ["deflist"]`). For item collections that have only an identifier and a definition, use a definition list:
+
+~~~markdown
+^REQ-001
+: The system shall authenticate the operator.
+
+^REQ-002
+: The system shall log failed attempts.
+~~~
+
+Each defining term identifies its entire definition-list entry. References in the definition belong to that entry unless a more specific identified scope intervenes. Keep tables when additional structured columns are useful, for example to express verification relationships.
+
 ### Directive and imported table authoring
 
 MyST list-table and table directives use the same row/caption rules as pipe tables. For example:

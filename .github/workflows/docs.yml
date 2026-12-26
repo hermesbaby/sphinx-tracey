@@ -76,7 +76,7 @@ jobs:
           .venv/bin/python -m sphinx -M html docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/html.log
           test -s docs/_build/html/index.html
 
-      - name: Build manual PDF with TinyTeX
+      - name: Build howto PDF with TinyTeX
         if: matrix.format == 'pdf'
         shell: bash
         run: |
@@ -86,7 +86,7 @@ jobs:
           test "$(command -v pdflatex)" = "$RUNNER_TEMP/tracey-tinytex/.TinyTeX/bin/x86_64-linux/pdflatex"
           test "$(command -v latexmk)" = "$RUNNER_TEMP/tracey-tinytex/.TinyTeX/bin/x86_64-linux/latexmk"
           .venv/bin/python -m sphinx -M latexpdf docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/pdf.log
-          grep -F '{sphinxmanual}' docs/_build/latex/sphinx-tracey.tex
+          grep -F '{sphinxhowto}' docs/_build/latex/sphinx-tracey.tex
           test -s docs/_build/latex/sphinx-tracey.pdf
           if ! command -v pdfinfo >/dev/null; then
             sudo apt-get update

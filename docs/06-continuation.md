@@ -12,21 +12,44 @@ The previous document landscape and old requirement numbers have been superseded
 
 ## Open technical decisions
 
-| ID | Question and resolution gate |
-|---|---|
-| ^OD-01 | Stable MyST parser integration, protected contexts, numeric-only lexical safeguard, compound family key refinements, supported versions and precise Setext handling: EXP-01, EXP-02. |
-| ^OD-02 | Scope/source provenance for complex nested tables/captions/containers, includes and exact node mapping: EXP-02. |
-| ^OD-03 | Case-sensitive native anchors, collisions, native label interoperability, PDF destinations and safe heading links: EXP-03. |
-| ^OD-04 | CLI/authoring interface, exact allocation/editor races, Windows lock and per-file replacement: EXP-04. |
-| ^OD-05 | Sphinx lifecycle, cache schema, invalidation, worker merge and stale removed outputs: EXP-05. |
-| ^OD-06 | Git cache path, snapshot schema, safe project/branch encoding, detached CI resolution, auth, revision ancestry, synchronized update/retry algorithm and destination handling: EXP-06. |
-| ^OD-07 | RapidFuzz scorer, conservative candidate discovery, thresholds, tie-breaking/limits and workload performance acceptance: EXP-07. |
-| ^OD-08 | Public configuration/directive names, exact JSON schema/failure export policy, diagnostic-to-Sphinx logger mapping and release dependency matrix: detailed design and EXP-01, EXP-02, EXP-03, EXP-04, EXP-05, EXP-06, EXP-07, EXP-08. |
-| ^OD-09 | Filetree coexistence, native TOC fallback and eventual strict dogfood build: EXP-08. |
-| ^OD-10 | PyPI package name/publisher setup, protected tags, full CI and actual release smoke evidence: before release. |
-| ^OD-11 | Stable embedded reStructuredText and local CSV source adapters, native table/container equivalence, exact source spans and safe quoting-preserving allocation, supported Sphinx Design versions: EXP-09. Resolve observed native colon-fenced eval-rst incompatibility: backtick-only exception recommended, or explicitly approve supplemental compatibility behavior. |
-| ^OD-12 | Graphical text extraction boundaries, PlantUML/Mermaid local includes, SVG text, Draw.io compression and authoritative embedded model, bounded safe parsing and format-native locators: EXP-10. No definitions, typed edges or write-back in figures. |
-| ^OD-13 | Effective transitive resource graph, placement/physical occurrence schema, resource cache/dependency invalidation, document/figure destination projection and actual output equivalence: EXP-11. No mandatory graphical element hyperlinking. |
+^OD-01
+: Stable MyST parser integration, protected contexts, numeric-only lexical safeguard, compound family key refinements, supported versions and precise Setext handling: EXP-01, EXP-02.
+
+^OD-02
+: Scope/source provenance for complex nested tables/captions/containers, includes and exact node mapping: EXP-02.
+
+^OD-03
+: Case-sensitive native anchors, collisions, native label interoperability, PDF destinations and safe heading links: EXP-03.
+
+^OD-04
+: CLI/authoring interface, exact allocation/editor races, Windows lock and per-file replacement: EXP-04.
+
+^OD-05
+: Sphinx lifecycle, cache schema, invalidation, worker merge and stale removed outputs: EXP-05.
+
+^OD-06
+: Git cache path, snapshot schema, safe project/branch encoding, detached CI resolution, auth, revision ancestry, synchronized update/retry algorithm and destination handling: EXP-06.
+
+^OD-07
+: RapidFuzz scorer, conservative candidate discovery, thresholds, tie-breaking/limits and workload performance acceptance: EXP-07.
+
+^OD-08
+: Public configuration/directive names, exact JSON schema/failure export policy, diagnostic-to-Sphinx logger mapping and release dependency matrix: detailed design and EXP-01, EXP-02, EXP-03, EXP-04, EXP-05, EXP-06, EXP-07, EXP-08.
+
+^OD-09
+: Filetree coexistence, native TOC fallback and eventual strict dogfood build: EXP-08.
+
+^OD-10
+: PyPI package name/publisher setup, protected tags, full CI and actual release smoke evidence: before release.
+
+^OD-11
+: Stable embedded reStructuredText and local CSV source adapters, native table/container equivalence, exact source spans and safe quoting-preserving allocation, supported Sphinx Design versions: EXP-09. Resolve observed native colon-fenced eval-rst incompatibility: backtick-only exception recommended, or explicitly approve supplemental compatibility behavior.
+
+^OD-12
+: Graphical text extraction boundaries, PlantUML/Mermaid local includes, SVG text, Draw.io compression and authoritative embedded model, bounded safe parsing and format-native locators: EXP-10. No definitions, typed edges or write-back in figures.
+
+^OD-13
+: Effective transitive resource graph, placement/physical occurrence schema, resource cache/dependency invalidation, document/figure destination projection and actual output equivalence: EXP-11. No mandatory graphical element hyperlinking.
 
 Proposed refinements: preserve internal segment boundaries while normalizing delimiter type in numbered families, and separate singleton from numbered keys; the requirements provisionally exclude numeric-only numbered identifiers. These are explicitly identified so they can be reviewed rather than silently assumed. Previously supported first-free allocation or arbitrary conjunction options are optional, not default and not needed for first-release acceptance unless made explicit in detailed design.
 
@@ -48,7 +71,7 @@ All checkboxes below are outstanding unless supported by recorded evidence. Keep
 ### 2. Establish the development environment and contribution workflow
 
 - [ ] Create the repository/package layout, pyproject.toml, committed uv.lock, test directories, tools/chronver.py and production CI/release workflows described in design section 7. A separate bootstrap docs workflow exists already. Adopt sphinx-filetree's existing tooling and conventions where applicable; confirm package name, license, dependency bounds, and tag-derived setuptools-scm metadata. Use uv as the development workflow, not a runtime dependency.
-- [ ] Establish reproducible bootstrap documentation builds: MyST and sphinx-filetree from PyPI, or a pinned direct Git dependency recorded in uv.lock when filetree is unavailable on PyPI. Ordinary native toctree fallback is interim only. Resolve the previously blocked dependency installation; run strict Sphinx HTML and LaTeX/PDF builds using the manual document type and the pinned TinyTeX distribution, recording results and retaining both artifacts. Do not enable unimplemented Tracey features prematurely.
+- [ ] Establish reproducible bootstrap documentation builds: MyST and sphinx-filetree from PyPI, or a pinned direct Git dependency recorded in uv.lock when filetree is unavailable on PyPI. Ordinary native toctree fallback is interim only. Resolve the previously blocked dependency installation; run strict Sphinx HTML and LaTeX/PDF builds using the howto document type and the pinned TinyTeX distribution, recording results and retaining both artifacts. Do not enable unimplemented Tracey features prematurely.
 - [ ] Use incremental commits for minor development steps; use feature branches for major steps, with coherent intermediate commits, tests and direct merges into the default branch (main). During initial production-grade first-version development, use no pull requests. Preserve reviewable history and keep main buildable; do not bypass test/release gates. After the first production-grade version is accepted and the maintenance phase begins, switch to a pull-request-based workflow as specified in design section 7.
 - [ ] Create a contributor's guide (CONTRIBUTING.md, linked from README). Document environment setup, uv commands, code/test/documentation conventions, issue/decision and requirement/test traceability, fixture and feasibility evidence conventions, incremental commits, feature-branch/direct-merge workflow for initial development, transition to maintenance pull requests, CI/quality gates, ChronVer/tag/release rules and safe handling of source edits, Git inventory and credentials. Keep it aligned with project policy; verify a new contributor can follow it on a clean checkout.
 
@@ -65,7 +88,7 @@ Execute the current experiment plan, not the superseded historical probes. Use d
 - [ ] EXP-05 / OD-05: Sphinx lifecycle, cache schema, invalidation, worker merge, removal and incremental/parallel equivalence.
 - [ ] EXP-06 / OD-06: inventory schema and cache, safe path encoding, branch and project identification including detached CI, validated offline fallback, authentication, destination provenance, revision ancestry and safe concurrent synchronization.
 - [ ] EXP-07 / OD-07: RapidFuzz scorer, conservative candidate discovery, thresholds, tie-breaking/limits, realistic performance and precision acceptance targets.
-- [ ] EXP-08 / OD-09: filetree integration, virtual navigation and actual strict HTML and TinyTeX manual-style LaTeX/PDF feasibility.
+- [ ] EXP-08 / OD-09: filetree integration, virtual navigation and actual strict HTML and TinyTeX article-style LaTeX/PDF (howto) feasibility.
 - [ ] EXP-09 / OD-11 (partial evidence recorded): resolve the observed native backtick-only eval-rst behavior versus fence-equivalence wording with product-owner approval if a requirement changes; implement source-aware position capture independent of doctree line numbers, then adapter contracts and actual table/directive variants, glossary and Sphinx Design scope, embedded reStructuredText, local CSV exact byte-preserving allocation; no spreadsheet support.
 - [ ] EXP-10 / OD-12 (partial evidence recorded): expand beyond the constrained grammar/codec fixtures to complete supported label syntax and safe bounded resource handling for reference-only embedded/external PlantUML/Mermaid, SVG and compressed/uncompressed Draw.io, embedded Draw.io SVG model deduplication, source hashes and negative controls for definitions/typed edges/write-back; record limits and safe parsing.
 - [ ] EXP-11 / OD-13 (partial evidence recorded): build on demonstrated master env-updated extraction, resource dependency recording, worker merge and stale-placement purge; finish transitive supported resource discovery, placement ownership and provenance, dependency changes and reuse, native figure links, clean/incremental/parallel equivalence.
@@ -93,7 +116,7 @@ Implement independent unit tests and actual Sphinx integration tests with each w
 ### 5. Verify the integrated first production-grade version
 
 - [ ] Execute all current TST scenarios and subfixtures; report pass/fail, environment, exact commit and evidence. Recheck full requirement coverage; every mandatory requirement needs passing evidence or a formally approved normative change.
-- [ ] Exercise real HTML and compiled PDF, including actual native/Tracey/external destinations, clean/incremental/parallel outputs and invalidation on document/configuration/snapshot changes. Test production dogfooding strictly with both extensions and independent fixtures; require the full HTML output and compiled manual PDF from TinyTeX (record release/package/tool provenance and archive both); no fallback-only build qualifies. Check directive variants and graphical reference-only behavior including caption definitions, reused figures, unused assets, changed dependencies, SVG/model duplicate suppression and original graphical source hashes across all operations.
+- [ ] Exercise real HTML and compiled PDF, including actual native/Tracey/external destinations, clean/incremental/parallel outputs and invalidation on document/configuration/snapshot changes. Test production dogfooding strictly with both extensions and independent fixtures; require the full HTML output and compiled article-style PDF from TinyTeX (record release/package/tool provenance and archive both); no fallback-only build qualifies. Check directive variants and graphical reference-only behavior including caption definitions, reused figures, unused assets, changed dependencies, SVG/model duplicate suppression and original graphical source hashes across all operations.
 - [ ] Verify non-destructive source and inventory operations, unsafe/invalid data rejection, offline and concurrent updates, secret-safe logging, path traversal/symlink safeguards, partial failures and recovery in isolated fixtures. Document limitations such as unsaved editor buffers and cross-branch allocation conflicts.
 - [ ] Run the supported Linux/Windows dependency matrix, including installed-package runtime without uv or PDF tools; measure realistic corpus runtime/memory and similarity precision against the approved acceptance bounds.
 - [ ] Review final code, test evidence, requirements/design/guide consistency, dependency/license metadata, installation/upgrade instructions, known limitations and contributor onboarding. Resolve release-blocking defects and repeat affected tests. Update README status only when supported by evidence.
@@ -122,8 +145,8 @@ Static check: 125 distinct active specification item definitions, 42 requirement
 
 ## Bootstrap documentation CI
 
-The .github/workflows/docs.yml workflow now builds strict native HTML and TinyTeX manual PDF in independent Linux jobs and uploads the HTML, PDF and per-job build evidence separately. The pinned bootstrap environment is independent of the unimplemented package. Manual dispatch and file filters support specification review; final dogfooding and production CI/release remain outstanding. See the [repository Actions tab](https://github.com/hermesbaby/sphinx-tracey/actions/workflows/docs.yml) for actual run status and artifacts.
+The .github/workflows/docs.yml workflow now builds strict native HTML and TinyTeX howto PDF in independent Linux jobs and uploads the HTML, PDF and per-job build evidence separately. The pinned bootstrap environment is independent of the unimplemented package. Manual dispatch and file filters support specification review; final dogfooding and production CI/release remain outstanding. See the [repository Actions tab](https://github.com/hermesbaby/sphinx-tracey/actions/workflows/docs.yml) for actual run status and artifacts.
 
 ## TinyTeX bootstrap evidence
 
-A later bootstrap exercise uses the explicit manual LaTeX document configuration with TinyTeX v2026.12.04 and the pinned EXP-09–EXP-11 Python dependencies. Both native HTML and actual PDF creation are recorded in docs/05-feasibility/_listings/dogfood-tinytex/ (including the package revisions, commands and output checks). The bootstrap still lacks the production Tracey/filetree extensions and independent traceability verification; EXP-08 and the final dogfood gate remain open.
+The earlier bootstrap exercise used the then-current manual LaTeX document configuration (superseded by howto for subsequent builds) with TinyTeX v2026.12.04 and the pinned EXP-09–EXP-11 Python dependencies. Both native HTML and actual PDF creation are recorded in docs/05-feasibility/_listings/dogfood-tinytex/ (including the package revisions, commands and output checks). The bootstrap still lacks the production Tracey/filetree extensions and independent traceability verification; EXP-08 and the final dogfood gate remain open.
