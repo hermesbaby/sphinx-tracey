@@ -1,8 +1,8 @@
 # sphinx-tracey
 
-**DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Markdown is the source of truth. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
+**DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support artifact authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
-Status: specification baseline, 2026-12-25; production implementation and verification pending. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
+Status: specification baseline, 2026-12-26; production implementation and verification pending. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
 
 ## Documentation
 

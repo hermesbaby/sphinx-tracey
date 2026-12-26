@@ -1,6 +1,6 @@
 # User guide
 
-**DR;TL:** Append or prepend a caret-prefixed identifier to a structural Markdown element. Use its bare, case-sensitive identifier anywhere an authored reference is intended. No per-family configuration is necessary.
+**DR;TL:** Append or prepend a caret-prefixed identifier to an eligible structural element in MyST, embedded reStructuredText or CSV. Use its bare, case-sensitive identifier anywhere an authored reference is intended. No per-family configuration is necessary.
 
 Status: intended behavior, not an installed product. Examples are independent literal fixtures.
 
@@ -88,6 +88,56 @@ Row anchors belong at the outer boundary of the first or last cell; a middle col
 
 This identifies the whole table, independently of any row artifacts. For a figure, listing or admonition, the caption/title may identify the whole structured element. Native MyST containers may explicitly delimit multi-block content. The full scope table is normative in the requirements.
 
+### Directive and imported table authoring
+
+MyST list-table and table directives use the same row/caption rules as pipe tables. For example:
+
+~~~markdown
+:::{list-table} Verification
+:header-rows: 1
+
+* - ID
+  - Test
+  - Verifies
+* - ^TC-001
+  - Authentication
+
+    Measure the response.
+  - REQ-001
+:::
+~~~
+
+Inline and incorporated local external CSV tables have the same artifact semantics, including safe allocation in the actual CSV cells. No Excel/XLSX or other spreadsheet contents participate in Tracey. Within eval-rst, authored reStructuredText uses the same Tracey syntax and structural rules; native protected constructs remain protected.
+
+Supported standard containers, glossary entries and Sphinx Design containers can themselves be identified. For instance, a card title can identify the whole card; a glossary term identifies the entire entry including alternative terms and its definition. Internal independently identified paragraphs or nested containers own their own references. Backtick and enabled colon fences behave equivalently. Unknown directive wrappers do not become artifact scopes automatically, although compatible parsed content remains eligible. See the normative compatibility matrix.
+
+### Figures and diagrams: references only
+
+Tracey scans supported graphical resources actually incorporated into the documentation, including embedded or external PlantUML and Mermaid, SVG, Draw.io and editable Draw.io SVG files. For example, the following source has bare references to two already defined components and an interface:
+
+~~~markdown
+```{uml}
+@startuml
+component "Control PC SYSC-001" as ControlPC
+component "Camera Controller SYSC-002" as CameraController
+ControlPC --> CameraController : IF-001
+@enduml
+```
+~~~
+
+The graphical source is strictly read-only and reference-only. Tracey neither defines artifacts nor allocates IDs inside diagram labels, never changes graphical sources, and does not infer a typed link from a drawn arrow or a label. Ordinary code/listings and unrelated unused files remain protected or excluded.
+
+The authored document figure caption can still identify the figure:
+
+~~~markdown
+```{figure} _figures/architecture.drawio.svg
+
+^FIG-001 System architecture
+```
+~~~
+
+Bare references in the graphic belong to FIG-001 in this example. If the caption has no definition, the nearest identified enclosing scope owns them (or they remain unowned). Reusing the same graphic preserves each inclusion location and corresponding owner without duplicating physical occurrences. Tracey reads textual content, not text converted to vector outlines, and prefers embedded editable Draw.io data over its rendered duplicate text. Traceability views and the exported model expose these references without requiring clickable links inside the image. Figure source files are never written back.
+
 ### Invalid placements
 
 ~~~markdown
@@ -100,7 +150,7 @@ The system shall authenticate.
 Another paragraph.
 ~~~
 
-The embedded anchor and detached paragraph anchor are invalid. A caret inside a linking expression, code, math, comment or literal context does not define an artifact. A single physical newline inside a paragraph does not create another scope. For Setext headings, put the identifier at the end or beginning of the heading text; unsupported or ambiguous marker placement warns.
+The embedded anchor and detached paragraph anchor are invalid. A caret inside a linking expression, code, math, comment, literal context or graphical source does not define an artifact. A diagram caret token is not reinterpreted as a bare reference. A single physical newline inside a paragraph does not create another scope. For Setext headings, put the identifier at the end or beginning of the heading text; unsupported or ambiguous marker placement warns.
 
 ## Identifier families and allocation
 
@@ -114,7 +164,7 @@ Numbered family selection ignores the kind of delimiter, including the separator
 ^REQ:0000 New requirement with a wider preferred number.
 ~~~
 
-An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are completed IDs. A bare `^REQ` defines the singleton `REQ`; `^REQ-` is malformed. Allocate via the explicit authoring command or the live-save pre-build workflow. Ordinary preview and release builds never edit authored sources. In live mode the allocator changes only the pending anchor token. It chooses the next sequential number by default, respecting occupied slots, existing width, request width, and delimiter choice. Completed IDs never change automatically. Retire a definition by keeping it in an ordinary retirement chapter if its number must stay reserved.
+An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are completed IDs. A bare `^REQ` defines the singleton `REQ`; `^REQ-` is malformed. Allocate via the explicit authoring command or the live-save pre-build workflow. Ordinary preview and release builds never edit authored sources. In live mode the allocator changes only the pending anchor token in an eligible definition-bearing source (including safe CSV and embedded reStructuredText); any embedded/external graphical content is read-only. It chooses the next sequential number by default, respecting occupied slots, existing width, request width, and delimiter choice. Completed IDs never change automatically. Retire a definition by keeping it in an ordinary retirement chapter if its number must stay reserved.
 
 ## Relationships
 

@@ -1,16 +1,18 @@
 # Software design
 
-**DR;TL:** Use one source-aware recognizer and structural scope adapter, an exact identity registry and directed relationship model, a deterministic allocator, and a Git snapshot adapter. Reuse Sphinx's native nodes, collectors and builders. Keep similarity strictly diagnostic.
+**DR;TL:** Use a format-independent semantic core with source-format adapters, an exact identity registry and directed relationship model, a deterministic allocator, and a Git snapshot adapter. Reuse Sphinx's native nodes, collectors and builders. Keep similarity strictly diagnostic.
 
 Status: accepted conceptual design, preliminary implementation mechanisms pending the feasibility gates. Normative behavior is in the [requirements](02-software-requirements.md). No production source code exists yet.
 
 ## 1. Context and component model
 
-The author writes Markdown and saves in a Git worktree. Sphinx/MyST parse source; Tracey interprets eligible syntax and structural scope, produces a registry and occurrence/edge model, and renders native references, views and exports. The optional Git adapter imports and publishes project/branch snapshots. The allocation CLI/pre-build workflow reuses the same recognition contract and is the only component authorized to edit source tokens.
+The author writes MyST, embedded reStructuredText, CSV and graphical resources in a Git worktree. Sphinx/MyST parse source; Tracey interprets eligible syntax and structural scope, produces a registry and occurrence/edge model, and renders native references, views and exports. The optional Git adapter imports and publishes project/branch snapshots. The allocation CLI/pre-build workflow reuses the same recognition contract and is the only component authorized to edit source tokens.
 
 ~~~mermaid
 flowchart TD
-    A["Markdown sources"] --> P["Source-aware MyST / structural adapter"]
+    A["MyST, reStructuredText, CSV"] --> P["Definition-bearing source adapters"]
+    F["PlantUML, Mermaid, SVG, Draw.io"] --> Q["Read-only graphical reference adapters"]
+    Q --> X
     P --> D["Definitions and scope discovery"]
     I["Git inventory adapter"] --> R["Effective case-sensitive registry"]
     D --> R
@@ -33,14 +35,14 @@ This illustrates logical dependencies; exact Sphinx event integration is not yet
 | Identity | Exact, case-sensitive full identifier; independent of location. |
 | Family | Canonical key of numbered kind + segmented prefix, or singleton kind + exact non-numbered identity; delimiter kind is irrelevant to numbered family key, not exact identity. |
 | Numeric slot | Family key plus integer suffix, independent of zero padding. Zero denotes pending request, not a completed slot. |
-| Scope | Whole Markdown structural element associated with a definition. |
+| Scope | Whole eligible structural element associated with an authored definition; graphical file contents cannot define scopes. |
 | Occurrence | Authored bare reference and its source/instance provenance. |
 | Containment | Strict structural inclusion metadata, not engineering trace. |
 | Typed edge | Canonical source, relationship type, target, with authored occurrence evidence. |
 | Snapshot | Validated committed source revision of one project/branch, containing artifact inventory and resolvable metadata. |
 | Effective inventory | Current local definitions plus exactly one selected external snapshot per project. |
 
-Store definitions with authored ID, family kind/key, numeric suffix/width, document instance, physical source path, exact anchor range, content scope range/structural node and native destination. Parent metadata is the closest strictly enclosing identified scope. Store direct generic/typed edges and their provenance separately. Use half-open internal offsets with one-based diagnostics; preserve physical UTF-8 bytes and line endings for edits. Never expose a structural parent as a semantic edge or infer transitive edges.
+Store definitions with authored ID, family kind/key, numeric suffix/width, document instance, physical source path, exact anchor range, content scope range/structural node and native destination. Parent metadata is the closest strictly enclosing identified scope. Store direct generic/typed edges and their provenance separately. Use half-open internal offsets with one-based diagnostics; preserve physical UTF-8 bytes and line endings for edits. Never expose a structural parent as a semantic edge or infer transitive edges. Represent physical resource occurrence, inclusion/placement and owner independently: source identity (normalized path plus content version and format-native locator), authored occurrence, each document placement and resolved owner. CSV retains exact cell byte ranges; graphical locators may be XML element positions or diagram page/object IDs rather than editable byte ranges. Retain all placements even when canonical owner-target edges are deduplicated.
 
 ## 3. Consolidated design decisions
 
@@ -63,6 +65,10 @@ Store definitions with authored ID, family kind/key, numeric suffix/width, docum
 | ^DD-15 | Git-tag-authoritative ChronVer, global release counter, setuptools-scm dynamic PEP 440 versions, immutable tags. | REQ-039 |
 | ^DD-16 | Only publish exact validated tag artifacts after tests, using PyPI Trusted Publishing and protected environment. | REQ-039 |
 | ^DD-17 | Dogfood both filetree and Tracey; use filetree directly from its Git repository if unavailable on PyPI; strict self-documentation HTML/PDF with release candidate mandatory, not a replacement for tests. | REQ-040 |
+| ^DD-18 | Explicit semantic compatibility matrix; parameterize equivalent table syntax and directive fences. Use native parsed structures for supported containers, glossary alternatives and Sphinx Design; unknown wrappers are not automatically artifact scopes. | REQ-043, REQ-044 |
+| ^DD-19 | Ports and Adapters: shared format-independent core, definition-bearing MyST, embedded rST and CSV adapters with guarded write-back, read-only graphical adapters; no spreadsheet support. | REQ-043, REQ-045, REQ-046, REQ-048 |
+| ^DD-20 | Graphical source contents supply bare references only, never definitions, typed edges or edits; an authored caption or external trailing anchor may define the figure. Separate semantic extraction from rendering and editing. | REQ-046, REQ-047, REQ-048, REQ-049 |
+| ^DD-21 | Discover supported local resources through effective documentation inclusion and track physical occurrence plus placement; parse once and preserve all owners, cache invalidation and provenance. Prefer embedded Draw.io model to rendered SVG. | REQ-045, REQ-047, REQ-048 |
 
 ## 4. Architecture decision records
 
@@ -86,6 +92,14 @@ Accepted. Containment, generic reference mentions, typed edges and verification 
 
 Accepted. Reuse native reference and builder machinery rather than injecting HTML or replacing Sphinx's documentation pipeline. Validate real PDF destinations. Use the project itself as a living corpus together with sphinx-filetree, but bootstrap without unimplemented Tracey features. See DD-09 and DD-17.
 
+### ^ADR-006 — Format-independent semantics with source-format adapters
+
+Accepted. Equivalent native document structures should not require multiple distinct semantic implementations, while CSV, embedded reStructuredText and diagram languages have different source representations and safe editing capabilities. Adopt Ports and Adapters: a format-independent domain core owns grammar, exact identities, families, ownership, relationships, allocation planning, diagnostics and inventory. Adapters supply eligible structures, text, provenance, resource dependencies and, only where authorized, precise edits. Reuse Sphinx/MyST/Docutils parsing rather than reimplementing native semantics. Full Excel support was considered and rejected (including read-only spreadsheet discovery) to avoid additional format and preservation complexity. See DD-18, DD-19 and DD-21.
+
+### ^ADR-007 — Graphical sources are read-only and reference-only
+
+Accepted. **Context:** architectural drawings are essential consumers of engineering artifact IDs. An SVG or diagram source can contain structured labels, an editable model and generated rendering; editing or defining artifacts within these resources would introduce format-specific artifact scopes, allocation, synchronization and preservation hazards (notably compressed Draw.io and editable SVG containing duplicate representations). **Decision:** recognize eligible bare references in incorporated embedded/external PlantUML, Mermaid, SVG, Draw.io and Draw.io SVG; never define artifacts, infer typed edges, allocate or modify graphical source, including embedded diagram bodies. Ordinary listing/math/raw contexts remain protected. The authored figure caption or eligible detached trailing anchor may still define the enclosing figure; each graphical reference belongs to that figure or the nearest identified enclosing document scope. **Alternatives rejected:** full graphical authoring and write-back; ignoring graphical content; inferring relationships from diagram topology. **Consequences:** diagrams consume existing IDs, preserve native rendering and original bytes, support generic traceability with source and placement provenance, and can be reused without duplicating definitions. Embedded Draw.io models are authoritative over duplicate SVG text; no element-level hyperlink or graphical source regeneration is required. Existing rendered document/figure destinations and generated views remain available. See DD-20, DD-21, REQ-045–REQ-049.
+
 ## 5. Public interfaces and candidate internal organization
 
 Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. Optional inventory setting proposed as tracey_inventory_url, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. Exact option names and directive API are detailed-design decisions.
@@ -99,6 +113,15 @@ src/sphinx_tracey/
     __init__.py
     syntax.py
     scopes.py
+    adapters/
+        myst.py
+        rst.py
+        csv.py
+        plantuml.py
+        mermaid.py
+        svg.py
+        drawio.py
+    resource_graph.py
     model.py
     registry.py
     relationships.py
@@ -111,25 +134,27 @@ src/sphinx_tracey/
     cli.py
 ~~~
 
+Define adapter capability profiles (definition-bearing vs reference-only), discovery and extraction ports, immutable format-native source/placement locators, optional edit-plan validation/application for permitted formats, and a distinct rendering adapter. Read-only graphical adapters cannot expose an edit operation. Prefer native dependency resolution for local resources, track canonical physical locations and placement paths; reject unsafe paths, symlink escapes, XML external entities, unbounded decompression and network retrieval. Do not execute diagram scripts or expand unrestricted preprocessors. Detailed parser/library choices remain feasibility gates.
+
 Do not prematurely select undocumented parser monkey patches. Establish the narrowest stable source-aware hook with EXP-01 and EXP-02. Preserve native Markdown protected constructs. Scope parser must map tokens/structured nodes to source ranges including physical includes, Unicode and CRLF. Alternate leading/trailing placements map to the same structural span but retain distinct source anchor offsets.
 
 ## 6. Algorithms and lifecycle
 
 ### 6.1 Discovery and resolution
 
-1. Discover effective sources via Sphinx's native project inclusion/discovery semantics, including sphinx-filetree virtual documents without generating semantic artifacts from them.
+1. Discover effective sources via Sphinx's native project inclusion/discovery semantics, including sphinx-filetree virtual documents without generating semantic artifacts from them. Follow supported local include/table/diagram/figure dependencies transitively; exclude unused assets and generated outputs. Detect cycles, resolve paths relative to their actual inclusion context, track resource fingerprints and all placements.
 2. Parse valid anchor candidates and structural scopes. Collect pending requests but keep them out of completed identity index.
 3. Synchronize and select external snapshots; distinguish local current corpus from old self-snapshot.
 4. Construct exact ID dictionary, family keys and integer slot sets. Reject duplicate identities/slots and invalid scopes. Freeze registry for recognition.
 5. Scan eligible bare candidates with exact token boundaries. Classify exact match or known family; retain unresolved known occurrences. Unknown-family candidate similarity is a diagnostic only.
-6. Attribute occurrences to innermost scope; parse full eligible declarations after removing anchor token and structural markers; apply typed predicates/headers and canonical direction.
+6. Attribute occurrences to innermost scope; parse full eligible declarations after removing anchor token and structural markers; apply typed predicates/headers and canonical direction only in definition-bearing authored text. Graphical occurrences create generic edges per placement owner only, never typed relationships.
 7. Emit deterministic diagnostics and model. Render using native Sphinx cross-reference nodes where feasible. Link unresolved targets visibly without invented destination.
 
 Family key for numbered `REQ_CAMERA.001` is (numbered, ["REQ","CAMERA"]); key for singleton `REQ` is (singleton,"REQ"). The maximal trailing decimal suffix gives integer slot, width and original spelling. Define separator punctuation boundaries using parsed source contexts. A dot/colon after bare ID may be prose punctuation; do not strip an internal separator or match a prefix within a longer valid candidate. Conservative arbitrary numeric-only safeguard is provisional (requirements grammar).
 
 ### 6.2 Allocation
 
-Discover all definitions and recognized references, validate the baseline, collect zero-valued pending requests. Determine occupied numeric slots including valid selected external definitions and unresolved recognized references. Sort requests by normalized project-relative physical path then source offset. For each, allocate next sequential/default (or an explicitly supported alternative), reserve in memory; width max existing/request/required. Preserve exact nonnumeric spelling and delimiters. Revalidate complete plan. Lock cooperating allocators across snapshot/plan/write, compare saved byte snapshots, reject out-of-root unsafe symlinks, write atomically per file, preserve unrelated bytes. On partial write stop and report completed paths; do not claim multi-file atomicity. Unsaved editor changes and independent branches are inherent risks. No ordinary preview or release source mutation; live auto-allocation is an explicit authoring workflow. Idempotence and watcher convergence are required.
+Discover all definitions and recognized references, validate the baseline, collect zero-valued pending requests. Determine occupied numeric slots including valid selected external definitions and unresolved recognized references. Sort requests by normalized project-relative physical path then source offset. For each, allocate next sequential/default (or an explicitly supported alternative), reserve in memory; width max existing/request/required. Preserve exact nonnumeric spelling and delimiters. Revalidate complete plan. Map pending CSV anchors through the actual CSV quoting/dialect into exact byte spans; verify that re-parsing produces only intended semantic edits, including quoted multiline/escaped fields. Never include a graphical resource or embedded graphical body in an edit plan. Lock cooperating allocators across snapshot/plan/write, compare saved byte snapshots, reject out-of-root unsafe symlinks, write atomically per file, preserve unrelated bytes. On partial write stop and report completed paths; do not claim multi-file atomicity. Unsaved editor changes and independent branches are inherent risks. No ordinary preview or release source mutation; live auto-allocation is an explicit authoring workflow. Idempotence and watcher convergence are required.
 
 ### 6.3 Similarity
 
@@ -152,7 +177,11 @@ Synchronize from validated cache/remote automatically; select match by source br
 
 ### 6.5 Sphinx lifecycle
 
-Use native environment extension data, invalidation and merging mechanisms to collect deterministic model across documents. Track affected references, generated views, label destinations and external selected snapshot fingerprint. Add/move/delete/rename and config change invalidate affected outputs; compare clean/parallel/incremental model, emitted diagnostics and actual output. Reject builder-dependent semantics; preserve native numbering, toctree behavior and builder-specific formatting. Use a collision-checked native label mapping and independent internal anchor namespace that distinguishes case reliably, even where builder slugs normalize characters. HTML and PDF link destinations must be tested, including heading links, ToC/bookmark restrictions and native label collisions.
+Use native environment extension data, invalidation and merging mechanisms to collect deterministic model across documents. Track affected references, generated views, label destinations, resource dependency graph (including removed/changed/reused figures and CSV) and external selected snapshot fingerprint. Cache extraction by source identity/content and adapter; associate separate placement ownership at model assembly. Track physical source changes even if the referencing document is unchanged. Add/move/delete/rename and config change invalidate affected outputs; compare clean/parallel/incremental model, emitted diagnostics and actual output. Reject builder-dependent semantics; preserve native numbering, toctree behavior and builder-specific formatting. Use a collision-checked native label mapping and independent internal anchor namespace that distinguishes case reliably, even where builder slugs normalize characters. HTML and PDF link destinations must be tested, including heading links, ToC/bookmark restrictions and native label collisions.
+
+### 6.6 Graphical reference extraction and navigation
+
+Use format-specific parsers or constrained lexical extraction for eligible authored text, rather than a global regex over diagram code or XML. For PlantUML/Mermaid inspect visible labels and notes, not aliases, directives or generated graph labels. Resolve supported local diagram source includes without executing arbitrary scripts or fetching remote dependencies. For SVG parse text and supported formatted text nodes safely, not geometric paths, internal attributes or links. For Draw.io decode validated compressed/uncompressed pages with bounded expansion; read literal object labels and retain stable native page/object locators. For editable SVG detect the embedded model regardless of filename and extract only that model; fallback to plain SVG only when no model exists. Avoid repeating equivalent text across SVG fallback graphics. Reject malformed or unsafe resources with precise provenance. Extract once per physical source version, then associate eligible reference occurrences with figure/document placements, preserving distinct owners. Caret candidates in figure text are not recovered as bare references. Do not use any graphical source mutation, including in live allocation. Traceability views/JSON list resolved references and provenance; standard native figure/owner destinations support navigation without altering rendered images. Graphical element-level clickable output is not required for release.
 
 ## 7. Infrastructure, versioning and publication
 
@@ -209,5 +238,9 @@ Bootstrap docs with MyST and filetree. Obtain sphinx-filetree from PyPI when ava
 | ^RSK-010 | Filetree virtual docs or generated navigation affect trace discovery. | EXP-08; dedicated integration fixture and dogfood. |
 | ^RSK-011 | Release artifact metadata or publishing identity diverges. | TST-30; strict tag and tested-artifact provenance. |
 | ^RSK-012 | Historical feasibility outputs unavailable or use superseded semantics. | Preserve status honestly; re-run critical probes before commitment. |
+| ^RSK-013 | Distinct parser/CSV offsets or quoting cause corrupt allocation or native rST behavior. | EXP-09; round-trip byte comparisons, native doctree parity and exact source ranges. |
+| ^RSK-014 | Diagram extraction mistakes aliases/markup for IDs, counts duplicate SVG/model text or mutates graphical sources. | EXP-10; format- and label-aware fixtures, reference-only controls and byte/hash equality. |
+| ^RSK-015 | Resource reuse, nested includes, malformed/compressed data or stale dependency caches yield ambiguous ownership or incomplete evidence. | EXP-10, EXP-11; safe bounded parsing, path/cycle checks, placement provenance and incremental equivalence. |
+| ^RSK-016 | Directive variants produce incompatible scopes or extension-specific generated nodes introduce unintended definitions. | EXP-02, EXP-09; explicit compatibility fixtures, supported extension/version matrix and negative controls. |
 
 See the [technical feasibility plan](05-feasibility/index.md) and [continuation](06-continuation.md). Implementation interfaces, supported dependency versions, exact diagnostic/Sphinx event mapping, experimental thresholds and failure-export details remain technical gates, not silently assumed product behavior.
