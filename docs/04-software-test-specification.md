@@ -73,7 +73,7 @@ CI runs the complete tests on Linux and Windows with these combinations:
 | 3.12 | 9.1 | 5.2 |
 | 3.13 | 9.2 | 5.2 |
 
-An additional run on Linux uses the locked dependencies, requires the PDF tests and builds this documentation. Sphinx builds serially on Windows, so parallel builds are tested on Linux.
+Two additional jobs on Linux use the locked dependencies. One requires the PDF tests, the other one builds this documentation with sphinx-filetree. Sphinx builds serially on Windows, so parallel builds are tested on Linux.
 
 ## Performance
 

@@ -109,7 +109,7 @@ Implement independent unit tests and actual Sphinx integration tests with each w
 - [x] Execute all current TST scenarios and subfixtures; report pass/fail, environment, exact commit and evidence. Recheck full requirement coverage; every mandatory requirement needs passing evidence or a formally approved normative change.
   - *Evidence:* All tests pass on Linux and Windows, see the CI run of the commit.
 - [x] Exercise real HTML and compiled PDF, including actual native/Tracey/external destinations, clean/incremental/parallel outputs and invalidation on document/configuration/snapshot changes. Test production dogfooding strictly with both extensions and independent fixtures; no fallback-only build qualifies.
-  - *Evidence:* `test_html_links`, `test_pdf`, `test_incremental`, and the strict build of this documentation with `tools/check_pdf.py`.
+  - *Evidence:* `test_html_links`, `test_pdf`, `test_incremental`, and the strict build of this documentation with `tools/check_pdf.py`, executed in a new clone. In CI, the latter needs access to sphinx-filetree, see section 6.
 - [x] Verify non-destructive source and inventory operations, unsafe/invalid data rejection, offline and concurrent updates, secret-safe logging, path traversal/symlink safeguards, partial failures and recovery in isolated fixtures. Document limitations such as unsaved editor buffers and cross-branch allocation conflicts.
   - *Evidence:* `test_allocation.py`, `test_inventory.py`; limitations in the user guide and in design section 6.3.
 - [x] Run the supported Linux/Windows dependency matrix, including installed-package runtime without uv or PDF tools; measure realistic corpus runtime/memory and similarity precision against the approved acceptance bounds.
@@ -131,8 +131,10 @@ Implement independent unit tests and actual Sphinx integration tests with each w
   | Repository name | `sphinx-tracey` |
   | Workflow name | `release.yml` |
   | Environment name | `pypi` |
+
+  The repository of sphinx-filetree is private, so the CI of this project cannot build the documentation. The job reports a warning for branches and fails for a release. Either make sphinx-filetree public, or add the repository secret `FILETREE_TOKEN` with a fine-grained token that can only read the contents of sphinx-filetree.
 - [x] Verify CI on main and feature branches during initial development; require successful checks before the direct merge. Test release-gate failures (invalid tag/date/counter/reachability, failed builds, untagged commit) without publishing. Validate ChronVer exactly as specified in design section 7.
-  - *Evidence:* CI of the feature branch and `test_chronver.py`.
+  - *Evidence:* CI of the feature branch and `test_chronver.py`. The build job of the release workflow was rehearsed locally with a temporary tag.
 - [ ] For an authorized release, create the immutable ChronVer tag reachable from main; run the full tag-gated tests, strict self-documentation, and wheel/sdist build. Verify both distributions' metadata and installation, including rebuilding the sdist without Git metadata. Publish only the exact verified distribution artifacts via the protected OIDC job.
 - [ ] Confirm published package version and installability from PyPI; record release tag, exact commit, workflow provenance and evidence. Follow the specified retry/new-tag policy on failure. Do not claim publication until confirmed.
 - [ ] Record first-version acceptance and transition to maintenance. Update CONTRIBUTING.md and CI/branch protection as necessary to require the pull-request workflow (review and successful CI before merge); preserve tag-only publication rules. Subsequent fixes/enhancements follow that workflow.

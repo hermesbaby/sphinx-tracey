@@ -39,6 +39,9 @@ jobs:
   test:
     needs: validate
     uses: ./.github/workflows/ci.yml
+    with:
+      release: true
+    secrets: inherit
 
   build:
     needs: [validate, test]
