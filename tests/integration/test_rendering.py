@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 from html.parser import HTMLParser
+from pathlib import Path
 
 import pytest
 from sphinx.util.inventory import InventoryFile
@@ -139,6 +140,31 @@ def test_native_inventories(book):
     # Native labels cannot distinguish case, therefore neither is offered.
     assert "req-001" not in inventory["std:label"]
     assert {"REQ-001", "req-001", "REQ:003"} <= set(inventory["tracey:artifact"])
+
+
+def test_native_documents_are_unchanged(make_site):
+    """TST-07, TST-19 (REQ-023): documents without the syntax render identically."""
+    source = Path(__file__).parents[2] / "docs/05-feasibility/_listings/historical/docs"
+    if not source.is_dir():
+        pytest.skip("no documentation")
+    outputs = []
+    for extension in ("myst_parser", "sphinx_tracey"):
+        site = make_site(extension)
+        shutil.copytree(source, site.src, dirs_exist_ok=True)
+        site.conf('html_theme = "basic"\nmyst_heading_anchors = 3\n'
+                  'myst_enable_extensions += ["smartquotes", "replacements"]\n'
+                  'myst_substitutions = {"a": "text **bold** 2.0"}\n'
+                  f'extensions = ["{extension}"]\n')
+        site.put("extra.md", "# Extra {{ a }} \\^2\n\nAn {{ a }} \\^2 x^2 &#94;\n"
+                 "~~s~~ <b>b</b> `c` -- UTF-8\n")
+        result = site.build()
+        assert "[tracey." not in result.warnings
+        outputs.append({
+            path.relative_to(result.out): re.sub(
+                r"\n[^\n]*tracey\.css[^\n]*", "", path.read_text(encoding="utf-8"))
+            for path in result.out.rglob("*.html")})
+    assert len(outputs[0]) > 90
+    assert outputs[0] == outputs[1]
 
 
 def test_native_label_collision(site):

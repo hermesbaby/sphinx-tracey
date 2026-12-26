@@ -11,12 +11,20 @@ from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util.nodes import make_refnode
 
 from .collector import ELIGIBLE, atoms
+from .parser import LITERAL
 from .syntax import scan_references
 
 if TYPE_CHECKING:
     from sphinx.builders import Builder
 
     from .domain import TraceyDomain
+
+
+def remove_protection(root: nodes.Element) -> None:
+    """Unwrap escaped and generated text; the marks are no part of the output."""
+    for node in list(root.findall(nodes.inline)):
+        if node.get(LITERAL):
+            node.replace_self(node.children)
 
 
 class Linker:
@@ -70,6 +78,7 @@ class ResolveReferences(SphinxPostTransform):
         for block in list(self.document.findall(nodes.Element)):
             if block.get(ELIGIBLE) and self.can_link(block, builder):
                 self.resolve(block, linker)
+        remove_protection(self.document)
         for view in list(self.document.findall(tracey_view)):
             linker.docname = self.origin(view)
             view.replace_self(render(view, domain, linker))

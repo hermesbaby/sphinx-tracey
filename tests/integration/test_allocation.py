@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import random
+import re
 import stat
 import sys
 
@@ -278,6 +280,35 @@ def test_links_and_modes(site, capsys, tmp_path):
     assert run(site) == 1
     assert "is outside of" in capsys.readouterr().err
     assert "^REQ-000" in outside.read_text()
+
+
+FRAGMENTS = [
+    "^REQ-000", "^REQ-001", "^A-0", "REQ-001", "REQ-7", "`^REQ-000`", "\\^REQ-000", "**", "*", "_",
+    "~~", "`", "|", "\n", "\n\n", "\n- ", "\n  - ", "\n> ", "\n# ", "\n## ", "\n```\n",
+    "\n```{note}\n", "\n:::{admonition} T ^X-0\n", "\n:::\n", "text ", " ", "\u00e9", "$", "$$\n",
+    "[", "](x)", "[^1]", "\n[^1]: ", "<b>", "</b>", "<!--", "-->", "{{ a }}", "{ref}`x`",
+    "\n| a | b |\n|---|---|\n| ^REQ-000 | x |\n", "\n: ", "Verifies REQ-001, REQ-7\n", "\t", "^^",
+    "^", "\\", "&#94;", "\r\n", "%", "---\n", "\n1. ", "[[", "]]", "/", "(a)=\n"]
+
+
+def test_random_documents(make_site):
+    """TST-07, TST-12, TST-13 (REQ-002, REQ-011, REQ-013): no crash, no stray edit."""
+    allocated = 0
+    for seed in range(60):
+        source = random.Random(seed)
+        data = ("# T\n\n" + "".join(source.choices(FRAGMENTS, k=source.randint(5, 60)))).encode()
+        site = make_site(str(seed))
+        site.put("index.md", data)
+        site.build()
+        if run(site):
+            assert site.read() == data, seed
+            continue
+        result = site.read()
+        numbers = re.compile(rb"\^(REQ-|A-|X-)[0-9]+")
+        assert numbers.sub(rb"\1", result) == numbers.sub(rb"\1", data), seed
+        assert run(site) == 0 and site.read() == result, seed
+        allocated += result != data
+    assert allocated > 5
 
 
 def test_usage_errors(site, capsys):

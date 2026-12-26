@@ -351,7 +351,7 @@ def test_protected_contexts(site):
     assert [o["target"] for o in result.model["occurrences"]] == ["REQ-0011"]
     assert result.codes == ["32:undefined_reference"]
     body = site.build().body()
-    assert "Escaped <span>^REQ-012</span> and <span>^REQ-001</span> and" in body
+    assert "Escaped ^REQ-012 and ^REQ-001 and REQ-001 and ^REQ-001." in body
     assert body.count('href="#REQ-001"') == 0
     assert "[[requirements#^REQ-019]]" in body
 

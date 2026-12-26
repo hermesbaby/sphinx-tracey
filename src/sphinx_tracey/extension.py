@@ -12,11 +12,12 @@ from .diagnostics import Diagnostic
 from .domain import ConfigurationError, TraceyDomain
 from .export import ModelBuilder
 from .inventory import Synchronizer
-from .links import ResolveReferences
+from .links import ResolveReferences, remove_protection
 from .parser import Parser
 from .views import DIRECTIVES, tracey_view
 
 if TYPE_CHECKING:
+    from docutils import nodes
     from sphinx.application import Sphinx
     from sphinx.config import Config
     from sphinx.environment import BuildEnvironment
@@ -41,6 +42,8 @@ def register(app: Sphinx) -> None:
     app.add_css_file("tracey.css")
     app.connect("config-inited", check_configuration)
     app.connect("builder-inited", initialize)
+    # After the collectors of Sphinx, which copy the titles.
+    app.connect("doctree-read", clean_titles, priority=900)
     # After the handlers of other extensions that complete the environment.
     app.connect("env-updated", update, priority=900)
     app.connect("build-finished", publish)
@@ -96,6 +99,14 @@ def initialize(app: Sphinx) -> None:
                 "does not know the syntax of sphinx-tracey"))
     app._tracey_inventory = Synchronizer.create(app)
     domain.external = app._tracey_inventory.load()
+
+
+def clean_titles(app: Sphinx, doctree: nodes.document) -> None:
+    """Keep the navigation free of internal marks (REQ-023)."""
+    env = app.env
+    for titles in (env.titles, env.longtitles, env.tocs):
+        if env.docname in titles:
+            remove_protection(titles[env.docname])
 
 
 def update(app: Sphinx, env: BuildEnvironment) -> list[str]:
