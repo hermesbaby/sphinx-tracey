@@ -37,6 +37,8 @@ uv run pytest -k coexistence                     # EXP-08
 
 - Markdown removes the backslash of an escaped caret before the document tree exists. The intent must be preserved in the token stream.
 - In the alternative text of images, the native renderer expects text tokens. The same applies to heading anchors, which are computed from text tokens. Therefore, anchors become ordinary text tokens with additional data at the end of the Markdown phase. The native heading anchors stay the same as without Tracey.
+- 92 pages of the historical archive render identically with and without Tracey (`test_native_documents_are_unchanged`). The same comparison was done once with the documentation of MyST-Parser 5.2. The documentation of sphinx-filetree, which uses the same notation by convention, causes no finding.
+- Random combinations of 55 Markdown fragments cause neither errors nor edits outside of pending numbers (`test_random_documents`, 60 documents; 1,550 further documents were tried once).
 - Plain numbers such as `^2` or `1.2.3` occur in ordinary text. A letter is required before the number.
 - Sphinx parses each translated message as a separate document with the same parser. These fragments must only render anchors, not define them.
 
