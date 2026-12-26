@@ -64,7 +64,7 @@ Store definitions with authored ID, family kind/key, numeric suffix/width, docum
 | ^DD-14 | Adopt filetree development infrastructure: uv, committed lock, pytest, Sphinx/MyST, Linux/Windows matrix, MIT, actual PDF verification. | REQ-038, REQ-039 |
 | ^DD-15 | Git-tag-authoritative ChronVer, global release counter, setuptools-scm dynamic PEP 440 versions, immutable tags. | REQ-039 |
 | ^DD-16 | Only publish exact validated tag artifacts after tests, using PyPI Trusted Publishing and protected environment. | REQ-039 |
-| ^DD-17 | Dogfood both filetree and Tracey; use filetree directly from its Git repository if unavailable on PyPI; strict self-documentation HTML/PDF with release candidate mandatory, not a replacement for tests. | REQ-040 |
+| ^DD-17 | Dogfood both filetree and Tracey; use filetree directly from its Git repository if unavailable on PyPI; strict self-documentation HTML/PDF (Sphinx manual style, TinyTeX) with release candidate mandatory, not a replacement for tests. | REQ-040 |
 | ^DD-18 | Explicit semantic compatibility matrix; parameterize equivalent table syntax and directive fences. Use native parsed structures for supported containers, glossary alternatives and Sphinx Design; unknown wrappers are not automatically artifact scopes. | REQ-043, REQ-044 |
 | ^DD-19 | Ports and Adapters: shared format-independent core, definition-bearing MyST, embedded rST and CSV adapters with guarded write-back, read-only graphical adapters; no spreadsheet support. | REQ-043, REQ-045, REQ-046, REQ-048 |
 | ^DD-20 | Graphical source contents supply bare references only, never definitions, typed edges or edits; an authored caption or external trailing anchor may define the figure. Separate semantic extraction from rendering and editing. | REQ-046, REQ-047, REQ-048, REQ-049 |
@@ -197,7 +197,7 @@ The [experimental record](05-feasibility/09-11-source-adapters.md) establishes t
 
 ## 7. Infrastructure, versioning and publication
 
-Adopt the exact [sphinx-filetree infrastructure and release design](https://github.com/basejumpa/sphinx-filetree/blob/main/docs/03-software-design.md#71-project-infrastructure-and-technology), adapted to the package name and MyST-dependent semantics. Use Python, Sphinx, MyST, RapidFuzz, Git, MIT license, uv as single environment/dependency/package workflow, committed uv.lock, pytest, GitHub Actions. Linux and Windows initial acceptance targets; dependency matrix established by experiments. Actual PDF compilation in at least one CI environment with TinyTeX or equivalent. Installed users need neither uv nor a PDF toolchain for ordinary package use.
+Adopt the exact [sphinx-filetree infrastructure and release design](https://github.com/basejumpa/sphinx-filetree/blob/main/docs/03-software-design.md#71-project-infrastructure-and-technology), adapted to the package name and MyST-dependent semantics. Use Python, Sphinx, MyST, RapidFuzz, Git, MIT license, uv as single environment/dependency/package workflow, committed uv.lock, pytest, GitHub Actions. Linux and Windows initial acceptance targets; dependency matrix established by experiments. Actual PDF compilation in at least one CI environment with TinyTeX as the required distribution; do not substitute a different distribution for the dogfood acceptance build. Installed users need neither uv nor a PDF toolchain for ordinary package use.
 
 ~~~text
 sphinx-tracey/
@@ -233,6 +233,20 @@ Create and maintain a root CONTRIBUTING.md linked from README, covering onboardi
 ### Dogfooding
 
 Bootstrap docs with MyST and filetree. Obtain sphinx-filetree from PyPI when available; if it is not available on PyPI at the time, use its [Git repository](https://github.com/basejumpa/sphinx-filetree) as a direct documentation/development dependency, pinned to a specific Git commit and recorded in uv.lock. This is not a production runtime dependency of sphinx-tracey. Native toctree fallback is permitted only for an interim preview when filetree cannot be obtained; it does not satisfy the dogfooding or release gate. Enable Tracey capabilities progressively only once implemented; final release candidate must build its own docs under strict HTML and actual PDF with both extensions. Documentation artifacts exercise row/heading scopes and test coverage; examples remain literal. This is supplementary integration evidence, not independent exhaustive verification.
+
+
+#### Required dogfood build targets
+
+The same documentation source tree and release candidate shall produce both outputs. Configure the LaTeX document explicitly in docs/conf.py with root_doc, target sphinx-tracey.tex, document type/theme manual, and pdflatex as the selected engine. The manual includes the complete toctree, not only selected pages.
+
+~~~sh
+uv run sphinx-build -M html docs docs/_build -W --keep-going
+uv run sphinx-build -M latexpdf docs docs/_build -W --keep-going
+~~~
+
+Use a pinned [TinyTeX release](https://github.com/rstudio/tinytex-releases) in the PDF build environment, install any required LaTeX packages with tlmgr, and use TinyTeX's pdflatex and latexmk via PATH (rather than a system TeX distribution). Record the selected release, TeX Live/package versions and tool paths in the build evidence. Provision the complete required package set, including latexmk, before the release gate; missing packages or a failed LaTeX compilation fail the PDF job. A successful Linux bootstrap with TinyTeX v2026.12.04 needed the additional packages capt-of, cmap, eqparbox, fncychap, footnotehyper, hypcap, tabulary, ellipse, pict2e and txfonts; install and verify the required package set in CI, revising it if the documentation changes. Retain the tested package revision manifest rather than relying on an unrecorded live repository. The Linux CI environment must provide make and any other native build prerequisites. The runtime package and HTML-only development environment do not require TinyTeX.
+
+Archive docs/_build/html/ and docs/_build/latex/sphinx-tracey.pdf as independent CI artifacts, together with build diagnostics. Check that the PDF is nonempty and readable, includes all active documentation chapters and has valid expected native/Tracey/external hyperlinks and bookmarks. Generating only .tex files, using another TeX distribution, or building only HTML does not fulfill the dogfood release gate. An interim bootstrap build may run before either extension is available, but does not count as final dogfooding.
 
 ## 8. Explicit risks and technical gates
 

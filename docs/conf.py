@@ -9,3 +9,9 @@ if find_spec("sphinx_filetree") is not None:
 root_doc = "index"
 exclude_patterns = ["_build", "**/_listings/**", "**/_attachments/**", "**/_figures/**"]
 html_theme = "alabaster"
+
+# Dogfood PDF: one Sphinx manual including the complete documentation tree.
+latex_engine = "pdflatex"
+latex_documents = [
+    (root_doc, "sphinx-tracey.tex", "sphinx-tracey", "sphinx-tracey contributors", "manual"),
+]

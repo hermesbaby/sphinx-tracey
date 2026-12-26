@@ -1,0 +1,55 @@
+Running Sphinx v9.1.1
+loading translations [en]... done
+loading pickled environment... done
+myst v5.2.0: MdParserConfig(commonmark_only=False, gfm_only=False, enable_extensions=set(), disable_syntax=[], all_links_external=False, links_external_new_tab=False, url_schemes=('http', 'https', 'mailto', 'ftp'), ref_domains=None, fence_as_directive=set(), number_code_blocks=[], title_to_header=False, heading_anchors=0, heading_slug_func=None, heading_anchors_html_ids=True, html_meta={}, footnote_sort=True, footnote_transition=True, words_per_minute=200, substitutions={}, linkify_fuzzy_links=True, dmath_allow_labels=True, dmath_allow_space=True, dmath_allow_digits=True, dmath_double_inline=False, update_mathjax=True, mathjax_classes='tex2jax_process|mathjax_process|math|output_area', enable_checkboxes=False, strikethrough_single_tilde=False, colon_fence_exact_match=False, suppress_warnings=[], highlight_code_blocks=True)
+building [mo]: targets for 0 po files that are out of date
+writing output... 
+building [latex]: all documents
+updating environment: 0 added, 0 changed, 0 removed
+reading sources... 
+looking for now-outdated files... none found
+preparing documents... done
+copying assets... 
+copying TeX support files... Writing evaluated template result to /workspace/scratch/3dcc11091f6f/experiments-local/binder/dogfood/latex/latexmkrc
+Writing evaluated template result to /workspace/scratch/3dcc11091f6f/experiments-local/binder/dogfood/latex/latexmkjarc
+Writing evaluated template result to /workspace/scratch/3dcc11091f6f/experiments-local/binder/dogfood/latex/make.bat
+Writing evaluated template result to /workspace/scratch/3dcc11091f6f/experiments-local/binder/dogfood/latex/Makefile
+done
+copying assets: done
+processing sphinx-tracey.tex... 
+index
+ 01-user-guide
+ 02-software-requirements
+ 03-software-design
+ 04-software-test-specification
+ 05-feasibility/index
+  05-feasibility/09-11-source-adapters
+ 06-continuation
+
+resolving references...
+processing sphinx-tracey.tex: done
+writing... done
+Writing evaluated template result to /workspace/scratch/3dcc11091f6f/experiments-local/binder/dogfood/latex/sphinxmessages.sty
+build succeeded.
+
+The LaTeX files are in experiments-local/binder/dogfood/latex.
+Run 'make' in that directory to run these through (pdf)latex
+(use `make latexpdf' here to do that automatically).
+latexmk -pdf -dvi- -ps-  'sphinx-tracey.tex'
+
+[... compiler output omitted ...]
+[]\T1/qtm/m/n/10 ^OD-
+[44] [45] [46] [47]
+Underfull \hbox (badness 10000) in paragraph at lines 5006--5008
+[]\T1/qtm/m/n/10 [ ] Ex-er-cise real HTML and com-piled PDF, in-clud-ing ac-tual na-tive/Tracey/external des-ti-na-tions,
+[48] [49] (./sphinx-tracey.ind) [50] (./sphinx-tracey.aux) )
+(see the transcript file for additional information)</workspace/scratch/3dcc11091f6f/experiments-local/tinytex/.TinyTeX/texmf-dist/fonts/type1/public/tex-gyre/qhvb.pfb></workspace/scratch/3dcc11091f6f/experiments-local/tinytex/.TinyTeX/texmf-dist/fonts/type1/public/tex-gyre/qhvr.pfb></workspace/scratch/3dcc11091f6f/experiments-local/tinytex/.TinyTeX/texmf-dist/fonts/type1/public/tex-gyre/qtmb.pfb></workspace/scratch/3dcc11091f6f/experiments-local/tinytex/.TinyTeX/texmf-dist/fonts/type1/public/tex-gyre/qtmr.pfb></workspace/scratch/3dcc11091f6f/experiments-local/tinytex/.TinyTeX/texmf-dist/fonts/type1/public/tex-gyre/qtmri.pfb></workspace/scratch/3dcc11091f6f/experiments-local/tinytex/.TinyTeX/texmf-dist/fonts/type1/public/txfonts/t1xbtt.pfb></workspace/scratch/3dcc11091f6f/experiments-local/tinytex/.TinyTeX/texmf-dist/fonts/type1/public/txfonts/t1xtt.pfb></workspace/scratch/3dcc11091f6f/experiments-local/tinytex/.TinyTeX/texmf-dist/fonts/type1/public/txfonts/tcxtt.pfb>
+Output written on sphinx-tracey.pdf (54 pages, 314271 bytes).
+Transcript written on sphinx-tracey.log.
+Latexmk: Getting log file 'sphinx-tracey.log'
+Latexmk: Examining 'sphinx-tracey.fls'
+Latexmk: Examining 'sphinx-tracey.log'
+Latexmk: Log file says output to 'sphinx-tracey.pdf'
+Latexmk: Index file 'sphinx-tracey.idx' was written
+Latexmk: All targets (sphinx-tracey.pdf) are up-to-date
+
