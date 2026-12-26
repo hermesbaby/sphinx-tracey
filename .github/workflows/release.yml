@@ -60,15 +60,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/smoke"
           cd "$RUNNER_TEMP/smoke"
           printf 'extensions = ["sphinx_tracey"]\nproject = "Smoke"\n' > conf.py
-          printf '# Smoke\n\n^REQ-000 Text\n\n^TC-001 Verifies REQ-001\n' > index.md
+          printf '# Smoke\n\n^REQ-001 Text\n\n^REQ-000 New\n\n^TC-001 Verifies REQ-001\n' > index.md
           for file in "$GITHUB_WORKSPACE"/dist/*.whl "$GITHUB_WORKSPACE"/dist/*.tar.gz; do
             uv venv --clear --python 3.13 "$RUNNER_TEMP/venv"
             uv pip install --python "$RUNNER_TEMP/venv" "$file"
             "$RUNNER_TEMP/venv/bin/python" -c \
               "import os, sphinx_tracey as s; assert s.__version__ == os.environ['VERSION']"
             rm -rf "$RUNNER_TEMP/html"
-            sed -i 's/REQ-001 Text/REQ-000 Text/' index.md
+            sed -i 's/REQ-002 New/REQ-000 New/' index.md
             "$RUNNER_TEMP/venv/bin/sphinx-tracey" allocate .
+            grep -q '^^REQ-002 New' index.md
             "$RUNNER_TEMP/venv/bin/sphinx-build" -W . "$RUNNER_TEMP/html"
             grep -q 'href="#REQ-001"' "$RUNNER_TEMP/html/index.html"
           done
