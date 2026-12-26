@@ -1,0 +1,65 @@
+versions {'Sphinx': '9.1.1', 'myst-parser': '5.2.0', 'markdown-it-py': '4.4.0', 'docutils': '0.22.4', 'sphinx-design': '0.8.0'}
+top-level native token parity PASS; candidates Counter({'reference': 9, 'definition': 6, 'malformed': 4})
+variant '\n' ASCII
+native PASS
+observed PASS
+HTML byte parity PASS
+scope comparison: {'^REQ-001': ('section', 'section'), '^REQ-002': ('paragraph', 'paragraph'), '^REQ-010': ('list_item', 'list_item'), '^REQ-000': ('definition_list_item', 'definition_list_item'), '^REQ-011': ('section', 'section'), '^REQ-012': ('row', 'row'), '^REQ-013': ('row', 'row'), '^REQ-014': ('paragraph', 'paragraph'), '^REQ-015': ('paragraph', 'paragraph')}
+exact selected spans PASS: 25 versus naive missing/ambiguous: 6
+innermost selected ownership PASS Counter({'REQ-001': 4, 'REQ-012': 2, 'REQ-002': 1, 'REQ-010': 1, 'REQ-000': 1, 'REQ-013': 1, 'REQ-014': 1, 'REQ-015': 1})
+source untouched PASS
+selected pending span byte replacement PASS
+variant '\n' UTF-8
+native PASS
+observed PASS
+HTML byte parity PASS
+scope comparison: {'^REQ-001': ('section', 'section'), '^REQ-002': ('paragraph', 'paragraph'), '^REQ-010': ('list_item', 'list_item'), '^REQ-000': ('definition_list_item', 'definition_list_item'), '^REQ-011': ('section', 'section'), '^REQ-012': ('row', 'row'), '^REQ-013': ('row', 'row'), '^REQ-014': ('paragraph', 'paragraph'), '^REQ-015': ('paragraph', 'paragraph')}
+exact selected spans PASS: 25 versus naive missing/ambiguous: 6
+innermost selected ownership PASS Counter({'REQ-001': 4, 'REQ-012': 2, 'REQ-002': 1, 'REQ-010': 1, 'REQ-000': 1, 'REQ-013': 1, 'REQ-014': 1, 'REQ-015': 1})
+source untouched PASS
+selected pending span byte replacement PASS
+variant '\r\n' ASCII
+native PASS
+observed PASS
+HTML byte parity PASS
+scope comparison: {'^REQ-001': ('section', 'section'), '^REQ-002': ('paragraph', 'paragraph'), '^REQ-010': ('list_item', 'list_item'), '^REQ-000': ('definition_list_item', 'definition_list_item'), '^REQ-011': ('section', 'section'), '^REQ-012': ('row', 'row'), '^REQ-013': ('row', 'row'), '^REQ-014': ('paragraph', 'paragraph'), '^REQ-015': ('paragraph', 'paragraph')}
+exact selected spans PASS: 25 versus naive missing/ambiguous: 6
+innermost selected ownership PASS Counter({'REQ-001': 4, 'REQ-012': 2, 'REQ-002': 1, 'REQ-010': 1, 'REQ-000': 1, 'REQ-013': 1, 'REQ-014': 1, 'REQ-015': 1})
+source untouched PASS
+selected pending span byte replacement PASS
+variant '\r\n' UTF-8
+native PASS
+observed PASS
+HTML byte parity PASS
+('definition', '^REQ-001', 'section', (10, 11), (172, 180), (172, 180), 'index.md')
+('reference', 'REQ-042', 'paragraph', (12, 13), (197, 204), None, 'index.md')
+('reference', 'REQ-042', 'paragraph', (12, 13), (206, 213), None, 'index.md')
+('reference', 'REQ_003', 'paragraph', (12, 13), (215, 222), (215, 222), 'index.md')
+('reference', 'AUTH', 'paragraph', (12, 13), (223, 227), (223, 227), 'index.md')
+('definition', '^REQ-002', 'paragraph', (14, 16), (232, 240), (232, 240), 'index.md')
+('reference', 'REQ-042', 'paragraph', (14, 16), (275, 282), (275, 282), 'index.md')
+('definition', '^REQ-010', 'list_item', (17, 18), (289, 297), (289, 297), 'index.md')
+('reference', 'REQ-042', 'list_item', (18, 19), (327, 334), (327, 334), 'index.md')
+('definition', '^REQ-000', 'definition_list_item', (20, 20), (338, 346), None, 'index.md')
+('reference', 'REQ-042', 'paragraph', (21, 22), (366, 373), (366, 373), 'index.md')
+('definition', '^REQ-011', 'section', (23, 24), (385, 393), (385, 393), 'index.md')
+('definition', '^REQ-012', 'row', (28, 29), (465, 473), (465, 473), 'index.md')
+('reference', 'REQ-042', 'row', (28, 29), (481, 488), None, 'index.md')
+('reference', 'REQ-042', 'row', (28, 29), (496, 503), None, 'index.md')
+('definition', '^REQ-013', 'row', (35, 36), (585, 593), (585, 593), 'index.md')
+('reference', 'REQ-042', 'row', (36, 37), (604, 611), (604, 611), 'index.md')
+('definition', '^REQ-014', 'paragraph', (40, 41), (632, 640), (632, 640), 'index.md')
+('reference', 'REQ-042', 'paragraph', (40, 41), (656, 663), (656, 663), 'index.md')
+('definition', '^REQ-015', 'paragraph', (2, 3), (19, 27), (19, 27), 'part.md.inc')
+('reference', 'REQ-042', 'paragraph', (2, 3), (37, 44), (37, 44), 'part.md.inc')
+('malformed', '^REQ--001', 'paragraph', (64, 68), (1086, 1095), (1086, 1095), 'index.md')
+('malformed', '^REQ/001', 'paragraph', (64, 68), (1097, 1105), (1097, 1105), 'index.md')
+('malformed', '^123', 'paragraph', (64, 68), (1107, 1111), (1107, 1111), 'index.md')
+('malformed', '^REQ-', 'paragraph', (64, 68), (1113, 1118), None, 'index.md')
+scope comparison: {'^REQ-001': ('section', 'section'), '^REQ-002': ('paragraph', 'paragraph'), '^REQ-010': ('list_item', 'list_item'), '^REQ-000': ('definition_list_item', 'definition_list_item'), '^REQ-011': ('section', 'section'), '^REQ-012': ('row', 'row'), '^REQ-013': ('row', 'row'), '^REQ-014': ('paragraph', 'paragraph'), '^REQ-015': ('paragraph', 'paragraph')}
+exact selected spans PASS: 25 versus naive missing/ambiguous: 6
+innermost selected ownership PASS Counter({'REQ-001': 4, 'REQ-012': 2, 'REQ-002': 1, 'REQ-010': 1, 'REQ-000': 1, 'REQ-013': 1, 'REQ-014': 1, 'REQ-015': 1})
+source untouched PASS
+selected pending span byte replacement PASS
+negative PASS
+selected placement negative controls PASS {'^REQ-201': 'invalid-placement', '^REQ-202': 'invalid-placement', '^REQ-203': 'duplicate-scope', '^REQ-204': 'duplicate-scope', '^REQ-205': 'invalid-placement', '^REQ-206': 'eligible', '^REQ-207': 'invalid-placement', '^REQ-208': 'eligible', '^REQ-209': 'duplicate-scope', '^REQ-210': 'duplicate-scope'}

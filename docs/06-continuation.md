@@ -81,8 +81,8 @@ All checkboxes below are outstanding unless supported by recorded evidence. Keep
 
 Execute the current experiment plan, not the superseded historical probes. Use disposable fixtures and remotes, and record commands, versions, OS, expected/actual results, diagnostics, artifacts, measured limitations and decisions in the feasibility documentation.
 
-- [ ] EXP-01 / OD-01: parser hook, lexical boundaries and protected contexts, numeric-only safeguard, family grammar, supported MyST/Sphinx versions.
-- [ ] EXP-02 / OD-01, OD-02: complete structural scopes, nested precedence, Setext, detached anchors and includes, source byte/line/column provenance.
+- [ ] EXP-01 / OD-01 (partial WP-1 evidence): parser hook, lexical boundaries and protected contexts, numeric-only safeguard, family grammar, supported MyST/Sphinx versions.
+- [ ] EXP-02 / OD-01, OD-02 (partial WP-1 evidence): complete structural scopes, nested precedence, Setext, detached anchors and includes, source byte/line/column provenance.
 - [ ] EXP-03 / OD-03: case-distinct native destinations, collisions, actual HTML and PDF link targets and safe bookmarks.
 - [ ] EXP-04 / OD-04: explicit CLI and live-save allocation, deterministic multi-request plans, source safety, locking, Windows replacements, race/partial-write reporting and convergence.
 - [ ] EXP-05 / OD-05: Sphinx lifecycle, cache schema, invalidation, worker merge, removal and incremental/parallel equivalence.
@@ -133,7 +133,7 @@ Implement independent unit tests and actual Sphinx integration tests with each w
 
 **Exit:** first production-grade release accepted, verified published artifacts (when release authorized), handover evidence complete, and maintenance contribution policy in effect.
 
-No production implementation, release tag or package publication is claimed. Partial EXP-09–EXP-11 results and their limitations are recorded in the [experimental report](05-feasibility/09-11-source-adapters.md); no gate is closed solely by those results.
+No production implementation, release tag or package publication is claimed. Partial EXP-09–EXP-11 results and their limitations are recorded in the [experimental report](05-feasibility/09-11-source-adapters.md). WP-1 extends evidence for EXP-01, EXP-02 and EXP-09: [parser observation and physical provenance](05-feasibility/01-02-09-parser-provenance.md). Prioritize full lexical/protected-context and specialized-scope fixtures, reliable transformation-aware source maps, then rST/CSV adapter integration and multi-format exact edits. EXP-09 native PDF compilation now passes in TinyTeX; no semantic PDF link or full adapter gate is closed.
 
 ## Original baseline checks (documentation only)
 
