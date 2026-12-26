@@ -53,3 +53,7 @@ The narrow observer retains native token and HTML output for the tested fixture,
 - Actual Tracey link rendering, native label interoperability, PDF destinations and bookmarks are EXP-03, not inferred from successful native PDF compilation.
 
 Do not close the open decisions or freeze the detailed adapter interfaces on the strength of these selected fixtures alone. Continue with the remaining WP-1 gates, then carry forward the observed native-scope and physical-source separation into WP-2.
+
+## Round-2 follow-up
+
+See [lexical families, specialized scopes and source adapters](01-02-09-adapter-followup.md) for updated evidence, including the temporary-parent observation defect and its selected resolution, source mapping for transformed tables and embedded rST, CSV dialect tests and the alternate dependency stack. This first-round record is retained unchanged as historical evidence except for this link.

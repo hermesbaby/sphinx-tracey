@@ -1,0 +1,54 @@
+Sphinx 8.2.3
+myst-parser 4.0.1
+docutils 0.21.2
+markdown-it-py 3.0.0
+mdit-py-plugins 0.8.0
+sphinx-design 0.6.1
+=== lexical.py ===
+Lexical: 13 fixture groups; 31 expected candidates; native-token parity and family/slot checks PASS
+exit=0
+=== pipe_map.py ===
+Traceback (most recent call last):
+  File "/workspace/scratch/3dcc11091f6f/experiments-local/wp1-round2/pipe_map.py", line 5, in <module>
+    from markdown_it.common.utils import mdTrim
+ImportError: cannot import name 'mdTrim' from 'markdown_it.common.utils' (/workspace/scratch/3dcc11091f6f/experiments-local/wp1-round2/deps-legacy/markdown_it/common/utils.py)
+exit=1
+=== csv_map.py ===
+CSV: 5 native dialect profiles x 3 newline variants, 30 verified exact edits; escaped synthesized caret refused
+CSV: malformed/invalid encoding/unsupported transformation rejected
+exit=0
+=== run_csv.py ===
+External comma : native row/cell parity; pending physical ranges [(21, 29), (58, 66)]
+External semicolon : native row/cell parity; pending physical ranges [(21, 29), (58, 66)]
+Inline : native row/cell parity; pending physical ranges [(256, 264), (282, 290)]
+Three actual directive variants, six pending physical byte spans PASS
+exit=0
+=== run_rst.py ===
+{'token': '^REQ-001', 'source': '/tmp/tmph_rf5ott/src/index.md', 'line': 4, 'native_node_line': 5, 'span': (33, 41), 'kind': 'title'}
+{'token': '^REQ-002', 'source': '/tmp/tmph_rf5ott/src/index.md', 'line': 7, 'native_node_line': 7, 'span': (63, 71), 'kind': 'paragraph'}
+{'token': 'REQ-042', 'source': '/tmp/tmph_rf5ott/src/index.md', 'line': 7, 'native_node_line': 7, 'span': (80, 87), 'kind': 'paragraph'}
+{'token': 'REQ-043', 'source': '/tmp/tmph_rf5ott/src/index.md', 'line': 7, 'native_node_line': 7, 'span': (90, 97), 'kind': 'paragraph'}
+{'token': '^REQ-003', 'source': '/tmp/tmph_rf5ott/src/index.md', 'line': 12, 'native_node_line': 12, 'span': (196, 204), 'kind': 'paragraph'}
+{'token': 'REQ-045', 'source': '/tmp/tmph_rf5ott/src/index.md', 'line': 12, 'native_node_line': 12, 'span': (210, 217), 'kind': 'paragraph'}
+{'token': '^REQ-005', 'source': '/tmp/tmph_rf5ott/src/part.rst.inc', 'line': 1, 'native_node_line': 1, 'span': (9, 17), 'kind': 'paragraph'}
+{'token': '^REQ-004', 'source': '/tmp/tmph_rf5ott/src/index.md', 'line': 21, 'native_node_line': 21, 'span': (312, 320), 'kind': 'paragraph'}
+{'token': 'REQ-046', 'source': '/tmp/tmph_rf5ott/src/index.md', 'line': 22, 'native_node_line': 22, 'span': (338, 345), 'kind': 'paragraph'}
+HTML parity; mapped 9 of 9 candidates '\n'
+{'token': '^REQ-001', 'source': '/tmp/tmpz_7kxip8/src/index.md', 'line': 4, 'native_node_line': 5, 'span': (36, 44), 'kind': 'title'}
+{'token': '^REQ-002', 'source': '/tmp/tmpz_7kxip8/src/index.md', 'line': 7, 'native_node_line': 7, 'span': (69, 77), 'kind': 'paragraph'}
+{'token': 'REQ-042', 'source': '/tmp/tmpz_7kxip8/src/index.md', 'line': 7, 'native_node_line': 7, 'span': (86, 93), 'kind': 'paragraph'}
+{'token': 'REQ-043', 'source': '/tmp/tmpz_7kxip8/src/index.md', 'line': 7, 'native_node_line': 7, 'span': (96, 103), 'kind': 'paragraph'}
+{'token': '^REQ-003', 'source': '/tmp/tmpz_7kxip8/src/index.md', 'line': 12, 'native_node_line': 12, 'span': (207, 215), 'kind': 'paragraph'}
+{'token': 'REQ-045', 'source': '/tmp/tmpz_7kxip8/src/index.md', 'line': 12, 'native_node_line': 12, 'span': (221, 228), 'kind': 'paragraph'}
+{'token': '^REQ-005', 'source': '/tmp/tmpz_7kxip8/src/part.rst.inc', 'line': 1, 'native_node_line': 1, 'span': (9, 17), 'kind': 'paragraph'}
+{'token': '^REQ-004', 'source': '/tmp/tmpz_7kxip8/src/index.md', 'line': 21, 'native_node_line': 21, 'span': (332, 340), 'kind': 'paragraph'}
+{'token': 'REQ-046', 'source': '/tmp/tmpz_7kxip8/src/index.md', 'line': 22, 'native_node_line': 22, 'span': (359, 366), 'kind': 'paragraph'}
+HTML parity; mapped 9 of 9 candidates '\r\n'
+exit=0
+=== scopes.py ===
+Unattached []
+Round-one dropped definitions: ['^REQ-201', '^REQ-202', '^REQ-204', '^REQ-205', '^REQ-206']
+Recovered native specialized scopes: [('^REQ-001', 'document'), ('^REQ-201', 'dropdown'), ('^REQ-202', 'card'), ('^REQ-203', 'paragraph'), ('^REQ-204', 'admonition'), ('^REQ-205', 'figure'), ('^REQ-206', 'definition_list_item'), ('^REQ-207', 'block_quote'), ('^REQ-209', 'bullet_list'), ('^REQ-208', 'footnote')]
+Ten innermost reference owners: {'REQ-203': 1, 'REQ-201': 1, 'REQ-204': 1, 'REQ-205': 1, 'REQ-206': 1, 'REQ-207': 2, 'REQ-209': 2, 'REQ-208': 1}
+HTML parity and no unattached observations PASS
+exit=0
