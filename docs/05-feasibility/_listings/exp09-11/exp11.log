@@ -1,0 +1,16 @@
+incremental: exit=0
+initial physical occurrences/placements/edges: 2 2 [['FIG-001', 'REQ-001'], ['FIG-002', 'REQ-001']]
+master parsed unique asset once across two placements
+incremental: exit=0
+unchanged build: cached asset, zero extraction
+native HTML figure destinations: PASS
+incremental: exit=0
+dependency-only edit: updating environment: 0 added, 2 changed, 0 removed [['FIG-001', 'REQ-002'], ['FIG-002', 'REQ-002']]
+clean: exit=0
+parallel: exit=0
+clean/incremental/parallel model equality: PASS
+incremental: exit=0
+clean-removed: exit=0
+removed placement: PASS; old HTML remains: True
+unused resource excluded; physical occurrence and placement separation: PASS
+EXP-11 partial: master unique SVG extraction and content-hash cache demonstrated; native SVG figure dependencies only, not full transitive graph/CSV/diagram includes or PDF links.

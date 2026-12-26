@@ -1,0 +1,86 @@
+versions: {'sphinx': '9.1.1', 'myst-parser': '5.2.0', 'docutils': '0.22.4', 'sphinx-design': '0.8.0', 'markdown-it-py': '4.4.0'}
+colon-eval-rst-negative: exit=1
+Running Sphinx v9.1.1
+loading translations [en]... done
+making output directory... done
+myst v5.2.0: MdParserConfig(commonmark_only=False, gfm_only=False, enable_extensions={'colon_fence', 'deflist'}, disable_syntax=[], all_links_external=False, links_external_new_tab=False, url_schemes=('http', 'https', 'mailto', 'ftp'), ref_domains=None, fence_as_directive=set(), number_code_blocks=[], title_to_header=False, heading_anchors=0, heading_slug_func=None, heading_anchors_html_ids=True, html_meta={}, footnote_sort=True, footnote_transition=True, words_per_minute=200, substitutions={}, linkify_fuzzy_links=True, dmath_allow_labels=True, dmath_allow_space=True, dmath_allow_digits=True, dmath_double_inline=False, update_mathjax=True, mathjax_classes='tex2jax_process|mathjax_process|math|output_area', enable_checkboxes=False, strikethrough_single_tilde=False, colon_fence_exact_match=False, suppress_warnings=[], highlight_code_blocks=True)
+building [mo]: targets for 0 po files that are out of date
+writing output... 
+building [html]: targets for 1 source files that are out of date
+updating environment: [new config] 1 added, 0 changed, 0 removed
+reading sources... [100%] index
+
+looking for now-outdated files... none found
+pickling environment... done
+checking consistency... done
+preparing documents... done
+copying assets... 
+copying static files... 
+Writing evaluated template result to /tmp/tracey-exp09-ylp09xhv/colon-eval-rst-negative/out/_static/language_data.js
+Writing evaluated template result to /tmp/tracey-exp09-ylp09xhv/colon-eval-rst-negative/out/_static/documentation_options.js
+Writing evaluated template result to /tmp/tracey-exp09-ylp09xhv/colon-eval-rst-negative/out/_static/basic.css
+Writing evaluated template result to /tmp/tracey-exp09-ylp09xhv/colon-eval-rst-negative/out/_static/alabaster.css
+copying static files: done
+copying extra files... 
+copying extra files: done
+copying assets: done
+writing output... [100%] index
+
+generating indices... genindex done
+writing additional pages... search done
+dumping search index in English (code: en)... done
+dumping object inventory... done
+build finished with problems, 1 warning (with warnings treated as errors).
+/tmp/tracey-exp09-ylp09xhv/src/index.md:67: WARNING: Unknown directive type: 'eval-rst' [myst.directive_unknown]
+
+colon eval-rst: native unsupported
+html: exit=0
+table parity/positions: [{"table": 0, "table_line": 5, "row_line": 5, "entry_line": 5, "paragraph_line": 5, "paragraph_source": "index.md"}, {"table": 1, "table_line": 19, "row_line": null, "entry_line": null, "paragraph_line": 17, "paragraph_source": "index.md"}, {"table": 2, "table_line": 26, "row_line": null, "entry_line": null, "paragraph_line": null, "paragraph_source": null}, {"table": 3, "table_line": 36, "row_line": null, "entry_line": null, "paragraph_line": 36, "paragraph_source": "index.md"}, {"table": 4, "table_line": 44, "row_line": null, "entry_line": null, "paragraph_line": 44, "paragraph_source": "index.md"}, {"table": 5, "table_line": null, "row_line": null, "entry_line": null, "paragraph_line": 56, "paragraph_source": "index.md"}, {"table": 6, "table_line": 64, "row_line": null, "entry_line": null, "paragraph_line": 74, "paragraph_source": "index.md"}]
+glossary alternatives, included rst paragraph, nested card/dropdown: native doctree PASS
+CSV exact pending byte spans: [(26, 34, b'^REQ-001'), (78, 86, b'^REQ-002')] unchanged length: 102 parsed rows: [['ID', 'Description', 'Verifies'], ['^REQ-001', 'Müller, "quoted"\r\ncontinued', 'REQ-042'], ['^REQ-002', 'plain', 'REQ-042']]
+malformed CSV: rejected
+latex: exit=0
+native PDF compile: 12
+ed.
+I can't find the format file `pdflatex.fmt'!
+Latexmk: Getting log file 'tracey.log'
+Latexmk: Errors, so I did not complete making targets
+Collected error summary (may duplicate other messages):
+  pdflatex: Run of rule 'pdflatex' gave a non-zero error code
+
+Use of uninitialized value in concatenation (.) or string at (eval 10) line 1.
+Use of uninitialized value in concatenation (.) or string at (eval 10) line 2.
+Use of uninitialized value in concatenation (.) or string at (eval 10) line 3.
+Use of uninitialized value in concatenation (.) or string at (eval 10) line 4.
+
+kpathsea: Running mktexfmt pdflatex.fmt
+mktexfmt: mktexfmt is using the following fmtutil.cnf files (in precedence order):
+mktexfmt: mktexfmt is using the following fmtutil.cnf file for writing changes:
+mktexfmt:   /home/agent/.texlive2025/texmf-config/web2c/fmtutil.cnf
+mktexfmt [INFO]: writing formats under /home/agent/.texlive2025/texmf-var/web2c
+mktexfmt [INFO]: Did not find entry for byfmt=pdflatex skipped
+mktexfmt [INFO]: total formats: 0
+mktexfmt [INFO]: exiting with status 0
+Latexmk: No log file was found, neither the expected one, 'tracey.log', nor one in '.'.
+Latexmk: fls file doesn't appear to have been made.
+Latexmk: Couldn't read log file 'tracey.log':
+  No such file or directory
+----------------------
+This message may duplicate earlier message.
+Latexmk: Failure in processing file 'tracey.tex':
+   *LaTeX didn't generate the expected log file 'tracey.log'
+----------------------
+Latexmk: Sometimes, the -f option can be used to get latexmk
+  to try to force complete processing.
+  But normally, you will need to correct the file(s) that caused the
+  error, and then rerun latexmk.
+  In some cases, it is best to clean out generated files before rerunning
+  latexmk after you've corrected the files.
+
+tectonic cached fallback: 1
+note: using only cached resource files
+note: generating format "latex"
+error: failed to open input file "tectonic-format-latex.tex"
+
+tectonic online fallback: timeout
+EXP-09 partial: no production recognizer; doctree locations are not exact token offsets; CSV scanner covers one dialect, not full support.

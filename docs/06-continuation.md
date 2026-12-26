@@ -24,7 +24,7 @@ The previous document landscape and old requirement numbers have been superseded
 | ^OD-08 | Public configuration/directive names, exact JSON schema/failure export policy, diagnostic-to-Sphinx logger mapping and release dependency matrix: detailed design and EXP-01, EXP-02, EXP-03, EXP-04, EXP-05, EXP-06, EXP-07, EXP-08. |
 | ^OD-09 | Filetree coexistence, native TOC fallback and eventual strict dogfood build: EXP-08. |
 | ^OD-10 | PyPI package name/publisher setup, protected tags, full CI and actual release smoke evidence: before release. |
-| ^OD-11 | Stable embedded reStructuredText and local CSV source adapters, native table/container equivalence, exact source spans and safe quoting-preserving allocation, supported Sphinx Design versions: EXP-09. |
+| ^OD-11 | Stable embedded reStructuredText and local CSV source adapters, native table/container equivalence, exact source spans and safe quoting-preserving allocation, supported Sphinx Design versions: EXP-09. Resolve observed native colon-fenced eval-rst incompatibility: backtick-only exception recommended, or explicitly approve supplemental compatibility behavior. |
 | ^OD-12 | Graphical text extraction boundaries, PlantUML/Mermaid local includes, SVG text, Draw.io compression and authoritative embedded model, bounded safe parsing and format-native locators: EXP-10. No definitions, typed edges or write-back in figures. |
 | ^OD-13 | Effective transitive resource graph, placement/physical occurrence schema, resource cache/dependency invalidation, document/figure destination projection and actual output equivalence: EXP-11. No mandatory graphical element hyperlinking. |
 
@@ -66,9 +66,9 @@ Execute the current experiment plan, not the superseded historical probes. Use d
 - [ ] EXP-06 / OD-06: inventory schema and cache, safe path encoding, branch and project identification including detached CI, validated offline fallback, authentication, destination provenance, revision ancestry and safe concurrent synchronization.
 - [ ] EXP-07 / OD-07: RapidFuzz scorer, conservative candidate discovery, thresholds, tie-breaking/limits, realistic performance and precision acceptance targets.
 - [ ] EXP-08 / OD-09: filetree integration, virtual navigation and actual strict HTML/PDF feasibility.
-- [ ] EXP-09 / OD-11: adapter contracts and actual table/directive variants, glossary and Sphinx Design scope, embedded reStructuredText, local CSV exact byte-preserving allocation; no spreadsheet support.
-- [ ] EXP-10 / OD-12: reference-only embedded/external PlantUML/Mermaid, SVG and compressed/uncompressed Draw.io, embedded Draw.io SVG model deduplication, source hashes and negative controls for definitions/typed edges/write-back; record limits and safe parsing.
-- [ ] EXP-11 / OD-13: transitive supported resource discovery, placement ownership and provenance, dependency changes and reuse, native figure links, clean/incremental/parallel equivalence.
+- [ ] EXP-09 / OD-11 (partial evidence recorded): resolve the observed native backtick-only eval-rst behavior versus fence-equivalence wording with product-owner approval if a requirement changes; implement source-aware position capture independent of doctree line numbers, then adapter contracts and actual table/directive variants, glossary and Sphinx Design scope, embedded reStructuredText, local CSV exact byte-preserving allocation; no spreadsheet support.
+- [ ] EXP-10 / OD-12 (partial evidence recorded): expand beyond the constrained grammar/codec fixtures to complete supported label syntax and safe bounded resource handling for reference-only embedded/external PlantUML/Mermaid, SVG and compressed/uncompressed Draw.io, embedded Draw.io SVG model deduplication, source hashes and negative controls for definitions/typed edges/write-back; record limits and safe parsing.
+- [ ] EXP-11 / OD-13 (partial evidence recorded): build on demonstrated master env-updated extraction, resource dependency recording, worker merge and stale-placement purge; finish transitive supported resource discovery, placement ownership and provenance, dependency changes and reuse, native figure links, clean/incremental/parallel equivalence.
 - [ ] Close OD-08: specify public configuration names/defaults, CLI syntax and exit status, directives/options, English/German predicate and conjunction vocabulary and optional customization, relationship directions/constraints, versioned JSON schema/ordering/failure behavior, stable diagnostic codes and native Sphinx severity/logging, internal module interfaces and supported platform/Python/Sphinx/MyST matrix. Update guide, requirements, design and test fixtures consistently.
 - [ ] Review all risks in design section 8 and record dispositions. If an experiment disproves a proposed mechanism, adjust the design; if a requirement cannot be satisfied, seek explicit approval for a normative change rather than silently dropping it.
 
@@ -110,7 +110,7 @@ Implement independent unit tests and actual Sphinx integration tests with each w
 
 **Exit:** first production-grade release accepted, verified published artifacts (when release authorized), handover evidence complete, and maintenance contribution policy in effect.
 
-No implementation, release tag, package publication or successful new feasibility run is claimed by this documentation change.
+No production implementation, release tag or package publication is claimed. Partial EXP-09–EXP-11 results and their limitations are recorded in the [experimental report](05-feasibility/09-11-source-adapters.md); no gate is closed solely by those results.
 
 ## Original baseline checks (documentation only)
 

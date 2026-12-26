@@ -1,0 +1,13 @@
+plain.drawio ['REQ-001', 'REQ-002', 'REQ-004'] locators: [('page1', 'REQ-900'), ('page1', '3')]
+compressed.drawio ['REQ-001', 'REQ-002', 'REQ-004'] locators: [('page1', 'REQ-900'), ('page1', '3')]
+editable.drawio.svg ['REQ-001', 'REQ-002', 'REQ-004'] locators: [('page1', 'REQ-900'), ('page1', '3')]
+plain.svg ['REQ-001', 'REQ-002', 'REQ-004'] locators: [('svg', 'a'), ('svg', 'b'), ('svg', 'svg/4')]
+diagram.puml ['REQ-001', 'REQ-002', 'REQ-004'] locators: [('diagram.puml', 2), ('part.puml', 1), ('diagram.puml', 4), ('diagram.puml', 5)]
+chart.mmd ['REQ-001', 'REQ-002', 'REQ-004'] locators: [('chart.mmd', 2), ('chart.mmd', 2), ('chart.mmd', 2)]
+source hashes unchanged: 7
+DTD/external entity: rejected
+bounded decompression: rejected
+cyclic include: rejected
+external path: rejected
+remote include: rejected
+EXP-10 partial: constrained PlantUML/Mermaid patterns, XML/codec prototype; no rendering, full grammar, registry or allocator integration.
