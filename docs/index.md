@@ -12,7 +12,7 @@ Status: implemented and verified, not yet released. The [continuation](06-contin
 - [Software test specification](04-software-test-specification.md): verification scenarios, their automation and the coverage of the requirements.
 - [Technical feasibility](05-feasibility/index.md): hypotheses, experiments and evidence.
 - [Continuation](06-continuation.md): resolved questions, known limitations and remaining steps.
-- [Contributor's guide](07-contributor-guide.md): development environment, conventions and releases.
+- [Contributor's guide](07-contributor-guide.md): development environment, conventions, workflow and releases.
 
 ## Document conventions
 

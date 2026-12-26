@@ -124,6 +124,58 @@ def test_batches_are_deterministic(site):
     assert "^REQ-007 x\n\n^REQ-008 y" in site.read("sub/c.md").decode()
 
 
+def test_simultaneous_requests(site, capsys):
+    """TST-11, TST-12 (REQ-008, REQ-009, REQ-010, REQ-011): one batch for everything.
+
+    Identical pending tokens are independent requests. The batch covers several
+    blocks, files, families, delimiters and widths, reserved numbers, and
+    numbers that grow by a digit.
+    """
+    site.index("""\
+        # T
+
+        ```{toctree}
+        a
+        ```
+
+        ^REQ-9 done, needs REQ-11
+
+        ^REQ-0 first
+
+        ^REQ-0 second
+
+        | ID | Text |
+        |---|---|
+        | ^REQ-0 | row |
+        | ^TC-0 | row |
+        | ^TC_00 | row |
+
+        - ^NEW-0 item
+          - ^NEW-0 item
+        """)
+    site.put("a.md", "# A ^DOC-0\n\n^REQ.0 x\n\n^TC-98 x\n\n^SYS-99 x\n\n^SYS-00 x\n")
+    assert run(site) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "a.md:1:5: DOC-0 -> DOC-1",
+        "a.md:3:1: REQ.0 -> REQ.12",
+        "a.md:9:1: SYS-00 -> SYS-100",
+        "index.md:9:1: REQ-0 -> REQ-13",
+        "index.md:11:1: REQ-0 -> REQ-14",
+        "index.md:15:3: REQ-0 -> REQ-15",
+        "index.md:16:3: TC-0 -> TC-99",
+        "index.md:17:3: TC_00 -> TC_100",
+        "index.md:19:3: NEW-0 -> NEW-1",
+        "index.md:20:5: NEW-0 -> NEW-2",
+    ]
+    before = site.snapshot()
+    assert run(site) == 0
+    assert site.snapshot() == before
+    # Two requests in the same block compete for one element.
+    site.put("a.md", "# A\n\n^REQ-0 x ^REQ-0\n")
+    assert run(site) == 1
+    assert "multiple_definitions" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("problem", [
     "^REQ- x", "^A-1 x\n\n^A-1 y", "^A-1 x\n\n^A_1 y", "x ^A-1 y",
     "```{include} part.inc\n```\n\n```{include} part.inc\n```"])

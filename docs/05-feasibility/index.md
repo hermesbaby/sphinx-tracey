@@ -15,7 +15,21 @@
 | ^EXP-07 | Similarity findings are useful and do not flood technical text. | TST-18, TST-31 | Confirmed with specific rules instead of a threshold |
 | ^EXP-08 | sphinx-filetree and sphinx-tracey coexist. | TST-27, TST-28, TST-29 | Confirmed; this documentation uses both |
 
-The tests and their input are the reproducible record of each experiment. The versions are listed in the [test specification](../04-software-test-specification.md#supported-versions).
+The tests contain the exact input, expected model and expected warnings of each experiment. They are the reproducible record:
+
+```sh
+uv sync
+uv run pytest -k "scopes or syntax"              # EXP-01, EXP-02
+uv run pytest -k rendering                       # EXP-03
+uv run pytest -k allocation                      # EXP-04
+uv run pytest -k incremental                     # EXP-05
+uv run pytest -k inventory                       # EXP-06
+uv run pytest -k similarity                      # EXP-07
+uv run python tools/benchmark.py                 # EXP-07
+uv run pytest -k coexistence                     # EXP-08
+```
+
+**Environment:** Linux with Python 3.11 to 3.13, Sphinx 8.1 to 9.2, MyST-Parser 4.0 to 5.2, RapidFuzz 3.9 and 4.0, TeX Live 2023 and Git. CI repeats the tests on Linux and Windows with the [supported versions](../04-software-test-specification.md#supported-versions).
 
 ## Findings
 

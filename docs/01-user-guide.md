@@ -168,9 +168,11 @@ sphinx-tracey allocate docs
 
 - The new number follows the highest one of the family, including unresolved references, so that a number is never reused by accident.
 - The width follows the existing members. `^REQ-0000` requests at least four digits.
+- You can write as many requests as you like, also identical ones, in one or several documents. Each one gets its own number, in the order of file names and positions.
 - Only the token changes. Existing identifiers are never renumbered.
 - Nothing is written if the documentation contains malformed or contradictory definitions.
 - Ordinary builds never change your sources. They warn about pending numbers.
+- The command returns 0 on success, 1 if it refused or failed to write, and 2 for invalid arguments or settings.
 
 For live editing, combine it with [sphinx-autobuild](https://github.com/sphinx-doc/sphinx-autobuild). The cache directory accelerates the repeated calls:
 

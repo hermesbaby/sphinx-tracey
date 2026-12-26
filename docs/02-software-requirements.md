@@ -167,6 +167,10 @@ No unknown-family typo or similar-definition warning constitutes an occurrence, 
 
 The following details are *refined*:
 
+- Any number of pending requests is allocated in one batch: in several blocks of a document, in several documents and in several families. Identical pending tokens are independent requests, not duplicate identities. Only one anchor per element is permitted, also for pending requests. One invalid request prevents the whole batch.
+- A number that needs more digits than the width of its family is not truncated: `REQ-99` is followed by `REQ-100`.
+- The allocation command returns 0 after success or if there is nothing to do, 1 if it refuses the plan or cannot write it completely, and 2 for invalid arguments or settings that prevent the documentation from being read.
+- The export is also written if there are errors. It then contains the unaffected part of the model, all diagnostics and `"valid": false`.
 - Similar identifiers are reported once per pair of families, not for each member. Identifiers without a number are compared as `similar_definition`.
 - An unknown word is a potential typing error only if an artifact with the same number exists in a similar family.
 - Similarity means a difference in case, in the delimiters, or by one edit within one segment, except for differences that usually are deliberate: the first letter, the last letter and digits.

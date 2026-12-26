@@ -3,7 +3,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Feature branches are merged without pull requests until the first
+    # production-grade version is accepted; then remove them here.
+    branches: [main, "feature/**"]
   pull_request:
   workflow_call:
 
