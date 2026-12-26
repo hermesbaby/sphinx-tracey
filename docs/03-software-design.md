@@ -210,6 +210,8 @@ sphinx-tracey/
     tests/integration/
     tools/chronver.py
     docs/
+    .github/workflows/docs.yml
+    .github/scripts/setup-tinytex.sh
     .github/workflows/ci.yml
     .github/workflows/release.yml
 ~~~
@@ -236,6 +238,8 @@ Bootstrap docs with MyST and filetree. Obtain sphinx-filetree from PyPI when ava
 
 
 #### Required dogfood build targets
+
+The bootstrap workflow at .github/workflows/docs.yml runs independent HTML/PDF matrix jobs for changes to docs, the workflow, its TinyTeX setup script and relevant dependency configuration; it also supports manual dispatch. Install the pinned bootstrap Python dependencies via uv without installing the unimplemented project. The TinyTeX setup script pins the release archive and checks its SHA-256, installs required packages, verifies the tool paths and records the actual revisions. Both successful outputs are uploaded separately (sphinx-tracey-html and sphinx-tracey-pdf); job-specific diagnostics and environment manifests are uploaded even on failure. This is specification-only CI; once the package and filetree/Tracey integration exist, add the full release-candidate dogfood gate and switch to the locked project docs environment rather than treating the bootstrap workflow as final acceptance.
 
 The same documentation source tree and release candidate shall produce both outputs. Configure the LaTeX document explicitly in docs/conf.py with root_doc, target sphinx-tracey.tex, document type/theme manual, and pdflatex as the selected engine. The manual includes the complete toctree, not only selected pages.
 

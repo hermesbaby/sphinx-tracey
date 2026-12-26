@@ -47,7 +47,7 @@ All checkboxes below are outstanding unless supported by recorded evidence. Keep
 
 ### 2. Establish the development environment and contribution workflow
 
-- [ ] Create the repository/package layout, pyproject.toml, committed uv.lock, test directories, tools/chronver.py and CI/release workflows described in design section 7. Adopt sphinx-filetree's existing tooling and conventions where applicable; confirm package name, license, dependency bounds, and tag-derived setuptools-scm metadata. Use uv as the development workflow, not a runtime dependency.
+- [ ] Create the repository/package layout, pyproject.toml, committed uv.lock, test directories, tools/chronver.py and production CI/release workflows described in design section 7. A separate bootstrap docs workflow exists already. Adopt sphinx-filetree's existing tooling and conventions where applicable; confirm package name, license, dependency bounds, and tag-derived setuptools-scm metadata. Use uv as the development workflow, not a runtime dependency.
 - [ ] Establish reproducible bootstrap documentation builds: MyST and sphinx-filetree from PyPI, or a pinned direct Git dependency recorded in uv.lock when filetree is unavailable on PyPI. Ordinary native toctree fallback is interim only. Resolve the previously blocked dependency installation; run strict Sphinx HTML and LaTeX/PDF builds using the manual document type and the pinned TinyTeX distribution, recording results and retaining both artifacts. Do not enable unimplemented Tracey features prematurely.
 - [ ] Use incremental commits for minor development steps; use feature branches for major steps, with coherent intermediate commits, tests and direct merges into the default branch (main). During initial production-grade first-version development, use no pull requests. Preserve reviewable history and keep main buildable; do not bypass test/release gates. After the first production-grade version is accepted and the maintenance phase begins, switch to a pull-request-based workflow as specified in design section 7.
 - [ ] Create a contributor's guide (CONTRIBUTING.md, linked from README). Document environment setup, uv commands, code/test/documentation conventions, issue/decision and requirement/test traceability, fixture and feasibility evidence conventions, incremental commits, feature-branch/direct-merge workflow for initial development, transition to maintenance pull requests, CI/quality gates, ChronVer/tag/release rules and safe handling of source edits, Git inventory and credentials. Keep it aligned with project policy; verify a new contributor can follow it on a clean checkout.
@@ -119,6 +119,10 @@ Static check: 125 distinct active specification item definitions, 42 requirement
 ## Expanded baseline checks (documentation only)
 
 2026-12-26 static verification: 154 distinct active item definitions (49 requirements, 21 design decisions, 7 ADRs, 16 risks, 37 test scenarios, 11 experiments and 13 open decisions). All 49 requirements are referenced in the test specification; no duplicate active IDs, missing relative document links, unclosed literal fences or gaps in specification item tables were detected. This checks specification consistency, not executed product tests, native Sphinx builds or feasibility evidence.
+
+## Bootstrap documentation CI
+
+The .github/workflows/docs.yml workflow now builds strict native HTML and TinyTeX manual PDF in independent Linux jobs and uploads the HTML, PDF and per-job build evidence separately. The pinned bootstrap environment is independent of the unimplemented package. Manual dispatch and file filters support specification review; final dogfooding and production CI/release remain outstanding. See the [repository Actions tab](https://github.com/hermesbaby/sphinx-tracey/actions/workflows/docs.yml) for actual run status and artifacts.
 
 ## TinyTeX bootstrap evidence
 
