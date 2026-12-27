@@ -427,3 +427,5 @@ PlantUML dependency and two expected failures for outstanding inventory and
 localized acceptance. The independent strict binder check validated 202
 artifacts and 24 source files. WP-11 and WP-12 own distributed and localized
 integration; WP-16/17 remain full release acceptance gates.
+
+Independent WP-11 fallback review: RF-007 records the mixed-format default-branch conflict that was silently resolved by the original fallback implementation. The regression initially failed, then passed after evaluating every validated default-branch declaration rather than only self-declared defaults. The complementary fixture verifies an invalid declared default is reported as invalid rather than missing and that an explicit matching branch remains exclusive. Three focused cases and all 53 inventory tests passed locally, including compiled PDF links with pinned TinyTeX. Ruff lint/format and Markdown lint passed; integration requires the applicable CI checks.
