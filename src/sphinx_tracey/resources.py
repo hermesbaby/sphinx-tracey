@@ -15,6 +15,7 @@ from pathlib import Path
 from docutils import nodes
 
 from .diagnostics import Diagnostic, Location
+from .diagram_text import textual_labels
 from .model import Block, Placement, Resource
 from .syntax import scan_references
 
@@ -35,24 +36,70 @@ def tag(element):
     return element.tag.rsplit("}", 1)[-1]
 
 
+_HIDDEN_STYLE = re.compile(
+    r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!important\s*)?(?:;|$)",
+    re.I,
+)
+
+
+def hidden_attributes(attrs):
+    return (
+        "hidden" in attrs
+        or attrs.get("display") == "none"
+        or attrs.get("visibility") in {"hidden", "collapse"}
+        or _HIDDEN_STYLE.search(attrs.get("style") or "") is not None
+    )
+
+
 class LabelHTML(HTMLParser):
     """Read label text without interpreting scripts, styles or attributes."""
+
+    _VOID = {
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "param",
+        "source",
+        "track",
+        "wbr",
+    }
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts = []
-        self.hidden = 0
+        self.stack = []
 
     def handle_starttag(self, name, attrs):
-        if name in {"script", "style"}:
-            self.hidden += 1
-        elif name in {"br", "p", "div"}:
+        hidden = (
+            self.hidden or name in {"script", "style"} or hidden_attributes(dict(attrs))
+        )
+        if not hidden and name in {"br", "p", "div", "li"}:
             self.parts.append(" ")
+        if name not in self._VOID:
+            self.stack.append((name, hidden))
+
+    def handle_startendtag(self, name, attrs):
+        self.handle_starttag(name, attrs)
+        if name not in self._VOID:
+            self.handle_endtag(name)
+
+    @property
+    def hidden(self):
+        return bool(self.stack and self.stack[-1][1])
 
     def handle_endtag(self, name):
-        if name in {"script", "style"} and self.hidden:
-            self.hidden -= 1
-        elif name in {"p", "div"}:
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == name:
+                del self.stack[index:]
+                break
+        if not self.hidden and name in {"p", "div", "li"}:
             self.parts.append(" ")
 
     def handle_data(self, data):
@@ -68,7 +115,12 @@ def html_text(value):
 
 
 def model_labels(root):
+    if tag(root) not in {"mxGraphModel", "mxfile"}:
+        raise ValueError("invalid Draw.io root")
     pages = [root] if tag(root) == "mxGraphModel" else root.findall("diagram")
+    page_ids = [page.get("id", str(number)) for number, page in enumerate(pages)]
+    if len(set(page_ids)) != len(page_ids):
+        raise ValueError("duplicate Draw.io page ID")
     if not pages:
         raise ValueError("missing Draw.io model")
     expanded_bytes = 0
@@ -91,28 +143,46 @@ def model_labels(root):
             model = xml(urllib.parse.unquote_to_bytes(raw))
         if tag(model) != "mxGraphModel":
             raise ValueError("invalid Draw.io model")
-        wrapped = {
-            id(child)
-            for parent in model.iter()
-            if tag(parent) in {"object", "UserObject"} and parent.get("label")
-            for child in parent
-            if tag(child) == "mxCell"
-        }
+        records = []
+        by_id = {}
+        wrapped = set()
         for index, cell in enumerate(model.iter()):
             if id(cell) in wrapped:
                 continue
-            key = (
-                "value"
-                if tag(cell) == "mxCell"
-                else "label"
-                if tag(cell) in {"object", "UserObject"}
-                else None
-            )
-            if key and cell.get(key):
-                yield (
-                    f"drawio/{page.get('id', number)}/{cell.get('id', index)}",
-                    html_text(cell.get(key)),
-                )
+            kind = tag(cell)
+            if kind not in {"mxCell", "object", "UserObject"}:
+                continue
+            inner = cell.find("mxCell") if kind != "mxCell" else None
+            if inner is not None:
+                wrapped.add(id(inner))
+            native = cell.get("id") or (inner.get("id") if inner is not None else None)
+            geometry = inner if inner is not None else cell
+            record = (cell, geometry, native or str(index))
+            records.append(record)
+            for identity in {native, geometry.get("id")} - {None}:
+                if identity in by_id:
+                    raise ValueError("duplicate Draw.io cell ID")
+                by_id[identity] = record
+
+        def visible(record, by_id=by_id):
+            seen = set()
+            while record is not None:
+                cell, geometry, _ = record
+                if id(cell) in seen:
+                    raise ValueError("cyclic Draw.io parent hierarchy")
+                seen.add(id(cell))
+                if cell.get("visible") == "0" or geometry.get("visible") == "0":
+                    return False
+                record = by_id.get(geometry.get("parent") or cell.get("parent"))
+            return True
+
+        for record in records:
+            cell, geometry, native = record
+            value = cell.get("value") if tag(cell) == "mxCell" else cell.get("label")
+            if value is None:
+                value = geometry.get("value")
+            if value and visible(record):
+                yield f"drawio/{page.get('id', number)}/{native}", html_text(value)
 
 
 def svg_labels(root):
@@ -123,17 +193,7 @@ def svg_labels(root):
     excluded = {"script", "style", "metadata", "defs", "title", "desc", "path"}
 
     def hidden(element):
-        return (
-            tag(element) in excluded
-            or element.get("display") == "none"
-            or element.get("visibility") == "hidden"
-            or re.search(
-                r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:;|$)",
-                element.get("style", ""),
-                re.I,
-            )
-            is not None
-        )
+        return tag(element) in excluded or hidden_attributes(element.attrib)
 
     def parts(element):
         if hidden(element):
@@ -152,12 +212,14 @@ def svg_labels(root):
         if kind in {"text", "foreignObject"}:
             yield f"svg/{element.get('id', path)}", parts(element)
         elif kind == "switch":
-            children = list(element)
-            preferred = next(
-                (child for child in children if tag(child) == "foreignObject"), None
-            )
-            if preferred is not None:
-                yield from visit(preferred, path + "/foreignObject")
+            children = [child for child in element if not hidden(child)]
+            preferred = [child for child in children if tag(child) == "foreignObject"]
+            if len(preferred) > 1:
+                raise ValueError("unsupported SVG switch alternatives")
+            if preferred:
+                yield from visit(preferred[0], path + "/foreignObject")
+            elif not children:
+                return
             elif len(children) == 1:
                 yield from visit(children[0], path + "/0")
             else:
@@ -273,71 +335,6 @@ def collect_placements(collector):
         )
 
 
-def _without_comment(text, marker):
-    """Strip a line comment outside a quoted label, preserving coordinates."""
-    quoted = escaped = False
-    for index, char in enumerate(text):
-        if escaped:
-            escaped = False
-        elif char == "\\":
-            escaped = True
-        elif char == '"':
-            quoted = not quoted
-        elif not quoted and text.startswith(marker, index):
-            return text[:index]
-    return text
-
-
-def textual_labels(content, kind, first_line):
-    """Conservative visible label grammar; never scan aliases or directives."""
-    note = False
-    alias = r"[\w.-]+"
-    for line, text in enumerate(content.splitlines(), first_line):
-        if kind == "plantuml":
-            text = _without_comment(text, "'")
-            if text.lstrip().startswith(("@", "!")):
-                continue
-            if re.match(r"^\s*end\s+note\s*$", text, re.I):
-                note = False
-                continue
-            if note:
-                if text.strip():
-                    yield (
-                        f"{kind}/line-{line}:{len(text) - len(text.lstrip()) + 1}",
-                        text.strip(),
-                    )
-                continue
-            if re.match(
-                r"^\s*note\s+(?:left|right|top|bottom|over)\b[^:]*$", text, re.I
-            ):
-                note = True
-                continue
-            patterns = [
-                r'^\s*(?:component|class|actor|participant|rectangle|state|database|usecase|node|queue|interface|package)\s+"([^"]+)"',
-                r"^\s*(?:(?:component|rectangle)\s+)?\[([^\]]+)\]",
-                rf"^\s*{alias}\s*[-.]+>+\s*{alias}\s*:\s*(.+)",
-                r'^\s*note\s+"([^"]+)"',
-                r"^\s*(?:title|caption|header|footer)\s+(.+)",
-                r"^\s*note\s+(?:left|right|top|bottom|over)\b[^:]*:\s*(.+)",
-            ]
-        else:
-            text = _without_comment(text, "%%")
-            if text.lstrip().startswith(("click ", "---")):
-                continue
-            patterns = [
-                r'[\w.-]+(?:\[+|\(+|\{+)\s*"?([^"\]\)\}]+)"?\s*(?:\]+|\)+|\}+)',
-                r"--[>-]+\|([^|]+)\|",
-                r"--\s+([^|]+?)\s+--+>",
-                r"^\s*subgraph\s+[\w.-]+\s+\[([^\]]+)\]",
-                rf"^\s*{alias}\s*[-]+(?:>>?|x)\s*{alias}\s*:\s*(.+)",
-                r"^\s*(?:participant|actor)\s+[\w.-]+\s+as\s+(.+)",
-                r"^\s*[Nn]ote\s+(?:over|left of|right of)\s+[^:]+:\s*(.+)",
-            ]
-        for pattern in patterns:
-            for match in re.finditer(pattern, text):
-                yield f"{kind}/line-{line}:{match.start(1) + 1}", match[1]
-
-
 class ResourceReader:
     """Bounded, per-build resource cache, independent of placement ownership."""
 
@@ -413,7 +410,12 @@ class ResourceReader:
                         continue
                 visible[-1] = value
             records.extend(
-                (relative, digest, locator, label)
+                (
+                    relative,
+                    digest,
+                    locator,
+                    html_text(label) if re.search(r"<[A-Za-z/]", label) else label,
+                )
                 for locator, label in textual_labels("\n".join(visible), kind, start)
             )
         else:

@@ -171,6 +171,10 @@ The authored document figure caption can still identify the figure:
 
 Bare references in the graphic belong to FIG-001 in this example. If the caption has no definition, the nearest identified enclosing scope owns them (or they remain unowned). Reusing the same graphic preserves each inclusion location and corresponding owner without duplicating physical occurrences. Tracey reads textual content, not text converted to vector outlines, and prefers embedded editable Draw.io data over its rendered duplicate text. Traceability views and the exported model expose these references without requiring clickable links inside the image. Figure source files are never written back.
 
+The supported textual diagram subset covers PlantUML declarations with explicit quoted or bracket labels, plain declarations, arrow captions, inline/multiline notes and title/legend/header/footer/caption text. Simple local PlantUML includes are supported; preprocessing such as conditional or macro expansion is not. Mermaid supports flowchart/graph node shapes, edge and subgraph captions, and sequence participants, message captions, notes and labeled control blocks. Quoted labels may contain escaped quotes or span physical lines. Use explicit labels for flowchart nodes (internal node IDs alone are not references).
+
+Unsupported recognized variants, such as Mermaid Gantt or expanded node syntax and PlantUML preprocessing, produce an unsupported-context diagnostic instead of implying a complete traceability model. SVG visibility is limited to authored inline visibility attributes/styles and supported HTML text; Draw.io logical hidden cells/layers are excluded. The reader does not run a diagram renderer, evaluate stylesheet or script behavior, or recover text from outlines. For diagram text the exported provenance gives a physical label-start line/column plus a position within the extracted label; exact original source ranges are a separate future contract.
+
 ### Invalid placements
 
 ~~~markdown
