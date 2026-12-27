@@ -47,7 +47,7 @@ Status: specified, not executed against production implementation. Test cases re
 
 ## Multilingual relationship conformance
 
-Refine TST-15, TST-16 and TST-17: for every built-in type and each supported authoring language, check exact active/inverse phrase recognition (forward only for see), canonical direction, deduplication and retained evidence. Exercise mixed-language authoring, common singular gender variants, localized additive conjunctions, comma/plus/ampersand, table header directions, and configured additional languages without setting the Sphinx output language. Confirm that negation, disjunction and ordinary prose do not create typed edges. Existing keys, aliases, optional family constraints and custom same-type aliases remain compatible; colliding type/direction aliases fail configuration. Verify actual model exports; links do not imply successful verification or regulatory compliance.
+Refine TST-15, TST-16 and TST-17: for every built-in type and each supported authoring language, check exact active/inverse phrase recognition (forward only for see), canonical direction, deduplication and retained evidence. Exercise mixed-language authoring, common singular gender variants, localized additive conjunctions, comma/plus/ampersand, table header directions, and configured additional languages without setting the Sphinx output language. Confirm that negation, disjunction and ordinary prose without complete controlled declarations do not create typed edges. Existing keys, aliases, optional family constraints and custom same-type aliases remain compatible; colliding type/direction aliases fail configuration. Verify actual model exports; links do not imply successful verification or regulatory compliance.
 
 ## Internationalization conformance
 
@@ -62,6 +62,26 @@ Verifies REQ-051.
 - Modify only a translation and compare clean, incremental and parallel output; verify source hashes and catalog hashes outside the translator-owned update command.
 
 Passing native Sphinx translation fixtures alone do not satisfy this end-to-end scenario. Record the compatibility matrix, executed commands and any limitations before marking it covered.
+
+## Typed relationships in prose conformance
+
+### ^TST-40 — Complete declarations within prose (planned)
+
+Verifies REQ-052.
+
+Extend TST-16 (REQ-016) with independent unit and actual Sphinx integration fixtures. The existing line-only tests do not establish acceptance of this behavior.
+
+Given a resolved test case, use this definition-list example:
+
+~~~markdown
+^REQ-001 This is the summary
+: This is the text. It may have some more sentences. Verified by TST-001.
+~~~
+
+- Require the same title, scope kind, reference ownership and canonical verification edge as the separate-line form.
+- Exercise declarations before, between and after ordinary sentences, multiple declarations in one paragraph, explicit and implicit subjects, forward and inverse predicates, additive target lists, localized vocabulary, multiline wrapping and existing standalone-line forms. Compare canonical edges and occurrence ownership, preserving actual source positions, phrase and direction evidence; overlapping line/sentence recognition must not duplicate evidence.
+- Test sentence punctuation adjacent to identifiers with dot or colon separators, decimals, abbreviations, and protected inline content. Require negative results for arbitrary substrings, negation, conditional or qualified wording, disjunction, quoted statements and questions. Mere recognized identifier mentions remain generic references; unresolved endpoints and missing implicit subjects retain existing diagnostics.
+- Repeat in eligible definition-list bodies, paragraphs within nested scopes, supported parsed table cells and generated text, retaining typed-header conflicts and graphical/reference-only exclusions. Confirm builder-independent model, native link rendering and clean/incremental/parallel equivalence.
 
 ## Scope conformance subfixtures
 

@@ -53,8 +53,8 @@ def test_references_are_defined():
 
 # Preserve the original full-coverage assertions as mandatory release gates.
 # The separate exact-gap regression prevents any other loss of coverage.
-OUTSTANDING_REQUIREMENTS = {"REQ-045", "REQ-048", "REQ-051"}
-OUTSTANDING_SCENARIOS = {"TST-39"}
+OUTSTANDING_REQUIREMENTS = {"REQ-045", "REQ-048", "REQ-051", "REQ-052"}
+OUTSTANDING_SCENARIOS = {"TST-39", "TST-40"}
 
 
 def implemented_items() -> set[str]:
@@ -76,7 +76,7 @@ def test_integration_gap_is_exact():
 
 @pytest.mark.xfail(
     strict=True,
-    reason="Full HermesBaby i18n scenario is specified but blocked by dependency compatibility",
+    reason="Full HermesBaby i18n and prose relationship scenarios remain open",
 )
 def test_every_test_case_is_automated():
     """TST-29 (REQ-040)."""
@@ -85,7 +85,7 @@ def test_every_test_case_is_automated():
 
 @pytest.mark.xfail(
     strict=True,
-    reason="Graphical discovery, extraction and full i18n requirements remain open; release runs with --runxfail",
+    reason="Graphical, full i18n and prose-relationship requirements remain open; release runs with --runxfail",
 )
 def test_every_requirement_is_implemented_and_tested():
     """TST-29 (REQ-040)."""

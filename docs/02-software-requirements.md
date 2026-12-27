@@ -13,7 +13,7 @@ Status: normative specification baseline, 2026-12-26. Requirements marked provis
 : Apply the lexical grammar and protected-context rules below; consume malformed definition candidates once, warn with location and correction guidance, and create no artifact, reference or allocation from their spans.
 
 ^REQ-003
-: Determine the entire artifact scope using the structural scope table; leading and trailing placements yield equivalent identity and scope. No physical-line or partial-paragraph scopes, no forward attachment, no sentence parsing.
+: Determine the entire artifact scope using the structural scope table; leading and trailing placements yield equivalent identity and scope. No physical-line or partial-paragraph scopes, no forward attachment, no sentence-level artifact scopes. Relationship recognition within prose does not change artifact scope.
 
 ^REQ-004
 : Permit one defining anchor per structural element; reject identical or partially overlapping identified scopes. Arbitrarily nested disjoint/contained scopes are valid.
@@ -52,7 +52,7 @@ Status: normative specification baseline, 2026-12-26. Requirements marked provis
 : Attribute each reference to the innermost identified scope; do not inherit references into enclosing artifacts. Expose structural containment as metadata only, never as semantic links. An explicit typed subject does not alter structural ownership.
 
 ^REQ-016
-: Recognize typed relationships exclusively from complete controlled declarations and typed table columns as specified below. Support explicit/implicit subjects, active/passive direction, compatible neutral vocabulary and multiple full target identifiers.
+: Recognize typed relationships exclusively from complete controlled declarations, including declarations embedded as sentences in ordinary prose (REQ-052), and typed table columns as specified below. Support explicit/implicit subjects, active/passive direction, compatible neutral vocabulary and multiple full target identifiers.
 
 ^REQ-017
 : Resolve and validate both endpoints of typed edges; deduplicate canonical source/type/target edges but preserve each authored occurrence, matched vocabulary, source provenance and direction. Compute transitive reachability only on request.
@@ -159,6 +159,9 @@ Status: normative specification baseline, 2026-12-26. Requirements marked provis
 ^REQ-051
 : Support Sphinx gettext-based internationalization, including HermesBaby's translation workflow, from one authoritative authored corpus. Output language shall not change exact IDs, scopes, authored occurrences, canonical relationships, allocation or coverage. Catalogs are presentation inputs, never a second corpus or allocation targets. Preserve valid links and report altered, omitted or introduced identifier tokens in translations without changing the model. Localized text and destinations are presentation metadata; maintain one semantic inventory identity per project and branch, preserving destinations for multiple languages without overwriting another language or publishing during gettext extraction. Select the requested language when available, otherwise the authoritative source-language destination, with existing branch precedence unchanged. No additional mandatory Tracey language configuration; reuse standard Sphinx settings. Verify HTML and compiled PDF, catalog updates, and clean/incremental/parallel and publication-order equivalence.
 
+^REQ-052
+: Recognize complete controlled typed relationship declarations occurring as sentences in ordinary prose, including definition-list bodies, with the same canonical semantics as standalone declarations. Preserve the structural scope, existing occurrence provenance and direction, and do not infer relationships from partial, qualified or protected text. Apply the sentence-boundary rules below in addition to the existing line and cell forms.
+
 ## Syntax and boundaries
 
 ~~~ebnf
@@ -264,9 +267,24 @@ separator = "," | "&" | "+" | enabled_additive_conjunction ;
 terminator = "." | ";" ;
 ~~~
 
-Match complete eligible lines (after removing structural markers/defining anchors) or complete cells, normalized whitespace and case-insensitive predicate vocabulary, not case-insensitive IDs. Accept comma-plus-conjunction including Oxford comma. A row definition supplies the implicit cell subject, otherwise nearest enclosing identified scope. Recognized header predicates supply types for bare reference lists; compatible explicit direction may refine neutral header. Opposing typed directions/conflicting relations are invalid. Ordinary prose references still produce generic occurrences. A complete implicit declaration without owner is a diagnostic.
+Match complete controlled declarations on eligible lines (after removing structural markers/defining anchors), in complete cells, or as complete sentences within eligible prose. Normalize whitespace and match predicate vocabulary case-insensitively, not IDs. Accept comma-plus-conjunction including Oxford comma. A row definition supplies the implicit cell subject, otherwise nearest enclosing identified scope. Recognized header predicates supply types for bare reference lists; compatible explicit direction may refine neutral header. Opposing typed directions/conflicting relations are invalid. Ordinary prose references still produce generic occurrences. A complete implicit declaration without owner is a diagnostic.
 
 Canonical directions: forward subject to target, inverse target to subject. Neutral vocabulary requires exactly one allowed orientation; if neither or both are permitted, warn/error rather than infer. Optional allowed family pairs validate direction; no type is inferred from identifier spelling alone. The vocabulary includes see/see also, satisfies/is satisfied by, verifies/is verified by, implements/is implemented by, depends on/is required by, supersedes/is superseded by, derives from/is the basis for, validates/is validated by, mitigates/is mitigated by, evaluates/is evaluated by, evidences/is evidenced by, results from/results in, justifies/is justified by, affects/is affected by, addresses/is addressed by, equivalents in all five built-in authoring languages and optional user phrases. See is distinct from verification/satisfaction. Arbitrary single-word conjunction support is explicitly opt-in if retained; the default recognizes only enabled additive words. No inferred negation or natural-language qualifiers. Graphical source text contributes only generic reference edges, never typed relationships, even when it resembles a controlled declaration; an authored figure caption or surrounding documentation remains eligible for typed declarations.
+
+### Typed declarations in prose
+
+A controlled declaration may follow or precede unrelated prose in the same paragraph or definition-list entry; multiple controlled declarations may coexist with ordinary sentences. Moving an otherwise identical declaration between its own source line and a prose sentence shall not change the canonical edges or structural ownership. A soft line break within a prose sentence shall not change its semantics.
+
+For example, assuming the test case exists, the following creates a canonical verification edge from the test case to the requirement:
+
+~~~markdown
+^REQ-001 This is the summary
+: This is the text. It may have some more sentences. Verified by TST-001.
+~~~
+
+Recognize complete declarations at unambiguous sentence boundaries rather than arbitrary matching substrings. Preserve the existing standalone-line and typed-column forms. Distinguish sentence termination from punctuation inside identifiers, decimal numbers and abbreviations. A qualified, conditional, negated, alternative, interrogative or merely quoted mention shall not become a positive typed claim through partial matching. Preserve existing bare reference recognition, protected contexts, table-header conflict checks and endpoint diagnostics. The exact eligible occurrence positions, canonical direction and evidence must be retained; do not generate duplicate occurrences or edges merely because both line and sentence recognition apply.
+
+No natural-language inference, arbitrary clause extraction, pronoun resolution or implicit relationship from proximity is required. The sentence boundary rules are to be specified and verified with conservative negative controls before implementation acceptance.
 
 ### Built-in engineering vocabulary
 

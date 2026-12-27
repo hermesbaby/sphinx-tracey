@@ -207,26 +207,111 @@ Tracey collects the authored semantics before translation. A translated phrase d
 
 ## Relationships
 
-An ordinary recognized identifier mention creates a generic authored reference. Explicit controlled declarations create typed edges. For example:
+### Generic references, typed relationships and containment
+
+Use an exact bare identifier anywhere in eligible authored text to refer to another artifact. A generic reference records a mention (canonical type `references` when the resolved occurrence has an owner). A typed relationship makes an explicit engineering claim, such as verification or mitigation. Structural containment merely records which artifact contains another; it creates neither a typed nor a generic edge by itself.
+
+For example, the following are different claims:
 
 ~~~markdown
 ## Verification ^TC-001
 
-Verifies REQ-001 and REQ-002.
-REQ-003 is verified by TC-001.
+The test setup is described in REQ-001.
+Verifies REQ-002 and REQ-003.
 See ADR-001.
 ~~~
 
-Explicit subjects and inverse vocabulary are supported; direction is canonicalized. No arbitrary sentence parsing, implied hierarchy, satisfaction or test success is inferred. A full declaration may appear in a cell, or a recognized column header can supply its predicate.
+The first mention is generic; the second line declares two `verifies` edges; the third declares a `see` edge. The referenced IDs must resolve for edges to be created. A declaration is not evidence that the specified test passed.
+
+### Subjects and canonical direction
+
+The nearest identified structural scope supplies the implicit subject. Alternatively, name an explicit subject, even when it differs from the surrounding artifact. The occurrence still belongs to the innermost structural scope.
+
+These three forms assert the same canonical edge, from the test case to the requirement:
 
 ~~~markdown
-| ID       | Description | Verifies |
-|----------|-------------|----------|
-| ^TC-001  | Test A      | REQ-001, REQ-002 |
-| ^TC-002  | Test B      | REQ-003 |
+## Verification ^TC-001
+
+Verifies REQ-001.
+
+TC-001 verifies REQ-001.
+
+REQ-001 is verified by TC-001.
 ~~~
 
-Multiple relationship columns, explicit cell predicates, English, German, French, Spanish and Italian vocabulary, additive conjunctions and optional allowed family directions are supported. See the normative grammar. Unknown or invalid declarations are diagnosed as specified; mere mention is not a typed verification result.
+An inverse phrase reverses the written endpoints. Tracey stores only the canonical direction and retains each authored declaration as evidence, not three separate canonical edges. Predicate phrases are case-insensitive; identifiers are case-sensitive.
+
+When a configured neutral phrase does not establish a direction, an allowed source/target family pair must determine exactly one orientation. Otherwise Tracey reports ambiguity. Family names are inferred from artifact definitions; neither test nor requirement semantics follow from the ID prefix alone.
+
+### Built-in English relationship vocabulary
+
+These are the canonical keys and currently implemented English phrases, grouped by the direction of their claim. The other built-in languages provide equivalents. Use the canonical key when filtering model exports, views or relationship-count constraints.
+
+| Canonical type | Forward phrases               | Inverse phrases                   | Engineering meaning                                             |
+| -------------- | ----------------------------- | --------------------------------- | --------------------------------------------------------------- |
+| `see`          | see, see also                 | —                                 | Related information without a stronger claim.                   |
+| `satisfies`    | satisfies                     | is satisfied by, satisfied by     | An artifact fulfills a requirement or need.                     |
+| `verifies`     | verifies                      | is verified by, verified by       | A verification artifact checks a requirement.                   |
+| `implements`   | implements                    | is implemented by, implemented by | A realization implements a specification or design.             |
+| `depends-on`   | depends on                    | is required by, required by       | An artifact needs another artifact.                             |
+| `supersedes`   | supersedes                    | is superseded by, superseded by   | A newer artifact replaces an earlier one.                       |
+| `derives-from` | derives from, is derived from | is the basis for                  | An artifact originates from a source requirement or need.       |
+| `validates`    | validates                     | is validated by, validated by     | A validation artifact checks intended use or stakeholder needs. |
+| `mitigates`    | mitigates                     | is mitigated by, mitigated by     | A control reduces a risk or addresses its consequences.         |
+| `evaluates`    | evaluates                     | is evaluated by, evaluated by     | An assessment evaluates an artifact or risk.                    |
+| `evidences`    | evidences                     | is evidenced by, evidenced by     | An artifact provides evidence for a claim.                      |
+| `results-from` | results from                  | results in                        | An outcome originates from an activity or event.                |
+| `justifies`    | justifies                     | is justified by, justified by     | A rationale supports a decision or claim.                       |
+| `affects`      | affects                       | is affected by, affected by       | A change or artifact has an impact on another.                  |
+| `addresses`    | addresses                     | is addressed by, addressed by     | An artifact addresses a problem or finding.                     |
+
+The table describes engineering intent, not imposed artifact families or a standard-specific metamodel. Without optional family restrictions, any resolved artifact IDs may be endpoints. The inverse phrases do not create a second canonical type.
+
+### Declaring multiple targets
+
+A declaration can contain several full target identifiers. Use commas, ampersands, plus signs or a recognized additive conjunction; an Oxford comma is allowed.
+
+~~~markdown
+Verifies REQ-001, REQ-002, and REQ-003.
+Verifies REQ-001 & REQ-002.
+Verifies REQ-001 + REQ-002.
+~~~
+
+Every target yields a separate canonical edge when resolved. Do not express alternatives with “or” or omit repeated ID prefixes; Tracey does not infer a list of IDs from arbitrary prose.
+
+### Typed relationships in prose
+
+**Planned behavior (not yet implemented):** A complete controlled declaration shall also be recognized as a sentence within ordinary prose. This works naturally with a definition list:
+
+~~~markdown
+^REQ-001 This is the summary
+: This is the text. It may have some more sentences. Verified by TST-001.
+~~~
+
+The whole definition-list entry is the artifact; the term supplies the title and the definition contains the description and relationship. The passive declaration makes the test case the canonical source and the requirement the target of `verifies`. Enable MyST's `deflist` extension for this syntax.
+
+Until sentence-level recognition is implemented, put the declaration on its own source line:
+
+~~~markdown
+^REQ-001 This is the summary
+: This is the text. It may have some more sentences.
+  Verified by TST-001.
+~~~
+
+Existing implementations recognize the separate-line form. The original form currently contributes only a generic reference, assuming the target resolves. The planned change does not add arbitrary language understanding or infer positive relationships from negated, conditional or qualified statements. See REQ-052 and the [continuation ledger](06-continuation.md).
+
+### Relationships in tables
+
+A complete declaration may appear in a cell. Alternatively, a recognized column header supplies the predicate to a cell of bare target identifiers, with the identified row supplying its subject.
+
+~~~markdown
+| ID      | Description | Verifies         |
+| ------- | ----------- | ---------------- |
+| ^TC-001 | Test A      | REQ-001, REQ-002 |
+| ^TC-002 | Test B      | REQ-003          |
+~~~
+
+Use multiple predicate columns for different relationship types. Empty relationship cells add no edge; conflicting header/cell predicates and invalid nonempty typed cells are diagnosed. The direction is canonicalized exactly as for declarations in text.
 
 ### Adding languages and project terminology
 
@@ -253,7 +338,7 @@ tracey_relationships = {
 tracey_conjunctions = ["en"]
 ~~~
 
-This adds Dutch phrases and the additive conjunction without changing built-in aliases. Additional types and optional `families` pairs can also be configured. Conflicting assignments of the same phrase are rejected. Only explicitly listed forms are recognized; arbitrary inflection, disjunction, negation and sentence parsing are not supported. Adding a trace is not proof of verification success or conformity.
+This adds Dutch phrases and the additive conjunction without changing built-in aliases. Additional types and optional `families` pairs can also be configured. Conflicting assignments of the same phrase are rejected. Only explicitly listed forms are recognized; arbitrary inflection, disjunction, negation and free-form language inference are not supported. Adding a trace is not proof of verification success or conformity.
 
 ## Data-driven documentation
 
