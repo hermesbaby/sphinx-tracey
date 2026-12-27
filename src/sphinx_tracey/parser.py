@@ -221,6 +221,16 @@ class Renderer(native.SphinxRenderer):
         else:
             super().render_text(token)
 
+    def nested_render_text(
+        self, text, lineno, inline=False, temp_root_node=None, heading_offset=0
+    ):
+        from .adapters import attach_grid_markers, markdown_grid_marker
+
+        parent = self.current_node
+        super().nested_render_text(text, lineno, inline, temp_root_node, heading_offset)
+        if not inline:
+            attach_grid_markers(parent, markdown_grid_marker)
+
     def render_fence(self, token: SyntaxTreeNode) -> None:
         from myst_parser.mdit_to_docutils.base import token_line
 

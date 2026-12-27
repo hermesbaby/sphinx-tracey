@@ -26,7 +26,7 @@ The full prior evidence ledger is preserved verbatim in [the reviewed revision](
 - [Documentation run 63](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52150745874): strict HTML and actual PDF with both extensions, including layout tests and independent PDF checks, passed.
 - [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52150745852) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52150745786) passed.
 - Focused review of traceability, scope and PDF layout using Python 3.12.16/Sphinx 9.1.1/MyST 5.2.0: 66 passed, three strict expected failures. The full local non-PDF regression on the reviewed runtime reported 600 passed, five skipped (PlantUML/Filetree absent), three PDF tests deselected and three expected failures. A disposable definition-list fixture confirmed the sentence-in-prose form yields only a generic edge while the separate-line form yields a canonical verification edge.
-- The formal regression identifies 48 of 52 requirements and 38 of 40 scenarios as traced; it does not prove complete behavioral acceptance. The two completeness assertions and detached grid-item test are strict expected failures. Release invokes pytest with --runxfail.
+- The formal regression identifies 48 of 52 requirements and 38 of 40 scenarios as traced; it does not prove complete behavioral acceptance. At the reviewed revision the two completeness assertions and detached grid-item test were strict expected failures. The grid-item regression has since been corrected. Release invokes pytest with --runxfail.
 
 ### Reconciliation verification
 
@@ -40,7 +40,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | ----------- | -------------------------------- | ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
 | REQ-001     | Caret grammar                    | TST-01, TST-02                                 | Traced | Regression evidence; final acceptance pending                      |
 | REQ-002     | Protected malformed tokens       | TST-01, TST-02, TST-05, TST-06, TST-07, TST-13 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-003     | Whole structural scopes          | TST-01, TST-03, TST-04, TST-05, TST-06, TST-32 | Traced | Scope witnesses; detached grid item fails                          |
+| REQ-003     | Whole structural scopes          | TST-01, TST-03, TST-04, TST-05, TST-06, TST-32 | Traced | Scope witnesses; detached grid regression covered                  |
 | REQ-004     | Unique non-overlapping anchors   | TST-02, TST-03, TST-04, TST-05, TST-32         | Traced | Boundary controls; full matrix open                                |
 | REQ-005     | Exact identity                   | TST-08, TST-09, TST-19, TST-23, TST-38         | Traced | Regression evidence; final acceptance pending                      |
 | REQ-006     | Family inference                 | TST-08, TST-09                                 | Traced | Regression evidence; final acceptance pending                      |
@@ -81,7 +81,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-041     | Non-destructive operations       | TST-13, TST-21, TST-25, TST-29, TST-37         | Traced | Regression evidence; final acceptance pending                      |
 | REQ-042     | Performance and precision        | TST-18, TST-28, TST-31                         | Traced | Benchmark exists; precision and limits open                        |
 | REQ-043     | Table and CSV/rST parity         | TST-05, TST-17, TST-32, TST-33                 | Traced | Exact-byte and adapter fixtures; matrix open                       |
-| REQ-044     | Directive scopes                 | TST-06, TST-32                                 | Traced | Detached grid item native warning                                  |
+| REQ-044     | Directive scopes                 | TST-06, TST-32                                 | Traced | Detached grid regression covered                                   |
 | REQ-045     | Graphical discovery              | TST-34, TST-35, TST-36, TST-37                 | Open   | Partial resource grammar; formal gap                               |
 | REQ-046     | Read-only graphical references   | TST-34, TST-35, TST-36                         | Traced | Regression evidence; final acceptance pending                      |
 | REQ-047     | Placement ownership              | TST-36, TST-37                                 | Traced | Regression evidence; final acceptance pending                      |
@@ -125,7 +125,7 @@ Experiments are not marked closed simply because production fixtures exist. The 
 | EXP-06     | OD-06         | Existing Git snapshot tests; migration, concurrent language metadata             | WP-11, WP-12, WP-16 |
 | EXP-07     | OD-07         | Similarity tests and benchmark tool; approve realistic bounds and record results | WP-17               |
 | EXP-08     | OD-09         | Dogfood HTML/PDF and Filetree fixtures passed; final release candidate           | WP-16               |
-| EXP-09     | OD-11         | Native CSV/rST and directive fixtures; detached grid and physical provenance     | WP-04, WP-09, WP-16 |
+| EXP-09     | OD-11         | Native CSV/rST and grid fixtures; exact physical provenance                      | WP-04, WP-09, WP-16 |
 | EXP-10     | OD-12         | Selected diagram grammar/codec tests; complete supported syntax and diagnostics  | WP-07               |
 | EXP-11     | OD-13         | Placement, safe includes, reuse, dependency tests; complete discovery            | WP-07, WP-16        |
 | EXP-12     | OD-14         | Native datatemplates loaders, dependencies and outputs; complete version matrix  | WP-16               |
@@ -220,7 +220,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 
 | Work package                       | Status  | Deliverable / acceptance                                                                                                                                                                                                           |
 | ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| WP-04 Core defect correction       | Partial | Initial-letter/18-digit grammar and exhaustion regression covered; remaining detached grid-item warning without suppressing native validation, and other agreed core gaps; preserve exact scope and allocation behavior            |
+| WP-04 Core defect correction       | Partial | Identifier bounds, exhaustion and detached grid-item regressions covered; further core scope/provenance acceptance tracked in WP-07/09/16                                                                                          |
 | WP-05 Typed prose relationships    | Open    | REQ-052 and TST-40: exact sentence boundaries, multilingual predicates, line/cell parity, wrapped text, provenance and negative controls; no duplicate evidence or free-form NLP                                                   |
 | WP-06 Relationship authoring guide | Partial | English chapter exists. Complete all five phrase/conjunction references, generic/typed/structural distinctions, neutral direction, multi-target, table/prose, configuration, troubleshooting, coverage/views and verified examples |
 | WP-07 Graphical compatibility      | Partial | REQ-045 and REQ-048: supported visible label grammar, diagnostics, safe resources/placement, no source changes, no typed edges inside graphics; verify TST-34–TST-37                                                               |
@@ -259,8 +259,10 @@ The explorer and automatic relationship-type discovery are approved for Release 
 
 ### Integration and next step
 
+WP-04 grid-item increment: the original strict failure was reproduced; native validation runs during nested parsing before the collector. The fix preserves the authored marker observation while moving the marker-only paragraph inside the preceding native item, with no warning suppression. Regression witnesses cover MyST colon/backtick and embedded rST, unchanged scope membership and ownership, original marker location, negative native validation, byte-preserving allocation and real HTML.
+
 G1 was integrated at [987eb24](https://github.com/hermesbaby/sphinx-tracey/commit/987eb244c2eef3f95540a3bc4b9e333658e3e154). Implementation ([run 52154423277](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52154423277)), documentation ([run 52154423368](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52154423368)) and Markdown lint ([run 52154423294](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52154423294)) passed. Local strict dogfood HTML and TinyTeX PDF passed (109 pages, 1,025 internal links, 870 destinations, no checker problems); the non-PDF test run on Linux reported 605 passed, one skipped, three deselected and three known expected failures.
 
-WP-04 identifier-boundary increment: focused tests first reproduced the incorrect acceptance of digit-leading candidates and 19-digit assignments (11 failures), then passed after enforcing the initial-letter rule and checking the numerical bound before returning any allocation plan. The tests cover the last valid slot, occupied definitions and unresolved references, same-family batch exhaustion, unrelated requests, byte and mtime preservation, explicit CLI, dry-run, cached live-save, malformed source candidates and invalid imported identities. The remaining grid-item defect and full acceptance gate stay open.
+WP-04 identifier-boundary increment: focused tests first reproduced the incorrect acceptance of digit-leading candidates and 19-digit assignments (11 failures), then passed after enforcing the initial-letter rule and checking the numerical bound before returning any allocation plan. The tests cover the last valid slot, occupied definitions and unresolved references, same-family batch exhaustion, unrelated requests, byte and mtime preservation, explicit CLI, dry-run, cached live-save, malformed source candidates and invalid imported identities. The grid-item defect was addressed in the subsequent increment; full acceptance stays open.
 
-G1 approved scope without a runtime acceptance waiver. Phase 2 has started with the identifier-boundary increment of WP-04; finish remaining core defects before WP-05 through WP-07. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.
+G1 approved scope without a runtime acceptance waiver. Phase 2 WP-04 covers identifier bounds, exhaustion and detached grid-item normalization. Continue WP-05 through WP-07; exact provenance and full acceptance stay open. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.

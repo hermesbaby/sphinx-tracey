@@ -25,13 +25,14 @@ from myst_parser.mdit_to_docutils.base import (
 )
 
 from .csv_source import fields
-from .syntax import CANDIDATE
+from .syntax import CANDIDATE, parse_identifier
 
 CONTENT = "tracey_content"
 ANCHOR = "tracey_anchor"
 MARKUP = "tracey_markup"
 LITERAL = "tracey_literal"
 PROBLEM = "tracey_adapter_problem"
+GRID_DETACHED = "tracey_grid_detached"
 
 _MODULE_FINGERPRINTS = WeakKeyDictionary()
 
@@ -76,6 +77,52 @@ def _marked(text, offset=0, full=None):
     if pos < len(text):
         result.append(nodes.Text(text[pos:]))
     return result
+
+
+def is_grid_row(node):
+    return (
+        isinstance(node, nodes.container) and node.get("design_component") == "grid-row"
+    )
+
+
+def attach_grid_markers(row, is_marker):
+    """Place an authored detached marker inside the preceding native grid item.
+
+    Native grid validation runs immediately after nested parsing. Only move a
+    proven marker-only paragraph, never an arbitrary invalid child. Preserve
+    its source node and record the original detached boundary for the collector.
+    """
+    if not is_grid_row(row):
+        return
+    previous = None
+    for child in list(row.children):
+        if (
+            isinstance(previous, nodes.container)
+            and previous.get("design_component") == "grid-item"
+            and isinstance(child, nodes.paragraph)
+            and is_marker(child)
+        ):
+            row.remove(child)
+            previous.append(child)
+            child[GRID_DETACHED] = True
+        previous = child
+
+
+def markdown_grid_marker(paragraph):
+    """Only native MyST-observed marker text can establish the boundary."""
+    if len(paragraph.children) != 1:
+        return False
+    wrapper = paragraph[0]
+    if not isinstance(wrapper, nodes.inline) or CONTENT not in wrapper:
+        return False
+    text = wrapper[CONTENT][2].strip()
+    anchors = [n for n in wrapper.findall(nodes.inline) if ANCHOR in n]
+    return (
+        len(anchors) == 1
+        and anchors[0].astext() == text
+        and wrapper.astext().strip() == text
+        and parse_identifier(text[1:]) is not None
+    )
 
 
 def render_rst(renderer, token):
@@ -134,6 +181,32 @@ def render_rst(renderer, token):
             directive = Observed
         return native_run(state, directive, match, name, presets)
 
+    def nested_parse(state, block, input_offset, node, *args, **kwargs):
+        start = len(observations)
+        result = (
+            type(state)
+            .__bases__[0]
+            .nested_parse(state, block, input_offset, node, *args, **kwargs)
+        )
+        if is_grid_row(node):
+            markers = set()
+            for text, _, output in observations[start:]:
+                if (
+                    len(output) == 1
+                    and isinstance(output[0], nodes.Text)
+                    and str(output[0]) == text
+                    and _ANCHOR.fullmatch(text)
+                    and parse_identifier(text[1:]) is not None
+                ):
+                    markers.add(id(output[0]))
+            attach_grid_markers(
+                node,
+                lambda paragraph: (
+                    len(paragraph.children) == 1 and id(paragraph[0]) in markers
+                ),
+            )
+        return result
+
     def init_state(state, machine, debug=False):
         type(state).__bases__[0].__init__(state, machine, debug)
         state.nested_sm_kwargs = {
@@ -149,6 +222,7 @@ def render_rst(renderer, token):
             {
                 "__init__": init_state,
                 "nested_sm_cache": nested_cache,
+                "nested_parse": nested_parse,
                 **(
                     {"run_directive": run_directive}
                     if hasattr(cls, "run_directive")

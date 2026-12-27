@@ -483,6 +483,14 @@ class Collector(SphinxTransform):
         ):
             return _Scope(parent, "footnote", placement)
         if alone:
+            from .adapters import GRID_DETACHED
+
+            if (
+                block.get(GRID_DETACHED)
+                and isinstance(parent, nodes.container)
+                and parent.get("design_component") == "grid-item"
+            ):
+                return _Scope(parent, "grid-item", "detached")
             return self.detached_scope(block, text)
         return _Scope(block, "paragraph", placement)
 

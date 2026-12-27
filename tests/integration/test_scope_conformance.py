@@ -681,42 +681,47 @@ def setup(app):
     )
 
 
-class NativeGridBoundaryError(AssertionError):
-    """Known native strict-build failure, not a scope or ownership failure."""
-
-
-@pytest.mark.xfail(
-    strict=True,
-    raises=NativeGridBoundaryError,
-    reason="Sphinx Design rejects an otherwise valid detached grid-item anchor; release runs with --runxfail",
-)
-def test_grid_item_detached_membership(site):
+@pytest.mark.parametrize("syntax", ["colon", "backtick", "rst"])
+def test_grid_item_detached_membership(site, syntax):
     """TST-06, TST-32 (REQ-003, REQ-044): detached grid item boundary."""
     configure(site)
-    result = site.model(
-        dedent("""\
-            # Title
+    body = dedent("""\
+        ::::{grid} 2
+        :::{grid-item}
+        REF-102.
 
-            REF-101.
+        REF-103.
+        :::
 
-            ::::{grid} 2
-            :::{grid-item}
-            REF-102.
+        ^SC-001
 
-            REF-103.
-            :::
+        :::{grid-item}
+        REF-104.
+        :::
+        ::::
+        """)
+    if syntax == "backtick":
+        body = body.replace("::::", "````").replace(":::", "```")
+    elif syntax == "rst":
+        body = dedent("""\
+            ```{eval-rst}
+            .. grid:: 2
 
-            ^SC-001
+               .. grid-item::
 
-            :::{grid-item}
-            REF-104.
-            :::
-            ::::
+                  REF-102.
 
-            REF-108.
-            """),
-        strict=True,
-    )
+                  REF-103.
+
+               ^SC-001
+
+               .. grid-item::
+
+                  REF-104.
+            ```
+            """)
+    source = f"# Title\n\nREF-101.\n\n{body}\nREF-108.\n"
+    result = site.model(source, strict=True)
     membership = json.loads(
         (site.base / "scope-probe.json").read_text(encoding="utf-8")
     )
@@ -727,13 +732,54 @@ def test_grid_item_detached_membership(site):
     )
 
     assert result.model["diagnostics"] == []
-    warnings = result.warnings.splitlines()
-    if (
-        result.statuscode == 1
-        and len(warnings) == 1
-        and "All children of a 'grid-row' should be 'grid-item'" in warnings[0]
-        and "[design.grid]" in warnings[0]
-    ):
-        raise NativeGridBoundaryError(warnings[0])
     assert result.statuscode == 0, result.warnings
     assert result.warnings == ""
+    definition = next(a for a in result.model["artifacts"] if a["id"] == "SC-001")
+    assert definition["placement"] == "detached"
+    assert definition["location"]["line"] == next(
+        i for i, line in enumerate(source.splitlines(), 1) if "^SC-001" in line
+    )
+
+
+@pytest.mark.parametrize("syntax", ["myst", "rst"])
+@pytest.mark.parametrize("invalid", ["Plain text.", r"\^SC-001", "^SC-001 extra"])
+def test_grid_native_invalid_children_still_warn(site, invalid, syntax):
+    """TST-06, TST-32 (REQ-003, REQ-044): do not bypass native validation."""
+    configure(site)
+    if syntax == "rst":
+        body = f"```{{eval-rst}}\n.. grid:: 2\n\n   .. grid-item::\n\n      REF-102.\n\n   {invalid}\n```\n"
+    else:
+        body = f"::::{{grid}} 2\n:::{{grid-item}}\nREF-102.\n:::\n\n{invalid}\n::::\n"
+    result = site.model("# Title\n\n" + body, strict=True)
+    assert result.statuscode == 1
+    assert "All children of a 'grid-row' should be 'grid-item'" in result.warnings
+
+
+def test_grid_forward_marker_stays_invalid(site):
+    """TST-06, TST-32 (REQ-003, REQ-044): no forward association."""
+    configure(site)
+    result = site.model(
+        "# Title\n\n::::{grid} 2\n^SC-001\n\n:::{grid-item}\nREF-102.\n:::\n::::\n",
+        strict=True,
+    )
+    assert result.statuscode == 1
+    assert "design.grid" in result.warnings
+    assert "SC-001" not in result.ids
+
+
+def test_grid_detached_marker_allocation_and_html(site):
+    """TST-06, TST-12, TST-32 (REQ-003, REQ-011, REQ-044): native output and bytes."""
+    from sphinx_tracey.cli import main
+
+    configure(site)
+    source = "# Title\n\n::::{grid} 2\n:::{grid-item}\nREF-102.\n:::\n\n^SC-000\n\n:::{grid-item}\nREF-103.\n:::\n::::\n"
+    site.index(source)
+    assert main(["allocate", str(site.src)]) == 0
+    assert site.read().decode() == source.replace("^SC-000", "^SC-001")
+    site.index(site.read().decode() + "\nA mention of SC-001.\n")
+    result = site.build(strict=True)
+    assert result.statuscode == 0, result.warnings
+    body = result.body()
+    assert "[SC-001]" in body
+    assert "^SC-001" not in body
+    assert "href=" in body and "tracey-ref" in body
