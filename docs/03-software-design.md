@@ -71,6 +71,10 @@ Store definitions with authored ID, family kind/key, numeric suffix/width, docum
 | ^DD-21 | Discover supported local resources through effective documentation inclusion and track physical occurrence plus placement; parse once and preserve all owners, cache invalidation and provenance. Prefer embedded Draw.io model to rendered SVG.                   | REQ-045, REQ-047, REQ-048          |
 | ^DD-22 | Treat native datatemplate-rendered document structures as read-only semantic inputs, with invocation and dependency provenance distinct from editable byte spans; keep Tracey-generated views excluded.                                                            | REQ-050                            |
 
+### Multilingual engineering vocabulary
+
+Under ADR-004 and DD-07, use one canonical relationship vocabulary across English, German, French, Spanish and Italian. Extend the existing types with derivation, validation, mitigation, evaluation, evidence, result origin, justification, impact and problem addressing for general engineering and medical-device documentation. The language dictionaries contribute aliases to one validated registry, not independent relationship keys or a language-specific domain model. Use additive configuration for further languages, preserving the existing family-constraint and conflict behavior. Keep the vocabulary explicit and conservative: recognizing a phrase does not establish a successful test or regulatory conformity. Distinguish source-language phrase recognition from translated document output; no NLP or automatic translation is required. See REQ-016, REQ-017, REQ-019 and TST-15.
+
 ### Evolution design decisions
 
 The following decisions describe the agreed future architectural direction. They do not supersede the current release requirements or freeze candidate interfaces. See the [evolution strategy](09-evolution-strategy.md).

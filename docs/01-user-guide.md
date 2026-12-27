@@ -220,7 +220,34 @@ Explicit subjects and inverse vocabulary are supported; direction is canonicaliz
 | ^TC-002  | Test B      | REQ-003 |
 ~~~
 
-Multiple relationship columns, explicit cell predicates, English and German vocabulary, additive conjunctions and optional allowed family directions are supported. See the normative grammar. Unknown or invalid declarations are diagnosed as specified; mere mention is not a typed verification result.
+Multiple relationship columns, explicit cell predicates, English, German, French, Spanish and Italian vocabulary, additive conjunctions and optional allowed family directions are supported. See the normative grammar. Unknown or invalid declarations are diagnosed as specified; mere mention is not a typed verification result.
+
+### Adding languages and project terminology
+
+English, German, French, Spanish and Italian declarations can be mixed in the same authored corpus, regardless of Sphinx output language. For example:
+
+~~~markdown
+TC-001 vérifie REQ-001.
+REQ-001 wird geprüft durch TC-001.
+TC-001 verifica REQ-001.
+REQ-001 è verificata da TC-001.
+~~~
+
+All four declarations describe the same canonical edge, with separate authored evidence. The built-in type keys are `see`, `satisfies`, `verifies`, `implements`, `depends-on`, `supersedes`, `derives-from`, `validates`, `mitigates`, `evaluates`, `evidences`, `results-from`, `justifies`, `affects` and `addresses`. See has forward vocabulary only. Generic bare references and structural containment remain separate. Use the same keys in views, constraints and exports.
+
+For other languages or organization-specific terms, extend the vocabulary in Sphinx configuration:
+
+~~~python
+tracey_relationships = {
+    "verifies": {
+        "forward": ["verifieert"],
+        "inverse": ["wordt geverifieerd door"],
+    },
+}
+tracey_conjunctions = ["en"]
+~~~
+
+This adds Dutch phrases and the additive conjunction without changing built-in aliases. Additional types and optional `families` pairs can also be configured. Conflicting assignments of the same phrase are rejected. Only explicitly listed forms are recognized; arbitrary inflection, disjunction, negation and sentence parsing are not supported. Adding a trace is not proof of verification success or conformity.
 
 ## Data-driven documentation
 

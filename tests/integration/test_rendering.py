@@ -472,6 +472,57 @@ def test_configuration(site):
     assert result.codes == ["invalid_configuration"] * 2
 
 
+def test_mixed_language_relationship_model(site):
+    """TST-15, TST-17 (REQ-016, REQ-017, REQ-018, REQ-019): multilingual evidence."""
+    from sphinx_tracey.relationship_vocabulary import LANGUAGE_PACKS
+
+    declarations = []
+    expected = {}
+    for language in LANGUAGE_PACKS.values():
+        for key, (forward, inverse) in language.items():
+            for phrase in forward:
+                declarations.append(f"A-001 {phrase} B-001.")
+                expected.setdefault(key, []).append((phrase, "forward"))
+            for phrase in inverse:
+                declarations.append(f"B-001 {phrase} A-001.")
+                expected.setdefault(key, []).append((phrase, "inverse"))
+    result = site.model(
+        "# Book\n\n^A-001 Source\n\n^B-001 Target\n\n" + "\n".join(declarations) + "\n",
+        strict=True,
+    )
+    assert result.statuscode == 0, result.warnings
+    assert result.edges == {("A-001", key, "B-001") for key in expected}
+    for relationship in result.model["relationships"]:
+        evidence = [(e["phrase"], e["direction"]) for e in relationship["evidence"]]
+        assert evidence == expected[relationship["type"]]
+
+    table = site.model(
+        """\
+        # Book
+
+        | ID | Valide | Es mitigada por | È giustificata da |
+        |---|---|---|---|
+        | ^A-001 | B-001 et C-001 | D-001 | E-001 |
+
+        ^B-001 Requirement
+
+        ^C-001 Requirement
+
+        ^D-001 Control
+
+        ^E-001 Rationale
+        """,
+        strict=True,
+    )
+    assert table.statuscode == 0, table.warnings
+    assert table.edges == {
+        ("A-001", "validates", "B-001"),
+        ("A-001", "validates", "C-001"),
+        ("D-001", "mitigates", "A-001"),
+        ("E-001", "justifies", "A-001"),
+    }
+
+
 def test_relationship_tables(site):
     """TST-17 (REQ-016, REQ-017, REQ-018): headers, explicit cells and mixed styles."""
     result = site.model("""\
