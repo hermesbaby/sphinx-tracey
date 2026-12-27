@@ -77,11 +77,11 @@ Passing native Sphinx translation fixtures alone do not satisfy this end-to-end 
 
 The lexical and exhaustion cases have executable witnesses in the syntax, scope, inventory and allocation suites. The multi-hop cases remain planned under WP-13/WP-15; see the continuation for actual verification status.
 
-### ^TST-40 — Complete declarations within prose (planned)
+### ^TST-40 — Complete declarations within prose
 
 Verifies REQ-052.
 
-Extend TST-16 (REQ-016) with independent unit and actual Sphinx integration fixtures. The existing line-only tests do not establish acceptance of this behavior.
+Extend TST-16 (REQ-016) with independent unit and actual Sphinx integration fixtures. The independent acceptance witnesses are in `tests/integration/test_prose.py`; the former line-only tests remain regression controls.
 
 Given a resolved test case, use this definition-list example:
 

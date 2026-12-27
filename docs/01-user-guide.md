@@ -203,7 +203,7 @@ An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are co
 
 Author an identifier and its engineering relationship once in the authoritative Markdown source, then translate with Sphinx gettext (for example, HermesBaby's `hb i18n gettext` and `hb i18n update-po` commands). Keep the exact, case-sensitive identifiers and caret markers in the translated messages; text and marker placement may be localized.
 
-Tracey collects the authored semantics before translation. A translated phrase does not establish a second relationship, and changing the output language does not require configuring additional relationship vocabulary. Native Sphinx translation is already covered by an integration fixture. Full HermesBaby interoperability, translation-token diagnostics and multi-language external inventory destinations are being verified against the internationalization requirement; do not rely on multi-language inventory publication yet. See ADR-013 and REQ-051.
+Tracey collects the authored semantics before translation. A translated phrase does not establish a second relationship, and changing the output language does not require configuring additional relationship vocabulary. Native Sphinx translation is already covered by an integration fixture. Full HermesBaby interoperability, translation-token diagnostics and multi-language external inventory destinations are being verified against the internationalization requirement; do not rely on multi-language inventory publication yet. The applicable specifications are ADR-013 and REQ-051.
 
 ## Relationships
 
@@ -287,7 +287,7 @@ Every target yields a separate canonical edge when resolved. Do not express alte
 
 ### Typed relationships in prose
 
-**Planned behavior (not yet implemented):** A complete controlled declaration shall also be recognized as a sentence within ordinary prose. This works naturally with a definition list:
+A complete controlled declaration is recognized as a sentence within ordinary prose. This works naturally with a definition list:
 
 ~~~markdown
 ^REQ-001 This is the summary
@@ -296,15 +296,7 @@ Every target yields a separate canonical edge when resolved. Do not express alte
 
 The whole definition-list entry is the artifact; the term supplies the title and the definition contains the description and relationship. The passive declaration makes the test case the canonical source and the requirement the target of `verifies`. Enable MyST's `deflist` extension for this syntax.
 
-Until sentence-level recognition is implemented, put the declaration on its own source line:
-
-~~~markdown
-^REQ-001 This is the summary
-: This is the text. It may have some more sentences.
-  Verified by TST-001.
-~~~
-
-Existing implementations recognize the separate-line form. The original form currently contributes only a generic reference, assuming the target resolves. The planned change does not add arbitrary language understanding or infer positive relationships from negated, conditional or qualified statements. See REQ-052 and the [continuation ledger](06-continuation.md).
+This is equivalent to a complete declaration on its own source line, and a soft line break within a complete declaration can wrap its predicate or target list. Use clear sentence punctuation; clauses, quotations, interrogatives, alternatives and qualifiers are not positive claims. Tracey conservatively avoids splitting inside identifiers, decimal numbers, common abbreviations and quoted or parenthesized text. If boundaries are ambiguous, use a separate paragraph. A typed column still requires a complete cell declaration or bare target list. See the requirements for the exact rules.
 
 ### Relationships in tables
 
@@ -360,4 +352,4 @@ Generated indexes, lists, next-number views, matrices, backlinks and machine-rea
 
 Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
 
-The core implementation, native adapters and current JSON/inventory contracts are available for development. Full graphical syntax coverage, localized inventory publication and prose-sentence relationships remain open. The new Tracey Interchange Format and interactive explorer are architectural directions, not current interfaces; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+The core implementation, native adapters and current JSON/inventory contracts are available for development. Full graphical syntax coverage and localized inventory publication remain open. The new Tracey Interchange Format and interactive explorer are architectural directions, not current interfaces; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).

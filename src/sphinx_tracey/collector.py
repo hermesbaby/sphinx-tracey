@@ -720,16 +720,28 @@ class Collector(SphinxTransform):
         if header:
             self.cell_statement(index, source, header, in_row, rows)
         elif isinstance(block, nodes.paragraph):
-            for number, (text, mentions) in enumerate(rows):
-                declaration = self.vocabulary.parse(text) if mentions else None
-                if declaration and declaration.predicate:
-                    line = next(iter(mentions.values())).line if mentions else number
-                    self.add_statement(index, line, None, declaration, mentions, in_row)
+            text = ""
+            mentions = {}
+            for number, (part, found) in enumerate(rows):
+                if number:
+                    text += "\n"
+                mentions.update({len(text) + pos: m for pos, m in found.items()})
+                text += part
+            for offset, declaration in self.vocabulary.prose(text):
+                endpoints = [*filter(None, [declaration.subject]), *declaration.targets]
+                matched = {
+                    pos: mentions[offset + pos]
+                    for pos, word in endpoints
+                    if offset + pos in mentions and mentions[offset + pos].word == word
+                }
+                if len(matched) == len(endpoints):
+                    line = next(iter(matched.values())).line
+                    self.add_statement(index, line, None, declaration, matched, in_row)
 
     def add_statement(self, index, line, header, declaration, mentions, in_row) -> None:
         subject = declaration.subject and mentions[declaration.subject[0]]
         targets = tuple(mentions[position] for position, _ in declaration.targets)
-        first = min(filter(None, [subject, *targets]), key=lambda m: m.column)
+        first = min(filter(None, [subject, *targets]), key=lambda m: (m.line, m.column))
         self.data.statements.append(
             Statement(
                 index,

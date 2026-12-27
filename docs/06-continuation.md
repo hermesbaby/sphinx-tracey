@@ -17,7 +17,7 @@ The full prior evidence ledger is preserved verbatim in [the reviewed revision](
 - [x] Native datatemplates loaders, read-only generated semantics and dependency fixtures are integrated; remaining supported-version acceptance is open.
 - [x] Fifteen canonical typed relationship keys and five authoring language packs are implemented, independent of output language.
 - [x] Strict HTML and actual TinyTeX howto PDF dogfood with both extensions have passed CI; the new branded cover, running layout, table pagination and link checker are integrated.
-- [x] Updated prose requirement and planned scenario are in the binder, including intended behavior in the guide.
+- [x] Prose requirement and scenario have executable witnesses, including the definition-list form.
 - [x] The new interchange concept and its six architectural decisions are documented; implementation is not implied.
 
 ### Verification status at the reviewed revision
@@ -34,7 +34,7 @@ Local checks on the reviewed runtime and reconciliation changes (Python 3.12.16 
 
 ### Requirement review
 
-Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps are REQ-045, REQ-048, REQ-051 and REQ-052; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
+Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps after the prose increment are REQ-045, REQ-048 and REQ-051; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
 
 | Requirement | Subject                          | Specified scenarios                            | Trace  | Review / remaining qualification                                   |
 | ----------- | -------------------------------- | ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
@@ -89,7 +89,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-049     | Resource provenance and links    | TST-36, TST-37                                 | Traced | Regression evidence; final acceptance pending                      |
 | REQ-050     | Datatemplates                    | TST-38                                         | Traced | Native loader fixtures; version matrix open                        |
 | REQ-051     | Internationalization             | TST-39                                         | Open   | Native gettext partial; language destinations and HermesBaby open  |
-| REQ-052     | Prose sentences                  | TST-40                                         | Open   | Line/cell only; sentence matcher missing                           |
+| REQ-052     | Prose sentences                  | TST-40                                         | Traced | Sentence and line fixtures; final acceptance pending               |
 
 ### Scenario and evidence review
 
@@ -97,19 +97,19 @@ The scenario groups below account for all 40 scenarios. Existing executable test
 
 | Scenarios     | Executable evidence / location                                             | Disposition                                                   |
 | ------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| TST-01–TST-10 | `test_syntax.py`, `test_scope_conformance.py`, registry and adapter suites | Traced; scope matrix and native grid defect open              |
+| TST-01–TST-10 | `test_syntax.py`, `test_scope_conformance.py`, registry and adapter suites | Traced; remaining scope matrix open                           |
 | TST-11–TST-13 | `test_allocation.py`                                                       | Traced; exhaustion regression covered; final safety open      |
-| TST-14–TST-18 | `test_relationships.py`, registry, similarity, native scope/adapter suites | Traced; provenance, precision and prose extension open        |
+| TST-14–TST-18 | `test_relationships.py`, registry, similarity, native scope/adapter suites | Traced; provenance and precision remain open                  |
 | TST-19–TST-21 | `test_rendering.py`, registry and allocation suites                        | Traced; actual links passed CI; final candidate review open   |
 | TST-22–TST-26 | `test_inventory.py`                                                        | Traced; existing snapshot format only                         |
 | TST-27–TST-28 | `test_incremental.py`, coexistence, native scope and adapter suites        | Traced; full matrix and exact physical provenance open        |
 | TST-29–TST-30 | traceability, coexistence, package, ChronVer and release workflows         | Traced; release gate fails known gaps; publication unverified |
 | TST-31        | similarity and registry unit suites; tools/benchmark.py                    | Traced; acceptance limits and corpus evidence open            |
-| TST-32–TST-33 | `test_source_adapters.py`, scope and adapter acceptance                    | Traced; exact mappings and grid defect remain open            |
+| TST-32–TST-33 | `test_source_adapters.py`, scope and adapter acceptance                    | Traced; exact mappings remain open                            |
 | TST-34–TST-37 | `test_adapter_acceptance.py`, source adapters and rendering                | Traced scenarios; incomplete graphical requirements           |
 | TST-38        | adapter acceptance, source adapters and generated scope fixtures           | Traced; datatemplates version matrix open                     |
 | TST-39        | native translation fixtures in rendering; planned end-to-end specification | Open; native Sphinx evidence is partial                       |
-| TST-40        | specified prose fixture; existing line tests and review reproduction       | Open; no executable acceptance yet                            |
+| TST-40        | `test_prose.py`, line/cell/adapter regression suites                       | Traced; prose fixtures pass; final acceptance pending         |
 
 ### Feasibility and risk review
 
@@ -218,12 +218,12 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 
 ### Phase 2 — Existing functionality
 
-| Work package                       | Status  | Deliverable / acceptance                                                                                                                                                                                                           |
-| ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| WP-04 Core defect correction       | Partial | Identifier bounds, exhaustion and detached grid-item regressions covered; further core scope/provenance acceptance tracked in WP-07/09/16                                                                                          |
-| WP-05 Typed prose relationships    | Open    | REQ-052 and TST-40: exact sentence boundaries, multilingual predicates, line/cell parity, wrapped text, provenance and negative controls; no duplicate evidence or free-form NLP                                                   |
-| WP-06 Relationship authoring guide | Partial | English chapter exists. Complete all five phrase/conjunction references, generic/typed/structural distinctions, neutral direction, multi-target, table/prose, configuration, troubleshooting, coverage/views and verified examples |
-| WP-07 Graphical compatibility      | Partial | REQ-045 and REQ-048: supported visible label grammar, diagnostics, safe resources/placement, no source changes, no typed edges inside graphics; verify TST-34–TST-37                                                               |
+| Work package                       | Status      | Deliverable / acceptance                                                                                                                                                                                                           |
+| ---------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WP-04 Core defect correction       | Partial     | Identifier bounds, exhaustion and detached grid-item regressions covered; further core scope/provenance acceptance tracked in WP-07/09/16                                                                                          |
+| WP-05 Typed prose relationships    | Implemented | REQ-052 and TST-40: exact sentence boundaries, multilingual predicates, line/cell parity, wrapped text, provenance and negative controls; no duplicate evidence or free-form NLP                                                   |
+| WP-06 Relationship authoring guide | Partial     | English chapter exists. Complete all five phrase/conjunction references, generic/typed/structural distinctions, neutral direction, multi-target, table/prose, configuration, troubleshooting, coverage/views and verified examples |
+| WP-07 Graphical compatibility      | Partial     | REQ-045 and REQ-048: supported visible label grammar, diagnostics, safe resources/placement, no source changes, no typed edges inside graphics; verify TST-34–TST-37                                                               |
 
 **G2 — Existing functionality:** complete existing core requirements and their actual tests except explicitly scheduled i18n and graph-query commitments; preserve REQ-017. No release authorization at this gate.
 
@@ -259,10 +259,14 @@ The explorer and automatic relationship-type discovery are approved for Release 
 
 ### Integration and next step
 
+WP-04 grid fix integrated at [b8c2713](https://github.com/hermesbaby/sphinx-tracey/commit/b8c2713a9d58d048433dcf0921ab57cb11fdd086); all four GitHub checks passed, including [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52156101353) and [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52156101409). Local full non-PDF tests: 637 passed, one skipped, three deselected and two expected failures. The old grid expected failure is now an ordinary passing regression.
+
+WP-05: the initial test run reproduced missing sentence recognition and a partial wrapped conditional claim. The shared vocabulary matcher now processes complete prose sentence spans, preserving source mention positions, with existing line/cell forms and direct generic graphical references. The acceptance fixtures cover multilingual predicates, wrapped text, quotes and other negative cases, definition-list scope, tables, generated content, embedded rST and incremental/parallel builds. Three informational cross-reference sentences in the binder were rephrased because they had no implicit subject; the existing diagnostic was retained.
+
 WP-04 grid-item increment: the original strict failure was reproduced; native validation runs during nested parsing before the collector. The fix preserves the authored marker observation while moving the marker-only paragraph inside the preceding native item, with no warning suppression. Regression witnesses cover MyST colon/backtick and embedded rST, unchanged scope membership and ownership, original marker location, negative native validation, byte-preserving allocation and real HTML.
 
 G1 was integrated at [987eb24](https://github.com/hermesbaby/sphinx-tracey/commit/987eb244c2eef3f95540a3bc4b9e333658e3e154). Implementation ([run 52154423277](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52154423277)), documentation ([run 52154423368](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52154423368)) and Markdown lint ([run 52154423294](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52154423294)) passed. Local strict dogfood HTML and TinyTeX PDF passed (109 pages, 1,025 internal links, 870 destinations, no checker problems); the non-PDF test run on Linux reported 605 passed, one skipped, three deselected and three known expected failures.
 
 WP-04 identifier-boundary increment: focused tests first reproduced the incorrect acceptance of digit-leading candidates and 19-digit assignments (11 failures), then passed after enforcing the initial-letter rule and checking the numerical bound before returning any allocation plan. The tests cover the last valid slot, occupied definitions and unresolved references, same-family batch exhaustion, unrelated requests, byte and mtime preservation, explicit CLI, dry-run, cached live-save, malformed source candidates and invalid imported identities. The grid-item defect was addressed in the subsequent increment; full acceptance stays open.
 
-G1 approved scope without a runtime acceptance waiver. Phase 2 WP-04 covers identifier bounds, exhaustion and detached grid-item normalization. Continue WP-05 through WP-07; exact provenance and full acceptance stay open. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.
+G1 approved scope without a runtime acceptance waiver. Phase 2 WP-04 covers identifier bounds, exhaustion and detached grid-item normalization. WP-05 implements controlled prose sentences. Continue WP-06 and WP-07; exact provenance and full acceptance stay open. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.

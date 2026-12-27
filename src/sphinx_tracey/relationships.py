@@ -18,6 +18,72 @@ GENERIC = "references"
 EMPTY_CELLS = frozenset({"", "-", "\N{EN DASH}", "\N{EM DASH}"})
 
 
+# Conservative punctuation rules, not natural-language sentence inference.
+# Internal dots in IDs/decimals are already excluded by the whitespace rule.
+_ABBREVIATION = re.compile(
+    r"(?i)(?:\b(?:e\.g|i\.e|z\.\s*b|d\.\s*h|u\.\s*a|p\.\s*ex|"
+    r"etc|cf|vs|ca|dr|mr|mrs|ms|prof|fig|sec|art|no|nr|abb|avv|ing|sr|sra)"
+    r"|(?<![\w.:_-])[A-Z])\.$"
+)
+_ALTERNATIVE_CONTINUATION = re.compile(r"(?i)^\s*(?:or|oder|ou|o|oppure)\b")
+_ENCLOSURES = {
+    "(": ")",
+    "[": "]",
+    '"': '"',
+    "'": "'",
+    "“": "”",
+    "‘": "’",
+    "„": "“",
+    "«": "»",
+    "‹": "›",
+}
+
+
+def prose_boundaries(text: str):
+    """Return sentence and enclosed-text spans, retaining authored offsets.
+
+    Sentence punctuation inside quotes/parentheses, common abbreviations,
+    identifiers and numbers does not open a new declaration candidate.
+    """
+    sentences = []
+    enclosed = []
+    stack = []
+    start = 0
+    for pos, char in enumerate(text):
+        before = text[pos - 1] if pos else ""
+        after = text[pos + 1 : pos + 2]
+        if char in ("'", "’") and before.isalnum() and after.isalnum():
+            continue  # apostrophe inside a word
+        if stack and char == stack[-1][0]:
+            _, opening = stack.pop()
+            if not stack:
+                enclosed.append((opening, pos + 1))
+            continue
+        if char in _ENCLOSURES:
+            if char == "'" and before.isalnum():
+                continue  # possessive apostrophe, not a quotation opener
+            stack.append((_ENCLOSURES[char], pos))
+        elif (
+            not stack
+            and char in ".!?"
+            and (not after or after.isspace())
+            and not (
+                char == "." and _ABBREVIATION.search(text[max(0, pos - 32) : pos + 1])
+            )
+        ):
+            sentences.append((start, pos + 1))
+            start = pos + 1
+    if stack:
+        enclosed.append((stack[0][1], len(text)))
+    if start < len(text):
+        sentences.append((start, len(text)))
+    return sentences, enclosed
+
+
+def _overlaps(start, end, spans):
+    return any(start < right and left < end for left, right in spans)
+
+
 class ConfigurationError(ValueError):
     """A Tracey setting is invalid."""
 
@@ -166,6 +232,42 @@ class Vocabulary:
             return None
         predicate = self.find(match["predicate"]) if match["predicate"] else None
         return Declaration(subject, predicate, tuple(targets))
+
+    def prose(self, text: str):
+        """Yield complete prose or legacy-line declarations (REQ-052).
+
+        Prefer complete sentence matches, including wrapped target lists, then
+        consider independent authored lines without duplicating claims. Do not
+        extract partial lines from quoted or explicitly continued clauses.
+        """
+        sentences, enclosed = prose_boundaries(text)
+        accepted = []
+        for start, end in sentences:
+            declaration = self.parse(text[start:end])
+            if declaration and declaration.predicate:
+                accepted.append((start, end))
+                yield start, declaration
+        start = 0
+        previous = ""
+        lines = text.split("\n")
+        for number, line in enumerate(lines):
+            end = start + len(line)
+            if (
+                not previous.rstrip().endswith((",", ":", ";"))
+                and not _ABBREVIATION.search(previous.rstrip())
+                and not (
+                    number + 1 < len(lines)
+                    and _ALTERNATIVE_CONTINUATION.match(lines[number + 1])
+                    and not line.rstrip().endswith((".", ";"))
+                )
+                and not _overlaps(start, end, enclosed)
+                and not _overlaps(start, end, accepted)
+            ):
+                declaration = self.parse(line)
+                if declaration and declaration.predicate:
+                    yield start, declaration
+            previous = line
+            start = end + 1
 
     def orient(
         self, predicate: Predicate, subject: Family, target: Family
