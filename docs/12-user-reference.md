@@ -943,6 +943,7 @@ Relevant native Sphinx settings:
 | `project`                | Unique project name for the shared inventory.                    |
 | `html_baseurl`           | Absolute HTTP(S) base URL for published external destinations.   |
 | `language`               | Output language, independent of authoring vocabulary.            |
+| `tracey_source_language` | Optional authored language override for custom language selection. |
 | `myst_enable_extensions` | Enable syntax such as `deflist`, `colon_fence` and `dollarmath`. |
 | `extensions`             | Enable native third-party directives such as `sphinx_design`.    |
 

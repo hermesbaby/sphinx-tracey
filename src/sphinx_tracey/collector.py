@@ -1034,6 +1034,7 @@ class Collector(SphinxTransform):
             pending = parse_identifier(definition.id).pending
             visible = marker(anchor.text, self.config)
             anchor.node["classes"] += visible["classes"]
+            anchor.node["tracey_identifier"] = visible.get("tracey_identifier", "")
             anchor.node[:] = visible.children
             if not pending:
                 scope.setdefault(DESTINATIONS, []).append(

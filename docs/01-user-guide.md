@@ -259,7 +259,7 @@ An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are co
 
 Author an identifier and its engineering relationship once in the authoritative Markdown source, then translate with Sphinx gettext (for example, HermesBaby's `hb i18n gettext` and `hb i18n update-po` commands). Keep the exact, case-sensitive identifiers and caret markers in the translated messages; text and marker placement may be localized.
 
-Tracey collects the authored semantics before translation. A translated phrase does not establish a second relationship, and changing the output language does not require configuring additional relationship vocabulary. Native Sphinx translation is already covered by an integration fixture. Full HermesBaby interoperability, translation-token diagnostics and multi-language external inventory destinations are being verified against the internationalization requirement; do not rely on multi-language inventory publication yet. The applicable specifications are ADR-013 and REQ-051.
+Tracey collects the authored semantics before translation. A translated phrase does not establish a second relationship, and changing the output language does not require configuring additional relationship vocabulary. Tracey reports missing, changed and introduced identifier tokens as presentation-only `tracey.translation_identifier` diagnostics. It preserves the authored source language in the exported model; use native Sphinx output-language overrides or HermesBaby’s language option. Only configurations calculating their own output language need the optional `tracey_source_language` setting. Localized HTML publications for the same semantic inputs preserve the available languages; links prefer the requested language and then the original language. A newer effective semantic revision replaces old destinations. Gettext extraction never publishes. The applicable specifications are ADR-013 and REQ-051.
 
 ## Relationships
 
@@ -658,7 +658,7 @@ Generated indexes, lists, next-number views, matrices, backlinks and machine-rea
 
 Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
 
-The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification and localized inventory publication remain open. The TIF local writer and independent reader are implemented; the CLI and the interactive explorer remain pending; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification remains open. The TIF local writer and independent reader are implemented; the CLI and the interactive explorer remain pending; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
 
 ### Planned: on-demand multi-hop traceability analysis
 
@@ -677,7 +677,7 @@ The planned shared analysis engine supports forward, backward and bidirectional 
 | Graphical sources and datatemplates     | Implemented within documented bounded profiles |
 | Internationalized documents             | Partial; full integration remains open         |
 | TIF local writer and independent reader | Implemented; WP-10 accepted                    |
-| Unified TIF Git inventory               | Implemented; localization remains open                                        |
+| Unified TIF Git inventory               | Implemented; localization supported                                        |
 | Multi-hop analysis, CLI queries, gates  | Planned; current Sphinx constraints available  |
 | Automatic type discovery, HTML explorer | Planned                                        |
 

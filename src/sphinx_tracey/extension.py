@@ -14,6 +14,7 @@ from .domain import ConfigurationError, TraceyDomain
 from .export import ModelBuilder
 from .inventory import Synchronizer
 from .links import ResolveReferences, remove_protection
+from .localization import AfterLocale, BeforeLocale
 from .parser import Parser
 from .views import DIRECTIVES, tracey_view
 
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
 def register(app: Sphinx) -> None:
     app.setup_extension("myst_parser")
     app.add_source_parser(Parser, override=True)
+    app.add_config_value("tracey_source_language", "", "env", frozenset({str}))
     app.add_config_value("tracey_inventory_url", "", "", frozenset({str}))
     app.add_config_value("tracey_relationships", {}, "env", frozenset({dict}))
     app.add_config_value("tracey_conjunctions", [], "env", frozenset({list, tuple}))
@@ -36,6 +38,8 @@ def register(app: Sphinx) -> None:
     app.add_config_value("tracey_tif_documents", "", "", frozenset({str}))
     app.add_domain(TraceyDomain)
     app.add_transform(Collector)
+    app.add_transform(BeforeLocale)
+    app.add_transform(AfterLocale)
     app.add_transform(Destinations)
     app.add_post_transform(ResolveReferences)
     app.add_node(tracey_view)

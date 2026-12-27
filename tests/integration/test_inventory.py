@@ -885,3 +885,87 @@ def test_matching_legacy_branch_excludes_tif_default(project, hub):
     assert result.codes == ["3:undefined_reference"]
     assert "REQ-001 is not defined" in result.warnings
     assert result.ids["REQ-002"] == "paragraph"
+
+
+@pytest.mark.parametrize("order", [("en", "de"), ("de", "en")])
+def test_localized_inventory_destinations(project, hub, order):
+    """TST-39 (REQ-051): same revision, independent localized destinations."""
+    from sphinx_tracey.tif import semantic_projection
+
+    producer = project("product", "# Root\n\n^REQ-001 Statement.\n")
+    producer.site.put("conf.py", producer.site.read("conf.py") + b'\nlanguage = "en"\n')
+    producer.commit()
+    for lang in order:
+        result = producer.build(
+            overrides={
+                "language": lang,
+                "html_baseurl": f"https://docs.example.org/{lang}/",
+            },
+            name=lang,
+            strict=True,
+        )
+        assert not result.warnings
+    snapshot = hub.snapshot("product")
+    assert snapshot["project"]["sourceLanguage"] == "en"
+    assert {d["language"] for d in snapshot["destinations"]} == {"en", "de"}
+    before = hub.head()
+    producer.build("gettext", strict=True)
+    assert hub.head() == before
+    for lang, expected in (("de", "de"), ("en", "en"), ("fr", "en")):
+        consumer = project(f"consumer-{lang}", "# Root\n\nSee REQ-001.\n")
+        result = consumer.build(overrides={"language": lang}, strict=True)
+        assert (
+            f"https://docs.example.org/{expected}/index.html#REQ-001" in result.body()
+        )
+    producer.commit("# Root\n\n^REQ-001 New source.\n")
+    producer.build(overrides={"language": "de"}, name="new", strict=True)
+    updated = hub.snapshot("product")
+    assert {d["language"] for d in updated["destinations"]} == {"de"}
+    assert semantic_projection(updated) != semantic_projection(snapshot)
+
+
+def test_concurrent_localized_publication(project, hub, tmp_path):
+    """TST-39: independent Git caches retain both languages on the same revision."""
+    from sphinx_tracey.git import SourceContext
+    from sphinx_tracey.tif import dumps, load
+    from sphinx_tracey.tif_export import inventory_projection
+
+    item = project("P", "# Root\n\n^REQ-001 Statement.\n")
+    prepared = []
+    for lang in ("en", "de"):
+        result = item.build(
+            "tracey", name=lang, overrides={"language": lang}, strict=True
+        )
+        publication = inventory_projection(load(result.out / "project.tracey.json"))
+        publication["destinations"] = [
+            {
+                "artifact": {"project": "P", "id": "REQ-001"},
+                "language": lang,
+                "builder": "html",
+                "uri": f"https://example.org/{lang}/#REQ-001",
+            }
+        ]
+        prepared.append(
+            Snapshot.parse_tif(dumps(publication).encode(), tif_path("P", "main"))
+        )
+    errors = []
+
+    def upload(index):
+        sync = Synchronizer(
+            str(hub.path),
+            "P",
+            SourceContext.discover(item.root),
+            Repository(str(hub.path), tmp_path / f"writer-{index}"),
+        )
+        try:
+            assert sync.upload(prepared[index])
+        except Exception as exc:
+            errors.append(exc)
+
+    threads = [threading.Thread(target=upload, args=(i,)) for i in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert not errors
+    assert {d["language"] for d in hub.snapshot("P")["destinations"]} == {"en", "de"}

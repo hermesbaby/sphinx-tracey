@@ -749,3 +749,123 @@ def require_pdf():
         if os.environ.get("TRACEY_REQUIRE_PDF"):
             pytest.fail("latexmk is required")
         pytest.skip("needs latexmk and pdflatex")
+
+
+def test_translation_identifier_diagnostics(site):
+    """TST-39 (REQ-051): translation defects do not become semantic facts."""
+    from babel.messages import Catalog, mofile, pofile
+
+    from sphinx_tracey.tif import load, semantic_projection
+
+    site.index(
+        "# Translation audit ^DOC-001\n\n^REQ-001 See TC-001.\n\n^TC-001 Verifies REQ-001.\n"
+    )
+    site.conf('language = "en"\nlocale_dirs = ["_locales"]\n')
+    original = semantic_projection(
+        load(site.model(strict=True).out / "project.tracey.json")
+    )
+    catalog = Catalog(locale="de")
+    catalog.add("Translation audit ^DOC-001", "Übersetzungsprüfung ^DOC-001")
+    catalog.add("^REQ-001 See TC-001.", "^req-001 Siehe ^NEW-000.")
+    po = site.put("_locales/de/LC_MESSAGES/index.po")
+    with po.open("wb") as stream:
+        pofile.write_po(stream, catalog)
+    with po.with_suffix(".mo").open("wb") as stream:
+        mofile.write_mo(stream, catalog)
+    result = site.build(overrides={"language": "de"})
+    assert "tracey.translation_identifier" in result.warnings
+    for spelling in ("REQ-001", "req-001", "TC-001", "NEW-000"):
+        assert spelling in result.warnings
+    localized = site.model(overrides={"language": "de"})
+    assert semantic_projection(load(localized.out / "project.tracey.json")) == original
+
+
+@pytest.mark.pdf
+def test_localized_compiled_pdf(site, require_pdf):
+    """TST-39: actual localized PDF contains translated text and native internal links."""
+    from babel.messages import Catalog, mofile, pofile
+    from pypdf import PdfReader
+
+    site.index(
+        "# Translation book ^DOC-001\n\n## Requirement ^REQ-001\n\n"
+        "Logs events.\n\n## Test ^TC-001\n\nVerifies REQ-001.\n\n"
+        "```{trace-index}\n:columns: id,incoming,outgoing\n```\n"
+    )
+    site.conf('language = "en"\nlocale_dirs = ["_locales"]\n')
+    catalog = Catalog(locale="fr")
+    catalog.add("Requirement ^REQ-001", "Exigence ^REQ-001")
+    catalog.add("Verifies REQ-001.", "Vérifie REQ-001.")
+    po = site.put("_locales/fr/LC_MESSAGES/index.po")
+    with po.open("wb") as stream:
+        pofile.write_po(stream, catalog)
+    with po.with_suffix(".mo").open("wb") as stream:
+        mofile.write_mo(stream, catalog)
+    result = site.build("latex", overrides={"language": "fr"}, strict=True)
+    assert result.statuscode == 0, result.warnings
+    tex = next(result.out.glob("*.tex"))
+    reader = PdfReader(compile_pdf(result.out, tex.stem))
+    assert "Exigence" in "".join(page.extract_text() for page in reader.pages)
+    aux = tex.with_suffix(".aux").read_text(encoding="utf-8")
+    labels = dict(
+        re.findall(
+            r"\\newlabel\{(\w+:[^}]*)\}\{\{.*?\}\{\d+\}\{.*?\}\{([^{}]+)\}\{\}\}", aux
+        )
+    )
+    destinations = {labels["index:REQ-001"], labels["index:TC-001"]}
+    assert destinations <= set(reader.named_destinations)
+    links = {
+        a.get_object()["/A"].get("/D")
+        for page in reader.pages
+        for a in page.get("/Annots") or []
+        if "/A" in a.get_object()
+    }
+    assert destinations <= links
+
+
+def test_localized_catalog_refresh_and_parallel(site):
+    """TST-39: catalog refresh and parallel reads preserve authoritative graph."""
+    from babel.messages import Catalog, mofile, pofile
+
+    from sphinx_tracey.tif import load, semantic_projection
+
+    site.index("# Localized matrix\n\n```{toctree}\nreq\ntest\n```\n")
+    site.put("req.md", "# Requirements\n\n^REQ-001 Logs.\n\n^REQ-002 Stores.\n")
+    site.put(
+        "test.md",
+        "# Tests\n\n^TC-001 Verifies REQ-001.\n\n"
+        "| ID | Verifies |\n| --- | --- |\n| TC-001 | REQ-002 |\n",
+    )
+    site.conf('language = "en"\nlocale_dirs = ["_locales"]\ngettext_compact = False\n')
+    original = semantic_projection(
+        load(site.model(strict=True).out / "project.tracey.json")
+    )
+
+    def catalog(message):
+        item = Catalog(locale="de")
+        item.add("Verifies", "Prüft")
+        item.add("^TC-001 Verifies REQ-001.", message)
+        item.add("REQ-002", "REQ-002")
+        po = site.put("_locales/de/LC_MESSAGES/test.po")
+        with po.open("wb") as stream:
+            pofile.write_po(stream, item)
+        with po.with_suffix(".mo").open("wb") as stream:
+            mofile.write_mo(stream, item)
+
+    catalog("Prüft REQ-001. ^TC-001")
+    opts = {"overrides": {"language": "de"}, "jobs": 2}
+    localized = site.build(strict=True, **opts)
+    assert localized.statuscode == 0, localized.warnings
+    assert "Prüft" in localized.body("test")
+    assert (
+        semantic_projection(
+            load(site.model(strict=True, **opts).out / "project.tracey.json")
+        )
+        == original
+    )
+    catalog("Prüft req-001. ^TC-001")
+    changed = site.build(**opts)
+    assert "tracey.translation_identifier" in changed.warnings
+    site.equals_clean(changed, **opts)
+    catalog("Prüft REQ-001. ^TC-001")
+    refreshed = site.build(strict=True, **opts)
+    assert refreshed.statuscode == 0, refreshed.warnings

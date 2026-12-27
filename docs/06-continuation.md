@@ -103,7 +103,7 @@ Local dogfood evidence for these four existing directives before reconciliation 
 
 ### Requirement review
 
-Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps are REQ-051; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
+Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. There are no explicit formal trace gaps; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
 
 | Requirement | Subject                          | Specified scenarios                            | Trace  | Review / remaining qualification                                   |
 | ----------- | -------------------------------- | ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
@@ -157,7 +157,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-048     | Graphical extraction             | TST-34, TST-35, TST-37                         | Traced | Bounded label grammar; final acceptance pending                    |
 | REQ-049     | Resource provenance and links    | TST-36, TST-37                                 | Traced | Regression evidence; final acceptance pending                      |
 | REQ-050     | Datatemplates                    | TST-38                                         | Traced | Native loader fixtures; version matrix open                        |
-| REQ-051     | Internationalization             | TST-39                                         | Open   | Native gettext partial; language destinations and HermesBaby open  |
+| REQ-051     | Internationalization             | TST-39                                         | Traced | Localization, identifier diagnostics, language destinations; CI pending |
 | REQ-052     | Prose sentences                  | TST-40                                         | Traced | Sentence and line fixtures; final acceptance pending               |
 | REQ-053     | Relationship-only rows           | TST-41                                         | Traced | Native table and external registry fixtures; acceptance pending    |
 | REQ-054     | TIF wire schema                  | TST-42                                         | Traced | Independent schema and packaging checks                            |
@@ -185,7 +185,7 @@ The scenario groups below account for all 48 scenarios. Existing executable test
 | TST-32–TST-33 | `test_source_adapters.py`, scope and adapter acceptance                    | Traced; exact mappings remain open                            |
 | TST-34–TST-37 | `test_adapter_acceptance.py`, source adapters and rendering                | Traced; bounded reader, final acceptance pending              |
 | TST-38        | adapter acceptance, source adapters and generated scope fixtures           | Traced; datatemplates version matrix open                     |
-| TST-39        | native translation fixtures in rendering; planned end-to-end specification | Open; native Sphinx evidence is partial                       |
+| TST-39        | native translation, inventory, PDF and real HermesBaby workflow | Traced; compatibility CI pending |
 | TST-40        | `test_prose.py`, line/cell/adapter regression suites                       | Traced; prose fixtures pass; final acceptance pending         |
 | TST-41        | `test_relationship_rows.py`, inventory integration suite                   | Traced; native tables and PDF links verified                  |
 | TST-42        | Independent schema checker, packaging tests                                | Traced; schema profile fixtures passed locally                |
@@ -229,9 +229,9 @@ Risk dispositions: all 16 risks remain monitored; the controls and evidence exis
 
 ### Architecture review and scope
 
-ADR-001 through ADR-007 remain the current accepted core design (structural scope, identity/families, inventory, explicit relationships, native processing, adapter boundary and graphical reference-only policy). ADR-008 through ADR-011 and DD-23 through DD-26 are approved Release 1 directions; detailed query/discovery interfaces remain to be specified. ADR-012 sets the CLI-first/Typer direction; argparse is still implemented. ADR-013 is an existing requirement through REQ-051, partially implemented. ADR-014 through ADR-019 are refined by the WP-08 wire contract and schema; runtime acceptance and migration remain open. DD-01 through DD-22 remain the core design. The detailed implementation organization differs from the original candidate module names and is recorded in the software design.
+ADR-001 through ADR-007 remain the current accepted core design (structural scope, identity/families, inventory, explicit relationships, native processing, adapter boundary and graphical reference-only policy). ADR-008 through ADR-011 and DD-23 through DD-26 are approved Release 1 directions; detailed query/discovery interfaces remain to be specified. ADR-012 sets the CLI-first/Typer direction; argparse is still implemented. ADR-013 is implemented under WP-12; native HermesBaby acceptance CI is pending. ADR-014 through ADR-019 are refined by the WP-08 wire contract and schema; runtime acceptance and migration remain open. DD-01 through DD-22 remain the core design. The detailed implementation organization differs from the original candidate module names and is recorded in the software design.
 
-The local builder writes the versioned TIF alongside the legacy diagnostic export. Both carry witnessed exact scope information; TIF optionally embeds scoped content and has an independent validator. Inventory still uses reduced snapshot.json files with one URI per artifact. Distributed evidence, inventory unification, CLI queries and the interactive explorer remain open. Do not publish extra source content by default or republish imported facts as local evidence. Preserve current branch-selection semantics during migration.
+The local builder writes the versioned TIF alongside the legacy diagnostic export. Both carry witnessed exact scope information; TIF optionally embeds scoped content and has an independent validator. Inventory writes reference-only TIF and reads legacy snapshot.json files with explicitly incomplete evidence. Distributed evidence and localized destinations are implemented; acceptance CI, CLI queries and the interactive explorer remain open. Do not publish extra source content by default or republish imported facts as local evidence. Preserve current branch-selection semantics during migration.
 
 ## Open technical decisions
 
@@ -321,7 +321,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | WP-09 Source and scope provenance | Implemented; verified   | Native byte witnesses and ordered fragments; independent fixtures and dogfood; RF-001–006 corrected and verified; closure evidence in review register                                                                                                     |
 | WP-10 TIF implementation          | Implemented; verified   | Reference/content profiles, offline semantic reader, explicit byte verification, execution and revision metadata; localized and inventory integration in WP-11/12                                                                                         |
 | WP-11 Unified Git inventory       | Implemented; CI pending | Atomic migration, branch precedence, reference-only publication, distributed evidence and backlinks, offline/concurrent/stale safeguards; localized destination reconciliation in WP-12                                                                   |
-| WP-12 Internationalization        | Partial                 | REQ-051 and TST-39: real HermesBaby dependency compatibility, identifier diagnostics, per-language destinations and concurrent publication, unchanged graph, actual HTML/PDF; coordinate with WP-11 or retain compatible current contract if TIF deferred |
+| WP-12 Internationalization        | Implemented; CI pending | REQ-051 and TST-39: native Locale audit, language destinations, concurrent merge, authored source language and unchanged graph; real HermesBaby workflow compatibility job |
 | WP-13 CLI migration and queries   | Planned                 | ADR-012 Typer migration with preserved allocation, independent validation/queries, reachability and quality outputs, exit semantics and subprocess tests; shared model contract                                                                           |
 | WP-14 Type discovery              | Approved; planned       | Explicit first-use declaration grammar, deterministic discovered types and conflict controls; no arbitrary NLP, mandatory catalog or silent change of existing vocabulary                                                                                 |
 | WP-15 HTML explorer               | Approved; planned       | Shared model, tables/cards/trees/matrices, backlinks, orphan findings and filtering; no 2D node-edge view, placeholders, transclusion or native MCP; HTML-only directive and offline behavior feasibility                                                 |

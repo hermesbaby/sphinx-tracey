@@ -199,6 +199,7 @@ def marker(text: str, config: Any) -> nodes.inline:
         "",
         config.tracey_id_format.format(id=identifier.text),
         classes=["tracey-pending" if identifier.pending else "tracey-id"],
+        tracey_identifier=identifier.text,
     )
 
 

@@ -39,7 +39,7 @@ class TraceyDomain(Domain):
     object_types = {"artifact": ObjType("artifact")}
     initial_data = {"documents": {}, "fingerprints": {}, "labels": {}}
     #: Increment when the stored data change.
-    data_version = 8
+    data_version = 9
 
     app: Sphinx
     model: Model | None = None
@@ -128,6 +128,10 @@ class TraceyDomain(Domain):
         self.register_labels()
         self.model.diagnostics.sort(key=lambda d: d.sort_key)
         for diagnostic in self.model.diagnostics:
+            self.log(diagnostic)
+        from .localization import translation_diagnostics
+
+        for diagnostic in translation_diagnostics(self.documents, self.model, self.env):
             self.log(diagnostic)
         return self.outdated()
 

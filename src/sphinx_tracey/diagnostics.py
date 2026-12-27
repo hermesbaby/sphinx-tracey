@@ -34,6 +34,7 @@ SEVERITY: dict[str, str] = {
     "inventory_stale": WARNING,
     "inventory_authentication": WARNING,
     "missing_destination": WARNING,
+    "translation_identifier": WARNING,
     "inventory_conflict": ERROR,
     "invalid_configuration": ERROR,
     "constraint_violation": WARNING,

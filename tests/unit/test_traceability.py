@@ -68,12 +68,8 @@ def test_references_are_defined():
 
 # Preserve the original full-coverage assertions as mandatory release gates.
 # The separate exact-gap regression prevents any other loss of coverage.
-OUTSTANDING_REQUIREMENTS = {
-    "REQ-051",
-}
-OUTSTANDING_SCENARIOS = {
-    "TST-39",
-}
+OUTSTANDING_REQUIREMENTS = set()
+OUTSTANDING_SCENARIOS = set()
 
 
 def implemented_items() -> set[str]:
@@ -93,19 +89,11 @@ def test_integration_gap_is_exact():
     assert requirements - implemented_items() == OUTSTANDING_REQUIREMENTS
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="localized scenarios remain open",
-)
 def test_every_test_case_is_automated():
     """TST-29 (REQ-040)."""
     assert {item for item in defined() if item.startswith("TST")} <= cited_test_items()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="localized requirements remain open; release runs with --runxfail",
-)
 def test_every_requirement_is_implemented_and_tested():
     """TST-29 (REQ-040)."""
     requirements = {item for item in defined() if item.startswith("REQ")}

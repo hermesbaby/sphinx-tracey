@@ -18,7 +18,7 @@ import os
 import sys
 import tempfile
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import quote, unquote, urlsplit
@@ -31,7 +31,7 @@ from .locking import LockTimeout, file_lock
 from .model import External, Model
 from .provenance import repository_uri
 from .syntax import natural_key, parse_identifier
-from .tif import TIFError, safe_uri
+from .tif import TIFError, safe_uri, semantic_projection
 from .tif import dumps as dump_tif
 from .tif import loads as load_tif
 from .tif_export import export_tif, inventory_projection
@@ -103,32 +103,13 @@ class Snapshot:
                 for r in content["versionControlProvenance"]
                 if r["id"] == meta["sourceRepository"]
             )
-            destinations = {}
-            for d in content["destinations"]:
-                if d["builder"] in ("html", "dirhtml") and urlsplit(
-                    d["uri"]
-                ).scheme in (
-                    "http",
-                    "https",
-                ):
-                    id_ = d["artifact"]["id"]
-                    if (
-                        id_ not in destinations
-                        or d["language"] == meta["sourceLanguage"]
-                    ):
-                        destinations[id_] = d["uri"]
             artifacts = tuple(
                 External(
-                    a["identity"]["id"],
-                    project,
-                    branch,
-                    a["scope"]["kind"],
-                    "",
-                    destinations.get(a["identity"]["id"]),
+                    a["identity"]["id"], project, branch, a["scope"]["kind"], "", None
                 )
                 for a in content["artifacts"]
             )
-            return cls(
+            snapshot = cls(
                 project,
                 branch,
                 default_branch,
@@ -137,6 +118,9 @@ class Snapshot:
                 normalize_url(revision["repositoryUri"]),
                 artifacts,
                 content,
+            )
+            return replace(
+                snapshot, artifacts=snapshot.for_language(meta["sourceLanguage"])
             )
         except SnapshotError:
             raise
@@ -149,6 +133,61 @@ class Snapshot:
             ValueError,
         ) as exc:
             raise SnapshotError(f"invalid TIF inventory: {exc}") from exc
+
+    def for_language(self, language: str) -> tuple[External, ...]:
+        """Resolve links in the requested language, then the authored language."""
+        if self.tif is None:
+            return self.artifacts
+        destinations = {}
+        source = self.tif["project"]["sourceLanguage"]
+        for d in self.tif["destinations"]:
+            if d["builder"] not in PUBLISHING_BUILDERS or urlsplit(
+                d["uri"]
+            ).scheme not in ("http", "https"):
+                continue
+            if d["language"] not in (language, source):
+                continue
+            rank = (d["language"] == language, d["builder"] == "html")
+            key = d["artifact"]["id"]
+            if key not in destinations or rank > destinations[key][0]:
+                destinations[key] = (rank, d["uri"])
+        return tuple(
+            replace(a, uri=destinations.get(a.id, (None, None))[1])
+            for a in self.artifacts
+        )
+
+    def reconcile(self, prior: Snapshot) -> Snapshot:
+        """Merge only presentation destinations of the identical authored model."""
+        if self.tif is None or prior.tif is None or self.commit != prior.commit:
+            return self
+        if semantic_projection(self.tif) != semantic_projection(prior.tif):
+            # External selection changes can legitimately resolve or invalidate
+            # authored references without any local source edit. This is a new
+            # effective semantic revision, not another presentation of the old one.
+            if (
+                self.tif["selection"]["externalProjects"]
+                != prior.tif["selection"]["externalProjects"]
+            ):
+                return self
+            raise SnapshotError(
+                "same source revision and selection have conflicting semantic publications"
+            )
+        merged = {}
+        for d in (*prior.tif["destinations"], *self.tif["destinations"]):
+            key = (
+                d["artifact"]["project"],
+                d["artifact"]["id"],
+                d["language"],
+                d["builder"],
+            )
+            if key in merged and merged[key] != d:
+                raise SnapshotError(
+                    "conflicting destination for the same source revision, language and builder"
+                )
+            merged[key] = d
+        return replace(
+            self, tif={**self.tif, "destinations": [merged[k] for k in sorted(merged)]}
+        )
 
     @classmethod
     def parse(cls, data: bytes, path: str) -> Snapshot:
@@ -412,6 +451,7 @@ class Synchronizer:
     diagnostics: list[Diagnostic] = field(default_factory=list)
     selected: dict[str, Snapshot] = field(default_factory=dict)
     selection_records: dict[str, dict] = field(default_factory=dict)
+    language: str = "en"
 
     @classmethod
     def create(cls, app: Sphinx) -> Synchronizer:
@@ -422,7 +462,10 @@ class Synchronizer:
         if "://" not in url and local.is_dir():
             url = str(local.resolve())
         self = cls(
-            url, str(app.config.project), SourceContext.discover(Path(app.srcdir))
+            url,
+            str(app.config.project),
+            SourceContext.discover(Path(app.srcdir)),
+            language=app.config.language or "en",
         )
         if url.startswith("-"):
             self.report(
@@ -556,7 +599,7 @@ class Synchronizer:
                 )
                 continue
             self.selected[project] = snapshot
-            result.extend(snapshot.artifacts)
+            result.extend(snapshot.for_language(self.language))
         return result
 
     def is_foreign(self, snapshot: Snapshot | SnapshotError) -> bool:
@@ -694,9 +737,12 @@ class Synchronizer:
             files = repository.files(parent) if parent else {}
             legacy = snapshot_path(snapshot.project, snapshot.branch)
             remove = legacy if snapshot.tif is not None and legacy in files else None
-            if files.get(path) == content and remove is None:
-                return False
             if not self.may_replace(files, path):
+                return False
+            if path in files and snapshot.tif is not None:
+                prior = Snapshot.parse(files[path], path)
+                content = snapshot.reconcile(prior).dumps()
+            if files.get(path) == content and remove is None:
                 return False
             revision = (
                 repository.commit(parent, path, content, message, remove=remove)

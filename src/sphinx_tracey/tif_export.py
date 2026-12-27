@@ -293,7 +293,9 @@ def export_tif(app, model, *, content=False, documents=()):
     context = SourceContext.discover(root)
     project = str(app.config.project)
     language = app.config.language or "en"
-    meta = {"id": project, "sourceLanguage": language}
+    from .localization import source_language
+
+    meta = {"id": project, "sourceLanguage": source_language(app.config)}
     if app.config.version:
         meta["version"] = str(app.config.version)
     repos = []

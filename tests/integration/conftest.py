@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gettext
 import hashlib
 import io
 import json
@@ -15,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from sphinx.application import Sphinx
+from sphinx.locale import translators
 from sphinx.util.docutils import docutils_namespace, patch_docutils
 
 CONF = """\
@@ -123,6 +125,7 @@ class Site:
         strict: bool = False,
         jobs: int = 1,
         fresh: bool = False,
+        overrides: dict | None = None,
     ) -> Result:
         """Build in this process; *name* selects the output and the cache.
 
@@ -132,6 +135,10 @@ class Site:
         out, doctrees = self.base / "out" / name, self.base / "cache" / name
         status, warning = io.StringIO(), io.StringIO()
         before = self.snapshot()
+        # Each real CLI build is a new process. Native Sphinx caches catalogs
+        # globally, so isolate them for embedded builds (including catalog refresh).
+        translators.clear()
+        gettext._translations.clear()
         with patch_docutils(self.src), docutils_namespace():
             app = Sphinx(
                 self.src,
@@ -144,6 +151,7 @@ class Site:
                 warningiserror=strict,
                 parallel=jobs,
                 freshenv=fresh,
+                confoverrides=overrides,
             )
             app.build()
         assert self.snapshot() == before, "the build modified the sources"

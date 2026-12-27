@@ -116,3 +116,22 @@ jobs:
       - run: uv pip install --no-deps "sphinx==9.1.0"
       - run: uv pip check
       - run: uv run --no-sync pytest tests/integration/test_source_adapters.py tests/integration/test_adapter_acceptance.py tests/integration/test_scope_conformance.py -m "not pdf"
+
+  hermesbaby-i18n:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+      - name: Install mutually compatible pinned Tracey and HermesBaby stack
+        run: |
+          uv venv
+          uv pip install -e . "hermesbaby @ git+https://github.com/hermesbaby/hermesbaby.git@d6d91ba47c9b86c67e837c4afb396669748cf353" "sphinx==8.2.3" "myst-parser==4.0.1"
+          uv pip check
+          uv pip freeze
+      - name: Real native gettext and localized rendering
+        run: uv run --no-sync python tools/check_hermesbaby_i18n.py
