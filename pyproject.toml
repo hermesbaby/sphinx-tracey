@@ -10,7 +10,7 @@ description = "Engineering traceability for Sphinx documentation"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-dependencies = ["sphinx>=9.1,<10", "myst-parser>=5.2,<6", "rapidfuzz>=3,<4"]
+dependencies = ["sphinx>=9.1,<10", "myst-parser>=5.2,<6", "rapidfuzz>=3,<4", "jsonschema>=4.26,<5"]
 
 [project.scripts]
 sphinx-tracey = "sphinx_tracey.cli:main"

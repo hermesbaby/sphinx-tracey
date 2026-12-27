@@ -132,19 +132,19 @@ Verifies REQ-055. Independently compare reported marker and reference ranges wit
 
 Verifies REQ-056. Extend the independent structural membership fixtures with expected raw byte slices and fragment ordering for paragraphs, headings/sections, list and definition items, nested structures, tables and multiline quoted CSV rows, figures, listings, directives and detached markers. Include protected content and nested identified children without absorbing neighboring siblings or their exclusive references. Exercise includes across files, generated datatemplates and unavailable/ambiguous native mappings. Compare actual file byte slices, not rendered text or parser-calculated expected bounds. Require clean/incremental/parallel equivalence and no source mutation.
 
-### ^TST-45 — TIF export and content profiles (planned)
+### ^TST-45 — TIF export and content profiles
 
 Verifies REQ-057. Export the same project in reference-only and explicit content-inclusive modes and a document projection. Validate using the independent schema, compare graph, occurrence/owner, identity, containment, pending, diagnostics, destinations and effective revision facts; compare each embedded authored fragment with its byte witness, distinguish generated text, verify the framed optional scope hash and fail on altered bytes or reordered fragments. No implicit content leak or complete-project claim for filtered/unavailable data. Preserve native rendering and the compatibility contract until migration.
 
-### ^TST-46 — Build and semantic provenance (planned)
+### ^TST-46 — Build and semantic provenance
 
-Verifies REQ-058. Compare clean, incremental, parallel and translated executions over the same authored revision and selected external inputs, independently varying build ID/time/toolchain and localized destinations. Verify source and target revisions distinctly, deterministic semantic comparison, no required CI or Git in local previews, unavailable metadata omitted, and absence of secrets/absolute machine paths even in synthetic credential-bearing remotes or environment variables.
+Verifies REQ-058. Compare clean, incremental, parallel and translated executions over the same authored revision and selected external inputs, independently varying build ID/time/toolchain and localized destinations (localized publication verification in WP-12). Verify source and target revisions distinctly, deterministic semantic comparison, no required CI or Git in local previews, unavailable metadata omitted, and absence of secrets/absolute machine paths even in synthetic credential-bearing remotes or environment variables.
 
 ### ^TST-47 — Inventory migration and publication (planned)
 
 Verifies REQ-059. Use disposable Git repositories with representative legacy and TIF branches, same-name and fallback branches, present invalid TIF plus valid legacy, mixed old/new publishers, stale/offline caches, concurrent updates, path encoding, dirty revisions, conflicting local IDs and external target versions. Assert one exclusive selection per project, read-first compatibility, atomic replacement of legacy in the selected branch, no imported facts/duplicate self snapshot, no content/title/message/phrase leakage, and per-language destination merges only for the same revision. Exercise actual linked HTML/PDF and source revision ordering; no force push or implicit publication of a projection.
 
-### ^TST-48 — Independent semantic validation (planned)
+### ^TST-48 — Independent semantic validation
 
 Verifies REQ-060. From raw JSON files without Sphinx or source retrieval, check positive and adversarial examples: duplicate keys/IDs/edges/evidence/destination keys, invalid family and pending endpoints, malformed source reference or range order, mismatched source revisions, missing occurrence/declaring project, cyclic containment, forged resolution/orientation, asserted valid with errors, incomplete legacy/projection model, optional digest mismatch and privacy violations. Distinguish schema rejection, semantically invalid model, unavailable source verification and independent unsuccessful quality evaluation; no execution or network requests. Validate SARIF diagnostics separately if supplied, never validate native TIF as SARIF.
 

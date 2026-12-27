@@ -200,6 +200,7 @@ def render_rst(renderer, token):
         start = state.state_machine.line_offset
         chain = native_context()
         included = None
+        generation = None
         if name == "include":
 
             class ObservedInclude(directive):
@@ -217,6 +218,7 @@ def render_rst(renderer, token):
 
             class Observed(directive):
                 def run(self):
+                    nonlocal generation
                     start = len(observations)
                     source, line = self.state_machine.get_source_and_line(self.lineno)
                     with observe_templates(renderer, name) as loaded:
@@ -239,6 +241,7 @@ def render_rst(renderer, token):
                                 _problem(
                                     node, str(exc), source or newdoc["source"], line
                                 )
+                    generation = generated
                     for index in range(start, len(observations)):
                         origins.setdefault(index, generated)
                     return result
@@ -271,6 +274,17 @@ def render_rst(renderer, token):
                     native_events[depth] = index
         elif len(roots) == 1:
             observe_bounds(state, start, roots[0], chain)
+        if generation is not None:
+            marker = nodes.Element()
+            observe_bounds(state, start, marker, chain)
+            events.append(
+                {
+                    "parent": chain,
+                    "invocation": marker.get(SOURCE_LINES),
+                    "source": None,
+                    "generated": generation,
+                }
+            )
         return result
 
     def nested_parse(state, block, input_offset, node, *args, **kwargs):
@@ -610,11 +624,6 @@ def map_csv(
             for group in table.findall(nodes.tgroup):
                 _disable(group)
             return
-        if opts.get("encoding", "utf-8").lower().replace("_", "-") not in {
-            "utf-8",
-            "utf8",
-        }:
-            raise ValueError("unsupported CSV encoding")
         if "file" in opts:
             root = Path(renderer.sphinx_env.srcdir).resolve()
             filename = opts["file"]
@@ -631,6 +640,9 @@ def map_csv(
                 raise ValueError("CSV file escapes source tree")
             source = source.resolve()
             raw = source.read_bytes()
+            encoding = opts.get(
+                "encoding", renderer.document.settings.input_encoding or "utf-8-sig"
+            )
             offset = 0
             digest = hashlib.sha256(raw).hexdigest()
         else:
@@ -639,7 +651,11 @@ def map_csv(
             start, end = _physical_body(raw, parsed.body, position + parsed.body_offset)
             offset = start
             raw = raw[start:end]
-        mapped = fields(raw, opts)
+            encoding = "utf-8"
+        from .sources import source_codec
+
+        codec, bom = source_codec(raw, encoding)
+        mapped = fields(raw, opts, encoding)
         rows = list(table.findall(nodes.row))
         header = table.findall(nodes.thead)
         extra = sum(len(h.children) for h in header) - opts.get("header-rows", 0)
@@ -655,7 +671,7 @@ def map_csv(
                 for wrapper in entry.findall(nodes.inline):
                     if CONTENT not in wrapper:
                         continue
-                    _, _, text, _ = wrapper[CONTENT]
+                    _, _, text, _, *rest = wrapper[CONTENT]
                     start = field.text.find(text)
                     if start < 0 or field.text.find(text, start + 1) >= 0:
                         raise ValueError("CSV cell observation does not map uniquely")
@@ -665,10 +681,22 @@ def map_csv(
                         for a, b in [pair or (0, 0)]
                     )
                     assignments.append(
-                        (wrapper, (str(source), 1, text, None, coordinates))
+                        (
+                            wrapper,
+                            (
+                                str(source),
+                                1,
+                                text,
+                                None,
+                                coordinates,
+                                None,
+                                rest[2] if len(rest) > 2 else (),
+                            ),
+                        )
                     )
         if "file" in opts:
-            table["tracey_external_bytes"] = (str(source), digest, 0, len(raw))
+            table["tracey_external_bytes"] = (str(source), digest, bom, len(raw))
+            table["tracey_csv_encoding"] = (str(source), encoding)
         for row, value in row_ranges:
             row["tracey_source_bytes"] = value
         for wrapper, value in assignments:
@@ -676,7 +704,7 @@ def map_csv(
         # Header option data is not a physical CSV body field. Prevent false provenance.
         for row in rows[:extra]:
             _disable(row)
-    except (ValueError, OSError, UnicodeError, csv.Error) as exc:
+    except (ValueError, OSError, UnicodeError, LookupError, csv.Error) as exc:
         _disable(table)
         _problem(table, f"CSV source mapping unavailable: {exc}", source, position)
 
@@ -735,9 +763,9 @@ def map_generated(
     loaded,
 ):
     """Use native generated semantic nodes, but never map them to authored bytes."""
-    if not any(
-        CONTENT in wrapper for node in result for wrapper in node.findall(nodes.inline)
-    ):
+    # Invocation and dependency provenance belongs to the native directive,
+    # including empty and literal-only results that contain no inline wrapper.
+    if any(isinstance(node, nodes.system_message) for node in result):
         for node in result:
             if isinstance(node, nodes.system_message):
                 _problem(
@@ -746,7 +774,7 @@ def map_generated(
                     renderer.document["source"],
                     position,
                 )
-        return
+        return None
 
     from sphinxcontrib.datatemplates.directive import DataTemplateLegacy
     from sphinxcontrib.datatemplates.domain import DataTemplateDomain
@@ -786,6 +814,7 @@ def map_generated(
             if CONTENT in wrapper:
                 _, _, text, cell, *_ = wrapper[CONTENT]
                 wrapper[CONTENT] = (str(source), position, text, cell, None, generated)
+    return generated
 
 
 def generated_origin(

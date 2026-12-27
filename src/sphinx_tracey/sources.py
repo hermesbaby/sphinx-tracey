@@ -16,22 +16,35 @@ _CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 _SEARCH_LINES = 40
 
 
+def source_codec(raw: bytes, encoding: str):
+    """Return the physical slice codec and leading encoding-signature length."""
+    codec = codecs.lookup(encoding).name
+    for signature, family, actual in (
+        (codecs.BOM_UTF32_LE, "utf-32", "utf-32-le"),
+        (codecs.BOM_UTF32_BE, "utf-32", "utf-32-be"),
+        (codecs.BOM_UTF16_LE, "utf-16", "utf-16-le"),
+        (codecs.BOM_UTF16_BE, "utf-16", "utf-16-be"),
+        (codecs.BOM_UTF8, "utf-8", "utf-8"),
+    ):
+        if raw.startswith(signature) and codec in {
+            family,
+            actual,
+            "utf-8-sig" if family == "utf-8" else family,
+        }:
+            return actual, len(signature)
+    if codec == "utf-8-sig":
+        codec = "utf-8"
+    return codec, 0
+
+
 class SourceFile:
     """The content of an authored file with character and byte positions."""
 
     def __init__(self, path: Path, encoding: str = "utf-8-sig") -> None:
         self.data = path.read_bytes()
         self.digest = hashlib.sha256(self.data).hexdigest()
-        self.encoding = (
-            "utf-8" if encoding.lower().replace("_", "-") == "utf-8-sig" else encoding
-        )
-        self._bom = 0
-        data = self.data
-        if self.encoding.lower() in ("utf-8", "utf8") and data.startswith(
-            codecs.BOM_UTF8
-        ):
-            self._bom = len(codecs.BOM_UTF8)
-            data = data[self._bom :]
+        self.encoding, self._bom = source_codec(self.data, encoding)
+        data = self.data[self._bom :]
         self.text = data.decode(self.encoding, errors="replace")
         self.starts = [0]
         self.lines = []
@@ -143,6 +156,9 @@ def exact_word_offsets(content: str, word: str) -> list[int]:
     from .syntax import scan_references
 
     masked = _CODE_SPAN.sub(lambda match: "\0" * len(match.group()), content)
+    # Native Markdown punctuation escapes are not identifier escapes. Retain
+    # their physical offsets while exposing the punctuation to the scanner.
+    masked = re.sub(r"\\(?=[!-/:-@\[-`{-~])", "\x00", masked)
     return [
         position for position, candidate in scan_references(masked) if candidate == word
     ]
@@ -178,7 +194,12 @@ class LineFinder:
 
     def find(self, word: str) -> int:
         """Return the column of the next occurrence of *word*, or the last known."""
-        column = self._content.find(word, self._cursor)
+        column = next(
+            (p for p in exact_word_offsets(self._content, word) if p >= self._cursor),
+            -1,
+        )
+        if column < 0:
+            column = self._content.find(word, self._cursor)
         if column < 0:
             return self._cursor
         self._cursor = column + len(word)

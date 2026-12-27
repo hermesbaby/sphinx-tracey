@@ -914,13 +914,15 @@ None of these tokens defines an artifact or contributes a Tracey reference. A na
 
 Tracey requires no additional configuration for local authoring. Add `"sphinx_tracey"` to `extensions`; MyST is activated automatically. If also listing `"myst_parser"`, list it first.
 
-| Setting                | Default    | Purpose                                     |
-| ---------------------- | ---------- | ------------------------------------------- |
-| `tracey_inventory_url` | `""`       | Optional shared Git repository URL or path. |
-| `tracey_relationships` | `{}`       | Extend typed relationship vocabulary.       |
-| `tracey_conjunctions`  | `[]`       | Additive conjunctions in target lists.      |
-| `tracey_constraints`   | `[]`       | Relationship-count checks.                  |
-| `tracey_id_format`     | `"[{id}]"` | Visible spelling of definition identifiers. |
+| Setting                | Default    | Purpose                                                            |
+| ---------------------- | ---------- | ------------------------------------------------------------------ |
+| `tracey_inventory_url` | `""`       | Optional shared Git repository URL or path.                        |
+| `tracey_relationships` | `{}`       | Extend typed relationship vocabulary.                              |
+| `tracey_conjunctions`  | `[]`       | Additive conjunctions in target lists.                             |
+| `tracey_constraints`   | `[]`       | Relationship-count checks.                                         |
+| `tracey_id_format`     | `"[{id}]"` | Visible spelling of definition identifiers.                        |
+| `tracey_tif_content`   | `False`    | Explicitly include scoped text in the local TIF export.            |
+| `tracey_tif_documents` | `""`       | Comma-separated Sphinx document names for an incomplete selection. |
 
 The format controls definition presentation only; use the `{id}` placeholder. It does not change exact identity or reference syntax.
 
@@ -971,7 +973,7 @@ sphinx-build -b html -W docs _build/html
 
 Save all editor buffers first. Review the dry-run assignments, execute allocation, then inspect `git diff` and reload changed files in the editor. For a live-save workflow, run the explicit allocation command before rebuilding on saved changes, with a separate cache if desired. Ensure the watcher converges after its own edits (the allocator is idempotent). It is not an implicit Sphinx build action. Do not run allocation against this specification binder.
 
-If the inventory is enabled, even a dry run can read Git/cache state but the allocator never publishes snapshots. Unsafe, conflicting or stale observations prevent allocation; fix the diagnostics before retrying. Detailed standalone queries, TIF validation and CLI quality gates are planned, not current commands.
+If the inventory is enabled, even a dry run can read Git/cache state but the allocator never publishes snapshots. Unsafe, conflicting or stale observations prevent allocation; fix the diagnostics before retrying. Detailed standalone queries, a TIF validation CLI and CLI quality gates are planned, not current commands; the independent Python reader is available.
 
 (built-in-relationship-vocabulary)=
 
@@ -1281,4 +1283,4 @@ Constraint severity can be configured as `error`. Allocation can report errors d
 
 The `tracey` Sphinx builder writes `tracey.json` in its output directory. In the current schema, inspect the `artifacts`, `pending`, `occurrences`, `relationships`, `diagnostics` and source-provenance information. A definition marker range is distinct from the ordered scope fragments and occurrence source range. Native graph labels and generated data use their own locator/provenance information; partial or unavailable locations are explicit. The current legacy Git inventory contains only snapshot metadata and locally defined artifact IDs, kinds, selected titles and destinations; it is not the full diagnostic model.
 
-The versioned `.tracey.json` Tracey Interchange Format has a specified wire contract and schema, but is not yet a runtime exporter or independent validation command. See the [TIF specification](11-tracey-interchange-format.md) for the future contract. Do not mistake a schema fixture for tool output.
+The `tracey` builder also writes the versioned TIF file `project.tracey.json`. Its independent reader is available as `sphinx_tracey.tif.load(path)` (a pathlib path), which validates the schema and semantic invariants without fetching anything. Use `verify_source_bytes(model, root)` to check a local checkout against witnessed byte identities. The default export is reference-only and complete for the effective local project; enabling content or selecting documents is explicit. Document selection produces an incomplete model with required endpoint descriptors, not proof of complete coverage. The legacy inventory format remains in use until WP-11, and the standalone CLI remains planned. See the [TIF specification](11-tracey-interchange-format.md) and the [user guide](01-user-guide.md) for exact commands and limitations.

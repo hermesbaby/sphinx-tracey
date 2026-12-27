@@ -586,6 +586,13 @@
             },
             "region": {
               "$ref": "#/$defs/region"
+            },
+            "placements": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/invocation"
+              },
+              "minItems": 1
             }
           },
           "required": [
@@ -968,7 +975,6 @@
       },
       "required": [
         "identity",
-        "document",
         "marker",
         "scope"
       ],
@@ -1047,6 +1053,13 @@
         },
         "placement": {
           "$ref": "#/$defs/invocation"
+        },
+        "placementChain": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/invocation"
+          },
+          "minItems": 1
         }
       },
       "required": [
@@ -1142,6 +1155,19 @@
           ]
         },
         "phrase": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "subjectLocation": {
+          "$ref": "#/$defs/location"
+        },
+        "headerLocation": {
+          "$ref": "#/$defs/location"
+        },
+        "subjectOccurrence": {
           "type": "string",
           "minLength": 1
         }
@@ -1440,6 +1466,13 @@
         "finished": {
           "type": "string",
           "minLength": 1
+        },
+        "workingTree": {
+          "enum": [
+            "clean",
+            "dirty",
+            "unavailable"
+          ]
         }
       },
       "required": [

@@ -123,10 +123,36 @@ def _split_escapes(tokens: list[Token]) -> list[Token]:
 
 
 def _finish_rule(state: StateCore) -> None:
-    """Turn the tokens into text, which native slugs and titles understand."""
+    """Turn tokens into native text and retain protected source spans."""
+    protected = state.env.pop("_tracey_inline_protected", {})
     for block in state.tokens:
         if block.type == "inline":
             _finish(block.children or [])
+            spans = protected.get(block.content, ())
+            if spans:
+                block.meta["tracey_protected"] = tuple(sorted(set(spans)))
+
+
+def _observe_protected_rules(md):
+    # These are the active native inline decisions, not a second Markdown grammar.
+    ruler = md.inline.ruler
+    for rule in list(ruler.__rules__):
+        if (
+            rule.name not in {"link", "image", "autolink", "html_inline", "backticks"}
+            or not rule.enabled
+        ):
+            continue
+
+        def observe(state, silent, native_rule=rule.fn):
+            start = state.pos
+            matched = native_rule(state, silent)
+            if matched and not silent and state.pos > start:
+                state.env.setdefault("_tracey_inline_protected", {}).setdefault(
+                    state.src, []
+                ).append((start, state.pos))
+            return matched
+
+        ruler.at(rule.name, observe, {"alt": rule.alt})
 
 
 def _finish(tokens: list[Token], plain: bool = False) -> None:
@@ -150,6 +176,7 @@ def _finish(tokens: list[Token], plain: bool = False) -> None:
 
 def extend_markdown(md: MarkdownIt) -> MarkdownIt:
     """Add the caret syntax to a configured MyST parser."""
+    _observe_protected_rules(md)
     md.inline.ruler.before("text", "tracey_anchor", _caret_rule)
     md.core.ruler.after("inline", "tracey_escape", _escape_rule)
     md.core.ruler.push("tracey_finish", _finish_rule)
@@ -221,6 +248,7 @@ class Renderer(native.SphinxRenderer):
         self._source_shift = 0
         self._synthetic_nested = False
         self._list_table = None
+        self._last_generated_origin = None
         self.document[INCLUDES] = []
         if self._source_witness:
             path, digest, first, stop = self._source_witness
@@ -282,18 +310,14 @@ class Renderer(native.SphinxRenderer):
             len(roots) == 1 and isinstance(roots[0], nodes.literal_block)
         ):
             return
-        if len(roots) == 1 and SOURCE_LINES not in roots[0]:
+        if len(roots) == 1 and (SOURCE_LINES not in roots[0] or name == "{table}"):
             self._tag_source_lines(roots[0], token)
         if len(roots) == 1 and token.info.strip().startswith("{glossary}"):
             self._glossary_ranges(roots[0], token)
         if token.info.strip().startswith(("{datatemplate}", "{datatemplate:")):
-            origins = {
-                n[CONTENT][5]
-                for root in roots
-                for n in root.findall(nodes.inline)
-                if CONTENT in n and len(n[CONTENT]) > 5 and n[CONTENT][5] is not None
-            }
-            if len(origins) == 1:
+            origin = self._last_generated_origin
+            self._last_generated_origin = None
+            if origin is not None:
                 marker = nodes.Element()
                 self._tag_source_lines(marker, token)
                 self.document[INCLUDES].append(
@@ -301,7 +325,7 @@ class Renderer(native.SphinxRenderer):
                         "parent": self._include_chain,
                         "invocation": marker.get(SOURCE_LINES),
                         "source": None,
-                        "generated": origins.pop(),
+                        "generated": origin,
                     }
                 )
         if name == "{literalinclude}" and len(roots) == 1:
@@ -452,7 +476,15 @@ class Renderer(native.SphinxRenderer):
             )
         content = nodes.inline("", "")
         line = token.map[0] + self._source_shift if token.map else 0
-        content[CONTENT] = (str(self.document["source"]), line, token.content, cell)
+        content[CONTENT] = (
+            str(self.document["source"]),
+            line,
+            token.content,
+            cell,
+            None,
+            None,
+            tuple((token.meta or {}).get("tracey_protected", ())),
+        )
         with self.current_node_context(content, append=True):
             super().render_inline(token)
 
@@ -674,7 +706,7 @@ class Renderer(native.SphinxRenderer):
         if name == "datatemplate" or name.startswith("datatemplate:"):
             from .adapters import map_generated
 
-            map_generated(
+            self._last_generated_origin = map_generated(
                 self,
                 result,
                 name,

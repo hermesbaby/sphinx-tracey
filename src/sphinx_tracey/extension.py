@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -31,6 +32,8 @@ def register(app: Sphinx) -> None:
     app.add_config_value("tracey_conjunctions", [], "env", frozenset({list, tuple}))
     app.add_config_value("tracey_constraints", [], "", frozenset({list, tuple}))
     app.add_config_value("tracey_id_format", "[{id}]", "env", frozenset({str}))
+    app.add_config_value("tracey_tif_content", False, "", frozenset({bool}))
+    app.add_config_value("tracey_tif_documents", "", "", frozenset({str}))
     app.add_domain(TraceyDomain)
     app.add_transform(Collector)
     app.add_transform(Destinations)
@@ -87,6 +90,7 @@ def _domain(env: BuildEnvironment) -> TraceyDomain:
 
 def initialize(app: Sphinx) -> None:
     """Synchronize the inventory before anything is read (REQ-032)."""
+    app._tracey_started = datetime.now(UTC).isoformat()
     domain = _domain(app.env)
     domain.app = app
     # Datatemplates falls back to a process-global template loader for builders

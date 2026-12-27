@@ -131,6 +131,7 @@ class _Source(NamedTuple):
     cell: int | None
     coordinates: tuple[tuple[int, int] | None, ...] | None = None
     generated: Generated | None = None
+    protected: tuple[tuple[int, int], ...] = ()
 
 
 class _Anchor(NamedTuple):
@@ -165,6 +166,11 @@ class Collector(SphinxTransform):
         self.data = DocumentData()
         self.files: dict[str, SourceFile | None] = {}
         self.paths: dict[str, str] = {}
+        self.source_encodings = dict(
+            node["tracey_csv_encoding"]
+            for node in document.findall(nodes.Element)
+            if "tracey_csv_encoding" in node
+        )
         #: ``id(scope element) -> definition index``.
         self.scopes: dict[int, int] = {}
         self.found: list[tuple[nodes.Element, Definition, _Anchor]] = []
@@ -181,6 +187,9 @@ class Collector(SphinxTransform):
                     self.snapshot(source.path)
                 else:
                     self.snapshot_generated(source.generated)
+        for event in document.get(INCLUDES, []):
+            if event.get("generated") is not None:
+                self.snapshot_generated(event["generated"])
         self.vocabulary: Vocabulary = domain.vocabulary
         self.check_generated()
         from .adapters import PROBLEM
@@ -243,7 +252,10 @@ class Collector(SphinxTransform):
     def file(self, path: str) -> SourceFile | None:
         if path not in self.files:
             try:
-                self.files[path] = SourceFile(Path(path), self.config.source_encoding)
+                self.files[path] = SourceFile(
+                    Path(path),
+                    self.source_encodings.get(path, self.config.source_encoding),
+                )
             except (OSError, LookupError):
                 self.files[path] = None
         return self.files[path]
@@ -309,7 +321,7 @@ class Collector(SphinxTransform):
         file = self.file(source.path)
         if coordinate is None or file is None:
             return None
-        prefix = file.data[: coordinate[0]].decode(file.encoding)
+        prefix = file.data[file._bom : coordinate[0]].decode(file.encoding)
         lines = re.split(r"\r\n|\r|\n", prefix)
         return len(lines), len(lines[-1])
 
@@ -426,6 +438,7 @@ class Collector(SphinxTransform):
                         Field(anchor.source.content, anchor.source.coordinates),
                         start,
                         start + len(text),
+                        file.encoding,
                     )
                     if file
                     else None
@@ -833,6 +846,108 @@ class Collector(SphinxTransform):
         append_segment(cursor, primary.span.end)
         return fragments
 
+    def cross_source_section(self, scope, definition):
+        """Slice the expanded physical stream using native section boundaries.
+
+        An included heading can end an outer section and its new section can
+        continue after return to the including document. Native ancestry, not
+        the file of the heading, determines the next exclusive boundary.
+        """
+        headings = list(self.document.findall(nodes.section))
+        if not any(self.source_context(node) for node in headings):
+            return False
+        if not hasattr(self, "_expanded_scope_stream"):
+            witness = self.document.get(SOURCE_LINES)
+            primary = self.witnessed_lines(witness)
+            if primary is None:
+                self._expanded_scope_stream = None
+            else:
+                whole = replace(
+                    definition,
+                    scope_status="exact",
+                    scope_ranges=(),
+                    scope_unavailable=(),
+                )
+                file = self.file(witness[0])
+                fragments = self.ordered_fragments(
+                    primary, file, (), whole, self.document
+                )
+                self._expanded_scope_stream = (fragments, whole.scope_unavailable)
+        if self._expanded_scope_stream is None:
+            return True  # Never assert exactness across unwitnessed boundaries.
+        fragments, gaps = self._expanded_scope_stream
+
+        def boundary(node):
+            witness = node.get(SOURCE_LINES)
+            if not witness:
+                return None
+            heading = self.witnessed_lines(witness)
+            if heading is None:
+                return None
+            placements = self.include_placements(self.source_context(node))
+            matches = [
+                (index, heading.span.start)
+                for index, region in enumerate(fragments)
+                if region.path == heading.path
+                and region.sha256 == heading.sha256
+                and region.placements == placements
+                and region.span.start <= heading.span.start < region.span.end
+            ]
+            return matches[0] if len(matches) == 1 else None
+
+        first = boundary(scope)
+        descendants = {id(child) for child in scope.findall(nodes.section)}
+        index = headings.index(scope)
+        following = next(
+            (h for h in headings[index + 1 :] if id(h) not in descendants), None
+        )
+        last = boundary(following) if following is not None else (len(fragments), 0)
+        if first is None or last is None or first >= last:
+            return True
+        start_index, start_byte = first
+        end_index, end_byte = last
+        selected = []
+        selected_gaps = []
+        for i in range(start_index, min(end_index + 1, len(fragments))):
+            region = fragments[i]
+            if i > start_index:
+                selected_gaps.extend(
+                    {**g, "afterFragment": len(selected)}
+                    for g in gaps
+                    if g["afterFragment"] == i
+                )
+            start = start_byte if i == start_index else region.span.start
+            end = end_byte if i == end_index else region.span.end
+            if start >= end:
+                continue
+            file = self.file(str(Path(self.env.srcdir) / region.path))
+            if file is None or file.digest != region.sha256:
+                return True
+            if i == end_index:
+                # Exclude separator blank lines immediately before the next heading.
+                cut = file.physical_range(region.path, Span(start, end))
+                if cut is not None:
+                    trimmed = file.line_range(region.path, cut.start_line, cut.end_line)
+                    if trimmed is not None:
+                        end = min(end, trimmed.span.end)
+            if start >= end:
+                continue
+            mapped = file.physical_range(region.path, Span(start, end))
+            if mapped is None:
+                return True
+            selected.append(replace(mapped, placements=region.placements))
+        if end_index == len(fragments):
+            selected_gaps.extend(
+                {**g, "afterFragment": len(selected)}
+                for g in gaps
+                if g["afterFragment"] == end_index
+            )
+        if selected:
+            definition.scope_ranges = tuple(selected)
+            definition.scope_unavailable = tuple(selected_gaps)
+            definition.scope_status = "partial" if selected_gaps else "exact"
+        return True
+
     def scope_provenance(self, scope, definition):
         """REQ-056: Native structural token map, never a reconstructed doctree."""
         if definition.generated is not None:
@@ -856,6 +971,8 @@ class Collector(SphinxTransform):
         if file is None or file.digest != digest or not self.safe_source(path):
             return
         if isinstance(scope, nodes.section):
+            if self.cross_source_section(scope, definition):
+                return
             # A native heading map contains its heading only. Its section ends
             # at the next non-descendant heading in the same parser context.
             descendants = {id(child) for child in scope.findall(nodes.section)}
@@ -989,6 +1106,16 @@ class Collector(SphinxTransform):
         rows: list[tuple[str, dict[int, Mention]]] = [("", {})]
         finders: dict[int, tuple[LineFinder, int, int | None]] = {}
         contents = source.content.split("\n")
+        masked_contents = []
+        start = 0
+        for content in contents:
+            masked = list(content)
+            for a, b in source.protected:
+                left, right = max(0, a - start), min(len(content), b - start)
+                if left < right:
+                    masked[left:right] = "\0" * (right - left)
+            masked_contents.append("".join(masked))
+            start += len(content) + 1
         words: dict[str, list[int]] = {}
         for atom in atoms(block):
             text, mentions = rows[-1]
@@ -999,7 +1126,7 @@ class Collector(SphinxTransform):
                 for position, word in scan_references(atom.text):
                     if row not in finders:
                         line, base = self.locate(source, row)
-                        content = contents[row] if row < len(contents) else ""
+                        content = masked_contents[row] if row < len(contents) else ""
                         finders[row] = LineFinder(content), line, base
                     finder, line, base = finders[row]
                     column = finder.find(word)
@@ -1028,7 +1155,7 @@ class Collector(SphinxTransform):
                 base = exact_inline_base(file.line(line), content, source.cell)
                 for word in dict.fromkeys(m.word for m in found.values()):
                     mentions = [m for m in found.values() if m.word == word]
-                    columns = exact_word_offsets(content, word)
+                    columns = exact_word_offsets(masked_contents[row], word)
                     if len(columns) != len(mentions):
                         continue
                     for mention, column in zip(mentions, columns, strict=True):
@@ -1044,6 +1171,7 @@ class Collector(SphinxTransform):
                                 Field(source.content, source.coordinates),
                                 offset,
                                 offset + len(word),
+                                file.encoding,
                             )
                             span = Span(*physical) if physical else None
                         elif (

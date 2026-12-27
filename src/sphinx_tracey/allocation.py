@@ -136,11 +136,16 @@ def _digest(data: bytes) -> str:
 def _replace(data: bytes, items: list[Assignment]) -> bytes:
     for item in sorted(items, key=lambda i: i.definition.span, reverse=True):
         start, end = item.definition.span
-        if data[start:end] != b"^" + item.definition.id.encode():
+        encoding = (
+            item.definition.marker_range.encoding
+            if item.definition.marker_range
+            else "utf-8"
+        )
+        if data[start:end] != ("^" + item.definition.id).encode(encoding):
             raise AllocationError(
                 "allocation_conflict", f"{item.definition.location}: unexpected content"
             )
-        data = data[:start] + b"^" + item.id.encode() + data[end:]
+        data = data[:start] + ("^" + item.id).encode(encoding) + data[end:]
     return data
 
 
