@@ -18,13 +18,14 @@
 | ^EXP-10 | Read-only diagram adapters extract visible authored bare references from embedded/external PlantUML and Mermaid, SVG, compressed/uncompressed Draw.io and embedded Draw.io SVG model without arbitrary code execution or rendering/markup false positives. | TST-34, TST-35, TST-36, TST-37; exact references/locations, caret negative controls, hashes before/after allocator and builds, model-vs-render deduplication, safe XML/decompression limits, no typed edges/definitions or writes. |
 | ^EXP-11 | Transitive effective-resource discovery and placement ownership are builder-independent and stable in incremental/parallel builds, including reuse of read-only diagrams, external CSV, removals and changed source without changed document. | TST-28, TST-33, TST-36, TST-37; clean-equivalent model and real HTML/PDF navigation to authored figure destinations, native dependency tracking, path safety and cycle controls; no element-level image hyperlinks required. |
 
-EXP-01, EXP-02 and EXP-09 have partial WP-1 experimental evidence: see [parser observation and physical source provenance](01-02-09-parser-provenance.md) and [round-2 lexical, scope and adapter follow-up](01-02-09-adapter-followup.md). EXP-09, EXP-10 and EXP-11 also have the earlier [source-adapter and resource probes](09-11-source-adapters.md). These experiments remain open until all acceptance gates pass. Other current experiments are planned, not executed. Record hypothesis, exact versions/platform, inputs, commands, assertions, logs and output artifacts; retain failed controls and limitations. Isolate historical code from production.
+EXP-01, EXP-02 and EXP-09 have partial WP-1 experimental evidence: see [parser observation and physical source provenance](01-02-09-parser-provenance.md) and [round-2 lexical, scope and adapter follow-up](01-02-09-adapter-followup.md). EXP-09, EXP-10 and EXP-11 also have the earlier [source-adapter and resource probes](09-11-source-adapters.md). These experiments remain open until all acceptance gates pass. EXP-03 and EXP-04 now have partial [WP-2 mechanism evidence](03-04-link-allocation.md); neither is closed. Other current experiments are planned, not executed. Record hypothesis, exact versions/platform, inputs, commands, assertions, logs and output artifacts; retain failed controls and limitations. Isolate historical code from production.
 
 ~~~{toctree}
 :hidden:
 
 01-02-09-parser-provenance
 01-02-09-adapter-followup
+03-04-link-allocation
 09-11-source-adapters
 ~~~
 

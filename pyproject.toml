@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=80", "setuptools-scm>=9"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sphinx-tracey"
+dynamic = ["version"]
+description = "Engineering traceability for Sphinx documentation"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["sphinx>=9.1,<10", "myst-parser>=5.2,<6", "rapidfuzz>=3,<4"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pypdf>=6,<7", "filelock>=3,<4", "sphinx==9.1.1", "myst-parser==5.2.0", "docutils==0.22.4", "markdown-it-py==4.4.0", "sphinx-design==0.8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools_scm]
+tag_regex = '^v(?P<version>[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[1-9][0-9]*)$'
+
+[tool.setuptools_scm.scm.git]
+describe_command = "git describe --dirty --tags --long --match v[0-9]*"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
