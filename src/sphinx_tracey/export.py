@@ -21,12 +21,12 @@ def _location(location: Location | None) -> dict[str, Any] | None:
         return None
     return {
         "path": location.path,
-        "line": location.line,
-        "column": location.column or None,
+        "line": location.line or None,
+        "column": (location.column or None) if location.line else None,
     }
 
 
-def _resource(resource: Resource | None) -> dict[str, Any]:
+def _resource(resource: Resource | None, offset: int) -> dict[str, Any]:
     if resource is None:
         return {}
     return {
@@ -34,6 +34,7 @@ def _resource(resource: Resource | None) -> dict[str, Any]:
             "path": resource.path,
             "sha256": resource.digest,
             "locator": resource.locator,
+            "text_offset": offset,
             "placement": _location(resource.placement),
             "ordinal": resource.ordinal,
             "document": resource.document,
@@ -108,7 +109,7 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
                 "relationship": item.relationship,
                 "document": item.docname,
                 "location": _location(item.location),
-                **_resource(item.resource),
+                **_resource(item.resource, item.location.column),
                 **_generated(item.generated),
             }
             for item in model.occurrences
@@ -123,7 +124,7 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
                         "location": _location(e.location),
                         "phrase": e.phrase or None,
                         "direction": e.direction,
-                        **_resource(e.resource),
+                        **_resource(e.resource, e.location.column),
                         **_generated(e.generated),
                     }
                     for e in evidence

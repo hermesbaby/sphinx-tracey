@@ -378,7 +378,13 @@ class _Builder:
                 suggestions = self.suggest(identifier)
                 if suggestions:
                     message += f"; did you mean {' or '.join(suggestions)}?"
-            self.report("undefined_reference", message, location)
+            if block.resource:
+                message += f" in {block.resource.path} ({block.resource.locator})"
+            self.report(
+                "undefined_reference",
+                message,
+                block.resource.placement if block.resource else location,
+            )
         elif state == "resolved":
             external = self.model.artifacts[mention.word].external
             if external and not external.uri:  # Never invent a URL (REQ-035).
@@ -386,7 +392,7 @@ class _Builder:
                     "missing_destination",
                     f"{mention.word} of project {external.project} has no published "
                     "destination",
-                    location,
+                    block.resource.placement if block.resource else location,
                 )
             if relationship is None and owner:
                 self.edge(
@@ -412,12 +418,14 @@ class _Builder:
             suggestions = self.typo(identifier) if identifier else []
             if suggestions:
                 for mention in document.mentions(word):
-                    path = document.blocks[mention.block].path
+                    block = document.blocks[mention.block]
                     self.report(
                         "potential_typo",
                         f"{word} is not a reference; did you mean "
                         f"{' or '.join(suggestions)}?",
-                        Location(path, mention.line, mention.column),
+                        block.resource.placement
+                        if block.resource
+                        else Location(block.path, mention.line, mention.column),
                     )
 
     def evaluate(

@@ -113,6 +113,7 @@ def render_rst(renderer, token):
             continue
         cursor = 0
         replacements = []
+        inline_updates = []
         for child in output:
             if isinstance(child, nodes.Text):
                 spelling = str(child)
@@ -136,12 +137,16 @@ def render_rst(renderer, token):
                 if isinstance(child, (nodes.emphasis, nodes.strong)):
                     delimiter = 2 if isinstance(child, nodes.strong) else 1
                     if spelling[delimiter:-delimiter] == child.astext():
-                        child[MARKUP] = True
-                        child[:] = _marked(child.astext(), cursor + delimiter, text)
+                        inline_updates.append(
+                            (child, _marked(child.astext(), cursor + delimiter, text))
+                        )
                 replacements.append(child)
             cursor += len(spelling)
         else:
             if cursor == len(text):
+                for child, children in inline_updates:
+                    child[MARKUP] = True
+                    child[:] = children
                 wrapper = nodes.inline("", "")
                 wrapper[CONTENT] = (str(source), physical_line, text, None)
                 wrapper.extend(replacements)
@@ -262,6 +267,11 @@ def map_generated(
     block_text,
 ):
     """Use native generated semantic nodes, but never map them to authored bytes."""
+    if not any(
+        CONTENT in wrapper for node in result for wrapper in node.findall(nodes.inline)
+    ):
+        return
+
     from sphinxcontrib.datatemplates.directive import DataTemplateLegacy
     from sphinxcontrib.datatemplates.domain import DataTemplateDomain
 
@@ -291,13 +301,31 @@ def map_generated(
         data = Path(data).as_posix()
     template = parsed.options.get("template")
     if template:
-        # Named source templates are dependencies independent of the containing document.
-        for directory in env.config.templates_path:
-            path = Path(env.confdir) / directory / template
-            if path.is_file() and path.resolve().is_relative_to(root):
-                env.note_dependency(path.resolve())
-                template = path.resolve().relative_to(root).as_posix()
-                break
+        from jinja2 import TemplateNotFound, meta
+
+        bridge = env.get_domain("tracey").app.builder.templates
+        environment = getattr(bridge, "environment", None)
+        seen = set()
+
+        def trace_template(name):
+            if name in seen or environment is None:
+                return None
+            seen.add(name)
+            try:
+                contents, filename, _ = environment.loader.get_source(environment, name)
+            except TemplateNotFound:
+                return None
+            path = Path(filename).resolve()
+            if path.is_relative_to(root):
+                env.note_dependency(path)
+            for child in meta.find_referenced_templates(environment.parse(contents)):
+                if child is not None:
+                    trace_template(child)
+            return (
+                path.relative_to(root).as_posix() if path.is_relative_to(root) else name
+            )
+
+        template = trace_template(template) or template
     generated = Generated(
         name,
         Location(source.resolve().relative_to(root).as_posix(), position),

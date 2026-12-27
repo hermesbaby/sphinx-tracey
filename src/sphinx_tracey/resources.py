@@ -270,9 +270,102 @@ def textual_labels(content, kind, first_line):
                 yield f"{kind}/line-{line}:{match.start(1) + 1}", match[1]
 
 
-def incorporate(documents, root):
+class ResourceReader:
+    """Bounded, per-build resource cache, independent of placement ownership."""
+
+    def __init__(self, root):
+        self.root = root.resolve()
+        self.cache = {}
+        self.dependencies = {}
+        self.raw = {}
+
+    def read(self, relative):
+        if relative not in self.raw:
+            path = self.root / relative
+            if path.is_symlink() or not path.resolve().is_relative_to(self.root):
+                raise ValueError("graphical resource escapes source tree")
+            with path.open("rb") as file:
+                raw = file.read(MAX_XML + 1)
+            if len(raw) > MAX_XML:
+                raise ValueError("graphical source exceeds size limit")
+            self.raw[relative] = raw, hashlib.sha256(raw).hexdigest()
+        return self.raw[relative]
+
+    def labels(self, relative, kind=None, content=None, first_line=1, active=()):
+        key = (relative, kind, content, first_line if content is not None else 1)
+        if key in active:
+            raise ValueError("cyclic graphical include")
+        if len(active) >= 32:
+            raise ValueError("graphical include depth limit")
+        if key in self.cache:
+            return self.cache[key], self.dependencies[key]
+        raw, digest = self.read(relative)
+        dependencies = {relative}
+        records = []
+        if kind:
+            text = content if content is not None else raw.decode("utf-8-sig")
+            start = first_line if content is not None else 1
+            comment = False
+            frontmatter = False
+            for line, value in enumerate(text.splitlines(), start):
+                stripped = value.strip()
+                if kind == "plantuml":
+                    if stripped.startswith("/'"):
+                        comment = "'/" not in stripped[2:]
+                        continue
+                    if comment:
+                        if "'/" in stripped:
+                            comment = False
+                        continue
+                    if stripped.startswith("!include"):
+                        match = re.fullmatch(
+                            r"!include\s+([A-Za-z0-9_./-]+\.puml)", stripped
+                        )
+                        if not match or match[1].startswith("/"):
+                            raise ValueError("unsupported or remote PlantUML include")
+                        child = (self.root / relative).parent / match[1]
+                        if child.is_symlink() or not child.resolve().is_relative_to(
+                            self.root
+                        ):
+                            raise ValueError("PlantUML include escapes source tree")
+                        path = child.resolve().relative_to(self.root).as_posix()
+                        found, transitive = self.labels(
+                            path, kind, active=(*active, key)
+                        )
+                        records.extend(found)
+                        dependencies.update(transitive)
+                        continue
+                else:
+                    if stripped == "---":
+                        frontmatter = not frontmatter
+                        continue
+                    if frontmatter:
+                        continue
+                    value = value.split("%%", 1)[0]
+                records.extend(
+                    (relative, digest, locator, label)
+                    for locator, label in textual_labels(value, kind, line)
+                )
+        else:
+            tree = xml(raw)
+            suffix = Path(relative).suffix.lower()
+            if suffix == ".svg" and tag(tree) == "svg":
+                labels = svg_labels(tree)
+            elif suffix == ".drawio":
+                labels = model_labels(tree)
+            else:
+                raise ValueError("unsupported graphical XML root")
+            records.extend(
+                (relative, digest, locator, label) for locator, label in labels
+            )
+        self.cache[key] = tuple(dict.fromkeys(records))
+        self.dependencies[key] = dependencies
+        return self.cache[key], dependencies
+
+
+def incorporate(documents, root, env):
     """Parse each asset once in the master; never persist derived occurrences."""
-    cache = {}
+    reader = ResourceReader(root)
     derived = {}
     for name, original in documents.items():
         if not original.placements:
@@ -286,74 +379,38 @@ def incorporate(documents, root):
         )
         derived[name] = document
         for placement in document.placements:
-            key = (
-                placement.path,
-                placement.format,
-                placement.content,
-                placement.first_line,
-            )
-            if key not in cache:
-                try:
-                    path = root / placement.path
-                    if path.is_symlink() or not path.resolve().is_relative_to(
-                        root.resolve()
-                    ):
-                        raise ValueError("graphical resource escapes source tree")
-                    with path.open("rb") as file:
-                        raw = file.read(MAX_XML + 1)
-                    if len(raw) > MAX_XML:
-                        raise ValueError("graphical source exceeds size limit")
-                    if placement.format:
-                        content = (
-                            placement.content
-                            if placement.content is not None
-                            else raw.decode("utf-8-sig")
-                        )
-                        labels = tuple(
-                            textual_labels(
-                                content,
-                                placement.format,
-                                placement.first_line
-                                if placement.content is not None
-                                else 1,
-                            )
-                        )
-                    else:
-                        tree = xml(raw)
-                        if path.suffix.lower() == ".svg" and tag(tree) == "svg":
-                            labels = tuple(svg_labels(tree))
-                        elif path.suffix.lower() == ".drawio":
-                            labels = tuple(model_labels(tree))
-                        else:
-                            raise ValueError("unsupported graphical XML root")
-                    cache[key] = (hashlib.sha256(raw).hexdigest(), labels)
-                except (
-                    OSError,
-                    ValueError,
-                    ET.ParseError,
-                    zlib.error,
-                    RecursionError,
-                ) as exc:
-                    cache[key] = str(exc)
-            resource = cache[key]
-            if isinstance(resource, str):
+            try:
+                labels, dependencies = reader.labels(
+                    placement.path,
+                    placement.format,
+                    placement.content,
+                    placement.first_line,
+                )
+            except (
+                OSError,
+                ValueError,
+                ET.ParseError,
+                zlib.error,
+                RecursionError,
+            ) as exc:
                 document.diagnostics.append(
                     Diagnostic(
                         "unsupported_context",
-                        f"cannot read {placement.path}: {resource}",
+                        f"cannot read {placement.path}: {exc}",
                         placement.location,
                     )
                 )
                 continue
-            digest, labels = resource
-            for locator, label in labels:
+            for dependency in dependencies - {placement.location.path}:
+                env.note_dependency(dependency, docname=name)
+            for path, digest, locator, label in labels:
                 index = len(document.blocks)
                 document.blocks.append(
                     Block(
-                        placement.path,
+                        path,
                         placement.owner,
                         Resource(
-                            placement.path,
+                            path,
                             digest,
                             locator,
                             placement.location,

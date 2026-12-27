@@ -101,7 +101,7 @@ class TraceyDomain(Domain):
         from .resources import incorporate
 
         self.model = build_model(
-            incorporate(self.documents, Path(self.env.srcdir)),
+            incorporate(self.documents, Path(self.env.srcdir), self.env),
             self.vocabulary,
             self.external,
             self.constraints,

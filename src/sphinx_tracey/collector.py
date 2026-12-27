@@ -545,6 +545,10 @@ class Collector(SphinxTransform):
         siblings = block.parent.children
         index = siblings.index(block)
         previous = siblings[index - 1] if index else None
+        if isinstance(previous, nodes.container) and previous.get(
+            "tracey_unknown_wrapper"
+        ):
+            raise self.unsupported(text, previous)
         if isinstance(previous, nodes.container):
             kind = previous.get("design_component")
             if kind in {

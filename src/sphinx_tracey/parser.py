@@ -265,6 +265,24 @@ class Renderer(native.SphinxRenderer):
             additional_options,
             block_text=block_text,
         )
+        if name not in {
+            "container",
+            "div",
+            "compound",
+            "card",
+            "dropdown",
+            "tab-set",
+            "tab-item",
+            "grid",
+            "grid-item",
+            "grid-item-card",
+            "code",
+            "code-block",
+            "literalinclude",
+        }:
+            for node in result:
+                if isinstance(node, nodes.container):
+                    node["tracey_unknown_wrapper"] = True
         if name == "csv-table":
             from .adapters import map_csv
 

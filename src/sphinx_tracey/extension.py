@@ -89,6 +89,14 @@ def initialize(app: Sphinx) -> None:
     """Synchronize the inventory before anything is read (REQ-032)."""
     domain = _domain(app.env)
     domain.app = app
+    # Datatemplates falls back to a process-global template loader for builders
+    # without one. Give each such builder its own native bridge instead.
+    if (
+        "sphinxcontrib.datatemplates" in app.extensions
+        and getattr(app.builder, "templates", None) is None
+    ):
+        app.builder.create_template_bridge()
+        app.builder.templates.init(app.builder)
     for suffix, name in app.config.source_suffix.items():
         parser = app.registry.source_parsers.get(name)
         if (
