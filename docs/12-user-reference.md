@@ -1280,6 +1280,12 @@ Repeated options are alternatives within one filter; different filters intersect
 
 The optional `:uncovered:` flag hides successful paths but retains coverage totals and uncovered sources. The optional `:min-coverage:` emits a native warning on failure or indeterminate evidence. Generated links do not add authored occurrences. See the live report in the [test specification](04-software-test-specification.md).
 
+### Interactive HTML explorer
+
+`trace-explorer` takes no body or mandatory arguments. Its optional `:view:` selects `table` (default), `cards`, `tree`, `relationships`, `matrix`, `findings` or `paths`. Optional comma-separated `:family:`, `:project:` and `:relationship:` set the initial filter values. All instances are independently interactive and retain one shared inert snapshot per containing HTML page. The matrix shows direct edges and clips the visible grid to 40 rows/columns with an explicit notice; coverage totals use the full selection. The adjacent path view supports the shared depth/direction semantics, and findings distinguish observed orphans, uncovered sources, pending allocation, unresolved/ambiguous occurrences and diagnostics. The explorer does not expose optional authored scope text or evaluate CI pass/fail.
+
+The directive is rendered only by Sphinx HTML, DirHTML and SingleHTML builders. Other builders omit it completely. The [live explorer](10-traceability-explorer.md) demonstrates the default presentation. Use the available native links to navigate to source documentation; missing destinations are not invented.
+
 ## Diagnostics and troubleshooting
 
 Tracey uses stable diagnostic codes, normally displayed by Sphinx as `[tracey.code]`. Use the source location and related locations, correct source rather than suppressing findings, and rebuild. Strict builds (`-W`) fail on warnings too. Errors indicate invalid or unsafe semantics; the diagnostic export may still contain the unaffected portions. A valid local model is not a guarantee of complete external evidence.

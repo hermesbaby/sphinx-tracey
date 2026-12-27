@@ -154,6 +154,10 @@ The engine consumes validated TIF rather than Sphinx nodes (REQ-061–REQ-063; D
 
 The Typer adapter retains the existing allocation parser interface and maps validated arguments to the engine. A native `trace-report` directive stores only local query options, renders shared results at write time, and can request a minimum coverage gate. It emits ordinary native tables/links, not new semantic input. Existing direct views retain their earlier APIs. No new mandatory project configuration is introduced.
 
+### HTML explorer contract
+
+The `trace-explorer` directive (REQ-064, REQ-065; DD-25, DD-26) uses the same reference-only export as a report and carries only local initial view and filter options. HTML output embeds inert JSON and packaged JavaScript/CSS, without fetching a neighboring JSON file or loading external resources. One snapshot is shared by explorer instances in the same page. Each instance has independent transient state. The browser uses DOM text nodes for all model text and validated native links for navigation. The Python exporter supplies resolved destinations relative to each containing HTML page, plus normalized family metadata. Non-HTML builders remove the view node. The pure browser traversal port consumes already resolved canonical edges, performs only deterministic filtered breadth-first search, and is verified against the Python analysis with the same TIF fixtures. No browser-side parser or engineering acceptance gate is introduced. Matrix cells represent direct edges; a separate path report enables multi-hop exploration.
+
 ### ^ADR-013 — One engineering model, multiple localized presentations
 
 Accepted, 2026-12-27. **Context:** HermesBaby uses native Sphinx gettext catalogs and language-specific builds. Translating an engineering assertion must not create another artifact or change its identity, scope, direction, coverage or source provenance.

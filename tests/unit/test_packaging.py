@@ -48,6 +48,11 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
             archive.read("sphinx_tracey/schemas/tif-1.schema.json")
             == (ROOT / "src/sphinx_tracey/schemas/tif-1.schema.json").read_bytes()
         )
+        for name in ("explorer.js", "explorer.css"):
+            assert (
+                archive.read(f"sphinx_tracey/static/{name}")
+                == (ROOT / f"src/sphinx_tracey/static/{name}").read_bytes()
+            )
         assert "Requires-Dist: uv" not in str(wheel_metadata)
     with tarfile.open(sdist) as archive:
         (name,) = [n for n in archive.getnames() if re.fullmatch(r"[^/]+/PKG-INFO", n)]
@@ -61,6 +66,16 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
             archive.extractfile(schema_name).read()
             == (ROOT / "src/sphinx_tracey/schemas/tif-1.schema.json").read_bytes()
         )
+        for name in ("explorer.js", "explorer.css"):
+            (resource,) = [
+                n
+                for n in archive.getnames()
+                if n.endswith(f"/src/sphinx_tracey/static/{name}")
+            ]
+            assert (
+                archive.extractfile(resource).read()
+                == (ROOT / f"src/sphinx_tracey/static/{name}").read_bytes()
+            )
     assert wheel_metadata["Version"] == sdist_metadata["Version"] == "2026.12.5.1"
 
     # A commit after the release has a development version.

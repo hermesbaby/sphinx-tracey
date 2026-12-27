@@ -166,6 +166,10 @@ The following live coverage report exercises the acceptance trace for these thre
 :min-coverage: 100
 ~~~
 
+### ^TST-51 — Interactive explorer output and safety
+
+Verifies REQ-064 and REQ-065. Build a strict HTML site containing multiple explorer instances and a nested document, with canonical edges, backreferences, structural containment, unresolved and pending identifiers, partial evidence and unusual authored text. Verify the actual browser interaction of table, card, tree, relationship, matrix, findings and path views; filtered selections, empty results, qualified destinations, evidence and keyboard-operable controls. Verify inert serialization and safe links, offline operation with no network retrieval, independent instance state and incremental updates. Compare portable traversal results to the independent Python engine for direction, depth, coverage and orphan findings, including cycles. Verify the live binder explorer and omission from strict LaTeX/PDF and the model builder; generated output shall not change authored facts.
+
 ### Authoring-guide conformance for TST-14–TST-20
 
 Extract the complete configuration and Markdown example directly from the user guide and build it in a disposable project. Check generic and typed edges, containment without semantic edges, active/inverse evidence deduplication, neutral family orientation, the direct index/matrix output and the strict coverage-negative case. Verify that every supported built-in phrase and conjunction appears in the vocabulary tables in the user reference. Extract and run the first-project and engineering-workflow tutorials, the distributed two-project example using disposable repositories, and applicable allocation and source-adapter examples. Compare the reference catalog with the positive structural scope witness fixtures, including expected extent and exclusive ownership; compare documented diagnostic codes and severities with the implementation. This is separate from the actual binder dogfood and from independent parser/registry tests.

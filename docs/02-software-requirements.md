@@ -201,6 +201,14 @@ The [TIF wire contract](11-tracey-interchange-format.md) specifies the normative
 ^REQ-063
 : The same analysis semantics shall be available in locally parameterized Sphinx-generated reports for coverage, uncovered artifacts and explainable paths. The reports shall render source and target links using native destinations in HTML and PDF, show completeness and empty selections, and shall not introduce authored references or inferred edges. An optional minimum-coverage criterion shall emit a native diagnostic when false or indeterminate. Existing direct index/list/matrix and allocation views retain compatible behavior. The live binder shall use the new report directive and its output shall be verified.
 
+## Interactive HTML explorer
+
+^REQ-064
+: Tracey shall provide a read-only HTML explorer through a locally parameterized Sphinx directive. The explorer shall use the effective validated reference-only TIF snapshot from the same build, with no external runtime retrieval, and shall present artifact table and card views, structural containment/grouped trees, canonical relationship and occurrence evidence, backlinks, a direct relationship matrix and findings. Searches and filters shall include identifier, title, inferred family, scope, document, project and canonical type as applicable. Navigation shall preserve qualified identity and expose native available destinations. Unknown, incomplete, empty, pending and unresolved facts shall remain distinct; generated views shall neither create authored claims nor edit documents or inventory. Non-HTML builders shall omit the explorer entirely.
+
+^REQ-065
+: The explorer shall provide type/direction/maximum-depth filters and explainable direct and multi-hop paths, coverage, uncovered and orphan observations consistent with REQ-062. Browser evaluation shall be observational, never declare passed verification or replace independent CI gates. The explorer shall safely render untrusted text and URI metadata, support multiple independent instances, offline HTML use, non-root document links, keyboard controls and incremental updates. It shall avoid network dependencies, node-edge diagrams, placeholder artifacts and content transclusion.
+
 ## Syntax and boundaries
 
 ~~~ebnf

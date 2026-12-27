@@ -224,6 +224,11 @@ class Collector(SphinxTransform):
             for node in document.findall()
         )
         for node in document.findall(nodes.Element):
+            if node.tagname == "tracey_view" and node.get("kind") in {
+                "report",
+                "explorer",
+            }:
+                self.data.analysis_view = True
             if (
                 node.tagname == "tracey_view"
                 and node.get("kind") == "report"

@@ -2,7 +2,7 @@
 
 **DR;TL:** Tracey already derives an engineering knowledge graph. The read-only, interactive traceability explorer approved for Release 1 is designed to make that graph useful to engineers through tables, cards, trees, matrices, backlinks and findings, not a 2D node-edge visualization. It uses the existing versioned semantic model. The design extends the common CLI for automated inspection and evaluation, including AI agents, and preserves the document-centric, configuration-light philosophy.
 
-Design discussion, 2026-12-27. The product owner's direction and explicit exclusions below inform future evolution. The explorer is approved for Release 1 at G1; interface names, deployment mechanisms and detailed behavior remain to be refined and verified in WP-15, not implemented functionality. This document complements [alignment with Foam and Obsidian](08-foam-obsidian-alignment.md) and the [evolution strategy](09-evolution-strategy.md).
+Design discussion, 2026-12-27. The product owner's direction and explicit exclusions below inform future evolution. The explorer is approved for Release 1 at G1; WP-15 implements the embedded form and defines the detailed interface below; final CI acceptance remains pending. This document complements [alignment with Foam and Obsidian](08-foam-obsidian-alignment.md) and the [evolution strategy](09-evolution-strategy.md).
 
 ## Decisions and disposition of ideas
 
@@ -46,7 +46,7 @@ Representative use cases:
 
 The explorer populates filters from automatically discovered families, types and other available metadata. No global explorer configuration or author annotations should be needed for a useful default view. Presentation options may be supplied locally if desired. The behavior for empty selections, sorting, selected project/branch and incomplete models needs an explicit definition. User interface state is transient; it never edits the documents or inventory.
 
-The [Tracey Interchange Format direction](11-tracey-interchange-format.md) extends the eventual consumer contract with exact revision-specific source references and optional embedded content; its unified inventory is intended to enable distributed edges. Until that migration has passed verification, the current model restrictions remain authoritative.
+The [Tracey Interchange Format direction](11-tracey-interchange-format.md) extends the eventual consumer contract with exact revision-specific source references and optional embedded content; its unified inventory is intended to enable distributed edges. The migration is implemented; the model reports incomplete or unavailable external evidence explicitly.
 
 ### Backlinks
 
@@ -64,18 +64,18 @@ Unresolved references are not future artifacts. The explorer displays their real
 
 ## Deployment and architecture
 
-### One model, two possible presentation forms
+### One model, two presentation forms
 
-The current Tracey builder writes a deterministic, versioned tracey.json containing artifacts, relationships, occurrences, pending requests and diagnostics. The current schema includes titles and scope kind/line, but not the complete content of every scope. The shared Git inventory currently supplies external artifact metadata, not every remote project's relationship graph. The explorer should disclose these limitations instead of simulating unavailable content, destinations or external edges.
+The Tracey builder writes the versioned TIF export containing artifacts, relationships, occurrences, pending requests, diagnostics and source provenance. The default reference-only profile excludes authored scope text. The unified inventory supplies selected external relationship evidence when available. The explorer should disclose these limitations instead of simulating unavailable content, destinations or external edges.
 
 The HTML template, JavaScript and CSS could be shipped as package resources. The explorer consumes the same canonical export contract as the independent CLI; it does not parse the source or acquire its own inventory. Two deployment forms are worth investigating:
 
-- Embedded: a Sphinx directive contributes an explorer mounted in the generated HTML document. Export or embed the model from the same Sphinx environment, rather than requiring users to run a second, possibly different model build. Shared static resources and a shared snapshot avoid redundant copies when several explorers occur in one site.
-- Standalone: an optional CLI operation takes an explicitly supplied model JSON and produces a single HTML file with safely embedded data, JavaScript and CSS, or a reusable viewer template that opens an explicitly chosen JSON file. The embedded-data form works without a web server or separate JSON fetch. Loading a neighboring JSON file via browser fetch from a local file URL is not reliably portable; a file picker or embedded data avoids this dependency.
+- Embedded (implemented): a Sphinx directive contributes an explorer mounted in the generated HTML document. Export or embed the model from the same Sphinx environment, rather than requiring users to run a second, possibly different model build. Shared static resources and a shared snapshot avoid redundant copies when several explorers occur in one site.
+- Standalone (deferred option): an optional CLI operation takes an explicitly supplied model JSON and produces a single HTML file with safely embedded data, JavaScript and CSS, or a reusable viewer template that opens an explicitly chosen JSON file. The embedded-data form works without a web server or separate JSON fetch. Loading a neighboring JSON file via browser fetch from a local file URL is not reliably portable; a file picker or embedded data avoids this dependency.
 
 Neither form needs an external CDN, server, proprietary database or runtime network dependency for browsing. Do not assume a standalone copy retains live documentation destinations: retain known external or relative destination metadata and label unavailable links. Sphinx HTML output must escape embedded JSON, authored text and links safely; do not execute untrusted model contents or interpolate them as executable markup. Evaluate publication scope and sensitive content before exposing the report. Validate schema versions and model validity/completeness, visibly label partial or invalid data, and never present a failed evaluation as complete.
 
-### Candidate directive
+### Explorer directive
 
 Illustrative MyST syntax:
 
@@ -93,7 +93,7 @@ A locally parameterized initial view could be requested:
 :::
 ```
 
-The exact name, options, defaults and matrix selection contract are open. Prefer reuse of existing view/filter vocabulary and an explicit choice of type/direction when necessary.
+The implemented directive accepts optional initial view, family, project and canonical relationship filters. See the [user reference](12-user-reference.md) for precise options. The matrix shows direct authored edges, while path inspection uses the shared breadth-first analysis semantics. Other controls select document, scope, target family/project, traversal project, direction, depth, grouping and sort.
 
 | Output                                | Candidate behavior                                                                     |
 | ------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ Test offline standalone behavior, safe rendering of unusual authored text, data 
 
 Extend the independent CLI reader discussed in the evolution strategy. It can expose artifact discovery, incoming/outgoing connections, orphan findings, bounded traversal, coverage checks and machine-readable outputs from a supplied model snapshot. The CLI should follow the Typer preference and shared analysis interfaces in ADR-012. Its arguments select what is needed; no separate global query configuration is required.
 
-Illustrative commands, not implemented or frozen:
+The standalone validation, query and check commands are implemented. The following additional illustrative command names are not implemented or frozen:
 
 ```bash
 sphinx-tracey connections tracey.json REQ-001 --format json
@@ -155,3 +155,12 @@ Foam can continue to serve its knowledge-management use cases on the same Markdo
 - How should the explorer expose invalid, incomplete and unavailable external information while preserving useful local navigation?
 
 Apply the [development methodology](00-development-methodology.md) and formal requirements, design and verification process to the selected increment. None of these candidates changes the current release acceptance baseline.
+
+## Live explorer
+
+The following instance explores the effective traceability model of this binder. It is included only in HTML output.
+
+```{trace-explorer}
+:view: table
+:family: REQ, TST
+```

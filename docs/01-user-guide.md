@@ -526,7 +526,7 @@ The currently implemented directives work with direct relationships in the effec
 
 For index and list views, filter by `:family:`, `:id:` (glob patterns), `:document:` (Sphinx document names or glob patterns without file extensions), `:scope:`, `:within:` or `:exclude-within:`. The latter two select descendants of an identified artifact, not the artifact itself. Use `:sort: id` (default natural identifier order) or `:sort: document` and `:external:` to include external inventory artifacts. For an index, `:columns:` accepts `id`, `title`, `document`, `family`, `scope`, `outgoing`, `incoming` and `provenance`; the last column exposes graphical occurrence locations. The optional `:type:` filter selects relationship keys for incoming/outgoing links, not artifacts.
 
-For a matrix, specify `:rows:` and `:columns:` as comma-separated family names. Row filters (except `:family:`) follow the index/list options; column selection uses the column families and external-visibility flag. `:direction: outgoing` (default) counts row-to-column edges; incoming counts column-to-row edges. `:type:` limits matching edges. An intersection mark means at least one selected direct relationship exists, with totals counting marked cells. No matrix cell or generated link constitutes new authored evidence. The multi-hop reports and standalone CLI quality gates use the same direct-edge evidence. The interactive explorer remains planned.
+For a matrix, specify `:rows:` and `:columns:` as comma-separated family names. Row filters (except `:family:`) follow the index/list options; column selection uses the column families and external-visibility flag. `:direction: outgoing` (default) counts row-to-column edges; incoming counts column-to-row edges. `:type:` limits matching edges. An intersection mark means at least one selected direct relationship exists, with totals counting marked cells. No matrix cell or generated link constitutes new authored evidence. The multi-hop reports and standalone CLI quality gates use the same direct-edge evidence. The HTML explorer offers interactive, read-only navigation over the same effective model.
 
 For more examples with real project artifacts, inspect the generated views in the [continuation](06-continuation.md) under Live binder navigation.
 
@@ -658,7 +658,7 @@ Generated indexes, lists, next-number views, matrices, backlinks and machine-rea
 
 Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
 
-The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification remains open. The TIF local writer and independent reader are implemented; the standalone CLI is implemented and the interactive explorer remains pending; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification remains open. The TIF local writer and independent reader are implemented; the standalone CLI is implemented and the HTML explorer is available; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
 
 ### On-demand multi-hop traceability analysis
 
@@ -688,7 +688,20 @@ The same query is available in a Sphinx report:
 ```
 ~~~
 
-A strict build fails if the optional threshold is false or indeterminate. The report links to source, target and path artifacts in HTML and PDF. For complete syntax see the [user reference](12-user-reference.md). No analysis edits authored sources or creates edges; coverage indicates trace connectivity, not test execution or verification success. The interactive explorer remains planned.
+A strict build fails if the optional threshold is false or indeterminate. The report links to source, target and path artifacts in HTML and PDF. For complete syntax see the [user reference](12-user-reference.md). No analysis edits authored sources or creates edges; coverage indicates trace connectivity, not test execution or verification success. The HTML explorer offers interactive, read-only navigation over the same effective model.
+
+### Interactive HTML explorer
+
+Add the following directive wherever navigation through the effective model is useful.
+
+~~~markdown
+```{trace-explorer}
+:view: table
+:family: REQ, TST
+```
+~~~
+
+The explorer is included in HTML only; PDF and model exports omit it. It embeds the reference-only TIF snapshot and its controls in the generated page without external runtime retrieval. Browse tables, cards or a tree, inspect authored evidence and backlinks, select a relationship matrix or multi-hop path view, and narrow findings with filters. The current model validity and completeness remain visible. Use the independent CLI for CI quality gates. The [live binder explorer](10-traceability-explorer.md) is a working example.
 
 ### Current feature boundary
 
@@ -699,10 +712,11 @@ A strict build fails if the optional threshold is false or indeterminate. The re
 | Native views and diagnostic JSON export | Implemented; final acceptance pending          |
 | Git snapshot inventory                  | Implemented; legacy read-only and TIF writing  |
 | Graphical sources and datatemplates     | Implemented within documented bounded profiles |
-| Internationalized documents             | Partial; full integration remains open         |
+| Internationalized documents             | Implemented; WP-12 accepted                    |
 | TIF local writer and independent reader | Implemented; WP-10 accepted                    |
 | Unified TIF Git inventory               | Implemented; localization supported            |
 | Multi-hop analysis, CLI queries, gates  | Implemented; acceptance pending                |
-| Automatic type discovery, HTML explorer | Planned                                        |
+| Automatic type discovery                | Planned                                        |
+| HTML explorer                           | Implemented; acceptance pending                |
 
 See the [user reference](12-user-reference.md) for current interfaces and the [continuation](06-continuation.md) for authoritative evidence and remaining work. This status overview is not a new acceptance gate.

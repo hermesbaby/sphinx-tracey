@@ -123,7 +123,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-014     | Bare references                  | TST-08, TST-10, TST-14, TST-16, TST-34         | Traced | Regression evidence; final acceptance pending                           |
 | REQ-015     | Exclusive ownership              | TST-03, TST-04, TST-14, TST-36                 | Traced | Regression evidence; final acceptance pending                           |
 | REQ-016     | Typed declarations               | TST-14, TST-15, TST-16, TST-17, TST-34         | Traced | Controlled prose implemented; final acceptance pending                  |
-| REQ-017     | Canonical edges and reachability | TST-15, TST-16, TST-17                         | Traced | Approved multi-hop; implementation open                                 |
+| REQ-017     | Canonical edges and reachability | TST-15, TST-16, TST-17                         | Traced | Multi-hop implemented; CI acceptance pending                            |
 | REQ-018     | Typed table columns              | TST-17                                         | Traced | Regression evidence; final acceptance pending                           |
 | REQ-019     | Multilingual vocabulary          | TST-15, TST-16                                 | Traced | Regression evidence; final acceptance pending                           |
 | REQ-020     | Similarity diagnostics           | TST-10, TST-18, TST-31                         | Traced | Regression evidence; final acceptance pending                           |
@@ -157,7 +157,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-048     | Graphical extraction             | TST-34, TST-35, TST-37                         | Traced | Bounded label grammar; final acceptance pending                         |
 | REQ-049     | Resource provenance and links    | TST-36, TST-37                                 | Traced | Regression evidence; final acceptance pending                           |
 | REQ-050     | Datatemplates                    | TST-38                                         | Traced | Native loader fixtures; version matrix open                             |
-| REQ-051     | Internationalization             | TST-39                                         | Traced | Localization, identifier diagnostics, language destinations; CI pending |
+| REQ-051     | Internationalization             | TST-39                                         | Traced | Localization and language destinations accepted in WP-12                |
 | REQ-052     | Prose sentences                  | TST-40                                         | Traced | Sentence and line fixtures; final acceptance pending                    |
 | REQ-053     | Relationship-only rows           | TST-41                                         | Traced | Native table and external registry fixtures; acceptance pending         |
 | REQ-054     | TIF wire schema                  | TST-42                                         | Traced | Independent schema and packaging checks                                 |
@@ -170,10 +170,12 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-061     | Independent Typer CLI            | TST-49                                         | Traced | Subprocess CLI, local validation and allocation regression              |
 | REQ-062     | Shared analysis                  | TST-49                                         | Traced | Deterministic paths, exact gates, unknown evidence                      |
 | REQ-063     | Shared Sphinx report             | TST-50                                         | Traced | Strict HTML and actual PDF links                                        |
+| REQ-064     | HTML explorer                    | TST-51                                         | Traced | Offline model, native destinations and read-only views                  |
+| REQ-065     | Portable analysis                | TST-51                                         | Traced | Browser/Python parity, filters and path observations                    |
 
 ### Scenario and evidence review
 
-The scenario groups below account for all 50 scenarios. Existing executable tests cite the scenario IDs in test docstrings; the trace regression independently checks their existence. Use the [reviewed tests tree](https://github.com/hermesbaby/sphinx-tracey/tree/90c2ec7242adf2c9d1e2364365e0348ca758b74a/tests) and the named executable fixtures and compare against the **entire** scenario specification, including its negative and boundary cases.
+The scenario groups below account for all 51 scenarios. Existing executable tests cite the scenario IDs in test docstrings; the trace regression independently checks their existence. Use the [reviewed tests tree](https://github.com/hermesbaby/sphinx-tracey/tree/90c2ec7242adf2c9d1e2364365e0348ca758b74a/tests) and the named executable fixtures and compare against the **entire** scenario specification, including its negative and boundary cases.
 
 | Scenarios     | Executable evidence / location                                             | Disposition                                                   |
 | ------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -198,6 +200,7 @@ The scenario groups below account for all 50 scenarios. Existing executable test
 | TST-48        | `test_tif_runtime.py`, independent schema and byte verification            | Traced; runtime positive and negative controls                |
 | TST-49        | `test_analysis_cli.py`, `test_analysis.py`                                 | Traced; local verification complete                           |
 | TST-50        | `test_analysis_report.py`                                                  | Traced; strict HTML and actual PDF                            |
+| TST-51        | `test_explorer.py`, `explorer_browser.cjs`                                 | Traced; browser acceptance CI pending                         |
 
 ### Feasibility and risk review
 
@@ -329,7 +332,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | WP-12 Internationalization        | Implemented; verified   | REQ-051 and TST-39: native Locale audit, language destinations, concurrent merge, authored source language and unchanged graph; real HermesBaby workflow compatibility job                                |
 | WP-13 CLI migration and queries   | Implemented; CI pending | ADR-012 Typer migration with preserved allocation, independent validation/queries, reachability and quality outputs, exit semantics and subprocess tests; shared model contract                           |
 | WP-14 Type discovery              | Approved; planned       | Explicit first-use declaration grammar, deterministic discovered types and conflict controls; no arbitrary NLP, mandatory catalog or silent change of existing vocabulary                                 |
-| WP-15 HTML explorer               | Approved; planned       | Shared model, tables/cards/trees/matrices, backlinks, orphan findings and filtering; no 2D node-edge view, placeholders, transclusion or native MCP; HTML-only directive and offline behavior feasibility |
+| WP-15 HTML explorer               | Implemented; CI pending | Shared model, tables/cards/trees/matrices, backlinks, orphan findings and filtering; no 2D node-edge view, placeholders, transclusion or native MCP; HTML-only directive and offline behavior feasibility |
 
 **G3 — Selected feature completion:** all approved first-release functionality implemented and independently verified; candidates deferred only with explicit scope disposition. WP-08 precedes WP-09/10, WP-11 follows the TIF contract, WP-12 coordinates with inventory, and WP-13/15 consume shared semantics. Independent work may proceed after its own requirements and dependencies are resolved.
 
@@ -446,3 +449,7 @@ WP-12 integration: [revision 0d161ee](https://github.com/hermesbaby/sphinx-trace
 WP-13 local full run initially exposed a nondeterministic test-fixture failure: Git's background maintenance removed its own transient `.git/objects/maintenance.lock` between source snapshots. No authored file changed. Disposable integration repositories now disable automatic Git maintenance and garbage collection, retaining the exact source snapshot assertion rather than weakening it.
 
 WP-13 local verification after the fixture race correction: 860 passed, one native PlantUML case skipped because the executable is absent on this host. The full strict binder model and HTML builds passed; the live report displayed 3/3 coverage, the actual 171-page PDF passed independent layout and link checks (1,281 internal links, 1,719 destinations, zero problems). Independent review then reproduced a pre-WP-13 cache upgrade exception (RF-008) and corrected the persisted environment/domain versions.
+
+WP-15 embedded explorer increment: a reference-only inert snapshot and inline package resources preserve offline operation and independent directive instances. The pure JavaScript traversal port is compared with Python on an actual TIF export. An incremental regression changes an unowned mention without changing any edge and verifies explorer regeneration. The initial local Chromium wrapper resolves to a missing executable, so browser interaction remains a mandatory new CI job rather than a claimed local success. The optional standalone CLI viewer is deferred; the embedded explorer is self-contained and does not fetch files.
+
+The local explorer dogfood built strict HTML and the model export, independently validating 212 artifacts and 28 source files; the actual 173-page PDF omitted the explorer and passed layout/link verification (1,305 internal links, 1,735 destinations, zero problems). Native HTML, DirHTML and SingleHTML route fixtures, safe payload encoding and the portable analysis parity checks passed. Browser CI and integration remain open.

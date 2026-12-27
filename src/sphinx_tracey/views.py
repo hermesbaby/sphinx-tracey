@@ -257,12 +257,34 @@ def _render_report(model, options, domain, linker):
     return output
 
 
+class TraceExplorer(_View):
+    """Mount a locally parameterized read-only HTML explorer (REQ-064)."""
+
+    kind = "explorer"
+    option_spec = {
+        "view": lambda value: directives.choice(
+            value,
+            ("table", "cards", "tree", "relationships", "matrix", "findings", "paths"),
+        ),
+        "family": _list,
+        "project": _list,
+        "relationship": _list,
+    }
+
+
+def _render_explorer(model, options, domain, linker):
+    from .explorer import render_explorer
+
+    return render_explorer(model, options, domain, linker)
+
+
 DIRECTIVES = {
     "trace-next-id": TraceNextId,
     "trace-index": TraceIndex,
     "trace-list": TraceList,
     "trace-matrix": TraceMatrix,
     "trace-report": TraceReport,
+    "trace-explorer": TraceExplorer,
 }
 
 
@@ -534,6 +556,7 @@ _RENDER = {
     "list": _render_list,
     "matrix": _render_matrix,
     "report": _render_report,
+    "explorer": _render_explorer,
 }
 
 

@@ -39,7 +39,7 @@ class TraceyDomain(Domain):
     object_types = {"artifact": ObjType("artifact")}
     initial_data = {"documents": {}, "fingerprints": {}, "labels": {}}
     #: Increment when the stored data change.
-    data_version = 11
+    data_version = 12
 
     app: Sphinx
     model: Model | None = None
@@ -223,11 +223,27 @@ class TraceyDomain(Domain):
                 sorted((str(k), max(v)) for k, v in model.slots.items()),
             )
         )
+        analysis_fingerprint = ""
+        if any(document.analysis_view for document in self.documents.values()):
+            from .tif import TIFError, dumps
+            from .views import report_analysis
+
+            try:
+                # The complete evidence and presentation snapshot, except
+                # execution-local metadata, affects these generated views.
+                snapshot = report_analysis(self).model
+                analysis_fingerprint = dumps(
+                    {key: value for key, value in snapshot.items() if key != "build"}
+                )
+            except TIFError as exc:
+                analysis_fingerprint = str(exc)
         fingerprints = {}
         for docname, document in self.documents.items():
             content = repr(sorted(used.get(docname, ()), key=repr))
             if document.views:
                 content += everything
+            if document.analysis_view:
+                content += analysis_fingerprint
             fingerprints[docname] = hashlib.sha256(content.encode()).hexdigest()
         previous, self.data["fingerprints"] = self.data["fingerprints"], fingerprints
         return sorted(
