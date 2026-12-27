@@ -1,6 +1,6 @@
 # Evolution strategy
 
-**DR;TL:** Increase the expressive, analytical and validation capabilities of sphinx-tracey without imposing additional complexity on authors who do not need them. Discover the information model from authoritative engineering sources, derive a builder-independent portable report, and use one analysis engine for locally parameterized Sphinx views and independent command-line quality gates.
+**DR;TL:** The evolution strategy increases the expressive, analytical and validation capabilities of sphinx-tracey without imposing additional complexity on authors who do not need them. It derives the information model from authoritative engineering sources, produces a builder-independent portable report and uses one analysis engine for locally parameterized Sphinx views and independent command-line quality gates.
 
 This document complements the [extension comparison](07-extension-comparison.md) and [Foam and Obsidian alignment](08-foam-obsidian-alignment.md). It records the agreed architectural direction and candidate enhancements inspired by Melexis and Sphinx-Needs. Release 1 includes TIF, exact provenance, unified Git inventory, Typer CLI, independent analysis/quality gates, automatic type discovery and the HTML explorer as approved in G1. Other candidate ideas are not automatically approved. Architecture decisions are recorded in the [software design](03-software-design.md); proposed behavior must pass the normal requirements, design and verification process before entering a release.
 
@@ -20,7 +20,7 @@ Evaluate every proposed enhancement against these criteria:
 - Tool independence: documents should remain useful without the extension.
 - Optional complexity: authors who do not need an advanced capability should not have to learn or configure it.
 
-Prefer the following order when a feature needs information:
+When a feature needs information, the design prefers the following order:
 
 1. **Discover** it in authoritative authored content.
 2. **Reuse** existing Sphinx, Git or environment information.
@@ -31,7 +31,7 @@ The absence of global configuration does not imply the absence of explicit engin
 
 ## Architectural boundaries
 
-Separate the authoring, semantic and analysis/presentation layers. Protect the simplicity of the authoring layer; evolve the derived model carefully; freely consider advanced queries and views that need no new authoring markup.
+The design separates the authoring, semantic and analysis/presentation layers. It preserves the simplicity of the authoring layer and evolves the derived model carefully; advanced queries and views that need no new authoring markup remain open for consideration.
 
 ```text
 Authored documents and incorporated resources
@@ -74,7 +74,7 @@ Optional discovery of artifact attribute names and values is another candidate. 
 
 The canonical model should be available separately from HTML, LaTeX and PDF. Extend the existing model export rather than invent a second semantic extraction pipeline.
 
-Use a documented, versioned JSON schema for portable model exchange. JSON is a standard serialization format, but the schema itself is Tracey-specific unless an existing interoperability standard is adopted. Include enough information to reproduce and interpret queries: identities, types, scoped content or the available content representation, direct edges, occurrence and source provenance, selected inventory snapshots, diagnostics and completeness/validity metadata. Define ordering, compatibility, retention, privacy and handling of incomplete or stale inputs. A report generated from invalid or incomplete inputs must not claim valid complete coverage.
+Portable model exchange uses a documented, versioned JSON schema. JSON is a standard serialization format, but the schema itself is Tracey-specific unless an existing interoperability standard is adopted. Include enough information to reproduce and interpret queries: identities, types, scoped content or the available content representation, direct edges, occurrence and source provenance, selected inventory snapshots, diagnostics and completeness/validity metadata. Define ordering, compatibility, retention, privacy and handling of incomplete or stale inputs. A report generated from invalid or incomplete inputs must not claim valid complete coverage.
 
 Additional candidate outputs:
 
@@ -86,7 +86,7 @@ A separate report should not require generation of a rendered document. The exis
 
 ## Independent command-line evaluation
 
-Provide a reader of an existing exported model. It should not need to rebuild documentation, fetch a new inventory or inspect unpublished local edits. Evaluate the exact report snapshot supplied by the caller. Different CI stages may apply different criteria to the same report.
+The proposed reader consumes an existing exported model. It should not need to rebuild documentation, fetch a new inventory or inspect unpublished local edits. It evaluates the exact report snapshot supplied by the caller. Different CI stages may apply different criteria to the same report.
 
 Illustrative interface, not a frozen CLI:
 
@@ -142,7 +142,7 @@ Illustrative matrix and list syntax, not the current guaranteed interface:
 ```
 ````
 
-Use the same selection vocabulary and semantics in CLI options and directive arguments. Shared concepts include source and target selection, relationship type/direction, traversal depth/path, uncovered artifacts, sorting and minimum coverage. A presentation directive may have view-specific options, while the independent reader may have machine-output and exit-status options. Reuse current directives and their semantics where possible; review compatibility before changing public names. Do not introduce a proprietary query language until actual use cases justify it.
+CLI options and directive arguments share the same selection vocabulary and semantics. Shared concepts include source and target selection, relationship type/direction, traversal depth/path, uncovered artifacts, sorting and minimum coverage. A presentation directive may have view-specific options, while the independent reader may have machine-output and exit-status options. Reuse current directives and their semantics where possible; review compatibility before changing public names. Do not introduce a proprietary query language until actual use cases justify it.
 
 An optional document-local coverage check could use the common evaluator and report a Sphinx diagnostic; CI thresholds can instead be defined entirely by command-line arguments without modifying the engineering documents. The interactive HTML explorer is elaborated in the [traceability explorer concept](10-traceability-explorer.md). It should use tables, cards, trees and matrices rather than 2D node-edge diagrams; the example directive is only a candidate.
 

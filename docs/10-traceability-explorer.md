@@ -1,6 +1,6 @@
 # Traceability explorer and Foam-inspired evolution
 
-**DR;TL:** Tracey already derives an engineering knowledge graph. Make that graph useful to engineers through a read-only, interactive traceability explorer (tables, cards, trees, matrices, backlinks and findings), not a 2D node-edge visualization. Use the existing versioned semantic model. Extend the common CLI for automated inspection and evaluation, including AI agents. Preserve the document-centric, configuration-light philosophy.
+**DR;TL:** Tracey already derives an engineering knowledge graph. The proposed read-only, interactive traceability explorer makes that graph useful to engineers through tables, cards, trees, matrices, backlinks and findings, not a 2D node-edge visualization. It uses the existing versioned semantic model. The design extends the common CLI for automated inspection and evaluation, including AI agents, and preserves the document-centric, configuration-light philosophy.
 
 Design discussion, 2026-12-27. The product owner's direction and explicit exclusions below inform future evolution. The explorer is approved for Release 1 at G1; interface names, deployment mechanisms and detailed behavior remain to be refined and verified in WP-15, not implemented functionality. This document complements [alignment with Foam and Obsidian](08-foam-obsidian-alignment.md) and the [evolution strategy](09-evolution-strategy.md).
 
@@ -39,20 +39,20 @@ Representative use cases:
 
 - **Artifact catalog:** sortable/filterable table or cards with ID, title, family, document, scope and project/branch when known.
 - **Artifact detail:** known metadata, links to authored documentation, containment, direct incoming and outgoing relationships, matching occurrences and evidence.
-- **Tree view:** group by project, document, family or actual structural containment. Group membership is not a traceability claim. Do not invent hierarchy from relationship topology.
+- **Tree view:** group by project, document, family or actual structural containment. Group membership is not a traceability claim. The tree view does not invent hierarchy from relationship topology.
 - **Relationship table:** source, canonical type, target, occurrence count and provenance; filter by direction relative to a selected artifact.
 - **Traceability matrix:** selectable row/column artifact sets and relationship type/direction, with clickable cells, visible denominator and uncovered set. A populated verification cell denotes a declared trace, not successful verification execution.
 - **Findings:** isolated artifacts, missing connections, unresolved/ambiguous references, pending allocation and diagnostics, with navigation to the authored evidence where available.
 
-Use automatically discovered families, types and other available metadata to populate filters. No global explorer configuration or author annotations should be needed for a useful default view. Presentation options may be supplied locally if desired. Define empty selections, sorting, selected project/branch and incomplete-model behavior explicitly. User interface state is transient; it never edits the documents or inventory.
+The explorer populates filters from automatically discovered families, types and other available metadata. No global explorer configuration or author annotations should be needed for a useful default view. Presentation options may be supplied locally if desired. The behavior for empty selections, sorting, selected project/branch and incomplete models needs an explicit definition. User interface state is transient; it never edits the documents or inventory.
 
 The [Tracey Interchange Format direction](11-tracey-interchange-format.md) extends the eventual consumer contract with exact revision-specific source references and optional embedded content; its unified inventory is intended to enable distributed edges. Until that migration has passed verification, the current model restrictions remain authoritative.
 
 ### Backlinks
 
-Use the canonical directed edges to index both incoming and outgoing adjacency. For the selected artifact, a relationship authored in either active or inverse form appears once in its canonical direction with all recorded evidence. Incoming relationships are the reverse view of the same edges, not independently authored or stored semantic claims. Where an inverse display label is known, it may aid readability; otherwise use the canonical relationship label and explicit direction. Do not invent inverse types.
+The explorer indexes both incoming and outgoing adjacency using the canonical directed edges. For the selected artifact, a relationship authored in either active or inverse form appears once in its canonical direction with all recorded evidence. Incoming relationships are the reverse view of the same edges, not independently authored or stored semantic claims. Where an inverse display label is known, it may aid readability; otherwise use the canonical relationship label and explicit direction. Do not invent inverse types.
 
-Show direct evidence occurrences separately, including resolved mentions without an artifact owner, if available. The definition of an orphan must not confuse no artifact-owned edge with no mentions anywhere. External references and missing destinations should remain distinguishable; do not fabricate external backlinks that are absent from the model.
+The explorer displays direct evidence occurrences separately, including resolved mentions without an artifact owner, if available. The definition of an orphan must not confuse no artifact-owned edge with no mentions anywhere. External references and missing destinations should remain distinguishable; do not fabricate external backlinks that are absent from the model.
 
 ### Orphans and missing traces
 
@@ -60,7 +60,7 @@ An isolated artifact has no incident resolved engineering relationship in the se
 
 These are findings, not automatically defects. A root requirement or other intentionally isolated artifact may be legitimate. Differentiate isolation in the complete available model from isolation within a filtered view, and report when external information is unavailable. Use explicit CLI thresholds or local evaluation criteria for CI failure; a valid empty selection must not silently imply perfect coverage.
 
-Unresolved references are not future artifacts. Display their real authored occurrences and diagnostics, never create placeholder nodes or treat them as resolved relationships. Pending identifiers likewise remain pending allocation requests, not completed artifacts. Preserve existing strict-build behavior.
+Unresolved references are not future artifacts. The explorer displays their real authored occurrences and diagnostics, never creating placeholder nodes or treating them as resolved relationships. Pending identifiers likewise remain pending allocation requests, not completed artifacts. Preserve existing strict-build behavior.
 
 ## Deployment and architecture
 
