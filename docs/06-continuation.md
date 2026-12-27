@@ -34,7 +34,7 @@ Local checks on the reviewed runtime and reconciliation changes (Python 3.12.16 
 
 ### PDF figure placement
 
-The documentation-only configuration now requests `!htb`, following [HermesBaby product#1](https://github.com/hermesbaby/product/issues/1). The PDF workflow checks for the native placement option and compiles and validates the complete PDF. Validation of this change is pending the branch CI and rendered layout review; prior PDF evidence does not establish that it has passed.
+The documentation-only configuration now requests `!htb`, following [HermesBaby product#1](https://github.com/hermesbaby/product/issues/1). The PDF workflow checks for the native placement option and compiles and validates the complete PDF. The [documentation run 52158464003](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52158464003) on [7a4580f](https://github.com/hermesbaby/sphinx-tracey/commit/7a4580f457f5a03560708097ccebbc928f7d1470) passed strict HTML, all eight PDF layout tests, the generated native placement assertion, the TinyTeX PDF build, and the independent link/layout checker (106 pages, 974 internal links, 879 destinations, zero problems). Manual visual inspection of the rendered figures remains outstanding.
 
 ### PDF table presentation verification
 
