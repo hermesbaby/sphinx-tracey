@@ -10,7 +10,12 @@ from babel.messages import pofile
 
 
 def run(root, *args):
-    subprocess.run([sys.executable, "-m", "hermesbaby", *args], cwd=root, check=True)
+    result = subprocess.run([sys.executable, "-m", "hermesbaby", *args], cwd=root)
+    if result.returncode:
+        # Native Sphinx persists its full traceback outside the console log.
+        for traceback in Path(tempfile.gettempdir()).glob("sphinx-err-*.log"):
+            print(traceback.read_text(encoding="utf-8", errors="replace"), flush=True)
+        result.check_returncode()
 
 
 def main():

@@ -26,7 +26,15 @@ if TYPE_CHECKING:
 
 
 def register(app: Sphinx) -> None:
-    app.setup_extension("myst_parser")
+    if "myst_nb" in app.config.extensions:
+        # MyST-NB registers MyST configuration/transforms itself and owns the
+        # Markdown suffix. Loading myst_parser again duplicates registrations.
+        app.setup_extension("myst_nb")
+        from .notebooks import NotebookParser
+
+        app.add_source_parser(NotebookParser, override=True)
+    else:
+        app.setup_extension("myst_parser")
     app.add_source_parser(Parser, override=True)
     app.add_config_value("tracey_source_language", "", "env", frozenset({str}))
     app.add_config_value("tracey_inventory_url", "", "", frozenset({str}))
