@@ -26,7 +26,7 @@ flowchart TD
     X --> I
 ~~~
 
-This illustrates logical dependencies; exact Sphinx event integration is not yet fixed. The registry and relationship core must be builder-independent. Do not treat generated links or labels as authored occurrences.
+This illustrates logical dependencies; exact Sphinx event integration is not yet fixed. The registry and relationship core must be builder-independent. Do not treat generated links or labels from Tracey's own views or other protected content as authored occurrences. REQ-050 explicitly admits eligible datatemplate-rendered document structures.
 
 ## 2. Terminology and model
 
@@ -69,6 +69,7 @@ Store definitions with authored ID, family kind/key, numeric suffix/width, docum
 | ^DD-19 | Ports and Adapters: shared format-independent core, definition-bearing MyST, embedded rST and CSV adapters with guarded write-back, read-only graphical adapters; no spreadsheet support. | REQ-043, REQ-045, REQ-046, REQ-048 |
 | ^DD-20 | Graphical source contents supply bare references only, never definitions, typed edges or edits; an authored caption or external trailing anchor may define the figure. Separate semantic extraction from rendering and editing. | REQ-046, REQ-047, REQ-048, REQ-049 |
 | ^DD-21 | Discover supported local resources through effective documentation inclusion and track physical occurrence plus placement; parse once and preserve all owners, cache invalidation and provenance. Prefer embedded Draw.io model to rendered SVG. | REQ-045, REQ-047, REQ-048 |
+| ^DD-22 | Treat native datatemplate-rendered document structures as read-only semantic inputs, with invocation and dependency provenance distinct from editable byte spans; keep Tracey-generated views excluded. | REQ-050 |
 
 ## 4. Architecture decision records
 
@@ -148,7 +149,7 @@ Use a separate native Docutils observation port for eval-rst: the tested instanc
 
 ### 6.1 Discovery and resolution
 
-1. Discover effective sources via Sphinx's native project inclusion/discovery semantics, including sphinx-filetree virtual documents without generating semantic artifacts from them. Follow supported local include/table/diagram/figure dependencies transitively; exclude unused assets and generated outputs. Detect cycles, resolve paths relative to their actual inclusion context, track resource fingerprints and all placements.
+1. Discover effective sources via Sphinx's native project inclusion/discovery semantics, including sphinx-filetree virtual documents without generating semantic artifacts from them. Follow supported local include/table/diagram/figure and datatemplate dependencies transitively; exclude unused assets and generated outputs except eligible incorporated datatemplate content. Detect cycles, resolve paths relative to their actual inclusion context, track resource fingerprints and all placements.
 2. Parse valid anchor candidates and structural scopes. Collect pending requests but keep them out of completed identity index.
 3. Synchronize and select external snapshots; distinguish local current corpus from old self-snapshot.
 4. Construct exact ID dictionary, family keys and integer slot sets. Reject duplicate identities/slots and invalid scopes. Freeze registry for recognition.
@@ -160,9 +161,13 @@ Family key for numbered `REQ_CAMERA.001` is (numbered, ["REQ","CAMERA"]); key fo
 
 The [WP-2 mechanism probe](05-feasibility/03-04-link-allocation.md) supports explicit case-preserving target IDs and native pending-reference resolution using the original source document before LaTeX combines doctrees. Do not construct cross-document links late using the assembled document identity. This is partial evidence; native label collision checks, inventory, bookmark-safe heading references and full registry integration remain open.
 
+### Datatemplates interoperability
+
+For REQ-050, use the native output of sphinxcontrib.datatemplates rather than implementing a second Jinja rendering or data-loading engine. Capture the effective directive invocation and resulting parsed rST structures; feed eligible observations into the shared core, with the same scope, identity, relation and destination rules. Keep this explicit semantic-input origin separate from generated navigation, Tracey views and protected substitutions. Native nested diagram contexts remain reference-only. Do not independently import data modules, execute templates, crawl data fields or interpret database contents. Test the extension's native CSV, JSON, YAML, XML, DBM, import-module and nodata directives (inline and external templates where supported). Native data-module execution remains the responsibility of the configured Sphinx extension, not Tracey. Identify local data, template and nested dependencies via native dependency tracking or a verified adapter; diagnose unsupported provenance/invalidation rather than claiming stale results are valid. Record the invocation and rendered logical position, plus available actual dependencies; no invented byte spans. Do not reverse-map generated anchors into author data or template text. The adapter has no edit capability, even if a completed artifact participates fully in the registry. A pending ID receives an actionable unsupported-context diagnostic and blocks unsafe allocation. EXP-12 determines the supported version range, reliable origin markers, dependency invalidation and extension order.
+
 ### 6.2 Allocation
 
-Discover all definitions and recognized references, validate the baseline, collect zero-valued pending requests. Determine occupied numeric slots including valid selected external definitions and unresolved recognized references. Sort requests by normalized project-relative physical path then source offset. For each, allocate next sequential/default (or an explicitly supported alternative), reserve in memory; width max existing/request/required. Preserve exact nonnumeric spelling and delimiters. Revalidate complete plan. Map pending CSV anchors through the actual CSV quoting/dialect into exact byte spans; verify that re-parsing produces only intended semantic edits, including quoted multiline/escaped fields. Never include a graphical resource or embedded graphical body in an edit plan. Lock cooperating allocators across snapshot/plan/write, compare saved byte snapshots, reject out-of-root unsafe symlinks, write atomically per file, preserve unrelated bytes. On partial write stop and report completed paths; do not claim multi-file atomicity. Unsaved editor changes and independent branches are inherent risks. No ordinary preview or release source mutation; live auto-allocation is an explicit authoring workflow. Idempotence and watcher convergence are required.
+Discover all definitions and recognized references, validate the baseline, collect zero-valued pending requests. Determine occupied numeric slots including valid selected external definitions and unresolved recognized references. Sort requests by normalized project-relative physical path then source offset. For each, allocate next sequential/default (or an explicitly supported alternative), reserve in memory; width max existing/request/required. Preserve exact nonnumeric spelling and delimiters. Revalidate complete plan. Map pending CSV anchors through the actual CSV quoting/dialect into exact byte spans; verify that re-parsing produces only intended semantic edits, including quoted multiline/escaped fields. Never include a graphical resource, embedded graphical body, datatemplate-generated token, template or data source as reached through a datatemplate invocation in an edit plan. Lock cooperating allocators across snapshot/plan/write, compare saved byte snapshots, reject out-of-root unsafe symlinks, write atomically per file, preserve unrelated bytes. On partial write stop and report completed paths; do not claim multi-file atomicity. Unsaved editor changes and independent branches are inherent risks. No ordinary preview or release source mutation; live auto-allocation is an explicit authoring workflow. Idempotence and watcher convergence are required.
 
 ### 6.3 Similarity
 

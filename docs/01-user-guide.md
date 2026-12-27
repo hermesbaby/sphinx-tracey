@@ -203,6 +203,10 @@ Explicit subjects and inverse vocabulary are supported; direction is canonicaliz
 
 Multiple relationship columns, explicit cell predicates, English and German vocabulary, additive conjunctions and optional allowed family directions are supported. See the normative grammar. Unknown or invalid declarations are diagnosed as specified; mere mention is not a typed verification result.
 
+## Data-driven documentation
+
+Release 1 shall support [sphinxcontrib.datatemplates](https://pypi.org/project/sphinxcontrib.datatemplates/) alongside Tracey. Eligible content rendered from templates and data may contain completed artifact definitions, bare references and typed relationships just like native document structures. Only the incorporated result is inspected, not unused data fields or template source. Data and templates are read-only to Tracey; use completed IDs in rendered definitions, because zero-suffix allocation cannot write back through a template. Tracey's own generated indexes and diagram reference-only rules remain unchanged. The supported versions and exact integration behavior will be established by EXP-12.
+
 ## Distributed traceability
 
 A configured inventory URL identifies a Git repository. The extension discovers the current project's branch and selects one snapshot per external project: matching branch if present, otherwise the external project's default branch. Missing artifacts do not fall back within another snapshot. A committed, successfully validated source revision can publish its snapshot; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs. Offline builds may use cache with a warning or proceed with local data. No force-push or implicit renumbering occurs.
