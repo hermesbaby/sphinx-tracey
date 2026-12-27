@@ -104,4 +104,4 @@ jobs:
       # production verification environment used by the main matrix.
       - run: uv pip install --no-deps "sphinx==9.1.0"
       - run: uv pip check
-      - run: uv run --no-sync pytest tests/integration/test_source_adapters.py tests/integration/test_adapter_acceptance.py -m "not pdf"
+      - run: uv run --no-sync pytest tests/integration/test_source_adapters.py tests/integration/test_adapter_acceptance.py tests/integration/test_scope_conformance.py -m "not pdf"
