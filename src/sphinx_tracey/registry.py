@@ -88,6 +88,8 @@ class _Builder:
     external: Sequence[External]
     vocabulary: Vocabulary
     constraints: Sequence[Constraint]
+    imported: Sequence[dict] = ()
+    project: str = ""
     model: Model = field(default_factory=Model)
     #: Valid definitions as (docname, index) for the attribution of blocks.
     owners: dict[tuple[str, int], str] = field(default_factory=dict)
@@ -120,6 +122,7 @@ class _Builder:
             self.members[self.model.artifacts[text].identifier.family].append(text)
         self.check_similarity()
         self.resolve()
+        self.import_edges()
         self.check_constraints()
         self.model.occurrences.sort(key=lambda o: (o.location, o.target, o.docname))
         self.model.edges = dict(
@@ -417,8 +420,54 @@ class _Builder:
         known = self.model.edges.get(edge, ())
         if evidence not in known:
             self.model.edges[edge] = tuple(
-                sorted((*known, evidence), key=lambda e: (e.location, e.phrase))
+                sorted(
+                    (*known, evidence),
+                    key=lambda e: (
+                        e.declaring_project or "",
+                        e.location or Location("", 0),
+                        e.phrase,
+                        e.remote_occurrence or "",
+                    ),
+                )
             )
+
+    def import_edges(self) -> None:
+        """Attach only edges whose qualified endpoints resolve in the effective registry."""
+        for snapshot in self.imported:
+            project = snapshot["project"]["id"]
+            repo = next(
+                r
+                for r in snapshot["versionControlProvenance"]
+                if r["id"] == snapshot["project"]["sourceRepository"]
+            )
+            occurrences = {o["id"]: o for o in snapshot["occurrences"]}
+            for edge in snapshot["relationships"]:
+
+                def matches(ref):
+                    artifact = self.model.artifacts.get(ref["id"])
+                    if artifact is None:
+                        return False
+                    return (
+                        artifact.external.project == ref["project"]
+                        if artifact.external
+                        else ref["project"] == self.project
+                    )
+
+                if not all(matches(edge[k]) for k in ("source", "target")):
+                    continue
+                for evidence in edge["evidence"]:
+                    self.edge(
+                        Edge(edge["source"]["id"], edge["type"], edge["target"]["id"]),
+                        Evidence(
+                            None,
+                            "",
+                            evidence["direction"],
+                            docname=occurrences[evidence["occurrence"]]["document"],
+                            declaring_project=project,
+                            revision=repo["revisionId"],
+                            remote_occurrence=evidence["occurrence"],
+                        ),
+                    )
 
     def report_typos(self, document: DocumentData, status: Mapping[str, str]) -> None:
         for word in document.words:
@@ -642,8 +691,15 @@ def build_model(
     vocabulary: Vocabulary | None = None,
     external: Sequence[External] = (),
     constraints: Sequence[Constraint] = (),
+    imported: Sequence[dict] = (),
+    project: str = "",
 ) -> Model:
     """Resolve the facts of all *documents* and the selected *external* artifacts."""
     return _Builder(
-        documents, external, vocabulary or Vocabulary.create(), constraints
+        documents,
+        external,
+        vocabulary or Vocabulary.create(),
+        constraints,
+        imported,
+        project,
     ).build()

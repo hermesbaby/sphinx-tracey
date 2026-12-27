@@ -16,6 +16,7 @@ from sphinx_tracey.inventory import (
     Synchronizer,
     encode,
     snapshot_path,
+    tif_path,
 )
 
 
@@ -38,6 +39,13 @@ class Project:
         self.commit()
         git(self.root, "push", "--quiet", "origin", "main")
         git(self.root, "remote", "set-head", "origin", "main")
+        git(
+            self.root,
+            "remote",
+            "set-url",
+            "origin",
+            f"https://example.invalid/{name}.git",
+        )
 
     def commit(self, text=None):
         if text is not None:
@@ -71,11 +79,13 @@ class Hub:
 
     def snapshot(self, project, branch="main"):
         return json.loads(
-            self.git(self.path, "show", f"main:{snapshot_path(project, branch)}")
+            self.git(self.path, "show", f"main:{tif_path(project, branch)}")
         )
 
     def ids(self, project, branch="main"):
-        return [a["id"] for a in self.snapshot(project, branch)["artifacts"]]
+        return [
+            a["identity"]["id"] for a in self.snapshot(project, branch)["artifacts"]
+        ]
 
     def head(self):
         return self.git(self.path, "rev-parse", "main")
@@ -96,24 +106,23 @@ def test_publication_and_external_links(project, hub):
     producer = project("sys.tem", "# T\n\n## Login ^SYS-001\n\n^SYS-002 secret text\n")
     result = producer.build(strict=True)
     assert result.warnings == "" and "published 2 artifacts" in result.status
-    assert hub.files() == ["projects/sys%2Etem/main/snapshot.json"]
+    assert hub.files() == ["projects/sys%2Etem/main/project.tracey.json"]
     snapshot = hub.snapshot("sys.tem")
-    assert snapshot["commit"] == producer.git(producer.root, "rev-parse", "HEAD")
-    assert snapshot["default_branch"] == snapshot["branch"] == "main"
-    assert snapshot["artifacts"] == [
-        {
-            "id": "SYS-001",
-            "kind": "section",
-            "title": "Login",
-            "uri": "https://docs.example.org/sys.tem/index.html#SYS-001",
-        },
-        {
-            "id": "SYS-002",
-            "kind": "paragraph",
-            "title": "",
-            "uri": "https://docs.example.org/sys.tem/index.html#SYS-002",
-        },
+    assert snapshot["versionControlProvenance"][0]["revisionId"] == producer.git(
+        producer.root, "rev-parse", "HEAD"
+    )
+    assert (
+        snapshot["project"]["defaultBranch"] == snapshot["project"]["branch"] == "main"
+    )
+    assert [
+        (a["identity"]["id"], a["scope"]["kind"]) for a in snapshot["artifacts"]
+    ] == [("SYS-001", "section"), ("SYS-002", "paragraph")]
+    assert [d["uri"] for d in snapshot["destinations"]] == [
+        "https://docs.example.org/sys.tem/index.html#SYS-001",
+        "https://docs.example.org/sys.tem/index.html#SYS-002",
     ]
+    assert all("title" not in a for a in snapshot["artifacts"])
+    assert "secret text" not in json.dumps(snapshot)
 
     consumer = project(
         "Software",
@@ -123,7 +132,7 @@ def test_publication_and_external_links(project, hub):
     result = consumer.build()
     assert result.codes == ["5:undefined_reference"]
     assert (
-        'href="https://docs.example.org/sys.tem/index.html#SYS-001" title="Login (sys.tem)"'
+        'href="https://docs.example.org/sys.tem/index.html#SYS-001" title="sys.tem"'
         in result.body()
     )
     model = consumer.build("tracey")
@@ -148,7 +157,7 @@ def test_branches(project, hub):
     producer.branch("feature/a.b")
     producer.commit("# T\n\n^P-1 x\n\n^P-3 x\n")
     producer.build()
-    assert "projects/P/feature%2Fa%2Eb/snapshot.json" in hub.files()
+    assert "projects/P/feature%2Fa%2Eb/project.tracey.json" in hub.files()
 
     consumer = project("C", "# T\n\n^C-1 P-1 P-2 P-3\n")
     assert consumer.build().warnings.count("P-3 is not defined") == 1
@@ -175,7 +184,7 @@ def test_global_ambiguity(project, hub):
     result = consumer.build()
     assert result.codes == ["3:inventory_conflict", "5:duplicate_number"]
     assert 'href="#P-1"' not in result.body()
-    assert hub.files() == ["projects/P/main/snapshot.json"]
+    assert hub.files() == ["projects/P/main/project.tracey.json"]
 
 
 def test_missing_destination(project, hub):
@@ -243,7 +252,7 @@ def test_corrupt_snapshots(project, hub, content):
     project("P", "# T\n\n^P-1 x\n").build()
     repository = Repository(str(hub.path))
     parent = repository.fetch()
-    path = snapshot_path("P", "main")
+    path = tif_path("P", "main")
     if content is None:
         content = repository.files(parent)[path].replace(b'"P-1"', b'"P-"')
     repository.push(repository.commit(parent, path, content, "corrupt"))
@@ -344,7 +353,7 @@ def test_detached_checkouts(project, hub, monkeypatch, env, branch, publishes, w
         monkeypatch.setenv(key, head if value == "HEAD" else value)
     result = producer.build()
     assert ("inventory_unavailable" in result.codes) is warns
-    assert hub.files() == ([snapshot_path("P", branch)] if publishes else [])
+    assert hub.files() == ([tif_path("P", branch)] if publishes else [])
 
 
 def test_unrelated_and_stale_updates(project, hub, git, tmp_path):
@@ -517,3 +526,362 @@ def test_relationship_rows_external_subject_and_target(project):
     result = consumer.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
     assert result.edges == {("TC-001", "verifies", "REQ-001")}
+
+
+def test_tif_reader_prefers_matching_branch_and_format(project, hub):
+    """TST-47 (REQ-059): select branch before format; no fallback on corrupt TIF."""
+    from pathlib import Path
+
+    producer = project("example", "# T\n\n^LEG-001 Legacy.\n")
+    consumer = project("consumer", "# T\n\nREQ-001.\n")
+    hub_repo = Repository(str(hub.path), cache=consumer.site.base / "cache-repo")
+    head = hub_repo.fetch()
+    from sphinx_tracey.model import External
+
+    legacy = Snapshot(
+        "example",
+        "main",
+        "main",
+        producer.git(producer.root, "rev-parse", "HEAD"),
+        "2026-12-27T00:00:00Z",
+        "example.invalid/example",
+        (External("LEG-001", "example", "main", "paragraph", "", None),),
+    )
+    hub_repo.push(
+        hub_repo.commit(
+            head, snapshot_path("example", "main"), legacy.dumps(), "Legacy writer"
+        )
+    )
+    head = hub_repo.fetch()
+    tif_path = "projects/example/main/project.tracey.json"
+    raw = (
+        Path(__file__).parents[1] / "fixtures/tif/inventory.tracey.json"
+    ).read_bytes()
+    snapshot = hub_repo.commit(head, tif_path, raw, "TIF migration candidate")
+    hub_repo.push(snapshot)
+    result = consumer.build(strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert "https://example.invalid/docs/index.html#req-001" in result.body()
+    head = hub_repo.fetch()
+    hub_repo.push(hub_repo.commit(head, tif_path, b"{}", "Invalid TIF"))
+    consumer.site.index("# T\n\n^LEG-002 Uses LEG-001.\n")
+    result = consumer.build()
+    assert "inventory_unavailable" in result.warnings
+    assert "LEG-001 is not defined" in result.warnings
+
+
+def test_tif_publication_projection_is_local_and_private(project):
+    """TST-47 (REQ-059): automatic publication strips content and imported facts."""
+    from sphinx_tracey.tif import load, validate
+    from sphinx_tracey.tif_export import inventory_projection
+
+    upstream = project("Upstream", "# Secret title ^SYS-001\n\nPrivate text.\n")
+    upstream.build(strict=True)
+    local = project("Local", "# Secret title ^REQ-001\n\nVerifies SYS-001.\n")
+    local.git(
+        local.root, "remote", "set-url", "origin", "https://example.invalid/Local.git"
+    )
+    result = local.build("tracey", strict=True)
+    model = load(result.out / "project.tracey.json")
+    publication = inventory_projection(model)
+    validate(publication)
+    assert publication["purpose"] == "inventory"
+    assert publication["selection"]["complete"]
+    assert {a["identity"]["id"] for a in publication["artifacts"]} == {"REQ-001"}
+    assert "build" not in publication
+    assert "Secret title" not in json.dumps(publication)
+    assert "phrase" not in json.dumps(publication)
+    assert {e["target"]["project"] for e in publication["relationships"]} == {
+        "Upstream"
+    }
+    assert all(o["declaringProject"] == "Local" for o in publication["occurrences"])
+
+
+def test_migrate_legacy_atomically(project, hub):
+    """TST-47: eligible publication replaces its legacy file in one commit."""
+    producer = project("P", "# Root ^REQ-001\n\nPrivate content.\n")
+    producer.git(
+        producer.root, "remote", "set-url", "origin", "https://example.invalid/P.git"
+    )
+    commit = producer.git(producer.root, "rev-parse", "HEAD")
+    repo = Repository(str(hub.path), cache=producer.site.base / "seed")
+    repo.fetch()
+    old = snapshot_path("P", "main")
+    prior = Snapshot(
+        "P", "main", "main", commit, "2026-12-27T00:00:00Z", "example.invalid/P", ()
+    )
+    repo.push(repo.commit(None, old, prior.dumps(), "Legacy writer"))
+    old_head = hub.head()
+    result = producer.build(strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert hub.files() == ["projects/P/main/project.tracey.json"]
+    assert producer.git(hub.path, "rev-parse", "HEAD^") == old_head
+    model = json.loads(
+        producer.git(hub.path, "show", "HEAD:projects/P/main/project.tracey.json")
+    )
+    assert model["purpose"] == "inventory"
+    assert "Private content" not in json.dumps(model)
+
+
+def test_distributed_tif_evidence_backlinks_and_no_republication(project, hub):
+    """TST-47: local and external edges share identity but not authorship."""
+    from sphinx_tracey.tif import load, verify_source_bytes
+
+    req = project(
+        "Requirements",
+        "# Requirements\n\n^REQ-001 Statement.\n\n```{trace-index}\n:family: REQ\n:columns: id,incoming\n```\n",
+    )
+    assert req.build(strict=True).statuscode == 0
+    test = project("Tests", "# Tests\n\n^TC-001 Verifies REQ-001.\n")
+    assert test.build(strict=True).statuscode == 0
+    authored = hub.snapshot("Tests")
+    assert authored["selection"]["externalProjects"][0]["format"] == "tif"
+    occurrence = next(o for o in authored["occurrences"] if o["target"] == "REQ-001")
+    assert occurrence["resolvedVersion"]["revisionId"] == req.git(
+        req.root, "rev-parse", "HEAD"
+    )
+    result = req.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    model = load(result.out / "project.tracey.json")
+    assert model["selection"]["complete"]
+    assert {a["identity"]["project"] for a in model["artifacts"]} == {
+        "Requirements",
+        "Tests",
+    }
+    edge = next(e for e in model["relationships"] if e["type"] == "verifies")
+    assert edge["source"] == {"project": "Tests", "id": "TC-001"}
+    assert edge["target"] == {"project": "Requirements", "id": "REQ-001"}
+    assert {e["declaringProject"] for e in edge["evidence"]} == {"Tests"}
+    assert {o["declaringProject"] for o in model["occurrences"]} == {"Tests"}
+    source_states = verify_source_bytes(model, req.root)
+    assert set(source_states.values()) == {"verified", "unavailable"}
+    html = req.build(strict=True)
+    assert "https://docs.example.org/Tests/index.html#TC-001" in html.body()
+    published = hub.snapshot("Requirements")
+    assert [a["identity"]["id"] for a in published["artifacts"]] == ["REQ-001"]
+    assert not published["relationships"] and not published["occurrences"]
+    assert len(published["sources"]) == 1
+
+
+def test_historical_target_version_remains_separate(project, hub):
+    """TST-47: a historical target remains a claim, not verified current evidence."""
+    from sphinx_tracey.tif import load
+
+    req = project("R", "# Root\n\n^REQ-001 Old.\n")
+    req.build(strict=True)
+    old = req.git(req.root, "rev-parse", "HEAD")
+    test = project("T", "# Root\n\n^TC-001 verifies REQ-001.\n")
+    test.build(strict=True)
+    req.commit("# Root\n\n^REQ-001 Revised.\n")
+    result = req.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    model = load(result.out / "project.tracey.json")
+    assert not model["selection"]["complete"]
+    assert model["validity"] == "unknown"
+    foreign = next(o for o in model["occurrences"] if o["declaringProject"] == "T")
+    assert foreign["resolvedVersion"]["revisionId"] == old
+    assert model["versionControlProvenance"][0]["revisionId"] != old
+    assert any(d["code"] == "tracey.inventory_incomplete" for d in model["diagnostics"])
+    assert req.build(strict=True).statuscode == 0
+    assert not hub.snapshot("R")["relationships"]
+
+
+def test_unreadable_tif_path_blocks_legacy_fallback(project, hub, git):
+    """TST-47: a non-regular TIF entry is present and must not be skipped."""
+    from sphinx_tracey.git import git as raw_git
+    from sphinx_tracey.model import External
+
+    producer = project("P", "# Root\n\n^REQ-001 First.\n")
+    repo = Repository(str(hub.path), cache=producer.site.base / "seed")
+    repo.fetch()
+    head = producer.git(producer.root, "rev-parse", "HEAD")
+    legacy = Snapshot(
+        "P",
+        "main",
+        "main",
+        head,
+        "2026-12-27T00:00:00Z",
+        "example.invalid/P",
+        (External("REQ-001", "P", "main", "paragraph", "", None),),
+    )
+    prior = repo.commit(None, snapshot_path("P", "main"), legacy.dumps(), "Legacy")
+    # Use an actual Git symlink entry rather than an OS symlink; portable on Windows.
+    index = {"GIT_INDEX_FILE": str(producer.site.base / "symlink-index")}
+    raw_git("read-tree", prior, cwd=repo.path, env=index)
+    blob = (
+        raw_git("hash-object", "-w", "--stdin", data=b"snapshot.json", cwd=repo.path)
+        .decode()
+        .strip()
+    )
+    raw_git(
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        f"120000,{blob},{tif_path('P', 'main')}",
+        cwd=repo.path,
+        env=index,
+    )
+    tree = raw_git("write-tree", cwd=repo.path, env=index).decode().strip()
+    new = (
+        raw_git(
+            *repo.identity(),
+            "commit-tree",
+            tree,
+            "-p",
+            prior,
+            "-m",
+            "Untrusted symlink",
+            cwd=repo.path,
+        )
+        .decode()
+        .strip()
+    )
+    repo.push(new)
+    consumer = project("C", "# Root\n\n^REQ-002 Refers to REQ-001.\n")
+    result = consumer.build()
+    assert "inventory_unavailable" in result.codes
+    assert "REQ-001 is not defined" in result.warnings
+
+
+def test_distributed_duplicate_edges_preserve_distinct_authorship(project, hub):
+    """TST-47: independent declarations deduplicate the edge, never the evidence."""
+    from sphinx_tracey.tif import load
+
+    req = project("R", "# Root\n\n^REQ-001 Requirement.\n")
+    req.build(strict=True)
+    test = project("T", "# Root\n\n^TC-001 Verifies REQ-001.\n")
+    test.build(strict=True)
+    report = project(
+        "Report", "# Root\n\n| ID | Verifies |\n| --- | --- |\n| TC-001 | REQ-001 |\n"
+    )
+    assert report.build(strict=True).statuscode == 0
+    published = hub.snapshot("Report")
+    assert not published["artifacts"]
+    assert {
+        e["declaringProject"]
+        for row in published["relationships"]
+        for e in row["evidence"]
+    } == {"Report"}
+    result = req.build("tracey", strict=True)
+    model = load(result.out / "project.tracey.json")
+    edges = [e for e in model["relationships"] if e["type"] == "verifies"]
+    assert len(edges) == 1
+    assert {e["declaringProject"] for e in edges[0]["evidence"]} == {"Report", "T"}
+    occurrences = {o["id"]: o for o in model["occurrences"]}
+    evidence = next(
+        e for e in edges[0]["evidence"] if e["declaringProject"] == "Report"
+    )
+    assert occurrences[evidence["subjectOccurrence"]]["resolvedVersion"][
+        "revisionId"
+    ] == test.git(test.root, "rev-parse", "HEAD")
+
+
+@pytest.mark.pdf
+def test_distributed_backlink_compiled_pdf(project):
+    """TST-47: a generated cross-project backlink is an actual PDF URI link."""
+    import os
+
+    from pypdf import PdfReader
+    from test_rendering import compile_pdf
+
+    if not (shutil.which("latexmk") and shutil.which("pdflatex")):
+        if os.environ.get("TRACEY_REQUIRE_PDF"):
+            pytest.fail("TinyTeX required")
+        pytest.skip("needs latexmk and pdflatex")
+    req = project(
+        "R",
+        "# Root\n\n^REQ-001 Requirement.\n\n```{trace-index}\n:id: REQ-001\n:columns: id,incoming\n```\n",
+    )
+    req.build(strict=True)
+    test = project("T", "# Root\n\n^TC-001 Verifies REQ-001.\n")
+    test.build(strict=True)
+    result = req.build("latex", strict=True)
+    assert result.statuscode == 0, result.warnings
+    tex = next(result.out.glob("*.tex"))
+    reader = PdfReader(compile_pdf(result.out, tex.stem))
+    actions = [
+        ref.get_object().get("/A") for p in reader.pages for ref in p.get("/Annots", [])
+    ]
+    assert any(
+        a and a.get("/URI") == "https://docs.example.org/T/index.html#TC-001"
+        for a in actions
+    )
+
+
+def test_concurrent_tif_publications(project, hub, tmp_path):
+    """TST-47: competing TIF writers preserve every unrelated publication."""
+    from sphinx_tracey.git import SourceContext
+    from sphinx_tracey.tif import dumps, load
+    from sphinx_tracey.tif_export import inventory_projection
+
+    items = [
+        project(name, f"# Root\n\n^{name}-001 Statement.\n")
+        for name in ("AA", "BB", "CC")
+    ]
+    prepared = []
+    for item in items:
+        result = item.build("tracey", strict=True)
+        publication = inventory_projection(load(result.out / "project.tracey.json"))
+        prepared.append(
+            Snapshot.parse_tif(dumps(publication).encode(), tif_path(item.name, "main"))
+        )
+    errors = []
+
+    def upload(item, snapshot):
+        repository = Repository(str(hub.path), tmp_path / f"writer-{item.name}")
+        sync = Synchronizer(
+            str(hub.path), item.name, SourceContext.discover(item.root), repository
+        )
+        try:
+            assert sync.upload(snapshot)
+        except Exception as exc:
+            errors.append(exc)
+
+    threads = [
+        threading.Thread(target=upload, args=(item, snapshot))
+        for item, snapshot in zip(items, prepared, strict=True)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert not errors
+    assert hub.files() == [tif_path(item.name, "main") for item in items]
+    assert all(hub.snapshot(item.name)["purpose"] == "inventory" for item in items)
+
+
+def test_matching_legacy_branch_excludes_tif_default(project, hub):
+    """TST-47: format preference does not supersede exclusive branch selection."""
+    from sphinx_tracey.model import External
+
+    producer = project("P", "# Root\n\n^REQ-001 Main.\n")
+    producer.build(strict=True)
+    repo = Repository(str(hub.path), cache=producer.site.base / "seed")
+    head = repo.fetch()
+    old = Snapshot(
+        "P",
+        "feature",
+        "main",
+        producer.git(producer.root, "rev-parse", "HEAD"),
+        "2026-12-27T00:00:00Z",
+        "example.invalid/P",
+        (
+            External(
+                "REQ-002",
+                "P",
+                "feature",
+                "paragraph",
+                "",
+                "https://example.invalid/feature#REQ-002",
+            ),
+        ),
+    )
+    repo.push(
+        repo.commit(head, snapshot_path("P", "feature"), old.dumps(), "Legacy feature")
+    )
+    consumer = project("C", "# Root\n\n^REQ-003 Refers to REQ-002 and REQ-001.\n")
+    consumer.branch("feature")
+    result = consumer.build("tracey")
+    assert result.codes == ["3:undefined_reference"]
+    assert "REQ-001 is not defined" in result.warnings
+    assert result.ids["REQ-002"] == "paragraph"

@@ -70,11 +70,9 @@ def test_references_are_defined():
 # The separate exact-gap regression prevents any other loss of coverage.
 OUTSTANDING_REQUIREMENTS = {
     "REQ-051",
-    "REQ-059",
 }
 OUTSTANDING_SCENARIOS = {
     "TST-39",
-    "TST-47",
 }
 
 
@@ -97,7 +95,7 @@ def test_integration_gap_is_exact():
 
 @pytest.mark.xfail(
     strict=True,
-    reason="i18n and unified inventory scenarios remain open",
+    reason="localized scenarios remain open",
 )
 def test_every_test_case_is_automated():
     """TST-29 (REQ-040)."""
@@ -106,7 +104,7 @@ def test_every_test_case_is_automated():
 
 @pytest.mark.xfail(
     strict=True,
-    reason="i18n and unified inventory requirements remain open; release runs with --runxfail",
+    reason="localized requirements remain open; release runs with --runxfail",
 )
 def test_every_requirement_is_implemented_and_tested():
     """TST-29 (REQ-040)."""

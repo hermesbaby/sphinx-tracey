@@ -1,10 +1,11 @@
 """Exchange artifacts between projects through a Git repository.
 
 Each project stores one snapshot per source branch in a directory of the
-inventory repository (REQ-030, DD-11, DD-12, ADR-003)::
+inventory repository (REQ-030, REQ-059, DD-11, DD-12, ADR-003)::
 
-    projects/<project>/<branch>/snapshot.json
+    projects/<project>/<branch>/project.tracey.json
 
+Legacy snapshot.json files remain readable until atomically migrated.
 All operations use a bare cache repository, so that branch names never become
 paths of the local file system (RSK-009).
 """
@@ -25,10 +26,15 @@ from urllib.parse import quote, unquote, urlsplit
 from sphinx.util import logging
 
 from .diagnostics import ERROR, Diagnostic
-from .git import GitError, SourceContext, git, redact
+from .git import GitError, SourceContext, git, normalize_url, redact
 from .locking import LockTimeout, file_lock
 from .model import External, Model
+from .provenance import repository_uri
 from .syntax import natural_key, parse_identifier
+from .tif import TIFError, safe_uri
+from .tif import dumps as dump_tif
+from .tif import loads as load_tif
+from .tif_export import export_tif, inventory_projection
 
 if TYPE_CHECKING:
     from sphinx.application import Sphinx
@@ -40,8 +46,6 @@ CACHED = "refs/tracey/inventory"
 ATTEMPTS = 5
 #: Builders whose pages are the destinations of external references.
 PUBLISHING_BUILDERS = frozenset({"html", "dirhtml"})
-#: Only the texts of these elements are titles; others are source contents.
-_TITLED = frozenset({"document", "section", "figure", "table", "listing"})
 
 
 def encode(name: str) -> str:
@@ -50,7 +54,12 @@ def encode(name: str) -> str:
 
 
 def snapshot_path(project: str, branch: str) -> str:
+    """Legacy path, retained for reader compatibility and migrations."""
     return f"projects/{encode(project)}/{encode(branch)}/snapshot.json"
+
+
+def tif_path(project: str, branch: str) -> str:
+    return f"projects/{encode(project)}/{encode(branch)}/project.tracey.json"
 
 
 class SnapshotError(ValueError):
@@ -68,10 +77,84 @@ class Snapshot:
     committed: str
     repository: str | None
     artifacts: tuple[External, ...]
+    tif: dict | None = None
+
+    @classmethod
+    def parse_tif(cls, data: bytes, path: str) -> Snapshot:
+        """Read a validated authoritative local publication; never import content."""
+        try:
+            content = load_tif(data.decode("utf-8"))
+            meta = content["project"]
+            project, branch, default_branch = (
+                meta[k] for k in ("id", "branch", "defaultBranch")
+            )
+            expected = tif_path(project, branch)
+            if path != expected:
+                raise SnapshotError("project and branch contradict the path")
+            if (
+                content["purpose"] != "inventory"
+                or content["validity"] != "valid"
+                or content["selection"]["kind"] != "project"
+                or not content["selection"]["complete"]
+            ):
+                raise SnapshotError("not a complete valid inventory publication")
+            revision = next(
+                r
+                for r in content["versionControlProvenance"]
+                if r["id"] == meta["sourceRepository"]
+            )
+            destinations = {}
+            for d in content["destinations"]:
+                if d["builder"] in ("html", "dirhtml") and urlsplit(
+                    d["uri"]
+                ).scheme in (
+                    "http",
+                    "https",
+                ):
+                    id_ = d["artifact"]["id"]
+                    if (
+                        id_ not in destinations
+                        or d["language"] == meta["sourceLanguage"]
+                    ):
+                        destinations[id_] = d["uri"]
+            artifacts = tuple(
+                External(
+                    a["identity"]["id"],
+                    project,
+                    branch,
+                    a["scope"]["kind"],
+                    "",
+                    destinations.get(a["identity"]["id"]),
+                )
+                for a in content["artifacts"]
+            )
+            return cls(
+                project,
+                branch,
+                default_branch,
+                revision["revisionId"],
+                "",
+                normalize_url(revision["repositoryUri"]),
+                artifacts,
+                content,
+            )
+        except SnapshotError:
+            raise
+        except (
+            TIFError,
+            UnicodeError,
+            KeyError,
+            TypeError,
+            StopIteration,
+            ValueError,
+        ) as exc:
+            raise SnapshotError(f"invalid TIF inventory: {exc}") from exc
 
     @classmethod
     def parse(cls, data: bytes, path: str) -> Snapshot:
         """Validate foreign data completely before it is used."""
+        if path.endswith("/project.tracey.json"):
+            return cls.parse_tif(data, path)
         try:
             content = json.loads(data)
             if content["schema_version"] != SCHEMA_VERSION:
@@ -94,7 +177,9 @@ class Snapshot:
                 if identifier is None or identifier.pending:
                     raise SnapshotError(f"invalid identifier {item['id']!r}")
                 uri = item["uri"]
-                if uri is not None and urlsplit(uri).scheme not in ("http", "https"):
+                if uri is not None and (
+                    not safe_uri(uri) or urlsplit(uri).scheme not in ("http", "https")
+                ):
                     raise SnapshotError(f"invalid destination {uri!r}")
                 artifacts.append(
                     External(
@@ -116,6 +201,8 @@ class Snapshot:
 
     def dumps(self) -> bytes:
         """Serialize without source contents that no consumer needs."""
+        if self.tif is not None:
+            return dump_tif(self.tif).encode("utf-8")
         content = {
             "schema_version": SCHEMA_VERSION,
             "project": self.project,
@@ -203,29 +290,33 @@ class Repository:
 
     def files(self, revision: str) -> dict[str, bytes]:
         """Return the snapshot files of a revision."""
-        listing = git("ls-tree", "-r", "-z", revision, "--", "projects/", cwd=self.path)
+        listing = git(
+            "ls-tree", "-r", "-t", "-z", revision, "--", "projects/", cwd=self.path
+        )
         blobs = {}
+        result = {}
         for entry in listing.split(b"\0"):
             if entry:
                 meta, name = entry.split(b"\t", 1)
                 mode, kind, digest = meta.split()
                 path = name.decode(errors="replace")
-                if (
-                    kind == b"blob"
-                    and mode != b"120000"
-                    and path.count("/") == 3
-                    and path.endswith("/snapshot.json")
+                if path.count("/") == 3 and path.endswith(
+                    ("/snapshot.json", "/project.tracey.json")
                 ):
-                    blobs[path] = digest
+                    if kind == b"blob" and mode in (b"100644", b"100755"):
+                        blobs[path] = digest
+                    else:
+                        # Presence of a malformed path must block fallback.
+                        result[path] = b""
         if not blobs:
-            return {}
+            return result
         data = git(
             "cat-file",
             "--batch",
             data=b"\n".join(blobs.values()) + b"\n",
             cwd=self.path,
         )
-        result, position = {}, 0
+        position = 0
         for path in blobs:
             end = data.index(b"\n", position)
             size = int(data[position:end].split()[2])
@@ -234,9 +325,15 @@ class Repository:
         return result
 
     def commit(
-        self, parent: str | None, path: str, content: bytes, message: str
+        self,
+        parent: str | None,
+        path: str,
+        content: bytes,
+        message: str,
+        *,
+        remove: str | None = None,
     ) -> str:
-        """Create a commit that changes exactly one file (REQ-034)."""
+        """Change one snapshot, atomically removing its legacy path on migration."""
         blob = (
             git("hash-object", "-w", "--stdin", data=content, cwd=self.path)
             .decode()
@@ -254,6 +351,14 @@ class Repository:
                 cwd=self.path,
                 env=env,
             )
+            if remove:
+                git(
+                    "update-index",
+                    "--index-info",
+                    data=f"0 {'0' * len(blob)}\t{remove}\n".encode(),
+                    cwd=self.path,
+                    env=env,
+                )
             tree = git("write-tree", cwd=self.path, env=env).decode().strip()
         parents = ["-p", parent] if parent else []
         return (
@@ -305,6 +410,8 @@ class Synchronizer:
     context: SourceContext | None
     repository: Repository | None = None
     diagnostics: list[Diagnostic] = field(default_factory=list)
+    selected: dict[str, Snapshot] = field(default_factory=dict)
+    selection_records: dict[str, dict] = field(default_factory=dict)
 
     @classmethod
     def create(cls, app: Sphinx) -> Synchronizer:
@@ -383,8 +490,13 @@ class Synchronizer:
 
     def select(self, files: dict[str, bytes]) -> list[External]:
         """Select exactly one snapshot per external project."""
+        self.selected = {}
+        self.selection_records = {}
         projects: dict[str, dict[str, Snapshot | SnapshotError]] = {}
-        for path, data in sorted(files.items()):
+        for path, data in sorted(
+            files.items(),
+            key=lambda item: (item[0].endswith("/project.tracey.json"), item[0]),
+        ):
             project, branch = (unquote(part) for part in path.split("/")[1:3])
             try:
                 snapshot: Snapshot | SnapshotError = Snapshot.parse(data, path)
@@ -409,12 +521,22 @@ class Synchronizer:
                     for s in snapshots.values()
                     if isinstance(s, Snapshot) and s.branch == s.default_branch
                 ]
-                branch = (
-                    max(defaults, key=lambda s: (s.committed, s.branch)).branch
-                    if defaults
-                    else None
-                )
+                if len(defaults) > 1:
+                    self.selection_records[project] = {
+                        "id": project,
+                        "status": "unavailable",
+                    }
+                    self.report(
+                        "inventory_unavailable",
+                        f"project {project} has ambiguous default branch snapshots",
+                    )
+                    continue
+                branch = defaults[0].branch if defaults else None
             if branch is None:
+                self.selection_records[project] = {
+                    "id": project,
+                    "status": "unavailable",
+                }
                 self.report(
                     "inventory_unavailable",
                     f"project {project} has no snapshot of its default branch",
@@ -422,12 +544,18 @@ class Synchronizer:
                 continue
             snapshot = snapshots[branch]
             if isinstance(snapshot, SnapshotError):
+                self.selection_records[project] = {
+                    "id": project,
+                    "branch": branch,
+                    "status": "invalid",
+                }
                 self.report(
                     "inventory_unavailable",
                     f"the snapshot of project {project}, branch {branch} is "
                     f"invalid: {snapshot}",
                 )
                 continue
+            self.selected[project] = snapshot
             result.extend(snapshot.artifacts)
         return result
 
@@ -458,7 +586,7 @@ class Synchronizer:
             snapshot = self.snapshot(app, domain.model)
             with file_lock(self.repository.lock):
                 published = self.upload(snapshot)
-        except (GitError, OSError, LockTimeout) as exc:
+        except (GitError, OSError, LockTimeout, TIFError, SnapshotError) as exc:
             code = (
                 "inventory_authentication"
                 if getattr(exc, "authentication", False)
@@ -498,6 +626,8 @@ class Synchronizer:
             )
         if not context.default_branch:
             return "the default branch of the remote 'origin' is unknown"
+        if repository_uri(context.root) is None:
+            return "the source repository has no portable URI"
         changed = self.uncommitted(app, context)
         if changed:
             return f"{changed} is not committed"
@@ -522,46 +652,37 @@ class Synchronizer:
         return min(dirty, default=None)
 
     def snapshot(self, app: Sphinx, model: Model) -> Snapshot:
-        base = str(app.config.html_baseurl or "")
-        if urlsplit(base).scheme not in ("http", "https"):
-            base = ""
-        artifacts = []
-        for artifact in model.artifacts.values():
-            item = artifact.definition
-            if item is None:
-                continue
-            uri = (
-                f"{base.rstrip('/')}/{app.builder.get_target_uri(item.docname)}#{item.anchor}"
-                if base
-                else None
-            )
-            title = artifact.title if item.kind in _TITLED else ""
-            artifacts.append(
-                External(
-                    artifact.id,
-                    self.project,
-                    self.context.branch,
-                    item.kind,
-                    title,
-                    uri,
-                )
-            )
-        context = self.context
-        return Snapshot(
-            self.project,
-            context.branch,
-            context.default_branch,
-            context.commit,
-            context.committed,
-            context.repository,
-            tuple(artifacts),
+        export = export_tif(app, model)
+        base = str(app.config.html_baseurl or "").rstrip("/")
+        export["destinations"] = []
+        if urlsplit(base).scheme in ("http", "https"):
+            for artifact in model.artifacts.values():
+                item = artifact.definition
+                if item is not None:
+                    uri = f"{base}/{app.builder.get_target_uri(item.docname)}#{item.anchor}"
+                    if not safe_uri(uri):
+                        continue
+                    export["destinations"].append(
+                        {
+                            "artifact": {"project": self.project, "id": item.id},
+                            "language": app.config.language or "en",
+                            "builder": app.builder.name,
+                            "uri": uri,
+                        }
+                    )
+        publication = inventory_projection(export)
+        return Snapshot.parse_tif(
+            dump_tif(publication).encode("utf-8"),
+            tif_path(self.project, self.context.branch),
         )
 
     def upload(self, snapshot: Snapshot) -> bool:
         """Commit on the latest revision; retry if another publication wins."""
         repository = self.repository
         path, content = (
-            snapshot_path(snapshot.project, snapshot.branch),
+            (tif_path if snapshot.tif is not None else snapshot_path)(
+                snapshot.project, snapshot.branch
+            ),
             snapshot.dumps(),
         )
         message = (
@@ -571,11 +692,17 @@ class Synchronizer:
         for attempt in range(1, ATTEMPTS + 1):
             parent = repository.fetch()
             files = repository.files(parent) if parent else {}
-            if files.get(path) == content:
+            legacy = snapshot_path(snapshot.project, snapshot.branch)
+            remove = legacy if snapshot.tif is not None and legacy in files else None
+            if files.get(path) == content and remove is None:
                 return False
             if not self.may_replace(files, path):
                 return False
-            revision = repository.commit(parent, path, content, message)
+            revision = (
+                repository.commit(parent, path, content, message, remove=remove)
+                if remove
+                else repository.commit(parent, path, content, message)
+            )
             try:
                 repository.push(revision)
             except GitError:
@@ -595,10 +722,23 @@ class Synchronizer:
                 try:
                     previous.append((name, Snapshot.parse(data, name)))
                 except SnapshotError:
-                    continue  # An invalid snapshot of the own project is replaced.
+                    # An unknown source revision cannot be safely overwritten.
+                    if name in (
+                        path,
+                        path.removesuffix("project.tracey.json") + "snapshot.json",
+                    ):
+                        self.report(
+                            "inventory_conflict",
+                            f"the published snapshot {name} is invalid and requires explicit remediation",
+                        )
+                        return False
+                    continue
         if any(self.is_foreign(snapshot) for _, snapshot in previous):
             return False  # Reported while reading.
-        current = dict(previous).get(path)
+        prior_by_path = dict(previous)
+        current = prior_by_path.get(path) or prior_by_path.get(
+            path.removesuffix("project.tracey.json") + "snapshot.json"
+        )
         if (
             current is None
             or current.commit == self.context.commit

@@ -167,6 +167,20 @@ def _locations(value, sources):
             _locations(child, sources)
 
 
+def location_sources(value):
+    """Enumerate source IDs used by authored locations, including dependencies."""
+    if isinstance(value, dict):
+        if isinstance(value.get("source"), str):
+            yield value["source"]
+        if value.get("kind") == "generated":
+            yield from value["dependencies"]
+        for item in value.values():
+            yield from location_sources(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from location_sources(item)
+
+
 def scope_hash(pieces):
     digest = hashlib.sha256(b"tracey-scope-v1\0")
     for piece in pieces:
@@ -244,8 +258,18 @@ def validate(model: dict) -> None:
             "project branch mismatch",
         )
     for record in selected.values():
+        if record.get("format") == "tif" and record["status"] in {"selected", "stale"}:
+            _require(
+                "repository" in record and "revisionId" in record,
+                "selected TIF lacks revision provenance",
+            )
         if "repository" in record:
             _require(record["repository"] in repos, "unknown selected repository")
+            if "branch" in record and "branch" in repos[record["repository"]]:
+                _require(
+                    record["branch"] == repos[record["repository"]]["branch"],
+                    "selected branch mismatch",
+                )
             if "revisionId" in record:
                 _require(
                     record["revisionId"] == repos[record["repository"]]["revisionId"],
@@ -258,12 +282,29 @@ def validate(model: dict) -> None:
             "repository" not in source or source["repository"] in repos,
             "unknown source repository",
         )
+        if model["purpose"] == "inventory":
+            _require(
+                source.get("repository") == own_repo, "imported source in inventory"
+            )
         if "encoding" in source:
             try:
                 codecs.lookup(source["encoding"])
             except LookupError as exc:
                 raise TIFError("unsupported source encoding") from exc
     _locations(model, sources)
+
+    def check_author_sources(record, author):
+        repository = (
+            own_repo if author == project else selected[author].get("repository")
+        )
+        for source in location_sources(record):
+            used = sources[source].get("repository")
+            _require(
+                (author == project and used is None)
+                or (repository is not None and used == repository),
+                "location belongs to another project's repository",
+            )
+
     artifacts = unique(
         model["artifacts"], lambda a: identity(a["identity"]), "artifact identity"
     )
@@ -291,6 +332,7 @@ def validate(model: dict) -> None:
                 slots.add(slot)
         id_names.add(id_)
         _scope(artifact["scope"], sources)
+        check_author_sources(artifact, owner)
         if model["purpose"] == "inventory":
             _require(owner == project, "imported artifact in inventory")
         chain = {key}
@@ -314,6 +356,7 @@ def validate(model: dict) -> None:
         )
         _require(safe_relative(pending["document"]), "unsafe pending document")
         _scope(pending["scope"], sources)
+        check_author_sources(pending, project)
     types = unique(model["relationshipTypes"], lambda x: x["key"], "relationship type")
     occurrences = unique(model["occurrences"], lambda x: x["id"], "occurrence")
 
@@ -347,6 +390,29 @@ def validate(model: dict) -> None:
         if "resolved" in occurrence:
             resolved = endpoint(occurrence["resolved"])
             _require(resolved[1] == occurrence["target"], "forged resolved target")
+        check_author_sources(occurrence, declaring)
+        if "resolved" in occurrence and declaring == project:
+            target_project = occurrence["resolved"]["project"]
+            selected_target = selected.get(target_project, {})
+            if target_project != project and "revisionId" in selected_target:
+                _require(
+                    "resolvedVersion" in occurrence, "missing selected target version"
+                )
+        if "resolvedVersion" in occurrence:
+            _require("resolved" in occurrence, "version without resolved target")
+            target_project = occurrence["resolved"]["project"]
+            _require(
+                target_project != declaring, "external version on local occurrence"
+            )
+            if declaring == project:
+                target_version = selected.get(target_project, {})
+                _require(
+                    all(
+                        occurrence["resolvedVersion"][k] == target_version.get(k)
+                        for k in ("branch", "revisionId")
+                    ),
+                    "forged selected target version",
+                )
         if "owner" in occurrence:
             own = endpoint(occurrence["owner"])
             _require(own[0] == declaring, "occurrence owner is external")
@@ -368,6 +434,12 @@ def validate(model: dict) -> None:
             "evidence",
         )
         for item in evidence.values():
+            _require(
+                item["declaringProject"] == project
+                or item["declaringProject"] in selected,
+                "unknown evidence author",
+            )
+            check_author_sources(item, item["declaringProject"])
             occurrence = occurrences.get(item["occurrence"])
             _require(
                 occurrence is not None
@@ -493,6 +565,12 @@ def verify_source_bytes(model: dict, root: Path) -> dict[str, str]:
     result = {}
     for key, source in sources.items():
         path = root / source["uri"]
+        if source.get("repository") not in (
+            None,
+            model["project"].get("sourceRepository"),
+        ):
+            result[key] = "unavailable"
+            continue
         if source["state"] == "unavailable" or not path.is_file():
             result[key] = "unavailable"
             continue

@@ -162,6 +162,15 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
                         "phrase": e.phrase or None,
                         "direction": e.direction,
                         **(
+                            {
+                                "declaringProject": e.declaring_project,
+                                "revisionId": e.revision,
+                                "occurrence": e.remote_occurrence,
+                            }
+                            if e.declaring_project
+                            else {}
+                        ),
+                        **(
                             {"subject_location": _location(e.subject_location)}
                             if e.subject_location is not None
                             else {}
@@ -172,7 +181,7 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
                             else {}
                         ),
                         "sourceRange": _range(e.physical_range),
-                        **_resource(e.resource, e.location.column),
+                        **_resource(e.resource, e.location.column if e.location else 0),
                         **_generated(e.generated),
                     }
                     for e in evidence

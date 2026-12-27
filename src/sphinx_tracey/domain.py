@@ -105,11 +105,19 @@ class TraceyDomain(Domain):
         self.source_snapshots = tuple(
             item for document in effective.values() for item in document.sources.items()
         )
+        inventory = getattr(getattr(self, "app", None), "_tracey_inventory", None)
+        imported = (
+            [s.tif for s in inventory.selected.values() if s.tif is not None]
+            if inventory
+            else []
+        )
         self.model = build_model(
             effective,
             self.vocabulary,
             self.external,
             self.constraints,
+            imported,
+            self.env.config.project,
         )
         from .provenance import source_versions
 

@@ -608,6 +608,8 @@ Release 1 shall support [sphinxcontrib.datatemplates](https://pypi.org/project/s
 
 A configured inventory URL identifies a Git repository. The extension discovers the current project's branch and selects one snapshot per external project: matching branch if present, otherwise the external project's default branch. Missing artifacts do not fall back within another snapshot. A committed, successfully validated source revision can publish its snapshot; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs. Offline builds may use cache with a warning or proceed with local data. No force-push or implicit renumbering occurs.
 
+The shared inventory publishes `projects/<project>/<branch>/project.tracey.json` using the reference-only TIF contract. It requires a portable source repository URL and a committed, validated source revision. Upgrade readers before migrating publishers: the new reader recognizes legacy `snapshot.json`, but a present TIF snapshot takes precedence even if invalid. Automatic publication excludes scoped text, titles, evidence phrases, diagnostics messages and imported facts. Authoritative external relationships appear in incoming and outgoing views without duplicating an authored assertion. A stale historical target version or missing external endpoint makes the effective model incomplete; a legacy snapshot supplies identities and links but not distributed edge evidence. Localized destination reconciliation remains part of WP-12.
+
 ## Views, diagnostics and compatibility
 
 ### Tracey Interchange Format

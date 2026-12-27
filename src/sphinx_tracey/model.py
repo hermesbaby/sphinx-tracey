@@ -200,7 +200,7 @@ class Occurrence:
 class Evidence:
     """Where and how a relationship was authored (REQ-017)."""
 
-    location: Location
+    location: Location | None
     phrase: str
     direction: str
     resource: Resource | None = None
@@ -210,6 +210,9 @@ class Evidence:
     physical_range: PhysicalRange | None = None
     docname: str = ""
     subject: str | None = None
+    declaring_project: str | None = None
+    revision: str | None = None
+    remote_occurrence: str | None = None
 
 
 class Edge(NamedTuple):

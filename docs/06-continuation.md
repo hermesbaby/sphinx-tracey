@@ -89,7 +89,7 @@ Local dogfood evidence for these four existing directives before reconciliation 
 
 ### Requirement review
 
-Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps are REQ-051 and REQ-059; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
+Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps are REQ-051; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
 
 | Requirement | Subject                          | Specified scenarios                            | Trace  | Review / remaining qualification                                   |
 | ----------- | -------------------------------- | ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
@@ -151,7 +151,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-056     | Exact scope fragments            | TST-44                                         | Traced | WP-09 native extents and ordered placements verified               |
 | REQ-057     | TIF export profiles              | TST-45                                         | Traced | Local reference/content and document projection fixtures           |
 | REQ-058     | Build provenance                 | TST-46                                         | Traced | Git/CI and lifecycle fixtures; localized publication in WP-12      |
-| REQ-059     | Unified inventory                | TST-47                                         | Open   | WP-11 migration and publication                                    |
+| REQ-059     | Unified inventory                | TST-47                                         | Traced | WP-11 migration, localized destination acceptance in WP-12         |
 | REQ-060     | Independent validation           | TST-48                                         | Traced | Independent structural and semantic reader fixtures                |
 
 ### Scenario and evidence review
@@ -177,7 +177,7 @@ The scenario groups below account for all 48 scenarios. Existing executable test
 | TST-42        | Independent schema checker, packaging tests                                | Traced; schema profile fixtures passed locally                |
 | TST-43–TST-44 | Independent exact provenance fixtures and binder export checker            | Traced; WP-09 byte and placement witnesses                    |
 | TST-45–TST-46 | `test_tif_runtime.py`, binder TIF verifier                                 | Traced; localized verification in WP-12                       |
-| TST-47        | Planned Git migration and publication fixtures                             | Open; WP-11                                                   |
+| TST-47        | `test_inventory.py`: mixed formats, migration, evidence and PDF backlinks  | Traced; localized verification in WP-12                       |
 | TST-48        | `test_tif_runtime.py`, independent schema and byte verification            | Traced; runtime positive and negative controls                |
 
 ### Feasibility and risk review
@@ -306,7 +306,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | WP-08 TIF specification           | Specified               | Normative wire contract, independent schema fixtures, coordinate framing, compatibility and migration specified; runtime verification in WP-09–WP-11                                                                                                      |
 | WP-09 Source and scope provenance | Implemented; verified   | Native byte witnesses and ordered fragments; independent fixtures and dogfood; RF-001–006 corrected and verified; closure evidence in review register                                                                                                     |
 | WP-10 TIF implementation          | Implemented; verified   | Reference/content profiles, offline semantic reader, explicit byte verification, execution and revision metadata; localized and inventory integration in WP-11/12                                                                                         |
-| WP-11 Unified Git inventory       | Planned                 | Compatible migration, branch precedence, publication projection, distributed evidence and backlinks, no imported facts republished, offline/concurrent/stale failure tests; depends on WP-10                                                              |
+| WP-11 Unified Git inventory       | Implemented; CI pending | Atomic migration, branch precedence, reference-only publication, distributed evidence and backlinks, offline/concurrent/stale safeguards; localized destination reconciliation in WP-12                                                                   |
 | WP-12 Internationalization        | Partial                 | REQ-051 and TST-39: real HermesBaby dependency compatibility, identifier diagnostics, per-language destinations and concurrent publication, unchanged graph, actual HTML/PDF; coordinate with WP-11 or retain compatible current contract if TIF deferred |
 | WP-13 CLI migration and queries   | Planned                 | ADR-012 Typer migration with preserved allocation, independent validation/queries, reachability and quality outputs, exit semantics and subprocess tests; shared model contract                                                                           |
 | WP-14 Type discovery              | Approved; planned       | Explicit first-use declaration grammar, deterministic discovered types and conflict controls; no arbitrary NLP, mandatory catalog or silent change of existing vocabulary                                                                                 |

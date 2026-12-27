@@ -46,7 +46,11 @@ class Linker:
         if external:
             if not external.uri:
                 return content
-            title = f"{artifact.title} ({external.project})".strip()
+            title = (
+                f"{artifact.title} ({external.project})"
+                if artifact.title
+                else external.project
+            )
             return nodes.reference(
                 "", "", content, internal=False, refuri=external.uri, reftitle=title
             )

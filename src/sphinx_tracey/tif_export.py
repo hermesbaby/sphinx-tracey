@@ -9,10 +9,11 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from . import __version__
 from .diagnostics import ERROR, UNSAFE
+from .distributed import enrich
 from .git import GitError, SourceContext, query, redact
 from .git import text as git_text
 from .provenance import repository_uri
@@ -417,6 +418,8 @@ def export_tif(app, model, *, content=False, documents=()):
     for edge, witnesses in model.edges.items():
         evidence = []
         for witness in witnesses:
+            if witness.declaring_project:
+                continue
             target = edge.target if witness.direction == "forward" else edge.source
             key = (
                 witness.docname,
@@ -460,6 +463,8 @@ def export_tif(app, model, *, content=False, documents=()):
                     )
                 if record not in evidence:
                     evidence.append(record)
+        if not evidence:
+            continue
         edges.append(
             {
                 "source": refs[edge.source],
@@ -584,5 +589,105 @@ def export_tif(app, model, *, content=False, documents=()):
             ),
         ),
     }
+    inventory = getattr(app, "_tracey_inventory", None)
+    if inventory and (inventory.selected or inventory.selection_records):
+        enrich(
+            result,
+            inventory.selected,
+            include_imported=not selected_docs,
+            unavailable_projects=inventory.selection_records.values(),
+        )
+    validate(result)
+    return result
+
+
+def inventory_projection(export):
+    """Project a complete, committed local export onto the publication contract."""
+    from copy import deepcopy
+
+    validate(export)
+    if (
+        export["purpose"] != "export"
+        or export["contentProfile"] != "reference-only"
+        or export["selection"]["kind"] != "project"
+        or export["validity"] == "invalid"
+        or export["pending"]
+        or any(s["state"] != "committed" for s in export["sources"])
+        or any(
+            d["code"]
+            in {
+                "tracey.inventory_stale",
+                "tracey.inventory_unavailable",
+                "tracey.inventory_authentication",
+                "tracey.inventory_conflict",
+            }
+            for d in export["diagnostics"]
+        )
+    ):
+        raise TIFError("export is not eligible for complete committed publication")
+    result = deepcopy(export)
+    project = result["project"]["id"]
+    result.pop("build", None)
+    result["purpose"] = "inventory"
+    result["validity"] = "valid"
+    result["selection"]["complete"] = True
+    result["artifacts"] = [
+        a for a in result["artifacts"] if a["identity"]["project"] == project
+    ]
+    for artifact in result["artifacts"]:
+        artifact.pop("title", None)
+    result["destinations"] = [
+        d
+        for d in result["destinations"]
+        if d["artifact"]["project"] == project
+        and urlsplit(d["uri"]).scheme in ("http", "https")
+    ]
+    result["occurrences"] = [
+        o for o in result["occurrences"] if o["declaringProject"] == project
+    ]
+    for edge in result["relationships"]:
+        edge["evidence"] = [
+            e for e in edge["evidence"] if e["declaringProject"] == project
+        ]
+        for evidence in edge["evidence"]:
+            evidence.pop("phrase", None)
+    result["relationships"] = [e for e in result["relationships"] if e["evidence"]]
+    authored_types = {e["type"] for e in result["relationships"]} | {
+        o["relationship"] for o in result["occurrences"] if "relationship" in o
+    }
+    result["relationshipTypes"] = [
+        {"key": t["key"]}
+        for t in result["relationshipTypes"]
+        if t["key"] in authored_types
+    ]
+    result["diagnostics"] = [
+        d for d in result["diagnostics"] if d["code"] != "tracey.inventory_incomplete"
+    ]
+    for diagnostic in result["diagnostics"]:
+        diagnostic.pop("message", None)
+    external = {
+        ref["project"]
+        for edge in result["relationships"]
+        for ref in (edge["source"], edge["target"])
+        if ref["project"] != project
+    }
+    external |= {
+        o["resolved"]["project"]
+        for o in result["occurrences"]
+        if "resolved" in o and o["resolved"]["project"] != project
+    }
+    result["selection"]["externalProjects"] = [
+        p for p in result["selection"]["externalProjects"] if p["id"] in external
+    ]
+    own = result["project"]["sourceRepository"]
+    repos = {own} | {
+        p["repository"]
+        for p in result["selection"]["externalProjects"]
+        if "repository" in p
+    }
+    result["versionControlProvenance"] = [
+        r for r in result["versionControlProvenance"] if r["id"] in repos
+    ]
+    result["sources"] = [s for s in result["sources"] if s.get("repository") == own]
     validate(result)
     return result

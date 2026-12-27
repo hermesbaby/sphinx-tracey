@@ -140,9 +140,9 @@ Verifies REQ-057. Export the same project in reference-only and explicit content
 
 Verifies REQ-058. Compare clean, incremental, parallel and translated executions over the same authored revision and selected external inputs, independently varying build ID/time/toolchain and localized destinations (localized publication verification in WP-12). Verify source and target revisions distinctly, deterministic semantic comparison, no required CI or Git in local previews, unavailable metadata omitted, and absence of secrets/absolute machine paths even in synthetic credential-bearing remotes or environment variables.
 
-### ^TST-47 — Inventory migration and publication (planned)
+### ^TST-47 — Inventory migration and publication
 
-Verifies REQ-059. Use disposable Git repositories with representative legacy and TIF branches, same-name and fallback branches, present invalid TIF plus valid legacy, mixed old/new publishers, stale/offline caches, concurrent updates, path encoding, dirty revisions, conflicting local IDs and external target versions. Assert one exclusive selection per project, read-first compatibility, atomic replacement of legacy in the selected branch, no imported facts/duplicate self snapshot, no content/title/message/phrase leakage, and per-language destination merges only for the same revision. Exercise actual linked HTML/PDF and source revision ordering; no force push or implicit publication of a projection.
+Verifies REQ-059. Use disposable Git repositories with representative legacy and TIF branches, same-name and fallback branches, present invalid TIF plus valid legacy, mixed old/new publishers, stale/offline caches, concurrent updates, path encoding, dirty revisions, conflicting local IDs and external target versions. Assert one exclusive selection per project, read-first compatibility, atomic replacement of legacy in the selected branch, no imported facts/duplicate self snapshot, no content/title/message/phrase leakage, and per-language destination merges only for the same revision (localized checks in WP-12). Exercise actual linked HTML/PDF and source revision ordering; no force push or implicit publication of a projection.
 
 ### ^TST-48 — Independent semantic validation
 
