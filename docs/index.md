@@ -24,10 +24,11 @@ Status: active implementation and verification, not yet release accepted. The cu
 - [Evolution strategy](09-evolution-strategy.md): configuration-light discovery, portable analysis, quality gates and future enhancements.
 - [Traceability explorer](10-traceability-explorer.md): proposed HTML exploration, backlinks, orphan findings, CLI access and explicitly deferred or rejected Foam-inspired features.
 - [Tracey Interchange Format](11-tracey-interchange-format.md): independent JSON schema, source and build provenance, optional scoped content, unified distributed inventory and engineering standards.
+- [Review findings](99-review-findings.md): persistent independent review findings, corrective actions, dispositions and verification evidence.
 
 ## Document conventions
 
-Definitions use the leading caret convention in the first column of tables or at the boundary of a heading or paragraph. References use full identifiers. REQ identifies requirements, DD design decisions, ADR rationale-bearing architectural decisions, RSK risks, TST verification scenarios, EXP experiments and OD open technical questions. An identifier is defined once; links are not inferred from containment. Code examples are literal and do not define project artifacts.
+Definitions use the leading caret convention in the first column of tables or at the boundary of a heading or paragraph. References use full identifiers. REQ identifies requirements, DD design decisions, ADR rationale-bearing architectural decisions, RSK risks, TST verification scenarios, EXP experiments, OD open technical questions and RF review findings. An identifier is defined once; links are not inferred from containment. Code examples are literal and do not define project artifacts.
 
 The project follows the documentation organization of [sphinx-filetree](https://github.com/basejumpa/sphinx-filetree/tree/main/docs). Documentation exercises the recovered Tracey implementation now. Filetree remains required for full dogfooding and release; the native toctree remains the interim fallback.
 
@@ -46,4 +47,5 @@ The project follows the documentation organization of [sphinx-filetree](https://
 09-evolution-strategy
 10-traceability-explorer
 11-tracey-interchange-format
+99-review-findings
 ~~~

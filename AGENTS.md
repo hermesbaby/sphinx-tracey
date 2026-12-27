@@ -7,7 +7,7 @@ Do not infer previously approved requirements from chat history or historical ev
 
 1. [CONTRIBUTING.md](CONTRIBUTING.md) — local commands, source conventions, exclusions and Git workflow.
 2. [Development methodology](docs/00-development-methodology.md) — workflow, feedback paths, TDD, feasibility and Definition of Done.
-3. [Documentation index](docs/index.md) and [continuation](docs/06-continuation.md) — current baseline, work remaining and recorded evidence.
+3. [Documentation index](docs/index.md) and [continuation](docs/06-continuation.md) — current baseline, work remaining and recorded evidence; [review findings](docs/99-review-findings.md) — open findings and closure evidence.
 4. [User guide](docs/01-user-guide.md), [requirements](docs/02-software-requirements.md), [software design](docs/03-software-design.md) and [test specification](docs/04-software-test-specification.md) — intended behavior, normative details and verification.
 5. [Technical feasibility](docs/05-feasibility/index.md) — relevant experiments, limits and open gates.
 
@@ -28,7 +28,7 @@ invocation to the binder in the same increment. Verify the actual supported
 HTML/PDF output and specified behavior in other builders, in addition to
 independent tests. A fenced syntax sample is not a dogfood invocation.
 
-Keep requirement-to-test traceability and the continuation ledger current.
+Keep requirement-to-test traceability, the review register and the continuation ledger current.
 Distinguish a passing test from a planned scenario, and partial feasibility from production acceptance.
 Do not silently remove, weaken, skip or rewrite tests merely to make a check pass.
 
