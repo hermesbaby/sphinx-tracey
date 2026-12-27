@@ -703,3 +703,73 @@ def test_invalid_csv_blocks_allocation(site):
     before = site.snapshot()
     assert main(["allocate", str(site.src)]) != 0
     assert site.snapshot() == before
+
+
+def test_graphical_view_provenance(site):
+    """Trace index displays resource provenance with native owner destinations."""
+    site.put(
+        "asset.svg",
+        '<svg xmlns="http://www.w3.org/2000/svg"><text id="a">REQ-001</text></svg>',
+    )
+    site.index("""
+        # Title
+
+        ^REQ-001 Requirement.
+
+        ```{figure} asset.svg
+        ^FIG-001 Figure.
+        ```
+
+        ```{trace-index}
+        :family: REQ
+        :columns: id,incoming,provenance
+        ```
+        """)
+    result = site.build("html", strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert "asset.svg (svg/a, text 1)" in result.body()
+    assert 'href="#FIG-001"' in result.body()
+    model = site.build("tracey", strict=True)
+    assert len(model.model["occurrences"]) == 1
+
+
+def test_graphical_view_invalidation(site):
+    """Changing only a native locator updates views in other documents."""
+    site.put(
+        "asset.svg",
+        '<svg xmlns="http://www.w3.org/2000/svg"><text id="a">REQ-001</text></svg>',
+    )
+    site.index("""
+        # Title
+
+        ^REQ-001 Requirement.
+
+        ```{toctree}
+        view
+        ```
+
+        ```{figure} asset.svg
+        ^FIG-001 Figure.
+        ```
+        """)
+    site.put(
+        "view.md",
+        """
+        # View
+
+        ```{trace-index}
+        :family: REQ
+        :columns: id,provenance
+        ```
+        """,
+    )
+    result = site.build("html", strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert "asset.svg (svg/a, text 1)" in result.body("view")
+    site.put(
+        "asset.svg",
+        '<svg xmlns="http://www.w3.org/2000/svg"><text id="b">REQ-001</text></svg>',
+    )
+    result = site.build("html", strict=True)
+    assert "asset.svg (svg/b, text 1)" in result.body("view")
+    site.equals_clean(result, "html", strict=True)

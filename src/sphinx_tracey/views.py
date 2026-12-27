@@ -31,6 +31,7 @@ COLUMNS = {
     "scope": "Scope",
     "outgoing": "Outgoing",
     "incoming": "Incoming",
+    "provenance": "Provenance",
 }
 
 
@@ -290,6 +291,28 @@ def _render_index(
         text = title.astext() if title is not None else item.docname
         return [linker.page(item.docname, "", nodes.inline(text, text))]
 
+    def provenance(artifact: Artifact) -> list[nodes.Node]:
+        """Link graphical evidence to the enclosing authored destination."""
+        items = []
+        for occurrence in model.occurrences:
+            resource = occurrence.resource
+            if resource is None or artifact.id not in {
+                occurrence.target,
+                occurrence.owner,
+            }:
+                continue
+            owner = model.artifacts.get(occurrence.owner)
+            target = owner.definition if owner else None
+            text = f"{resource.path} ({resource.locator}, text {occurrence.location.column})"
+            items.append(
+                linker.page(
+                    target.docname if target else resource.document,
+                    target.anchor if target else "",
+                    nodes.inline(text, text),
+                )
+            )
+        return _join(items)
+
     cells: dict[str, Callable[[Artifact], list[nodes.Node]]] = {
         "id": lambda a: [linker.link(a.id)],
         "title": lambda a: [nodes.Text(a.title)],
@@ -298,6 +321,7 @@ def _render_index(
         "scope": lambda a: [nodes.Text(a.kind)],
         "outgoing": lambda a: _relations(outgoing.get(a.id, ()), linker, False),
         "incoming": lambda a: _relations(incoming.get(a.id, ()), linker, True),
+        "provenance": provenance,
     }
     rows = [
         [cells[c](artifact) for c in columns] for artifact in select(model, options)

@@ -223,7 +223,12 @@ def collect_placements(collector):
     """Record only effective native image or diagram nodes."""
     root = Path(collector.env.srcdir).resolve()
     for ordinal, image in enumerate(collector.document.findall(nodes.Element)):
-        if collector.condition(image):
+        ancestor = image.parent
+        while ancestor is not None and not isinstance(
+            ancestor, (nodes.substitution_definition, nodes.comment, nodes.raw)
+        ):
+            ancestor = ancestor.parent
+        if ancestor is not None or collector.condition(image):
             continue
         if DIAGRAM in image:
             kind, uri, content, first_line, source, line = image[DIAGRAM]

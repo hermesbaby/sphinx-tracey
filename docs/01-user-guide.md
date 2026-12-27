@@ -21,6 +21,8 @@ sphinx-build -b tracey docs _build/tracey
 
 The implementation provides the directives `trace-index`, `trace-list`, `trace-matrix` and `trace-next-id`, plus the configuration keys `tracey_inventory_url`, `tracey_relationships`, `tracey_conjunctions`, `tracey_constraints` and `tracey_id_format`. The current integration does not claim that all directive and generated-source compatibility requirements below are implemented; consult the continuation ledger.
 
+For graphical references, include the optional `provenance` column in a `trace-index` view (for example, `:columns: id,incoming,provenance`). It displays the read-only asset path, native label locator and position within the label, and links to the identified figure or enclosing artifact (or the containing document if unowned). It does not create links within the graphical file itself.
+
 ## Purpose and workflow
 
 Tracey supports requirements, decisions, risks, test cases, work orders and arbitrary engineering artifacts. It does not interpret prose as engineering evidence or certify regulatory compliance. Authors continue to use Markdown, Git, Sphinx and their usual editors. Foam and Obsidian share the trailing-anchor convention for some blocks; Tracey's leading anchors, section scope, table rows, wider grammar and bare references deliberately extend that convention. No full wikilink interoperability is promised.

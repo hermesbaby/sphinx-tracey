@@ -189,6 +189,7 @@ class TraceyDomain(Domain):
             (
                 sorted(targets.items()),
                 list(model.edges),
+                [o for o in model.occurrences if o.resource is not None],
                 sorted(self.env.titles),
                 [self.env.titles[name].astext() for name in sorted(self.env.titles)],
                 sorted((str(k), max(v)) for k, v in model.slots.items()),
