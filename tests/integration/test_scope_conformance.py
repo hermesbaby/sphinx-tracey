@@ -405,6 +405,30 @@ def test_scope_content(site, body, kind, members, owned):
     assert dict(result.owners) == expected
     assert set(result.ids) == {"SC-001", *refs(range(1, 9))}
 
+    # Independently enumerate the original physical scope's witnesses.
+    artifact = next(a for a in result.model["artifacts"] if a["id"] == "SC-001")
+    assert artifact["scope"]["status"] == "exact", artifact["scope"]
+    raw_scope = b"".join(
+        site.read(f["path"])[
+            f["region"]["byteOffset"] : f["region"]["byteOffset"]
+            + f["region"]["byteLength"]
+        ]
+        for f in artifact["scope"]["fragments"]
+    )
+    assert re.findall(rb"REF-10[1-8]", raw_scope) == [r.encode() for r in refs(members)]
+    for o in result.model["occurrences"]:
+        if o["target"] not in expected:
+            continue
+        physical = o["sourceRange"]
+        assert physical is not None, o
+        r = physical["region"]
+        assert (
+            site.read(physical["path"])[
+                r["byteOffset"] : r["byteOffset"] + r["byteLength"]
+            ]
+            == o["target"].encode()
+        )
+
 
 def test_nested_membership(site):
     """TST-03, TST-04, TST-14 (REQ-003, REQ-004, REQ-015): exact inclusive membership and exclusive ownership."""

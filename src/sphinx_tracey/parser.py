@@ -310,7 +310,7 @@ class Renderer(native.SphinxRenderer):
             len(roots) == 1 and isinstance(roots[0], nodes.literal_block)
         ):
             return
-        if len(roots) == 1 and SOURCE_LINES not in roots[0]:
+        if len(roots) == 1 and (SOURCE_LINES not in roots[0] or name == "{table}"):
             self._tag_source_lines(roots[0], token)
         if len(roots) == 1 and token.info.strip().startswith("{glossary}"):
             self._glossary_ranges(roots[0], token)

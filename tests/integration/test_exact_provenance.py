@@ -163,10 +163,11 @@ def test_include_scope_does_not_claim_outer_directive_as_included_text(site):
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
     a = next(a for a in result.model["artifacts"] if a["id"] == "REQ-001")
-    assert (
-        a["scope"]["status"] != "exact"
-        or a["scope"]["fragments"][0]["path"] == "part.inc"
-    )
+    assert a["scope"]["status"] == "exact"
+    (included,) = a["scope"]["fragments"]
+    assert included["path"] == "part.inc"
+    witness(site.read("part.inc"), included["region"], "^REQ-001 Included paragraph.")
+    assert a["parent"] == "SEC-001"
     section = next(a for a in result.model["artifacts"] if a["id"] == "SEC-001")
     assert section["scope"]["status"] == "exact"
     assert [f["path"] for f in section["scope"]["fragments"]] == [
@@ -594,6 +595,7 @@ def test_template_dependency_without_inline_nodes(site, body):
         '<span title="REQ-001">text</span>',
         "`REQ-001`",
         "\\REQ-001",
+        "<https://example.com/REQ-001>",
     ],
 )
 def test_exact_occurrence_after_native_protected_inline(site, protected):
@@ -613,7 +615,11 @@ def test_exact_occurrence_after_native_protected_inline(site, protected):
 
 @pytest.mark.parametrize(
     ("encoding", "codec", "prefix"),
-    [("utf-8-sig", "utf-8", b"\xef\xbb\xbf"), ("iso-8859-1", "iso8859-1", b"")],
+    [
+        ("utf-8-sig", "utf-8", b"\xef\xbb\xbf"),
+        ("iso-8859-1", "iso8859-1", b""),
+        ("utf-16", "utf-16-le", b"\xff\xfe"),
+    ],
 )
 def test_csv_reversible_nondefault_encoding(site, encoding, codec, prefix):
     """TST-43, TST-44 (REQ-055): RF-004 BOM and declared reversible CSV encoding."""
@@ -644,6 +650,11 @@ def test_csv_reversible_nondefault_encoding(site, encoding, codec, prefix):
         start, length = r["region"]["byteOffset"], r["region"]["byteLength"]
         assert r["encoding"] == codec
         assert raw[start : start + length] == text.encode(codec)
+
+    from sphinx_tracey.tif import load, verify_source_bytes
+
+    model = load(result.out / "project.tracey.json")
+    assert set(verify_source_bytes(model, site.src).values()) == {"verified"}
 
 
 def test_rst_generated_literal_dependency(site):
@@ -710,3 +721,52 @@ def test_nested_template_dependency_refresh(site):
         check(site.build("tracey", name="fresh", strict=True, fresh=True, jobs=2))
         == changed
     )
+
+
+def test_repeated_exact_references_beside_protected_syntax(site):
+    """TST-43: punctuation escapes and protected links do not shift witnesses."""
+    raw = (
+        b"# Root\n\n^REQ-001 Requirement.\n\n"
+        b"^TC-001 Uses [REQ-001](https://example.com/REQ-001) "
+        b"and \\(REQ-001\\) and REQ-001.\n"
+    )
+    site.put("index.md", raw)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    occurrences = [o for o in result.model["occurrences"] if o["target"] == "REQ-001"]
+    assert len(occurrences) == 2
+    assert [o["sourceRange"]["region"]["byteOffset"] for o in occurrences] == [
+        raw.index(b"REQ-001", raw.index(b"and ")),
+        raw.rindex(b"REQ-001"),
+    ]
+
+
+def test_nested_include_heading_returns_to_outer_document(site):
+    """TST-44: native nested include closes a section and retains placement order."""
+    site.index(
+        "# Root ^DOC-001\n\n## One ^SEC-001\n\n```{include} outer.inc\n```\n\n^REQ-003 Outer document.\n\n## Three ^SEC-003\n\n^REQ-004 Last.\n"
+    )
+    site.put(
+        "outer.inc",
+        "^REQ-001 First.\n\n```{include} inner.inc\n```\n\n^REQ-002 Outer include.\n",
+    )
+    site.put("inner.inc", "## Two ^SEC-002\n\nInside second.\n")
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    artifacts = {a["id"]: a for a in result.model["artifacts"]}
+    for id_, expected in [
+        ("REQ-001", "SEC-001"),
+        ("REQ-002", "SEC-002"),
+        ("REQ-003", "SEC-002"),
+        ("REQ-004", "SEC-003"),
+    ]:
+        assert artifacts[id_]["parent"] == expected
+    for id_, expected in [
+        ("SEC-001", ["index.md", "outer.inc"]),
+        ("SEC-002", ["inner.inc", "outer.inc", "index.md"]),
+        ("SEC-003", ["index.md"]),
+    ]:
+        scope = artifacts[id_]["scope"]
+        assert scope["status"] == "exact", scope
+        assert [f["path"] for f in scope["fragments"]] == expected
+    assert len(artifacts["SEC-002"]["scope"]["fragments"][0]["placements"]) == 2

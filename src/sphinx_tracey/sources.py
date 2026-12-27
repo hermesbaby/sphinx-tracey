@@ -156,6 +156,9 @@ def exact_word_offsets(content: str, word: str) -> list[int]:
     from .syntax import scan_references
 
     masked = _CODE_SPAN.sub(lambda match: "\0" * len(match.group()), content)
+    # Native Markdown punctuation escapes are not identifier escapes. Retain
+    # their physical offsets while exposing the punctuation to the scanner.
+    masked = re.sub(r"\\(?=[!-/:-@\[-`{-~])", "\x00", masked)
     return [
         position for position, candidate in scan_references(masked) if candidate == word
     ]

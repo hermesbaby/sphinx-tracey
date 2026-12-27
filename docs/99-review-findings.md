@@ -56,7 +56,7 @@ A strict model build succeeds. The native hierarchy places the following require
 
 **Corrective action and closure criteria.** Derive ordered physical fragments from native structural membership across source and placement boundaries. Add independent byte-slice fixtures for sibling and ancestor headings introduced by includes, return to the including file, and nested/repeated placements. Verify that every required descendant is included, no unrelated sibling bytes are included, and exactness is never asserted for incomplete scopes. Compare clean, incremental and parallel exports.
 
-**Closure evidence.** Corrective implementation: native heading ownership slices the expanded physical stream at the next non-descendant heading. The sibling-heading regression asserts both exact fragment lists and the following requirement's owner; clean, incremental and parallel builds with a second document agree. Additional release matrix checks remain in WP-16.
+**Closure evidence.** Corrective implementation: native heading ownership slices the expanded physical stream at the next non-descendant heading. The sibling-heading and nested include regressions assert fragment lists, placement depth and following requirements' owners; clean, incremental and parallel builds with a second document agree. Additional release matrix checks remain in WP-16.
 
 ### ^RF-002 — Generated content without inline nodes loses provenance
 
@@ -101,7 +101,7 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 
 **Corrective action and closure criteria.** Align physical candidate positions with native inline decisions. Verify exact byte offsets of eligible occurrences beside explicit links, URLs, HTML attributes, escaped text, code spans and repeated identifiers. Preserve exclusion semantics and mark genuinely ambiguous mappings unavailable.
 
-**Closure evidence.** Corrective implementation: native inline rule observations mask protected syntax in physical candidate matching. Regression fixtures assert exact eligible byte offsets beside explicit links, HTML attributes, backticks and escaped tokens. Ambiguous range tests remain negative controls.
+**Closure evidence.** Corrective implementation: native inline rule observations mask protected syntax in physical candidate matching. Regression fixtures assert exact eligible byte offsets beside explicit links, autolinks, HTML attributes, backticks, escaped tokens and repeated identifiers surrounded by escaped punctuation. Ambiguous range tests remain negative controls.
 
 ### ^RF-004 — CSV encoding and BOM limitations
 
@@ -114,12 +114,12 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 
 **Corrective action and closure criteria.** Reconcile supported CSV encodings with the approved source policy. Verify byte-accurate marker, occurrence and row ranges with a BOM and supported reversible encodings, including multiline quoted fields. Unsupported or nonreversible inputs must not claim exact provenance. Any restriction of approved behavior requires product-owner agreement, not merely a test adjustment.
 
-**Closure evidence.** Corrective implementation: CSV ranges use the actual reversible physical codec and exclude the leading BOM from authored coordinates. Regression fixtures independently verify multiline CRLF row, marker and reference bytes in UTF-8 BOM and ISO-8859-1 encodings.
+**Closure evidence.** Corrective implementation: CSV ranges use the actual reversible physical codec and exclude the leading BOM from authored coordinates. Regression fixtures independently verify multiline CRLF row, marker and reference bytes in UTF-8 BOM, UTF-16 BOM and ISO-8859-1 encodings; the independent TIF reader verifies each source.
 
 ### ^RF-005 — Verification of completeness and ownership
 
 - Severity: Medium.
-- Status: In progress.
+- Status: Corrected; CI pending.
 - Work package: WP-09.
 - Affected requirements and scenarios: REQ-055, REQ-056; TST-43, TST-44.
 
@@ -127,7 +127,7 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 
 **Corrective action and closure criteria.** Retain negative controls and add complementary positive tests with independently enumerated expected markers, occurrences, byte slices, fragment order, scope membership and ownership. Cover repeated native cell text, all supported structural variants, unavailable source cases (including an actual escaping symlink), generated-only output and include-induced boundary changes. A missing required witness, unintended extra fragment, falsely exact scope or incorrect owner must fail the relevant test.
 
-**Closure evidence.** Complementary positive tests now enumerate exact sibling-section fragments and owner, native repeated grid-cell references, generated-only output, and rejection of an escaping symlink as a verified source. Full supported-variant completeness matrix remains to be verified before closing this finding.
+**Closure evidence.** Complementary positive tests enumerate exact sibling-section fragments and owner, native repeated grid-cell references, generated-only output, and rejection of an escaping symlink as a verified source. The 44-case structural membership matrix now additionally asserts exact physical fragments and all eligible occurrence witnesses; it exposed and verifies the correction of a missing table-caption range. The full release adapter/version matrix remains in WP-16.
 
 ### ^RF-006 — Inconsistent current implementation description
 
@@ -140,4 +140,4 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 
 **Corrective action and closure criteria.** Align the design, user guide and continuation ledger with demonstrated runtime behavior and limitations. Distinguish legacy diagnostic fields, WP-09 source collection, planned TIF serialization and final release acceptance. Verify strict documentation builds and preserve the normative contract.
 
-**Closure evidence.** Software design and user guide distinguish the legacy model's physical provenance from the TIF writer and independent reader. The continuation ledger reflects corrective verification and remaining acceptance. Strict binder verification pending.
+**Closure evidence.** Software design and user guide distinguish the legacy model's physical provenance from the TIF writer and independent reader. The continuation ledger reflects corrective verification and remaining acceptance. Strict HTML and PDF builds and an independent TIF binder check passed; final CI pending.
