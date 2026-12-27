@@ -1,8 +1,8 @@
 # Software test specification
 
-**DR;TL:** Verify each requirement with deterministic fixtures, actual Sphinx builds and inspected model/link outputs. Historical feasibility does not equal acceptance.
+**DR;TL:** Verification of each requirement uses deterministic fixtures, actual Sphinx builds and inspected model/link outputs. Historical feasibility does not equal acceptance.
 
-Status: active test specification with executed regression fixtures and remaining acceptance gaps. The [continuation](06-continuation.md) records evidence and known failures; formal traces are not proof that all scenario variants pass. Test cases reference full requirement IDs. Use unit tests for lexical/model logic and integration/E2E for actual parser lifecycle, files, builders, inventory and installation. Include negative controls; one case can contain independent subfixtures.
+Status: active test specification with executed regression fixtures and remaining acceptance gaps. The [continuation](06-continuation.md) records evidence and known failures; formal traces are not proof that all scenario variants pass. Test cases reference full requirement IDs. Unit tests cover lexical/model logic; integration and end-to-end tests cover the actual parser lifecycle, files, builders, inventory and installation. The scenarios include negative controls, and one case can contain independent subfixtures.
 
 | ID      | Scenario and input                                                                                                                                                                                                                                                                                                                                                                                        | Expected result                                                                                                                                                                                                                                                                                                          | Verifies                                                               |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ Graphical acceptance also exercises TST-34 escaped quotes, multiline labels, HTM
 
 ## Batch allocation conformance
 
-TST-11, TST-12 and TST-13 include independent requests across multiple blocks, files and families with identical pending tokens, mixed widths and delimiters, reserved unresolved slots, digit growth and no-op reruns. Reject two defining anchors in one element. The existing test_simultaneous_requests fixture exercises these cases; the numeric range exhaustion fixtures are specified below.
+TST-11, TST-12 and TST-13 include independent requests across multiple blocks, files and families with identical pending tokens, mixed widths and delimiters, reserved unresolved slots, digit growth and no-op reruns. Two defining anchors in one element are rejected. The existing test_simultaneous_requests fixture exercises these cases; the numeric range exhaustion fixtures are specified below.
 
 ## Multilingual relationship conformance
 
@@ -69,7 +69,7 @@ Verifies REQ-051.
 - With disposable Git source and inventory repositories, verify gettext writes no inventory revision. Publish language-specific HTML destinations in both orders and concurrently; retain one project/branch/revision identity with all available localized destinations, correct language and source-language fallback, no stale overwrite, no language-dependent edge or slot changes.
 - Modify only a translation and compare clean, incremental and parallel output; verify source hashes and catalog hashes outside the translator-owned update command.
 
-Passing native Sphinx translation fixtures alone do not satisfy this end-to-end scenario. Record the compatibility matrix, executed commands and any limitations before marking it covered.
+Passing native Sphinx translation fixtures alone does not satisfy this end-to-end scenario. Record the compatibility matrix, executed commands and any limitations before marking it covered.
 
 ## Typed relationships in prose conformance
 
