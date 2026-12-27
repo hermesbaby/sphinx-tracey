@@ -171,46 +171,46 @@ A definition has no internal whitespace, repeated separator, trailing separator 
 
 The maximal nonempty decimal suffix determines a numbered identity; zero is reserved for pending allocations. Separator type before the suffix is immaterial, and the other separators separate family segments irrespective of kind. Case and segment boundaries remain significant. A contiguous prefix without internal delimiter is one segment. A non-numbered identity is a singleton with a distinct family kind. **Provisional lexical safeguard:** a numbered identifier must have a nonempty prefix containing at least one ASCII letter, to avoid reserving ordinary numbers; confirm through EXP-01 before implementation freeze. Family membership does not normalize the exact identifier used for linking.
 
-| Literal candidate | Interpretation |
-|---|---|
-| `^REQ-001, ^REQ_001, ^REQ.001, ^REQ:001, ^REQ001` | Same numbered family and integer slot; distinct spellings, not aliases |
-| `^REQ-CAMERA-001, ^REQ_CAMERA.002` | Same family of segments REQ and CAMERA |
-| `^REQCAMERA-003` | Distinct family, one segment |
-| `^req-001` | Different case-sensitive family |
-| `^REQ, ^AUTHENTICATION` | Completed singletons |
-| `^REQ-000, ^REQ:0` | Pending allocation |
-| `^REQ-010, ^REQ-100` | Completed IDs |
-| `^REQ-, ^REQ., ^REQ:, ^REQ_, ^REQ--001, ^REQ/001` | Malformed, no definition |
-| `REQ-001. or REQ-001:` | Recognized reference plus ordinary punctuation, when exact candidate/boundary permits |
-| `REQ-001abc` | Never recognize a shorter substring |
-| `[[requirements#^REQ-001]], ![[requirements#^REQ-001]], [^REQ-001]` | Native/wikilink/footnote expression, not a Tracey definition |
-| `escaped caret, inline/fenced code, math, comment` | Literal, no Tracey expression |
+| Literal candidate                                                   | Interpretation                                                                        |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `^REQ-001, ^REQ_001, ^REQ.001, ^REQ:001, ^REQ001`                   | Same numbered family and integer slot; distinct spellings, not aliases                |
+| `^REQ-CAMERA-001, ^REQ_CAMERA.002`                                  | Same family of segments REQ and CAMERA                                                |
+| `^REQCAMERA-003`                                                    | Distinct family, one segment                                                          |
+| `^req-001`                                                          | Different case-sensitive family                                                       |
+| `^REQ, ^AUTHENTICATION`                                             | Completed singletons                                                                  |
+| `^REQ-000, ^REQ:0`                                                  | Pending allocation                                                                    |
+| `^REQ-010, ^REQ-100`                                                | Completed IDs                                                                         |
+| `^REQ-, ^REQ., ^REQ:, ^REQ_, ^REQ--001, ^REQ/001`                   | Malformed, no definition                                                              |
+| `REQ-001. or REQ-001:`                                              | Recognized reference plus ordinary punctuation, when exact candidate/boundary permits |
+| `REQ-001abc`                                                        | Never recognize a shorter substring                                                   |
+| `[[requirements#^REQ-001]], ![[requirements#^REQ-001]], [^REQ-001]` | Native/wikilink/footnote expression, not a Tracey definition                          |
+| `escaped caret, inline/fenced code, math, comment`                  | Literal, no Tracey expression                                                         |
 
 Reference tokenization uses the maximal eligible candidate, distinguishing terminal sentence punctuation from internal separators; no partial match of a longer valid identifier. Unknown-family candidates are not reference occurrences even if a conservative typo diagnostic is emitted. Definition anchors are removed for controlled relationship parsing before evaluating text. Escaped opening carets protect the associated token from bare-reference recognition too.
 
 ## Structural scope table
 
-| Anchor associated with | Artifact scope |
-|---|---|
-| Document title | Entire document |
-| ATX heading or Setext heading text | Entire corresponding section including subsections; terminates at next equal/higher heading or end |
-| Paragraph | Entire paragraph, regardless of physical soft/hard line breaks |
-| List item introduction | Entire list item including descendants; identified inner blocks own their references |
-| Whole-list trailing detached anchor | Entire list |
-| Table body row at outer first/last cell boundary | Entire row |
-| Table caption or standalone trailing anchor | Entire table |
-| Figure caption or trailing external anchor | Entire figure |
-| Blockquote introduction/boundary or detached trailing anchor | Entire blockquote |
-| Admonition title or detached trailing anchor | Entire admonition |
-| Listing caption or detached trailing anchor outside fence | Entire listing/code block, not syntax inside code |
-| Definition-list term or glossary term (including alternatives) | Entire definition-list/glossary entry, including all terms and definition |
-| Footnote content anchor | Entire footnote, not native footnote label syntax |
+| Anchor associated with                                                                               | Artifact scope                                                                                              |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Document title                                                                                       | Entire document                                                                                             |
+| ATX heading or Setext heading text                                                                   | Entire corresponding section including subsections; terminates at next equal/higher heading or end          |
+| Paragraph                                                                                            | Entire paragraph, regardless of physical soft/hard line breaks                                              |
+| List item introduction                                                                               | Entire list item including descendants; identified inner blocks own their references                        |
+| Whole-list trailing detached anchor                                                                  | Entire list                                                                                                 |
+| Table body row at outer first/last cell boundary                                                     | Entire row                                                                                                  |
+| Table caption or standalone trailing anchor                                                          | Entire table                                                                                                |
+| Figure caption or trailing external anchor                                                           | Entire figure                                                                                               |
+| Blockquote introduction/boundary or detached trailing anchor                                         | Entire blockquote                                                                                           |
+| Admonition title or detached trailing anchor                                                         | Entire admonition                                                                                           |
+| Listing caption or detached trailing anchor outside fence                                            | Entire listing/code block, not syntax inside code                                                           |
+| Definition-list term or glossary term (including alternatives)                                       | Entire definition-list/glossary entry, including all terms and definition                                   |
+| Footnote content anchor                                                                              | Entire footnote, not native footnote label syntax                                                           |
 | Recognized native or supported Sphinx Design container title or unambiguous external trailing anchor | Entire specific container: group, card, dropdown, tab set/item, grid/item or equivalent supported structure |
-| Eligible paragraph inside an unknown directive with a recognized parsed structure | Ordinary paragraph or nearest recognized specialized structure; unknown wrapper is not itself a scope |
-| Ordinary anchored paragraph inside container | Paragraph, except explicitly specialized contexts above |
-| Display equation or other explicitly supported structured block with external trailing anchor | Entire structured block |
-| Detached anchor after ordinary paragraph; marker before a block separated by blank lines | Stray; warning, no artifact |
-| Unsupported or ambiguous context | Diagnostic, no artifact |
+| Eligible paragraph inside an unknown directive with a recognized parsed structure                    | Ordinary paragraph or nearest recognized specialized structure; unknown wrapper is not itself a scope       |
+| Ordinary anchored paragraph inside container                                                         | Paragraph, except explicitly specialized contexts above                                                     |
+| Display equation or other explicitly supported structured block with external trailing anchor        | Entire structured block                                                                                     |
+| Detached anchor after ordinary paragraph; marker before a block separated by blank lines             | Stray; warning, no artifact                                                                                 |
+| Unsupported or ambiguous context                                                                     | Diagnostic, no artifact                                                                                     |
 
 Blank-line separation is allowed for structured detached trailing anchors only, never forward; attachment must be unambiguous and remain within the same structural container/document. A marker-only line within the same ordinary paragraph is a paragraph-boundary candidate, not a separate scope. Setext anchors on text are supported; a separate following anchor whose association cannot be determined must warn. No inferred hierarchy semantics. An identified parent may contain independently identified children: each occurrence belongs only to its innermost owner.
 
@@ -220,33 +220,33 @@ Protected contexts: inline/fenced/indented literal code, math content, comments,
 
 The following profiles specify Release 1 behavior, not verified compatibility. A directive's accepted semantic structure depends on native parsing, not merely its name. Full means definitions, references, structural scopes, typed relationships and safe allocation where applicable; reference-only means generic bare occurrences with no source editing or definitions.
 
-| Authoring construct / directive | Profile and scope |
-|---|---|
-| Markdown pipe table; table, list-table | Full; same body-row, whole-table and typed-column semantics for equivalent parsed structures. Test multi-paragraph cells, header rows, one-column tables and captions. |
-| csv-table (inline and external local CSV) | Full; same row semantics, parse the effective CSV dialect, quoting, headers and selected text. Map each eligible cell to original physical byte spans for safe allocation. Reject unsafe/ambiguous edits, generated values and unsupported remote CSV; do not reserialize unrelated cells. |
-| xlsx-table and other imported spreadsheets | Excluded, including references in spreadsheet cells; native Sphinx output is unaffected. Authored caption text retains normal scope semantics. |
-| eval-rst | Full for authored reStructuredText and supported included reStructuredText resources; use native parsed scopes, including grid/simple tables where representable. Apply the same protected contexts and byte-preserving allocator; generated content remains excluded except the explicit datatemplates profile (REQ-050). Standalone rst documents may reuse the adapter, but are not a mandatory additional Release 1 commitment. |
-| admonition, note, tip, warning and other native admonition variants; div, container, topic, sidebar, compound, epigraph, pull-quote, highlights; versionadded, versionchanged, deprecated | Full for eligible parsed text and supported semantic scopes; preserve titles, options and native behavior. |
-| glossary, hlist | Full; all glossary alternative terms share one whole-entry scope, and hlist items follow list semantics. |
-| card, dropdown, tab-set, tab-item, grid, grid-item, grid-item-card | Full when sphinx-design is enabled; recognized containers may themselves be artifacts. Innermost ownership applies across nested containers; internal layout options are protected. |
-| include | Full for supported authored content; preserve source and instance provenance. Repeated instantiated definitions remain invalid. |
-| figure, image, uml/plantuml, mermaid and supported diagram directives or language-specific diagram fences | Full for eligible authored captions and external anchors, reference-only within the graphical source itself; ordinary code fences are protected. |
-| code, code-block, literalinclude, math, raw | Protect literal/raw content. An eligible listing/equation caption or external anchor still follows the structural scope table. |
-| only | Reject unsupported conditional/builder-dependent semantics rather than silently vary the artifact model. |
-| sphinxcontrib.datatemplates (native datatemplate directives) | Semantic input, read-only; eligible rendered definitions, references, typed edges and native scopes participate normally. No raw-data scanning, reverse template mapping or write-back; pending definitions are diagnosed. See REQ-050. |
-| toctree, contents, Tracey-generated records | Protect directive navigation entries and Tracey-generated output; no authored occurrences from those entries. |
-| Unknown third-party directive | Process compatible ordinary or specialized parsed authored structures with reliable provenance; never infer wrapper identity/scope. Protect opaque content and diagnose recognized unsupported semantics. |
+| Authoring construct / directive                                                                                                                                                           | Profile and scope                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Markdown pipe table; table, list-table                                                                                                                                                    | Full; same body-row, whole-table and typed-column semantics for equivalent parsed structures. Test multi-paragraph cells, header rows, one-column tables and captions.                                                                                                                                                                                                                                                              |
+| csv-table (inline and external local CSV)                                                                                                                                                 | Full; same row semantics, parse the effective CSV dialect, quoting, headers and selected text. Map each eligible cell to original physical byte spans for safe allocation. Reject unsafe/ambiguous edits, generated values and unsupported remote CSV; do not reserialize unrelated cells.                                                                                                                                          |
+| xlsx-table and other imported spreadsheets                                                                                                                                                | Excluded, including references in spreadsheet cells; native Sphinx output is unaffected. Authored caption text retains normal scope semantics.                                                                                                                                                                                                                                                                                      |
+| eval-rst                                                                                                                                                                                  | Full for authored reStructuredText and supported included reStructuredText resources; use native parsed scopes, including grid/simple tables where representable. Apply the same protected contexts and byte-preserving allocator; generated content remains excluded except the explicit datatemplates profile (REQ-050). Standalone rst documents may reuse the adapter, but are not a mandatory additional Release 1 commitment. |
+| admonition, note, tip, warning and other native admonition variants; div, container, topic, sidebar, compound, epigraph, pull-quote, highlights; versionadded, versionchanged, deprecated | Full for eligible parsed text and supported semantic scopes; preserve titles, options and native behavior.                                                                                                                                                                                                                                                                                                                          |
+| glossary, hlist                                                                                                                                                                           | Full; all glossary alternative terms share one whole-entry scope, and hlist items follow list semantics.                                                                                                                                                                                                                                                                                                                            |
+| card, dropdown, tab-set, tab-item, grid, grid-item, grid-item-card                                                                                                                        | Full when sphinx-design is enabled; recognized containers may themselves be artifacts. Innermost ownership applies across nested containers; internal layout options are protected.                                                                                                                                                                                                                                                 |
+| include                                                                                                                                                                                   | Full for supported authored content; preserve source and instance provenance. Repeated instantiated definitions remain invalid.                                                                                                                                                                                                                                                                                                     |
+| figure, image, uml/plantuml, mermaid and supported diagram directives or language-specific diagram fences                                                                                 | Full for eligible authored captions and external anchors, reference-only within the graphical source itself; ordinary code fences are protected.                                                                                                                                                                                                                                                                                    |
+| code, code-block, literalinclude, math, raw                                                                                                                                               | Protect literal/raw content. An eligible listing/equation caption or external anchor still follows the structural scope table.                                                                                                                                                                                                                                                                                                      |
+| only                                                                                                                                                                                      | Reject unsupported conditional/builder-dependent semantics rather than silently vary the artifact model.                                                                                                                                                                                                                                                                                                                            |
+| sphinxcontrib.datatemplates (native datatemplate directives)                                                                                                                              | Semantic input, read-only; eligible rendered definitions, references, typed edges and native scopes participate normally. No raw-data scanning, reverse template mapping or write-back; pending definitions are diagnosed. See REQ-050.                                                                                                                                                                                             |
+| toctree, contents, Tracey-generated records                                                                                                                                               | Protect directive navigation entries and Tracey-generated output; no authored occurrences from those entries.                                                                                                                                                                                                                                                                                                                       |
+| Unknown third-party directive                                                                                                                                                             | Process compatible ordinary or specialized parsed authored structures with reliable provenance; never infer wrapper identity/scope. Protect opaque content and diagnose recognized unsupported semantics.                                                                                                                                                                                                                           |
 
 Both standard backtick directives and the enabled MyST colon-fence syntax shall have equivalent semantics, including nested fences of different lengths. Directive arguments and options are not scanned indiscriminately: parse only eligible authored labels, captions and body text according to their native semantics.
 
 ### Read-only graphical resources
 
-| Format | Eligible text and provenance |
-|---|---|
-| Embedded or external PlantUML (including local included sources) and Mermaid | Authored visible labels, notes, node/edge captions and text; preserve original source file/offset and diagram placement. Exclude comments, internal aliases, syntax, URLs, directives/options and generated representations. |
-| SVG | Authored textual elements, including formatted text within supported foreignObject elements; use XML element/location provenance. Exclude path geometry, styles, script, IDs/classes, URLs and non-text metadata. Text converted to paths is not recoverable by this feature. |
-| Draw.io (.drawio) | Logical page/object labels including shape, connector, group and note text, compressed or uncompressed; record page/object identifiers and text position. Exclude internal metadata, control attributes and geometry. |
-| Editable Draw.io SVG (.drawio.svg or SVG with embedded model) | Read the embedded logical diagram model as authoritative; never additionally scan the rendered duplicate representation. If no model is present and the file is a valid plain SVG, apply SVG rules; malformed embedded models are diagnosed rather than silently substituted. |
+| Format                                                                       | Eligible text and provenance                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Embedded or external PlantUML (including local included sources) and Mermaid | Authored visible labels, notes, node/edge captions and text; preserve original source file/offset and diagram placement. Exclude comments, internal aliases, syntax, URLs, directives/options and generated representations.                                                  |
+| SVG                                                                          | Authored textual elements, including formatted text within supported foreignObject elements; use XML element/location provenance. Exclude path geometry, styles, script, IDs/classes, URLs and non-text metadata. Text converted to paths is not recoverable by this feature. |
+| Draw.io (.drawio)                                                            | Logical page/object labels including shape, connector, group and note text, compressed or uncompressed; record page/object identifiers and text position. Exclude internal metadata, control attributes and geometry.                                                         |
+| Editable Draw.io SVG (.drawio.svg or SVG with embedded model)                | Read the embedded logical diagram model as authoritative; never additionally scan the rendered duplicate representation. If no model is present and the file is a valid plain SVG, apply SVG rules; malformed embedded models are diagnosed rather than silently substituted. |
 
 Bare references inside eligible graphical text use exact case, known-family recognition, unresolved/typo diagnostics and generic ownership as elsewhere. Caret-prefixed tokens in graphical source do not define or allocate and are not recovered as bare references; no typed declaration or inferred relationship from connections is recognized there. Diagram files and embedded diagram bodies are never modified by Tracey, including during allocation. Rendering may retain ordinary native graphics; traceability views and JSON expose the references without requiring hyperlink injection into the graphic.
 
@@ -267,21 +267,21 @@ Canonical directions: forward subject to target, inverse target to subject. Neut
 
 ## Diagnostics
 
-| Code suffix (tracey.) | Default | Condition |
-|---|---|---|
-| malformed_definition, misplaced_anchor, stray_identifier | Warning | Invalid token or placement; no semantic occurrence |
-| multiple_definitions, ambiguous_scope | Error | Competing or duplicate scope definitions |
-| duplicate_id, duplicate_number, anchor_collision | Error | Identity, numeric slot or native label conflict |
-| undefined_reference, potential_typo | Warning | Known unresolved or conservative unknown-family suggestion |
-| similar_definition, similar_family | Warning | Near-duplicate; valid identities retained |
-| pending_allocation | Warning | Read-only build has pending allocation |
-| allocation_conflict, allocation_write_failed | Error | Unsafe plan/snapshot or partial write |
-| relationship_conflict, missing_subject, ambiguous_predicate, invalid_relationship_cell | Error | Invalid controlled relation |
-| unsupported_context, repeated_definition | Error | Recognized but unsupported structural semantic state |
-| inventory_unavailable, inventory_stale, inventory_authentication, missing_destination | Warning | External state incomplete |
-| inventory_conflict, invalid_configuration | Error | Ambiguous/unsafe state |
-| resource_unavailable, resource_unsupported | Warning | Incorporated supported resource unreadable, malformed or unsupported variant; no fabricated occurrences |
-| constraint_violation | Configured | Explicit coverage constraint not satisfied |
+| Code suffix (tracey.)                                                                  | Default    | Condition                                                                                               |
+| -------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
+| malformed_definition, misplaced_anchor, stray_identifier                               | Warning    | Invalid token or placement; no semantic occurrence                                                      |
+| multiple_definitions, ambiguous_scope                                                  | Error      | Competing or duplicate scope definitions                                                                |
+| duplicate_id, duplicate_number, anchor_collision                                       | Error      | Identity, numeric slot or native label conflict                                                         |
+| undefined_reference, potential_typo                                                    | Warning    | Known unresolved or conservative unknown-family suggestion                                              |
+| similar_definition, similar_family                                                     | Warning    | Near-duplicate; valid identities retained                                                               |
+| pending_allocation                                                                     | Warning    | Read-only build has pending allocation                                                                  |
+| allocation_conflict, allocation_write_failed                                           | Error      | Unsafe plan/snapshot or partial write                                                                   |
+| relationship_conflict, missing_subject, ambiguous_predicate, invalid_relationship_cell | Error      | Invalid controlled relation                                                                             |
+| unsupported_context, repeated_definition                                               | Error      | Recognized but unsupported structural semantic state                                                    |
+| inventory_unavailable, inventory_stale, inventory_authentication, missing_destination  | Warning    | External state incomplete                                                                               |
+| inventory_conflict, invalid_configuration                                              | Error      | Ambiguous/unsafe state                                                                                  |
+| resource_unavailable, resource_unsupported                                             | Warning    | Incorporated supported resource unreadable, malformed or unsupported variant; no fabricated occurrences |
+| constraint_violation                                                                   | Configured | Explicit coverage constraint not satisfied                                                              |
 
 No unknown-family typo or similar-definition warning constitutes an occurrence, a relationship or an allocation request. Strict builds fail warnings; ordinary builds remain source-read-only. Allocator shall refuse invalid configuration, malformed anchors, duplicate slots or unsafe snapshots, even if ordinary preview could proceed.
 

@@ -30,46 +30,46 @@ This illustrates logical dependencies; exact Sphinx event integration is not yet
 
 ## 2. Terminology and model
 
-| Term | Definition |
-|---|---|
-| Identity | Exact, case-sensitive full identifier; independent of location. |
-| Family | Canonical key of numbered kind + segmented prefix, or singleton kind + exact non-numbered identity; delimiter kind is irrelevant to numbered family key, not exact identity. |
-| Numeric slot | Family key plus integer suffix, independent of zero padding. Zero denotes pending request, not a completed slot. |
-| Scope | Whole eligible structural element associated with an authored definition; graphical file contents cannot define scopes. |
-| Occurrence | Authored bare reference and its source/instance provenance. |
-| Containment | Strict structural inclusion metadata, not engineering trace. |
-| Typed edge | Canonical source, relationship type, target, with authored occurrence evidence. |
-| Snapshot | Validated committed source revision of one project/branch, containing artifact inventory and resolvable metadata. |
-| Effective inventory | Current local definitions plus exactly one selected external snapshot per project. |
+| Term                | Definition                                                                                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity            | Exact, case-sensitive full identifier; independent of location.                                                                                                              |
+| Family              | Canonical key of numbered kind + segmented prefix, or singleton kind + exact non-numbered identity; delimiter kind is irrelevant to numbered family key, not exact identity. |
+| Numeric slot        | Family key plus integer suffix, independent of zero padding. Zero denotes pending request, not a completed slot.                                                             |
+| Scope               | Whole eligible structural element associated with an authored definition; graphical file contents cannot define scopes.                                                      |
+| Occurrence          | Authored bare reference and its source/instance provenance.                                                                                                                  |
+| Containment         | Strict structural inclusion metadata, not engineering trace.                                                                                                                 |
+| Typed edge          | Canonical source, relationship type, target, with authored occurrence evidence.                                                                                              |
+| Snapshot            | Validated committed source revision of one project/branch, containing artifact inventory and resolvable metadata.                                                            |
+| Effective inventory | Current local definitions plus exactly one selected external snapshot per project.                                                                                           |
 
 Store definitions with authored ID, family kind/key, numeric suffix/width, document instance, physical source path, exact anchor range, content scope range/structural node and native destination. Parent metadata is the closest strictly enclosing identified scope. Store direct generic/typed edges and their provenance separately. Use half-open internal offsets with one-based diagnostics; preserve physical UTF-8 bytes and line endings for edits. Never expose a structural parent as a semantic edge or infer transitive edges. Represent physical resource occurrence, inclusion/placement and owner independently: source identity (normalized path plus content version and format-native locator), authored occurrence, each document placement and resolved owner. CSV retains exact cell byte ranges; graphical locators may be XML element positions or diagram page/object IDs rather than editable byte ranges. Retain all placements even when canonical owner-target edges are deduplicated.
 
 ## 3. Consolidated design decisions
 
-| ID | Decision and rationale | Related requirements |
-|---|---|---|
-| ^DD-01 | Single caret definition and bare references; primary source remains Markdown. Trailing syntax aligns where possible with Foam/Obsidian; leading syntax improves engineering readability. Neither full Wikilink semantics nor legacy paired punctuation is adopted. | REQ-001, REQ-002, REQ-023 |
-| ^DD-02 | Structural whole-block scopes; leading/trailing boundaries, row first/last column, whole sections, restricted detached backward anchor. No physical line fragments, sentence interpretation, or forward attachment. | REQ-003, REQ-004 |
-| ^DD-03 | Exact case-sensitive identity/resolution and global unambiguity. Delimiter-independent numbered family keys, different lexical IDs are never aliases. | REQ-005, REQ-006, REQ-031 |
-| ^DD-04 | Two-pass corpus and inventory discovery, zero-only numeric allocation, deterministic family width and slots, singleton IDs. Bare unknown family candidates are diagnostic only. | REQ-007, REQ-008, REQ-009, REQ-010 |
-| ^DD-05 | Explicit source edits only; live pre-build allocator, byte-preserving replacement, no completed-ID renumbering, manual retirement, no central allocator. | REQ-011, REQ-012, REQ-013, REQ-028 |
-| ^DD-06 | Innermost scope owns occurrences; explicit subjects control typed edge endpoints; document nesting produces no semantic edge. | REQ-014, REQ-015, REQ-017 |
-| ^DD-07 | Controlled complete relationship declarations, all table variants, localized vocabulary, type-directed neutral resolution, optional constraints. No natural-language interpretation. | REQ-016, REQ-018, REQ-019, REQ-027 |
-| ^DD-08 | RapidFuzz similarity is a deterministic diagnostic only; avoid ordinary within-family numeric warnings and unrelated technical text. | REQ-020, REQ-042 |
-| ^DD-09 | Visible authored placement; native Sphinx links/labels and native numbering; builder-independent model and actual HTML/PDF destinations. | REQ-022, REQ-023, REQ-024 |
-| ^DD-10 | Derived model/exports, next-ID view, indexes/backlinks/list/matrix and filters. No persisted secondary engineering database. | REQ-025, REQ-026 |
-| ^DD-11 | Git inventory URL only, automatic synchronization, project and branch derived; directory-level snapshots on one inventory branch; same-branch/default-snapshot fallback. No per-artifact fallback. | REQ-029, REQ-030, REQ-031 |
-| ^DD-12 | Offline cache with warnings, validated committed publications, safe concurrency, no force push, no stale overwrite; explicit branch collision remediation. | REQ-032, REQ-033, REQ-034, REQ-035 |
-| ^DD-13 | Incremental and parallel correctness from first release; deterministic diagnostics; source/include provenance and conditional-content restrictions. | REQ-021, REQ-036, REQ-037 |
-| ^DD-14 | Adopt filetree development infrastructure: uv, committed lock, pytest, Sphinx/MyST, Linux/Windows matrix, MIT, actual PDF verification. | REQ-038, REQ-039 |
-| ^DD-15 | Git-tag-authoritative ChronVer, global release counter, setuptools-scm dynamic PEP 440 versions, immutable tags. | REQ-039 |
-| ^DD-16 | Only publish exact validated tag artifacts after tests, using PyPI Trusted Publishing and protected environment. | REQ-039 |
-| ^DD-17 | Dogfood both filetree and Tracey; use filetree directly from its Git repository if unavailable on PyPI; strict self-documentation HTML/PDF (Sphinx howto style, TinyTeX) with release candidate mandatory, not a replacement for tests. | REQ-040 |
-| ^DD-18 | Explicit semantic compatibility matrix; parameterize equivalent table syntax and directive fences. Use native parsed structures for supported containers, glossary alternatives and Sphinx Design; unknown wrappers are not automatically artifact scopes. | REQ-043, REQ-044 |
-| ^DD-19 | Ports and Adapters: shared format-independent core, definition-bearing MyST, embedded rST and CSV adapters with guarded write-back, read-only graphical adapters; no spreadsheet support. | REQ-043, REQ-045, REQ-046, REQ-048 |
-| ^DD-20 | Graphical source contents supply bare references only, never definitions, typed edges or edits; an authored caption or external trailing anchor may define the figure. Separate semantic extraction from rendering and editing. | REQ-046, REQ-047, REQ-048, REQ-049 |
-| ^DD-21 | Discover supported local resources through effective documentation inclusion and track physical occurrence plus placement; parse once and preserve all owners, cache invalidation and provenance. Prefer embedded Draw.io model to rendered SVG. | REQ-045, REQ-047, REQ-048 |
-| ^DD-22 | Treat native datatemplate-rendered document structures as read-only semantic inputs, with invocation and dependency provenance distinct from editable byte spans; keep Tracey-generated views excluded. | REQ-050 |
+| ID     | Decision and rationale                                                                                                                                                                                                                                             | Related requirements               |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| ^DD-01 | Single caret definition and bare references; primary source remains Markdown. Trailing syntax aligns where possible with Foam/Obsidian; leading syntax improves engineering readability. Neither full Wikilink semantics nor legacy paired punctuation is adopted. | REQ-001, REQ-002, REQ-023          |
+| ^DD-02 | Structural whole-block scopes; leading/trailing boundaries, row first/last column, whole sections, restricted detached backward anchor. No physical line fragments, sentence interpretation, or forward attachment.                                                | REQ-003, REQ-004                   |
+| ^DD-03 | Exact case-sensitive identity/resolution and global unambiguity. Delimiter-independent numbered family keys, different lexical IDs are never aliases.                                                                                                              | REQ-005, REQ-006, REQ-031          |
+| ^DD-04 | Two-pass corpus and inventory discovery, zero-only numeric allocation, deterministic family width and slots, singleton IDs. Bare unknown family candidates are diagnostic only.                                                                                    | REQ-007, REQ-008, REQ-009, REQ-010 |
+| ^DD-05 | Explicit source edits only; live pre-build allocator, byte-preserving replacement, no completed-ID renumbering, manual retirement, no central allocator.                                                                                                           | REQ-011, REQ-012, REQ-013, REQ-028 |
+| ^DD-06 | Innermost scope owns occurrences; explicit subjects control typed edge endpoints; document nesting produces no semantic edge.                                                                                                                                      | REQ-014, REQ-015, REQ-017          |
+| ^DD-07 | Controlled complete relationship declarations, all table variants, localized vocabulary, type-directed neutral resolution, optional constraints. No natural-language interpretation.                                                                               | REQ-016, REQ-018, REQ-019, REQ-027 |
+| ^DD-08 | RapidFuzz similarity is a deterministic diagnostic only; avoid ordinary within-family numeric warnings and unrelated technical text.                                                                                                                               | REQ-020, REQ-042                   |
+| ^DD-09 | Visible authored placement; native Sphinx links/labels and native numbering; builder-independent model and actual HTML/PDF destinations.                                                                                                                           | REQ-022, REQ-023, REQ-024          |
+| ^DD-10 | Derived model/exports, next-ID view, indexes/backlinks/list/matrix and filters. No persisted secondary engineering database.                                                                                                                                       | REQ-025, REQ-026                   |
+| ^DD-11 | Git inventory URL only, automatic synchronization, project and branch derived; directory-level snapshots on one inventory branch; same-branch/default-snapshot fallback. No per-artifact fallback.                                                                 | REQ-029, REQ-030, REQ-031          |
+| ^DD-12 | Offline cache with warnings, validated committed publications, safe concurrency, no force push, no stale overwrite; explicit branch collision remediation.                                                                                                         | REQ-032, REQ-033, REQ-034, REQ-035 |
+| ^DD-13 | Incremental and parallel correctness from first release; deterministic diagnostics; source/include provenance and conditional-content restrictions.                                                                                                                | REQ-021, REQ-036, REQ-037          |
+| ^DD-14 | Adopt filetree development infrastructure: uv, committed lock, pytest, Sphinx/MyST, Linux/Windows matrix, MIT, actual PDF verification.                                                                                                                            | REQ-038, REQ-039                   |
+| ^DD-15 | Git-tag-authoritative ChronVer, global release counter, setuptools-scm dynamic PEP 440 versions, immutable tags.                                                                                                                                                   | REQ-039                            |
+| ^DD-16 | Only publish exact validated tag artifacts after tests, using PyPI Trusted Publishing and protected environment.                                                                                                                                                   | REQ-039                            |
+| ^DD-17 | Dogfood both filetree and Tracey; use filetree directly from its Git repository if unavailable on PyPI; strict self-documentation HTML/PDF (Sphinx howto style, TinyTeX) with release candidate mandatory, not a replacement for tests.                            | REQ-040                            |
+| ^DD-18 | Explicit semantic compatibility matrix; parameterize equivalent table syntax and directive fences. Use native parsed structures for supported containers, glossary alternatives and Sphinx Design; unknown wrappers are not automatically artifact scopes.         | REQ-043, REQ-044                   |
+| ^DD-19 | Ports and Adapters: shared format-independent core, definition-bearing MyST, embedded rST and CSV adapters with guarded write-back, read-only graphical adapters; no spreadsheet support.                                                                          | REQ-043, REQ-045, REQ-046, REQ-048 |
+| ^DD-20 | Graphical source contents supply bare references only, never definitions, typed edges or edits; an authored caption or external trailing anchor may define the figure. Separate semantic extraction from rendering and editing.                                    | REQ-046, REQ-047, REQ-048, REQ-049 |
+| ^DD-21 | Discover supported local resources through effective documentation inclusion and track physical occurrence plus placement; parse once and preserve all owners, cache invalidation and provenance. Prefer embedded Draw.io model to rendered SVG.                   | REQ-045, REQ-047, REQ-048          |
+| ^DD-22 | Treat native datatemplate-rendered document structures as read-only semantic inputs, with invocation and dependency provenance distinct from editable byte spans; keep Tracey-generated views excluded.                                                            | REQ-050                            |
 
 ## 4. Architecture decision records
 
@@ -214,6 +214,13 @@ Adopt the exact [sphinx-filetree infrastructure and release design](https://gith
 ~~~text
 sphinx-tracey/
     README.md
+    CONTRIBUTING.md
+    AGENTS.md
+    CLAUDE.md
+    .markdownlint-cli2.yaml
+    package.json
+    package-lock.json
+    .vscode/
     LICENSE
     pyproject.toml
     uv.lock
@@ -224,7 +231,9 @@ sphinx-tracey/
     docs/
     .github/workflows/docs.yml
     .github/scripts/setup-tinytex.sh
-    .github/workflows/ci.yml
+    .github/workflows/implementation.yml
+    .github/workflows/markdown-lint.yml
+    .github/workflows/python-lint.yml
     .github/workflows/release.yml
 ~~~
 
@@ -244,10 +253,17 @@ Once the first production-grade version has been accepted and the maintenance ph
 
 Create and maintain a root CONTRIBUTING.md linked from README, covering onboarding, development commands, conventions, tests and traceability, the two-phase contribution workflow, documentation/evidence, and release procedure. Its creation and verification are mandatory tasks in the [continuation](06-continuation.md).
 
+### Source quality gates
+
+Maintain readable Markdown source, including vertically aligned pipe-table separators and delimiter rows, and consistent Python source structure, imports and formatting. The root Markdownlint CLI2 configuration and Ruff configuration in pyproject.toml are authoritative. Markdownlint is a development-only npm dependency locked by package-lock.json; Ruff is a development-only uv dependency locked by uv.lock. Node.js is not a runtime dependency.
+
+Run independent, non-mutating Markdown lint and Python lint/format checks in GitHub Actions on pushes and pull requests that affect their input files, configuration, tooling locks or workflow definitions. Both workflows also support manual runs. Documentation builds and implementation tests remain independent, with their own path filters. Applicable quality checks must pass before integration; a lint check is not a replacement for strict documentation builds or behavioral tests.
+
+Use the same configurations locally and in CI. The optional committed VS Code workspace recommends compatible extensions and enables safe fixes on save. Preserve original historical experiment evidence and deliberate parser fixture inputs through narrow, documented exclusions. Fix violations by default; do not broaden exclusions to bypass checks. CONTRIBUTING.md describes the conventions and commands for everyone; root AGENTS.md is the canonical AI instruction file and CLAUDE.md delegates to it.
+
 ### Dogfooding
 
 Bootstrap docs with MyST and filetree. Obtain sphinx-filetree from PyPI when available; if it is not available on PyPI at the time, use its [Git repository](https://github.com/basejumpa/sphinx-filetree) as a direct documentation/development dependency, pinned to a specific Git commit and recorded in uv.lock. This is not a production runtime dependency of sphinx-tracey. Native toctree fallback is permitted only for an interim preview when filetree cannot be obtained; it does not satisfy the dogfooding or release gate. Enable Tracey capabilities progressively only once implemented; final release candidate must build its own docs under strict HTML and actual PDF with both extensions. Documentation artifacts exercise definition-list entry, row and heading scopes and test coverage; examples remain literal. Enable MyST's deflist extension; use definition lists for item-ID/definition-only collections and retain tables with additional structured columns. This is supplementary integration evidence, not independent exhaustive verification.
-
 
 #### Required dogfood build targets
 
@@ -266,23 +282,23 @@ Archive docs/_build/html/ and docs/_build/latex/sphinx-tracey.pdf as independent
 
 ## 8. Explicit risks and technical gates
 
-| ID | Risk | Mitigation / gate |
-|---|---|---|
-| ^RSK-001 | Nonstandard caret parsing damages native syntax, link boundaries or offsets. | EXP-01, EXP-02; protected contexts, grammar fixtures and round-trip byte checks. |
-| ^RSK-002 | Nested directives, rows, includes and virtual indexes are assigned wrong scope. | EXP-02, EXP-08; reject unsupported ambiguous cases. |
-| ^RSK-003 | Native labels normalize case or PDF links target wrong anchors. | EXP-03; collision-checked mapping, verify actual destinations. |
-| ^RSK-004 | Source editing races, unsafe symlinks, unsaved buffer overwritten or rebuild loop. | EXP-04; snapshot checks, explicit operations, per-file atomic writes and lock; disclose buffer limitation. |
-| ^RSK-005 | Dirty cache/parallel state hides missing references or stale outputs. | EXP-05; clean-equivalence regressions. |
-| ^RSK-006 | Inventory publishes conflicting, stale or incomplete data; offline builds misleading. | EXP-06; atomic Git commits, provenance, no force, cache warnings; strict release. |
-| ^RSK-007 | Similarity warnings flood engineering text or miss significant case/typo issues. | EXP-07; precision-first corpus/benchmark, no semantic fuzzy matches. |
-| ^RSK-008 | Independent branch allocations collide when merged. | Diagnose duplicate slots; manual resolution, no automatic completed ID change. |
-| ^RSK-009 | External project key collision, detached HEAD or unsafe path encoding. | EXP-06; provenance, safe encoding and no publication when ambiguous. |
-| ^RSK-010 | Filetree virtual docs or generated navigation affect trace discovery. | EXP-08; dedicated integration fixture and dogfood. |
-| ^RSK-011 | Release artifact metadata or publishing identity diverges. | TST-30; strict tag and tested-artifact provenance. |
-| ^RSK-012 | Historical feasibility outputs unavailable or use superseded semantics. | Preserve status honestly; re-run critical probes before commitment. |
-| ^RSK-013 | Distinct parser/CSV offsets or quoting cause corrupt allocation or native rST behavior. | EXP-09; round-trip byte comparisons, native doctree parity and exact source ranges. |
-| ^RSK-014 | Diagram extraction mistakes aliases/markup for IDs, counts duplicate SVG/model text or mutates graphical sources. | EXP-10; format- and label-aware fixtures, reference-only controls and byte/hash equality. |
+| ID       | Risk                                                                                                                                    | Mitigation / gate                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ^RSK-001 | Nonstandard caret parsing damages native syntax, link boundaries or offsets.                                                            | EXP-01, EXP-02; protected contexts, grammar fixtures and round-trip byte checks.                           |
+| ^RSK-002 | Nested directives, rows, includes and virtual indexes are assigned wrong scope.                                                         | EXP-02, EXP-08; reject unsupported ambiguous cases.                                                        |
+| ^RSK-003 | Native labels normalize case or PDF links target wrong anchors.                                                                         | EXP-03; collision-checked mapping, verify actual destinations.                                             |
+| ^RSK-004 | Source editing races, unsafe symlinks, unsaved buffer overwritten or rebuild loop.                                                      | EXP-04; snapshot checks, explicit operations, per-file atomic writes and lock; disclose buffer limitation. |
+| ^RSK-005 | Dirty cache/parallel state hides missing references or stale outputs.                                                                   | EXP-05; clean-equivalence regressions.                                                                     |
+| ^RSK-006 | Inventory publishes conflicting, stale or incomplete data; offline builds misleading.                                                   | EXP-06; atomic Git commits, provenance, no force, cache warnings; strict release.                          |
+| ^RSK-007 | Similarity warnings flood engineering text or miss significant case/typo issues.                                                        | EXP-07; precision-first corpus/benchmark, no semantic fuzzy matches.                                       |
+| ^RSK-008 | Independent branch allocations collide when merged.                                                                                     | Diagnose duplicate slots; manual resolution, no automatic completed ID change.                             |
+| ^RSK-009 | External project key collision, detached HEAD or unsafe path encoding.                                                                  | EXP-06; provenance, safe encoding and no publication when ambiguous.                                       |
+| ^RSK-010 | Filetree virtual docs or generated navigation affect trace discovery.                                                                   | EXP-08; dedicated integration fixture and dogfood.                                                         |
+| ^RSK-011 | Release artifact metadata or publishing identity diverges.                                                                              | TST-30; strict tag and tested-artifact provenance.                                                         |
+| ^RSK-012 | Historical feasibility outputs unavailable or use superseded semantics.                                                                 | Preserve status honestly; re-run critical probes before commitment.                                        |
+| ^RSK-013 | Distinct parser/CSV offsets or quoting cause corrupt allocation or native rST behavior.                                                 | EXP-09; round-trip byte comparisons, native doctree parity and exact source ranges.                        |
+| ^RSK-014 | Diagram extraction mistakes aliases/markup for IDs, counts duplicate SVG/model text or mutates graphical sources.                       | EXP-10; format- and label-aware fixtures, reference-only controls and byte/hash equality.                  |
 | ^RSK-015 | Resource reuse, nested includes, malformed/compressed data or stale dependency caches yield ambiguous ownership or incomplete evidence. | EXP-10, EXP-11; safe bounded parsing, path/cycle checks, placement provenance and incremental equivalence. |
-| ^RSK-016 | Directive variants produce incompatible scopes or extension-specific generated nodes introduce unintended definitions. | EXP-02, EXP-09; explicit compatibility fixtures, supported extension/version matrix and negative controls. |
+| ^RSK-016 | Directive variants produce incompatible scopes or extension-specific generated nodes introduce unintended definitions.                  | EXP-02, EXP-09; explicit compatibility fixtures, supported extension/version matrix and negative controls. |
 
 See the [technical feasibility plan](05-feasibility/index.md) and [continuation](06-continuation.md). Implementation interfaces, supported dependency versions, exact diagnostic/Sphinx event mapping, experimental thresholds and failure-export details remain technical gates, not silently assumed product behavior.

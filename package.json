@@ -1,0 +1,10 @@
+{
+  "name": "sphinx-tracey-docs-tooling",
+  "private": true,
+  "scripts": {
+    "lint:markdown": "markdownlint-cli2"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.25.0"
+  }
+}

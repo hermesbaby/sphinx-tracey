@@ -1,20 +1,129 @@
 # Contributing to sphinx-tracey
 
 Start with the [development methodology](docs/00-development-methodology.md),
-which is the common workflow and Definition of Done for all human and AI
-contributors, then read the specification binder in `docs/` and its continuation
-checklist.
-During initial implementation use small commits and feature branches for major
-increments; fast-forward or merge to main only when required checks pass.
-The maintenance phase will use pull requests instead.
+the common workflow and Definition of Done for human and AI contributors.
+Read the [specification binder](docs/index.md) and the [continuation checklist](docs/06-continuation.md).
+AI contributors shall also follow [AGENTS.md](AGENTS.md).
 
-Use Python 3.12 and uv, run `uv sync --locked` and `uv run --locked pytest`.
-Update the lock explicitly when changing dependencies. Keep fixture experiments
-isolated from authored documentation, and record exact platform/dependency
-versions, commands and observed results. Build strict HTML and article-style PDF
-with the documented TinyTeX workflow and Inkscape on PATH (for build-time SVG-to-PDF conversion). Keep editable Draw.io SVG figures as source; do not commit generated PDF variants. Never run experimental allocators against
-the repository's authored sources.
+## Development workflow
 
-Keep requirements, design, ADRs and tests consistent. Report partial evidence
-without marking acceptance gates complete. Release tags and publication require
-the separately documented release gates; do not publish development artifacts.
+During initial implementation use small coherent commits and feature branches for major
+increments; fast-forward or merge to main only when applicable checks pass.
+No pull requests are used during this initial phase. The maintenance phase uses pull requests instead.
+Keep requirements, design, ADRs, test scenarios, user-facing documentation and tests consistent.
+Ask the product owner before changing approved observable behavior or scope.
+Record progress and reproducible evidence in the continuation checklist; never claim an unverified gate has passed.
+Link changes to their requirement, test scenario and issue or decision when applicable; record why a change is needed.
+
+## Setup and checks
+
+Use Python 3.12 and uv, plus Node.js 24 and npm for the Markdown development tool.
+The committed `uv.lock` and `package-lock.json` define the tool versions.
+Update locks explicitly when changing dependencies.
+
+```bash
+uv sync --locked
+npm ci
+```
+
+Run the applicable non-mutating checks before integration:
+
+```bash
+npm run lint:markdown
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pytest
+uv build
+```
+
+Build strict HTML and article-style PDF using the pinned TinyTeX distribution and Inkscape
+on PATH for build-time SVG-to-PDF conversion. See the documentation workflow for setup.
+
+```bash
+uv run --locked sphinx-build -M html docs docs/_build -W --keep-going
+uv run --locked sphinx-build -M latexpdf docs docs/_build -W --keep-going
+```
+
+The bootstrap documentation CI uses the separate pinned feasibility requirements file
+until the production extensions are available. The final dogfood gate requires both extensions.
+CI checks are non-mutating, path-filtered, and must pass for the affected change.
+
+## Markdown source conventions
+
+Write sane, readable Markdown, not merely correctly rendered output.
+Use consistent heading hierarchy, list markers and indentation, blank lines around
+structural blocks, language identifiers on fenced code, and a final newline.
+Avoid needless trailing whitespace; preserve intentional Markdown hard breaks.
+Use MyST-supported syntax and keep inline/fenced code and literal fixture text intact.
+Do not introduce a hard line-length limit for long prose, links, or table cells.
+
+For pipe tables, align **all column-separator pipes vertically**, including the delimiter row.
+Use sensible padding, normally a single space before the first character in a cell,
+and preserve column alignment markers and escaped pipes.
+Use definition lists for item-ID/definition-only collections as specified in the binder.
+
+```markdown
+| ID      | Description    | Priority |
+| ------- | -------------- | -------- |
+| REQ-001 | Authentication | High     |
+| REQ-002 | Encryption     | Medium   |
+```
+
+The root `.markdownlint-cli2.yaml` is the authoritative Markdown lint configuration.
+To apply available corrections locally, run `npm run lint:markdown -- --fix`;
+review the diff, especially MyST constructs, literal examples and table contents.
+The aligned-table rule detects but does not automatically repair misalignment;
+realign the table without changing its content.
+
+## Python source conventions
+
+Use the shared Ruff configuration in the root `pyproject.toml` for linting,
+import sorting and formatting. Use clear names, coherent modules and focused tests.
+Keep production code and test code readable. Apply safe corrections and formatting locally:
+
+```bash
+uv run --locked ruff check --fix .
+uv run --locked ruff format .
+```
+
+Review all changes and rerun the checks. Do not enable unsafe automatic fixes by default.
+
+## Exclusion policy
+
+Fix violations rather than suppress them by default.
+Use the narrowest justified exclusion and document the reason alongside it or in the central configuration.
+Disable individual rules rather than all rules. Never add maintained files to `.gitignore`
+merely to bypass checks. Use inline Markdown comments such as
+`<!-- markdownlint-disable-next-line MD060 -->` or Ruff rule-specific `# noqa: F401`
+only when justified. Reserve formatter suppression (`# fmt: off`, `# fmt: on`) for intentional cases.
+Respect `.gitignore` for generated and local files.
+
+Preserve former-repository historical evidence and the recorded EXP-09–11 and WP-1
+prototype source snapshots, including their logs and exact fixture syntax; the original
+experiment code corresponds to the recorded evidence and is not maintained production code.
+The central configurations exclude these paths as appropriate.
+Natively parsed WP-2 sample Markdown files are fixed experiment inputs and are excluded
+from Markdown formatting checks; the actively tested WP-2 Python probes remain linted.
+If additional intentionally malformed fixtures are needed, scope each exclusion narrowly.
+
+## VS Code
+
+The committed `.vscode/extensions.json` recommends markdownlint, Ruff and Markdown Table
+Prettifier. The workspace settings enable available formatting and safe fixes on explicit saves.
+Use the dedicated table prettifier command for aligned tables and inspect the resulting diff.
+Other editors and AI agents remain subject to the same repository rules and CI gates.
+Use the CLI versions for authoritative checks; editor extension versions may differ.
+
+## Feasibility, source safety and release
+
+Keep fixture experiments isolated from authored documentation, and record exact platform/dependency
+versions, commands and observed results. Never run experimental allocators against repository documentation.
+Keep editable Draw.io SVG figures as source; do not commit generated PDF variants.
+Preserve graphical resources as read-only reference sources and avoid invented source positions.
+Validate source changes before writing; never modify graphical resources or generated inputs through allocation.
+Use disposable repositories for inventory experiments; never force-push inventory history.
+Do not commit credentials, private tokens, or credential-bearing logs.
+Release tags follow the immutable ChronVer convention `vYYYY.MM.DD.i` (UTC date, globally increasing counter).
+See [software design section 7](docs/03-software-design.md#7-infrastructure-versioning-and-publication).
+Release tags and publication require the separately documented release gates;
+do not publish development artifacts.

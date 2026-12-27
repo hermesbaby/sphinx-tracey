@@ -77,6 +77,6 @@ This checklist is an impact-based gate, not a requirement to modify unaffected f
 
 ## Integration, quality and release
 
-During initial implementation, make small coherent commits for minor steps and use feature branches for major increments. Integrate directly into main after applicable checks pass, without pull requests. After acceptance of the first production-grade version, use the pull-request workflow. The repository's `CONTRIBUTING.md` provides commands and contributor conventions; the [software design](03-software-design.md) specifies infrastructure, ChronVer and release gates.
+During initial implementation, make small coherent commits for minor steps and use feature branches for major increments. Integrate directly into main after applicable checks pass, without pull requests. After acceptance of the first production-grade version, use the pull-request workflow. The repository's `CONTRIBUTING.md` provides commands, Markdown and Python source conventions, lint/format rules and the policy for narrow exclusions; the [software design](03-software-design.md) specifies infrastructure, ChronVer and release gates.
 
 The methodology applies equally to human and AI contributors. Neither may bypass requirements, design or verification merely because implementation is easy to generate.

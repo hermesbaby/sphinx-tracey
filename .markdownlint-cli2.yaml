@@ -1,0 +1,18 @@
+# The rules apply to maintained Markdown, including repository instructions.
+# Preserve immutable historical evidence and actual parser fixture inputs.
+gitignore: true
+globs:
+  - "**/*.md"
+ignores:
+  - "docs/05-feasibility/_listings/historical/**"
+  - "docs/05-feasibility/_listings/wp2/links/*.md"
+  - "docs/_build/**"
+  - "node_modules/**"
+config:
+  default: true
+  MD013: false # Do not impose a line-length limit on prose, links, or tables.
+  MD024:
+    siblings_only: true
+  MD060:
+    style: aligned
+    aligned_delimiter: true

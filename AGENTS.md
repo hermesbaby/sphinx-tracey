@@ -1,0 +1,39 @@
+# Instructions for AI contributors
+
+Apply the same engineering methodology and quality gates as human contributors.
+Do not infer previously approved requirements from chat history or historical evidence.
+
+## Mandatory reading order
+
+1. [CONTRIBUTING.md](CONTRIBUTING.md) — local commands, source conventions, exclusions and Git workflow.
+2. [Development methodology](docs/00-development-methodology.md) — workflow, feedback paths, TDD, feasibility and Definition of Done.
+3. [Documentation index](docs/index.md) and [continuation](docs/06-continuation.md) — current baseline, work remaining and recorded evidence.
+4. [User guide](docs/01-user-guide.md), [requirements](docs/02-software-requirements.md), [software design](docs/03-software-design.md) and [test specification](docs/04-software-test-specification.md) — intended behavior, normative details and verification.
+5. [Technical feasibility](docs/05-feasibility/index.md) — relevant experiments, limits and open gates.
+
+Read the relevant code, tests and configuration before making changes.
+The requirements govern observable behavior; the design and ADRs govern agreed engineering decisions.
+If normative sources conflict, do not silently choose a new behavior: obtain product-owner agreement.
+Resolve ordinary engineering details within the approved requirements independently.
+
+## Development and verification
+
+Follow the methodology for each increment: assess and update the impacted specifications,
+design and test scenarios; conduct risk-driven feasibility experiments when needed;
+write failing executable tests before new or corrected behavior, implement in small TDD
+cycles using the Transformation Priority Premise, and refactor without changing behavior.
+
+Keep requirement-to-test traceability and the continuation ledger current.
+Distinguish a passing test from a planned scenario, and partial feasibility from production acceptance.
+Do not silently remove, weaken, skip or rewrite tests merely to make a check pass.
+
+Write readable Markdown and Python conforming to the shared repository lint/format rules.
+Run the applicable commands in CONTRIBUTING.md before integration.
+Respect the documented exclusion policy; do not broaden ignore patterns to evade checks.
+Never run experimental allocators on repository documentation. Preserve reference-only graphical
+resources, historical evidence and original fixture bytes when intentionally preserved.
+
+During initial development, make small coherent commits and use feature branches for major increments;
+integrate directly into main only after applicable checks pass, without pull requests.
+After transition to maintenance, use pull requests. Follow the documented release gates;
+do not tag or publish development artifacts without authorization.
