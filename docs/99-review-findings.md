@@ -152,3 +152,20 @@ The [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52
 and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671150)
 workflows passed. The wider release adapter/version matrix still belongs to
 WP-16/17, not to this corrective increment.
+
+## Independent WP-11 fallback review — 2026-12-27
+
+Reviewed baseline: [ca91447](https://github.com/hermesbaby/sphinx-tracey/commit/ca914475b47ee1ebd6a1fe34f34542575a7ee746).
+
+### ^RF-007 — Conflicting default-branch declarations
+
+- Severity: Medium.
+- Status: Corrected; CI pending.
+- Work package: WP-11.
+- Affected requirement and scenario: REQ-059; TST-47.
+
+**Finding.** During default-branch fallback, the inventory only considered snapshots whose own branch matched their default declaration. A valid TIF snapshot on `main` and a legacy snapshot on `feature` declaring `develop` as its default silently selected `main` for an unrelated consumer branch. This contradicts the TIF contract's requirement that conflicting default declarations make fallback unavailable.
+
+**Corrective action and closure criteria.** Evaluate all validated branch declarations when fallback is needed. A single consistent declaration selects that exact branch, including a present invalid snapshot; conflicting declarations prevent fallback. An explicit matching branch retains precedence. Independent disposable Git fixtures must cover both consistent and conflicting mixed-format declarations, invalid selected defaults and matching branches.
+
+**Closure evidence.** The conflicting mixed-format fixture failed before the correction. All three focused cases passed after the correction, including the invalid-default selection record and matching-branch control. No normative behavior or wire format changed. The complete local inventory regression passed all 53 tests, including compiled PDF links, using the pinned TinyTeX distribution. Ruff and Markdown lint passed. CI acceptance remains pending.

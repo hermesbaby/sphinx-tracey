@@ -559,11 +559,11 @@ class Synchronizer:
         for project, snapshots in projects.items():
             branch = self.context.branch if self.context else None
             if branch not in snapshots:
-                defaults = [
-                    s
+                defaults = {
+                    s.default_branch
                     for s in snapshots.values()
-                    if isinstance(s, Snapshot) and s.branch == s.default_branch
-                ]
+                    if isinstance(s, Snapshot)
+                }
                 if len(defaults) > 1:
                     self.selection_records[project] = {
                         "id": project,
@@ -571,11 +571,11 @@ class Synchronizer:
                     }
                     self.report(
                         "inventory_unavailable",
-                        f"project {project} has ambiguous default branch snapshots",
+                        f"project {project} has conflicting default branch declarations",
                     )
                     continue
-                branch = defaults[0].branch if defaults else None
-            if branch is None:
+                branch = next(iter(defaults)) if defaults else None
+            if branch not in snapshots:
                 self.selection_records[project] = {
                     "id": project,
                     "status": "unavailable",

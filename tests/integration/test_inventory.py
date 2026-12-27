@@ -969,3 +969,70 @@ def test_concurrent_localized_publication(project, hub, tmp_path):
         thread.join()
     assert not errors
     assert {d["language"] for d in hub.snapshot("P")["destinations"]} == {"en", "de"}
+
+
+@pytest.mark.parametrize("default_branch", ["develop", "main"])
+def test_fallback_requires_consistent_default_declarations(
+    project, hub, default_branch
+):
+    """TST-47: a fallback uses only an unambiguous declared default snapshot."""
+    from sphinx_tracey.model import External
+
+    producer = project("P", "# Root\n\n^REQ-001 Main.\n")
+    assert producer.build(strict=True).statuscode == 0
+    repo = Repository(str(hub.path), cache=producer.site.base / "seed")
+    feature = Snapshot(
+        "P",
+        "feature",
+        default_branch,
+        producer.git(producer.root, "rev-parse", "HEAD"),
+        "2026-12-27T00:00:00Z",
+        "example.invalid/P",
+        (External("REQ-002", "P", "feature", "paragraph", "", None),),
+    )
+    repo.push(
+        repo.commit(
+            repo.fetch(),
+            snapshot_path("P", "feature"),
+            feature.dumps(),
+            "Legacy feature",
+        )
+    )
+    consumer = project("C", "# Root\n\n^REQ-003 Refers to REQ-001.\n")
+    consumer.branch("other")
+    result = consumer.build("tracey")
+    if default_branch == "develop":
+        assert "inventory_unavailable" in result.codes
+        assert "REQ-001" not in result.ids
+    else:
+        assert "inventory_unavailable" not in result.codes
+        assert "REQ-001" in result.ids
+
+
+def test_invalid_declared_default_is_not_an_absent_snapshot(project, hub):
+    """TST-47: an invalid declared default must remain invalid, not missing."""
+    from sphinx_tracey.tif import load
+
+    producer = project("P", "# Root\n\n^REQ-001 Main.\n")
+    assert producer.build(strict=True).statuscode == 0
+    producer.branch("feature")
+    producer.commit("# Root\n\n^REQ-002 Feature.\n")
+    assert producer.build(strict=True).statuscode == 0
+    repo = Repository(str(hub.path), cache=producer.site.base / "seed")
+    repo.push(
+        repo.commit(repo.fetch(), tif_path("P", "main"), b"{}", "Invalid default")
+    )
+    consumer = project("C", "# Root\n\n^REQ-003 Refers to REQ-002.\n")
+    consumer.branch("other")
+    result = consumer.build("tracey")
+    assert "inventory_unavailable" in result.codes
+    model = load(result.out / "project.tracey.json")
+    assert model["selection"]["externalProjects"] == [
+        {"id": "P", "branch": "main", "status": "invalid"}
+    ]
+    assert not model["selection"]["complete"]
+    assert "REQ-002" not in result.ids
+    consumer.branch("feature")
+    result = consumer.build("tracey")
+    assert "inventory_unavailable" not in result.codes
+    assert "REQ-002" in result.ids
