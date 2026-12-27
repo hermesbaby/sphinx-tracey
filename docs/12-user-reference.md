@@ -938,14 +938,14 @@ A definition authored as `^REQ-001` displays as `(REQ-001)` instead of `[REQ-001
 
 Relevant native Sphinx settings:
 
-| Setting                  | Purpose                                                          |
-| ------------------------ | ---------------------------------------------------------------- |
-| `project`                | Unique project name for the shared inventory.                    |
-| `html_baseurl`           | Absolute HTTP(S) base URL for published external destinations.   |
-| `language`               | Output language, independent of authoring vocabulary.            |
+| Setting                  | Purpose                                                            |
+| ------------------------ | ------------------------------------------------------------------ |
+| `project`                | Unique project name for the shared inventory.                      |
+| `html_baseurl`           | Absolute HTTP(S) base URL for published external destinations.     |
+| `language`               | Output language, independent of authoring vocabulary.              |
 | `tracey_source_language` | Optional authored language override for custom language selection. |
-| `myst_enable_extensions` | Enable syntax such as `deflist`, `colon_fence` and `dollarmath`. |
-| `extensions`             | Enable native third-party directives such as `sphinx_design`.    |
+| `myst_enable_extensions` | Enable syntax such as `deflist`, `colon_fence` and `dollarmath`.   |
+| `extensions`             | Enable native third-party directives such as `sphinx_design`.      |
 
 See [distributed traceability](01-user-guide.md#distributed-traceability) before configuring inventory synchronization; eligible builds can publish Git snapshots.
 
@@ -1246,37 +1246,38 @@ Filters combine conjunctively; a comma-separated filter permits any of its liste
 
 Tracey uses stable diagnostic codes, normally displayed by Sphinx as `[tracey.code]`. Use the source location and related locations, correct source rather than suppressing findings, and rebuild. Strict builds (`-W`) fail on warnings too. Errors indicate invalid or unsafe semantics; the diagnostic export may still contain the unaffected portions. A valid local model is not a guarantee of complete external evidence.
 
-| Code                        | Default severity | What to check                                                          |
-| --------------------------- | ---------------- | ---------------------------------------------------------------------- |
-| `malformed_definition`      | Warning          | Grammar, separators, initial letter and suffix width.                  |
-| `misplaced_anchor`          | Warning          | Put marker at an eligible logical boundary.                            |
-| `stray_identifier`          | Warning          | Detached markers attach only to supported preceding structured blocks. |
-| `multiple_definitions`      | Error            | Keep one definition per native scope.                                  |
-| `ambiguous_scope`           | Error            | Separate competing or overlapping structural scopes.                   |
-| `duplicate_id`              | Error            | Define the exact ID once in the effective inventory.                   |
-| `duplicate_number`          | Error            | Avoid reusing a numerical slot with a different spelling.              |
-| `anchor_collision`          | Error            | Check competing native Sphinx destinations.                            |
-| `undefined_reference`       | Warning          | Check exact spelling, case, selected branch and inventory.             |
-| `potential_typo`            | Warning          | Confirm the intended ID; suggestions never resolve automatically.      |
-| `similar_definition`        | Warning          | Check whether closely similar IDs are deliberate.                      |
-| `similar_family`            | Warning          | Check whether closely similar families are deliberate.                 |
-| `pending_allocation`        | Warning          | Save and run explicit allocation; pending IDs are not targets.         |
-| `allocation_exhausted`      | Error            | The 18-digit slot limit was reached; whole batch rejected.             |
-| `allocation_conflict`       | Error            | Fix contradictory/stale observations or competing writes; try again.   |
-| `allocation_write_failed`   | Error            | Check permissions and reported completed paths; inspect diff.          |
-| `relationship_conflict`     | Error            | Check header, written predicate and allowed endpoint family pair.      |
-| `missing_subject`           | Error            | Identify enclosing scope or write an explicit subject.                 |
-| `ambiguous_predicate`       | Error            | Write active/passive predicate or a unique family orientation.         |
-| `invalid_relationship_cell` | Error            | Use a full declaration, additive bare target list or empty cell.       |
-| `unsupported_context`       | Error            | Choose a supported native context; check bounded source profiles.      |
-| `repeated_definition`       | Error            | Do not instantiate the same identified include more than once.         |
-| `inventory_unavailable`     | Warning          | Check Git reachability, cache and selected default branch.             |
-| `inventory_stale`           | Warning          | Restore access before making completeness claims.                      |
-| `inventory_authentication`  | Warning          | Check credentials and Git read/write permissions.                      |
-| `missing_destination`       | Warning          | Publish valid HTML with the correct HTTP(S) `html_baseurl`.            |
-| `inventory_conflict`        | Error            | Resolve project identity or effective-snapshot conflicts.              |
-| `invalid_configuration`     | Error            | Check type, values, vocabulary and configuration format.               |
-| `constraint_violation`      | Warning          | Check unique direct links against the configured min/max and type.     |
+| Code                        | Default severity | What to check                                                                 |
+| --------------------------- | ---------------- | ----------------------------------------------------------------------------- |
+| `malformed_definition`      | Warning          | Grammar, separators, initial letter and suffix width.                         |
+| `misplaced_anchor`          | Warning          | Put marker at an eligible logical boundary.                                   |
+| `stray_identifier`          | Warning          | Detached markers attach only to supported preceding structured blocks.        |
+| `multiple_definitions`      | Error            | Keep one definition per native scope.                                         |
+| `ambiguous_scope`           | Error            | Separate competing or overlapping structural scopes.                          |
+| `duplicate_id`              | Error            | Define the exact ID once in the effective inventory.                          |
+| `duplicate_number`          | Error            | Avoid reusing a numerical slot with a different spelling.                     |
+| `anchor_collision`          | Error            | Check competing native Sphinx destinations.                                   |
+| `undefined_reference`       | Warning          | Check exact spelling, case, selected branch and inventory.                    |
+| `potential_typo`            | Warning          | Confirm the intended ID; suggestions never resolve automatically.             |
+| `similar_definition`        | Warning          | Check whether closely similar IDs are deliberate.                             |
+| `similar_family`            | Warning          | Check whether closely similar families are deliberate.                        |
+| `pending_allocation`        | Warning          | Save and run explicit allocation; pending IDs are not targets.                |
+| `allocation_exhausted`      | Error            | The 18-digit slot limit was reached; whole batch rejected.                    |
+| `allocation_conflict`       | Error            | Fix contradictory/stale observations or competing writes; try again.          |
+| `allocation_write_failed`   | Error            | Check permissions and reported completed paths; inspect diff.                 |
+| `relationship_conflict`     | Error            | Check header, written predicate and allowed endpoint family pair.             |
+| `missing_subject`           | Error            | Identify enclosing scope or write an explicit subject.                        |
+| `ambiguous_predicate`       | Error            | Write active/passive predicate or a unique family orientation.                |
+| `invalid_relationship_cell` | Error            | Use a full declaration, additive bare target list or empty cell.              |
+| `unsupported_context`       | Error            | Choose a supported native context; check bounded source profiles.             |
+| `repeated_definition`       | Error            | Do not instantiate the same identified include more than once.                |
+| `inventory_unavailable`     | Warning          | Check Git reachability, cache and selected default branch.                    |
+| `inventory_stale`           | Warning          | Restore access before making completeness claims.                             |
+| `inventory_authentication`  | Warning          | Check credentials and Git read/write permissions.                             |
+| `translation_identifier`    | Warning          | Correct missing, changed or introduced identifiers in the translated message. |
+| `missing_destination`       | Warning          | Publish valid HTML with the correct HTTP(S) `html_baseurl`.                   |
+| `inventory_conflict`        | Error            | Resolve project identity or effective-snapshot conflicts.                     |
+| `invalid_configuration`     | Error            | Check type, values, vocabulary and configuration format.                      |
+| `constraint_violation`      | Warning          | Check unique direct links against the configured min/max and type.            |
 
 Constraint severity can be configured as `error`. Allocation can report errors directly on the command line; correct the source and retry rather than bypassing safety checks. If an external ID resolves but cannot link, inspect its published destination. A generic edge instead of the expected typed edge usually means a declaration is not a complete supported sentence/cell (or it is in a protected context). A caret not disappearing can indicate a literal/escaped context, an invalid placement or a parser configuration conflict. Do not edit generated output as a remedy.
 

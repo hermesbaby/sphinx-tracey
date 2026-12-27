@@ -105,68 +105,68 @@ Local dogfood evidence for these four existing directives before reconciliation 
 
 Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. There are no explicit formal trace gaps; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
 
-| Requirement | Subject                          | Specified scenarios                            | Trace  | Review / remaining qualification                                   |
-| ----------- | -------------------------------- | ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
-| REQ-001     | Caret grammar                    | TST-01, TST-02                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-002     | Protected malformed tokens       | TST-01, TST-02, TST-05, TST-06, TST-07, TST-13 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-003     | Whole structural scopes          | TST-01, TST-03, TST-04, TST-05, TST-06, TST-32 | Traced | Scope witnesses; detached grid regression covered                  |
-| REQ-004     | Unique non-overlapping anchors   | TST-02, TST-03, TST-04, TST-05, TST-32         | Traced | Boundary controls; full matrix open                                |
-| REQ-005     | Exact identity                   | TST-08, TST-09, TST-19, TST-23, TST-38         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-006     | Family inference                 | TST-08, TST-09                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-007     | Corpus discovery                 | TST-09, TST-10, TST-31                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-008     | Zero-only requests               | TST-09, TST-11                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-009     | Reserved numeric slots           | TST-08, TST-10, TST-11, TST-21, TST-23         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-010     | Sequential allocation            | TST-11                                         | Traced | Exhaustion regression covered; final acceptance open               |
-| REQ-011     | Batch order and byte edits       | TST-11, TST-12, TST-33, TST-38                 | Traced | Batch and exhaustion regressions covered                           |
-| REQ-012     | CLI and live save                | TST-12, TST-13, TST-33                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-013     | Source safety                    | TST-12, TST-13, TST-33, TST-38                 | Traced | Exhaustion rejects whole batch; safety matrix open                 |
-| REQ-014     | Bare references                  | TST-08, TST-10, TST-14, TST-16, TST-34         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-015     | Exclusive ownership              | TST-03, TST-04, TST-14, TST-36                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-016     | Typed declarations               | TST-14, TST-15, TST-16, TST-17, TST-34         | Traced | Controlled prose implemented; final acceptance pending             |
-| REQ-017     | Canonical edges and reachability | TST-15, TST-16, TST-17                         | Traced | Approved multi-hop; implementation open                            |
-| REQ-018     | Typed table columns              | TST-17                                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-019     | Multilingual vocabulary          | TST-15, TST-16                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-020     | Similarity diagnostics           | TST-10, TST-18, TST-31                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-021     | Diagnostic provenance            | TST-02, TST-18, TST-24, TST-31, TST-37         | Traced | Exact physical positions still incomplete                          |
-| REQ-022     | Visible IDs                      | TST-01, TST-19, TST-36                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-023     | Native compatibility             | TST-06, TST-07, TST-19, TST-32, TST-38         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-024     | HTML/PDF links                   | TST-07, TST-19, TST-36, TST-38                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-025     | JSON model                       | TST-20, TST-28, TST-36                         | Traced | Current scope metadata only; target TIF separate                   |
-| REQ-026     | Generated views                  | TST-20                                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-027     | Coverage constraints             | TST-20, TST-21                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-028     | Retirement                       | TST-21                                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-029     | Inventory configuration          | TST-22, TST-25                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-030     | Branch snapshots                 | TST-22                                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-031     | Effective registry               | TST-22, TST-23                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-032     | Offline synchronization          | TST-24, TST-26                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-033     | Validated publication            | TST-25, TST-26                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-034     | Concurrent updates               | TST-26                                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-035     | External destinations            | TST-23, TST-24                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-036     | Repeated/conditional content     | TST-07, TST-12, TST-27, TST-33, TST-38         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-037     | Incremental and parallel         | TST-27, TST-28, TST-31, TST-37, TST-38         | Traced | Full matrix remains open                                           |
-| REQ-038     | Runtime/platform matrix          | TST-29                                         | Traced | Verified pinned stacks; support bounds open                        |
-| REQ-039     | Version and release              | TST-30                                         | Traced | Publication not authorized or verified                             |
-| REQ-040     | Dogfood and PDF                  | TST-29, TST-30                                 | Traced | Both builders passed on reviewed baseline; final candidate pending |
-| REQ-041     | Non-destructive operations       | TST-13, TST-21, TST-25, TST-29, TST-37         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-042     | Performance and precision        | TST-18, TST-28, TST-31                         | Traced | Benchmark exists; precision and limits open                        |
-| REQ-043     | Table and CSV/rST parity         | TST-05, TST-17, TST-32, TST-33                 | Traced | Exact-byte and adapter fixtures; matrix open                       |
-| REQ-044     | Directive scopes                 | TST-06, TST-32                                 | Traced | Detached grid regression covered                                   |
-| REQ-045     | Graphical discovery              | TST-34, TST-35, TST-36, TST-37                 | Traced | Bounded grammar and discovery; final acceptance pending            |
-| REQ-046     | Read-only graphical references   | TST-34, TST-35, TST-36                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-047     | Placement ownership              | TST-36, TST-37                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-048     | Graphical extraction             | TST-34, TST-35, TST-37                         | Traced | Bounded label grammar; final acceptance pending                    |
-| REQ-049     | Resource provenance and links    | TST-36, TST-37                                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-050     | Datatemplates                    | TST-38                                         | Traced | Native loader fixtures; version matrix open                        |
+| Requirement | Subject                          | Specified scenarios                            | Trace  | Review / remaining qualification                                        |
+| ----------- | -------------------------------- | ---------------------------------------------- | ------ | ----------------------------------------------------------------------- |
+| REQ-001     | Caret grammar                    | TST-01, TST-02                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-002     | Protected malformed tokens       | TST-01, TST-02, TST-05, TST-06, TST-07, TST-13 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-003     | Whole structural scopes          | TST-01, TST-03, TST-04, TST-05, TST-06, TST-32 | Traced | Scope witnesses; detached grid regression covered                       |
+| REQ-004     | Unique non-overlapping anchors   | TST-02, TST-03, TST-04, TST-05, TST-32         | Traced | Boundary controls; full matrix open                                     |
+| REQ-005     | Exact identity                   | TST-08, TST-09, TST-19, TST-23, TST-38         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-006     | Family inference                 | TST-08, TST-09                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-007     | Corpus discovery                 | TST-09, TST-10, TST-31                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-008     | Zero-only requests               | TST-09, TST-11                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-009     | Reserved numeric slots           | TST-08, TST-10, TST-11, TST-21, TST-23         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-010     | Sequential allocation            | TST-11                                         | Traced | Exhaustion regression covered; final acceptance open                    |
+| REQ-011     | Batch order and byte edits       | TST-11, TST-12, TST-33, TST-38                 | Traced | Batch and exhaustion regressions covered                                |
+| REQ-012     | CLI and live save                | TST-12, TST-13, TST-33                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-013     | Source safety                    | TST-12, TST-13, TST-33, TST-38                 | Traced | Exhaustion rejects whole batch; safety matrix open                      |
+| REQ-014     | Bare references                  | TST-08, TST-10, TST-14, TST-16, TST-34         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-015     | Exclusive ownership              | TST-03, TST-04, TST-14, TST-36                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-016     | Typed declarations               | TST-14, TST-15, TST-16, TST-17, TST-34         | Traced | Controlled prose implemented; final acceptance pending                  |
+| REQ-017     | Canonical edges and reachability | TST-15, TST-16, TST-17                         | Traced | Approved multi-hop; implementation open                                 |
+| REQ-018     | Typed table columns              | TST-17                                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-019     | Multilingual vocabulary          | TST-15, TST-16                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-020     | Similarity diagnostics           | TST-10, TST-18, TST-31                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-021     | Diagnostic provenance            | TST-02, TST-18, TST-24, TST-31, TST-37         | Traced | Exact physical positions still incomplete                               |
+| REQ-022     | Visible IDs                      | TST-01, TST-19, TST-36                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-023     | Native compatibility             | TST-06, TST-07, TST-19, TST-32, TST-38         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-024     | HTML/PDF links                   | TST-07, TST-19, TST-36, TST-38                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-025     | JSON model                       | TST-20, TST-28, TST-36                         | Traced | Current scope metadata only; target TIF separate                        |
+| REQ-026     | Generated views                  | TST-20                                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-027     | Coverage constraints             | TST-20, TST-21                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-028     | Retirement                       | TST-21                                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-029     | Inventory configuration          | TST-22, TST-25                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-030     | Branch snapshots                 | TST-22                                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-031     | Effective registry               | TST-22, TST-23                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-032     | Offline synchronization          | TST-24, TST-26                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-033     | Validated publication            | TST-25, TST-26                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-034     | Concurrent updates               | TST-26                                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-035     | External destinations            | TST-23, TST-24                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-036     | Repeated/conditional content     | TST-07, TST-12, TST-27, TST-33, TST-38         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-037     | Incremental and parallel         | TST-27, TST-28, TST-31, TST-37, TST-38         | Traced | Full matrix remains open                                                |
+| REQ-038     | Runtime/platform matrix          | TST-29                                         | Traced | Verified pinned stacks; support bounds open                             |
+| REQ-039     | Version and release              | TST-30                                         | Traced | Publication not authorized or verified                                  |
+| REQ-040     | Dogfood and PDF                  | TST-29, TST-30                                 | Traced | Both builders passed on reviewed baseline; final candidate pending      |
+| REQ-041     | Non-destructive operations       | TST-13, TST-21, TST-25, TST-29, TST-37         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-042     | Performance and precision        | TST-18, TST-28, TST-31                         | Traced | Benchmark exists; precision and limits open                             |
+| REQ-043     | Table and CSV/rST parity         | TST-05, TST-17, TST-32, TST-33                 | Traced | Exact-byte and adapter fixtures; matrix open                            |
+| REQ-044     | Directive scopes                 | TST-06, TST-32                                 | Traced | Detached grid regression covered                                        |
+| REQ-045     | Graphical discovery              | TST-34, TST-35, TST-36, TST-37                 | Traced | Bounded grammar and discovery; final acceptance pending                 |
+| REQ-046     | Read-only graphical references   | TST-34, TST-35, TST-36                         | Traced | Regression evidence; final acceptance pending                           |
+| REQ-047     | Placement ownership              | TST-36, TST-37                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-048     | Graphical extraction             | TST-34, TST-35, TST-37                         | Traced | Bounded label grammar; final acceptance pending                         |
+| REQ-049     | Resource provenance and links    | TST-36, TST-37                                 | Traced | Regression evidence; final acceptance pending                           |
+| REQ-050     | Datatemplates                    | TST-38                                         | Traced | Native loader fixtures; version matrix open                             |
 | REQ-051     | Internationalization             | TST-39                                         | Traced | Localization, identifier diagnostics, language destinations; CI pending |
-| REQ-052     | Prose sentences                  | TST-40                                         | Traced | Sentence and line fixtures; final acceptance pending               |
-| REQ-053     | Relationship-only rows           | TST-41                                         | Traced | Native table and external registry fixtures; acceptance pending    |
-| REQ-054     | TIF wire schema                  | TST-42                                         | Traced | Independent schema and packaging checks                            |
-| REQ-055     | Physical source provenance       | TST-43                                         | Traced | WP-09 byte witnesses and source state verified                     |
-| REQ-056     | Exact scope fragments            | TST-44                                         | Traced | WP-09 native extents and ordered placements verified               |
-| REQ-057     | TIF export profiles              | TST-45                                         | Traced | Local reference/content and document projection fixtures           |
-| REQ-058     | Build provenance                 | TST-46                                         | Traced | Git/CI and lifecycle fixtures; localized publication in WP-12      |
-| REQ-059     | Unified inventory                | TST-47                                         | Traced | WP-11 migration, localized destination acceptance in WP-12         |
-| REQ-060     | Independent validation           | TST-48                                         | Traced | Independent structural and semantic reader fixtures                |
+| REQ-052     | Prose sentences                  | TST-40                                         | Traced | Sentence and line fixtures; final acceptance pending                    |
+| REQ-053     | Relationship-only rows           | TST-41                                         | Traced | Native table and external registry fixtures; acceptance pending         |
+| REQ-054     | TIF wire schema                  | TST-42                                         | Traced | Independent schema and packaging checks                                 |
+| REQ-055     | Physical source provenance       | TST-43                                         | Traced | WP-09 byte witnesses and source state verified                          |
+| REQ-056     | Exact scope fragments            | TST-44                                         | Traced | WP-09 native extents and ordered placements verified                    |
+| REQ-057     | TIF export profiles              | TST-45                                         | Traced | Local reference/content and document projection fixtures                |
+| REQ-058     | Build provenance                 | TST-46                                         | Traced | Git/CI and lifecycle fixtures; localized publication in WP-12           |
+| REQ-059     | Unified inventory                | TST-47                                         | Traced | WP-11 migration, localized destination acceptance in WP-12              |
+| REQ-060     | Independent validation           | TST-48                                         | Traced | Independent structural and semantic reader fixtures                     |
 
 ### Scenario and evidence review
 
@@ -315,16 +315,16 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 
 ### Phase 3 — New architecture and functionality
 
-| Work package                      | Status                  | Deliverable / acceptance                                                                                                                                                                                                                                  |
-| --------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| WP-08 TIF specification           | Specified               | Normative wire contract, independent schema fixtures, coordinate framing, compatibility and migration specified; runtime verification in WP-09–WP-11                                                                                                      |
-| WP-09 Source and scope provenance | Implemented; verified   | Native byte witnesses and ordered fragments; independent fixtures and dogfood; RF-001–006 corrected and verified; closure evidence in review register                                                                                                     |
-| WP-10 TIF implementation          | Implemented; verified   | Reference/content profiles, offline semantic reader, explicit byte verification, execution and revision metadata; localized and inventory integration in WP-11/12                                                                                         |
-| WP-11 Unified Git inventory       | Implemented; CI pending | Atomic migration, branch precedence, reference-only publication, distributed evidence and backlinks, offline/concurrent/stale safeguards; localized destination reconciliation in WP-12                                                                   |
-| WP-12 Internationalization        | Implemented; CI pending | REQ-051 and TST-39: native Locale audit, language destinations, concurrent merge, authored source language and unchanged graph; real HermesBaby workflow compatibility job |
-| WP-13 CLI migration and queries   | Planned                 | ADR-012 Typer migration with preserved allocation, independent validation/queries, reachability and quality outputs, exit semantics and subprocess tests; shared model contract                                                                           |
-| WP-14 Type discovery              | Approved; planned       | Explicit first-use declaration grammar, deterministic discovered types and conflict controls; no arbitrary NLP, mandatory catalog or silent change of existing vocabulary                                                                                 |
-| WP-15 HTML explorer               | Approved; planned       | Shared model, tables/cards/trees/matrices, backlinks, orphan findings and filtering; no 2D node-edge view, placeholders, transclusion or native MCP; HTML-only directive and offline behavior feasibility                                                 |
+| Work package                      | Status                  | Deliverable / acceptance                                                                                                                                                                                  |
+| --------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WP-08 TIF specification           | Specified               | Normative wire contract, independent schema fixtures, coordinate framing, compatibility and migration specified; runtime verification in WP-09–WP-11                                                      |
+| WP-09 Source and scope provenance | Implemented; verified   | Native byte witnesses and ordered fragments; independent fixtures and dogfood; RF-001–006 corrected and verified; closure evidence in review register                                                     |
+| WP-10 TIF implementation          | Implemented; verified   | Reference/content profiles, offline semantic reader, explicit byte verification, execution and revision metadata; localized and inventory integration in WP-11/12                                         |
+| WP-11 Unified Git inventory       | Implemented; CI pending | Atomic migration, branch precedence, reference-only publication, distributed evidence and backlinks, offline/concurrent/stale safeguards; localized destination reconciliation in WP-12                   |
+| WP-12 Internationalization        | Implemented; CI pending | REQ-051 and TST-39: native Locale audit, language destinations, concurrent merge, authored source language and unchanged graph; real HermesBaby workflow compatibility job                                |
+| WP-13 CLI migration and queries   | Planned                 | ADR-012 Typer migration with preserved allocation, independent validation/queries, reachability and quality outputs, exit semantics and subprocess tests; shared model contract                           |
+| WP-14 Type discovery              | Approved; planned       | Explicit first-use declaration grammar, deterministic discovered types and conflict controls; no arbitrary NLP, mandatory catalog or silent change of existing vocabulary                                 |
+| WP-15 HTML explorer               | Approved; planned       | Shared model, tables/cards/trees/matrices, backlinks, orphan findings and filtering; no 2D node-edge view, placeholders, transclusion or native MCP; HTML-only directive and offline behavior feasibility |
 
 **G3 — Selected feature completion:** all approved first-release functionality implemented and independently verified; candidates deferred only with explicit scope disposition. WP-08 precedes WP-09/10, WP-11 follows the TIF contract, WP-12 coordinates with inventory, and WP-13/15 consume shared semantics. Independent work may proceed after its own requirements and dependencies are resolved.
 

@@ -673,11 +673,11 @@ The planned shared analysis engine supports forward, backward and bidirectional 
 | Definitions, scopes, references         | Implemented; final acceptance pending          |
 | Allocation, direct typed relationships  | Implemented; final acceptance pending          |
 | Native views and diagnostic JSON export | Implemented; final acceptance pending          |
-| Git snapshot inventory                  | Implemented; legacy read-only and TIF writing               |
+| Git snapshot inventory                  | Implemented; legacy read-only and TIF writing  |
 | Graphical sources and datatemplates     | Implemented within documented bounded profiles |
 | Internationalized documents             | Partial; full integration remains open         |
 | TIF local writer and independent reader | Implemented; WP-10 accepted                    |
-| Unified TIF Git inventory               | Implemented; localization supported                                        |
+| Unified TIF Git inventory               | Implemented; localization supported            |
 | Multi-hop analysis, CLI queries, gates  | Planned; current Sphinx constraints available  |
 | Automatic type discovery, HTML explorer | Planned                                        |
 
