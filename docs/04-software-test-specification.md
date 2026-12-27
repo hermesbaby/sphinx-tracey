@@ -120,6 +120,34 @@ Define both test cases and all three requirements outside the table (including d
 - Exercise unresolved subjects/targets, conflicting explicit subjects, ambiguous first cells and unrecognized headers. No spurious typed edges, allocation, duplicate definitions or enclosing-scope fallback for unresolved subjects; require applicable diagnostics.
 - Parameterize supported native table formats and local/external registry resolution, including HTML/PDF links and clean/incremental/parallel equivalence. Independent executable witnesses are in `tests/integration/test_relationship_rows.py` and the inventory integration suite.
 
+### ^TST-42 — Independent TIF schema and packaging
+
+Verifies REQ-054. Check the package schema against Draft 2020-12 with an independent validator. Validate reference-only, content-inclusive and inventory examples. Reject invalid version/discriminator, missing/wrong fields, unpaired byte coordinates, unsafe source paths, invalid location discriminators, inconsistent profiles, omitted evidence and publication content leaks. Verify exact UTF-8/CRLF fixture slices and digests independently; assert wheel and sdist carry the exact bundled schema. Schema conformance alone is not runtime semantic acceptance.
+
+### ^TST-43 — Exact marker and occurrence provenance (planned)
+
+Verifies REQ-055. Independently compare reported marker and reference ranges with fixture bytes; test BOM, multibyte and supplementary Unicode, combining marks, tabs, LF/CRLF/CR, final newline and missing newline, repeated text, escaping, wrapped inline text, tables, external CSV fields, included physical sources, repeated placement, graphical native locators and generated invocation/dependencies. Compare observed digests against immutable Git tree bytes for committed, staged or unstaged modification, untracked, no-Git and unreadable/missing sources, with nested source directories and unsafe paths. No approximate or stale coordinates may be marked exact. Require clean/incremental/parallel equivalence.
+
+### ^TST-44 — Exact structural scope fragments (planned)
+
+Verifies REQ-056. Extend the independent structural membership fixtures with expected raw byte slices and fragment ordering for paragraphs, headings/sections, list and definition items, nested structures, tables and multiline quoted CSV rows, figures, listings, directives and detached markers. Include protected content and nested identified children without absorbing neighboring siblings or their exclusive references. Exercise includes across files, generated datatemplates and unavailable/ambiguous native mappings. Compare actual file byte slices, not rendered text or parser-calculated expected bounds. Require clean/incremental/parallel equivalence and no source mutation.
+
+### ^TST-45 — TIF export and content profiles (planned)
+
+Verifies REQ-057. Export the same project in reference-only and explicit content-inclusive modes and a document projection. Validate using the independent schema, compare graph, occurrence/owner, identity, containment, pending, diagnostics, destinations and effective revision facts; compare each embedded authored fragment with its byte witness, distinguish generated text, verify the framed optional scope hash and fail on altered bytes or reordered fragments. No implicit content leak or complete-project claim for filtered/unavailable data. Preserve native rendering and the compatibility contract until migration.
+
+### ^TST-46 — Build and semantic provenance (planned)
+
+Verifies REQ-058. Compare clean, incremental, parallel and translated executions over the same authored revision and selected external inputs, independently varying build ID/time/toolchain and localized destinations. Verify source and target revisions distinctly, deterministic semantic comparison, no required CI or Git in local previews, unavailable metadata omitted, and absence of secrets/absolute machine paths even in synthetic credential-bearing remotes or environment variables.
+
+### ^TST-47 — Inventory migration and publication (planned)
+
+Verifies REQ-059. Use disposable Git repositories with representative legacy and TIF branches, same-name and fallback branches, present invalid TIF plus valid legacy, mixed old/new publishers, stale/offline caches, concurrent updates, path encoding, dirty revisions, conflicting local IDs and external target versions. Assert one exclusive selection per project, read-first compatibility, atomic replacement of legacy in the selected branch, no imported facts/duplicate self snapshot, no content/title/message/phrase leakage, and per-language destination merges only for the same revision. Exercise actual linked HTML/PDF and source revision ordering; no force push or implicit publication of a projection.
+
+### ^TST-48 — Independent semantic validation (planned)
+
+Verifies REQ-060. From raw JSON files without Sphinx or source retrieval, check positive and adversarial examples: duplicate keys/IDs/edges/evidence/destination keys, invalid family and pending endpoints, malformed source reference or range order, mismatched source revisions, missing occurrence/declaring project, cyclic containment, forged resolution/orientation, asserted valid with errors, incomplete legacy/projection model, optional digest mismatch and privacy violations. Distinguish schema rejection, semantically invalid model, unavailable source verification and independent unsuccessful quality evaluation; no execution or network requests. Validate SARIF diagnostics separately if supplied, never validate native TIF as SARIF.
+
 ### Authoring-guide conformance for TST-14–TST-20
 
 Extract the complete configuration and Markdown example directly from the user guide and build it in a disposable project. Check generic and typed edges, containment without semantic edges, active/inverse evidence deduplication, neutral family orientation, the direct index/matrix output and the strict coverage-negative case. Verify that every supported built-in phrase and conjunction appears in the vocabulary tables. This is separate from the actual binder dogfood and from independent parser/registry tests.

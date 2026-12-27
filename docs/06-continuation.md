@@ -75,7 +75,7 @@ Local dogfood evidence for these four existing directives before reconciliation 
 
 ### Requirement review
 
-Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gap after the relationship-only row increment is REQ-051; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
+Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps are REQ-051 and REQ-055–REQ-060; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
 
 | Requirement | Subject                          | Specified scenarios                            | Trace  | Review / remaining qualification                                   |
 | ----------- | -------------------------------- | ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
@@ -132,10 +132,17 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-051     | Internationalization             | TST-39                                         | Open   | Native gettext partial; language destinations and HermesBaby open  |
 | REQ-052     | Prose sentences                  | TST-40                                         | Traced | Sentence and line fixtures; final acceptance pending               |
 | REQ-053     | Relationship-only rows           | TST-41                                         | Traced | Native table and external registry fixtures; acceptance pending    |
+| REQ-054     | TIF wire schema                  | TST-42                                         | Traced | Independent schema and packaging checks                            |
+| REQ-055     | Physical source provenance       | TST-43                                         | Open   | WP-09 exact markers and occurrences                                |
+| REQ-056     | Exact scope fragments            | TST-44                                         | Open   | WP-09 native structural byte witnesses                             |
+| REQ-057     | TIF export profiles              | TST-45                                         | Open   | WP-10 serialization and content                                    |
+| REQ-058     | Build provenance                 | TST-46                                         | Open   | WP-09/10 source and execution metadata                             |
+| REQ-059     | Unified inventory                | TST-47                                         | Open   | WP-11 migration and publication                                    |
+| REQ-060     | Independent validation           | TST-48                                         | Open   | WP-10 semantic and structural reader                               |
 
 ### Scenario and evidence review
 
-The scenario groups below account for all 41 scenarios. Existing executable tests cite the scenario IDs in test docstrings; the trace regression independently checks their existence. Use the [reviewed tests tree](https://github.com/hermesbaby/sphinx-tracey/tree/90c2ec7242adf2c9d1e2364365e0348ca758b74a/tests) and the named executable fixtures and compare against the **entire** scenario specification, including its negative and boundary cases.
+The scenario groups below account for all 48 scenarios. Existing executable tests cite the scenario IDs in test docstrings; the trace regression independently checks their existence. Use the [reviewed tests tree](https://github.com/hermesbaby/sphinx-tracey/tree/90c2ec7242adf2c9d1e2364365e0348ca758b74a/tests) and the named executable fixtures and compare against the **entire** scenario specification, including its negative and boundary cases.
 
 | Scenarios     | Executable evidence / location                                             | Disposition                                                   |
 | ------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -153,6 +160,11 @@ The scenario groups below account for all 41 scenarios. Existing executable test
 | TST-39        | native translation fixtures in rendering; planned end-to-end specification | Open; native Sphinx evidence is partial                       |
 | TST-40        | `test_prose.py`, line/cell/adapter regression suites                       | Traced; prose fixtures pass; final acceptance pending         |
 | TST-41        | `test_relationship_rows.py`, inventory integration suite                   | Traced; native tables and PDF links verified                  |
+| TST-42        | Independent schema checker, packaging tests                                | Traced; schema profile fixtures passed locally                |
+| TST-43–TST-44 | Planned marker and structural scope byte witnesses                         | Open; WP-09                                                   |
+| TST-45–TST-46 | Planned profile and provenance acceptance                                  | Open; WP-10                                                   |
+| TST-47        | Planned Git migration and publication fixtures                             | Open; WP-11                                                   |
+| TST-48        | Planned independent semantic validation                                    | Open; WP-10                                                   |
 
 ### Feasibility and risk review
 
@@ -189,7 +201,7 @@ Risk dispositions: all 16 risks remain monitored; the controls and evidence exis
 
 ### Architecture review and scope
 
-ADR-001 through ADR-007 remain the current accepted core design (structural scope, identity/families, inventory, explicit relationships, native processing, adapter boundary and graphical reference-only policy). ADR-008 through ADR-011 and DD-23 through DD-26 are approved Release 1 directions; detailed query/discovery interfaces remain to be specified. ADR-012 sets the CLI-first/Typer direction; argparse is still implemented. ADR-013 is an existing requirement through REQ-051, partially implemented. ADR-014 through ADR-019 are accepted TIF architecture, with requirements, schema, migration and verification yet to be activated. DD-01 through DD-22 remain the core design. The detailed implementation organization differs from the original candidate module names and is recorded in the software design.
+ADR-001 through ADR-007 remain the current accepted core design (structural scope, identity/families, inventory, explicit relationships, native processing, adapter boundary and graphical reference-only policy). ADR-008 through ADR-011 and DD-23 through DD-26 are approved Release 1 directions; detailed query/discovery interfaces remain to be specified. ADR-012 sets the CLI-first/Typer direction; argparse is still implemented. ADR-013 is an existing requirement through REQ-051, partially implemented. ADR-014 through ADR-019 are refined by the WP-08 wire contract and schema; runtime acceptance and migration remain open. DD-01 through DD-22 remain the core design. The detailed implementation organization differs from the original candidate module names and is recorded in the software design.
 
 The current local export is tracey.json (schema version 1), with scope kind/start line and no complete scoped content. Inventory uses reduced snapshot.json files with one URI per artifact. TIF, exact revision-specific scope ranges, content inclusion, independent validation, distributed edge evidence, CLI queries and the interactive explorer are not yet production contracts. Do not publish extra source content by default or republish imported facts as local evidence. Preserve current branch-selection semantics during migration.
 
@@ -277,7 +289,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 
 | Work package                      | Status                  | Deliverable / acceptance                                                                                                                                                                                                                                  |
 | --------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| WP-08 TIF specification           | Concept accepted        | Refine normative requirements, schema/semantic validation, projections, coordinate framing, compatibility, provenance and acceptance fixtures before implementation                                                                                       |
+| WP-08 TIF specification           | Specified               | Normative wire contract, independent schema fixtures, coordinate framing, compatibility and migration specified; runtime verification in WP-09–WP-11                                                                                                      |
 | WP-09 Source and scope provenance | Partial current mapping | Exact revision-specific half-open coordinates and ordered fragments; separate marker/scope, generated/dirty/unavailable states and byte witnesses; depends on WP-08                                                                                       |
 | WP-10 TIF implementation          | Planned                 | Reference-only default and opt-in content, offline schema, semantic validation, explicit validity/completeness and privacy, independent tool tests; depends on WP-08/09                                                                                   |
 | WP-11 Unified Git inventory       | Planned                 | Compatible migration, branch precedence, publication projection, distributed evidence and backlinks, no imported facts republished, offline/concurrent/stale failure tests; depends on WP-10                                                              |
@@ -304,6 +316,8 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 The explorer and automatic relationship-type discovery are approved for Release 1; multiple-level projections, semantic diff and additional adapters are later ideas. Native MCP, placeholder artifacts, artifact transclusion, mandatory project-wide catalogs, general note management and 2D node-edge explorer rendering are not planned. Spreadsheet semantics, arbitrary NLP, graphical source write-back and certification claims remain excluded from the current requirements.
 
 ### Integration and next step
+
+WP-08 specification increment (REQ-054–REQ-060, TST-42–TST-48): the version-specific Draft 2020-12 schema defines the independent wire format; the binder fixes Unicode-code-point coordinates, original-byte provenance, fragment and scope states, content digest framing, explicit validity/completeness, semantic invariants, privacy projection and read-first migration. Three positive fixture profiles, 26 structural rejection cases and independent UTF-8/CRLF byte witnesses pass using the separate pinned JSON Schema validator. The package schema is included in distribution checks. Runtime requirements are explicitly outstanding and remain strict release gates; no directive behavior or existing export/inventory writer changed. WP-09 uses this contract next.
 
 Relationship-only table increment (REQ-053, DD-06/DD-07, TST-41): the initial ten integration fixtures reproduced missing or misattributed typed edges. The implemented collector observes the first cell independently of structural ownership and the registry resolves its subject; unresolved numbered or ambiguous candidates and conflicting explicit subjects do not fall back. The model export preserves subject and header locations in addition to target evidence. All 15 focused fixtures passed, covering native tables, multiple columns, inverse and neutral vocabulary, singleton subjects, external registry, generic ownership, invalid endpoints, clean/incremental/parallel builds and compiled PDF links. The guide contains a live relationship-only row linking the existing scenario and requirement. Strict HTML and compiled PDF with the pinned Filetree revision passed; the independent PDF link and layout checker reported 118 pages, 1098 internal links, 983 destinations and zero problems. Full locked Linux suite with TinyTeX and Filetree: 755 passed, one native PlantUML skip and two existing i18n expected failures; the separately rerun final focused set included two additional cases (directive table and compiled relationship-row PDF). Ruff and Markdown lint passed. CI and full release acceptance remain separate gates.
 
