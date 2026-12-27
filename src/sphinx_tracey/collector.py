@@ -647,10 +647,14 @@ class Collector(SphinxTransform):
     def marker_range(self, anchor, file, span):
         if file is None or anchor.source.generated is not None:
             return None
-        if anchor.source.coordinates is not None or self.source_witness(
-            anchor.block, anchor.source.path
-        ):
-            return file.physical_range(self.display(anchor.source.path), span)
+        region = file.physical_range(self.display(anchor.source.path), span)
+        if region is None:
+            return None
+        if anchor.source.coordinates is not None:
+            return region
+        witness = self.source_witness(anchor.block, anchor.source.path)
+        if witness and witness[2] <= region.start_line < witness[3]:
+            return region
         return None
 
     def source_witness(self, node, path):
@@ -866,9 +870,9 @@ class Collector(SphinxTransform):
                         # Exact absolute positions are already available from
                         # the mapped column; the original spelling is checked.
                         span = file.span(mention.line, mention.column - 1, mention.word)
-                    elif self.source_witness(block, source.path) and row < len(
-                        contents
-                    ):
+                    elif (
+                        witness := self.source_witness(block, source.path)
+                    ) and row < len(contents):
                         line, base = self.locate(source, row)
                         content = contents[row]
                         # Avoid certifying a candidate found in protected markup
@@ -880,6 +884,7 @@ class Collector(SphinxTransform):
                         if (
                             base is not None
                             and line == mention.line
+                            and witness[2] <= line < witness[3]
                             and file.line(line).startswith(content, base)
                             and raw_count == eligible
                         ):

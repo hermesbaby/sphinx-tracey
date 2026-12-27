@@ -213,6 +213,9 @@ class Renderer(native.SphinxRenderer):
     def setup_render(self, options, md_env):
         super().setup_render(options, md_env)
         self._source_witness = self._witness(self.document.get(SOURCE_INPUT, ""), 1)
+        if self._source_witness:
+            path, digest, first, stop = self._source_witness
+            self.document[SOURCE_LINES] = (path, digest, first, stop, first, stop)
 
     def _tag_source_lines(self, node, token):
         witness = self._source_witness

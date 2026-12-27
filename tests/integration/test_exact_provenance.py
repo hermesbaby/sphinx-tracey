@@ -164,4 +164,15 @@ def test_include_scope_does_not_claim_outer_directive_as_included_text(site):
         or a["scope"]["fragments"][0]["path"] == "part.inc"
     )
     section = next(a for a in result.model["artifacts"] if a["id"] == "SEC-001")
-    assert section["scope"]["status"] in {"partial", "unavailable"}
+    assert section["scope"]["status"] == "partial"
+
+
+def test_document_scope(site):
+    """TST-44: a sole top-level heading defines the whole authored document."""
+    raw = b"# Title ^DOC-001\n\nBody.\n\n## Nested\n\nChild.\n"
+    site.put("index.md", raw)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    a = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    assert a["scope"]["status"] == "exact"
+    witness(raw, a["scope"]["fragments"][0]["region"], raw.decode().rstrip())
