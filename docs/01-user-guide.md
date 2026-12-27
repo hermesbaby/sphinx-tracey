@@ -457,6 +457,119 @@ tracey_conjunctions = ["en"]
 
 This adds Dutch phrases and the additive conjunction without changing built-in aliases. Additional types and optional `families` pairs can also be configured. Conflicting assignments of the same phrase are rejected. Only explicitly listed forms are recognized; arbitrary inflection, disjunction, negation and free-form language inference are not supported. Adding a trace is not proof of verification success or conformity.
 
+### A complete verification and review example
+
+The following two files form a runnable, independent documentation project. Install sphinx-tracey in the Python environment first. The example uses explicit authored claims, a custom neutral review heading, direct verification coverage and generated views. Neither the family names nor the coverage constraint imply that any test was executed or passed.
+
+Create `conf.py`:
+
+~~~python
+extensions = ["sphinx_tracey"]
+project = "Verification example"
+myst_enable_extensions = ["deflist"]
+tracey_relationships = {
+    "reviews": {
+        "forward": ["reviews"],
+        "inverse": ["is reviewed by"],
+        "neutral": ["Review link"],
+        "families": [("AUDIT", "REQ")],
+    },
+    "verifies": {"families": [("TC", "REQ")]},
+}
+tracey_constraints = [
+    {"family": "REQ", "direction": "incoming", "type": "verifies", "min": 1},
+]
+~~~
+
+Create `index.md`:
+
+~~~markdown
+# Verification example
+
+## Requirements ^DOC-001
+
+^REQ-001 Start safely
+: The rationale is documented in AUDIT-001.
+
+^REQ-002 Stop safely
+: The device shall stop when requested.
+
+## Startup test ^TC-001
+
+The test uses the standard startup sequence. Verifies REQ-001 and REQ-002.
+REQ-001 is verified by TC-001.
+
+## Additional tests
+
+| ID      | Description | Verifies |
+| ------- | ----------- | -------- |
+| ^TC-002 | Stop test   | REQ-002  |
+
+## Reviews
+
+| ID         | Description | Review link |
+| ---------- | ----------- | ----------- |
+| ^AUDIT-001 | Risk review | REQ-001     |
+
+## Direct verification coverage
+
+```{trace-index}
+:family: REQ
+:columns: id, title, incoming
+:type: verifies
+```
+
+```{trace-matrix}
+:rows: REQ
+:columns: TC
+:type: verifies
+:direction: incoming
+```
+~~~
+
+Build the project and export its semantic model separately:
+
+~~~bash
+sphinx-build -b html -W . _build/html
+sphinx-build -b tracey -W . _build/tracey
+~~~
+
+The index lists incoming verification relationships for each requirement. The matrix has requirements as rows and tests as columns: three marked cells, with one and two incoming verification relationships respectively. A repeated declaration of the same source/type/target adds evidence, not another edge or an additional coverage count. The neutral review heading has exactly one valid orientation because the configured pair is AUDIT to REQ. The generic rationale mention is independent of that review relationship. The document section contains the requirements but does not add semantic containment edges. Open `_build/tracey/tracey.json` to inspect `artifacts`, `occurrences`, `relationships` and `diagnostics`.
+
+The coverage rule is optional and project-specific. It counts unique direct relationships of the selected type for locally defined artifacts in the configured numbered family. By default the direction is incoming, the type is `references`, the minimum is one, and severity is warning. Use `max` for an upper bound and `"severity": "error"` when specifying a stricter project policy in Python configuration. An absent `max` means no upper bound. Changing the content to remove all verification declarations targeting the second requirement makes the constraint fail; a generic mention of that requirement or an indirect path does not satisfy the rule. A strict build treats warnings as failures as well. This is a declared-link completeness check, not an execution or compliance certificate.
+
+### Using generated relationship views
+
+The currently implemented directives work with direct relationships in the effective model. Their options belong to each invocation, not to a global view catalog.
+
+| Directive       | Purpose                                                               |
+| --------------- | --------------------------------------------------------------------- |
+| `trace-index`   | Table of selected artifacts, with optional incoming/outgoing links.   |
+| `trace-list`    | Compact linked artifact list.                                         |
+| `trace-matrix`  | Direct edges between two sets of numbered artifact families.          |
+| `trace-next-id` | Next available number per numbered family (not an allocation action). |
+
+For index and list views, filter by `:family:`, `:id:` (glob patterns), `:document:` (Sphinx document names or glob patterns without file extensions), `:scope:`, `:within:` or `:exclude-within:`. The latter two select descendants of an identified artifact, not the artifact itself. Use `:sort: id` (default natural identifier order) or `:sort: document` and `:external:` to include external inventory artifacts. For an index, `:columns:` accepts `id`, `title`, `document`, `family`, `scope`, `outgoing`, `incoming` and `provenance`; the last column exposes graphical occurrence locations. The optional `:type:` filter selects relationship keys for incoming/outgoing links, not artifacts.
+
+For a matrix, specify `:rows:` and `:columns:` as comma-separated family names. Row filters (except `:family:`) follow the index/list options; column selection uses the column families and external-visibility flag. `:direction: outgoing` (default) counts row-to-column edges; incoming counts column-to-row edges. `:type:` limits matching edges. An intersection mark means at least one selected direct relationship exists, with totals counting marked cells. No matrix cell or generated link constitutes new authored evidence. The interactive explorer, on-demand multi-hop reports and standalone CLI quality gates are planned, not current interfaces.
+
+For more examples with real project artifacts, inspect the generated views in the [continuation](06-continuation.md) under Live binder navigation.
+
+### Troubleshooting authored relationships
+
+| Symptom or diagnostic                        | What to check                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `undefined_reference`                        | Match the exact defined spelling, case and delimiters; check the selected inventory.                   |
+| No typed relationship, only a generic edge   | Write a complete supported predicate sentence or typed cell; avoid qualifiers and protected contexts.  |
+| `missing_subject`                            | Put an implicit declaration inside an identified scope or explicitly name its subject.                 |
+| `ambiguous_predicate`                        | Use a forward/inverse phrase or configure exactly one valid source/target family orientation.          |
+| `relationship_conflict`                      | Check the typed header, written predicate direction and configured canonical family pair.              |
+| `invalid_relationship_cell`                  | Use a complete declaration, bare full target IDs joined additively, or an empty cell.                  |
+| `constraint_violation`                       | Inspect incoming/outgoing links of the selected direct type; correct missing or excess declarations.   |
+| External artifact resolves but cannot link   | Check published destinations and the selected project/branch snapshot; do not invent URLs.             |
+
+An unsafe or rejected declaration may leave resolved generic occurrences but cannot create the claimed typed edge. Unknown unrelated text does not become an artifact or edge; a similar identifier is only a suggestion. The JSON diagnostics and authored occurrence evidence help identify the source, and strict Sphinx builds surface the corresponding native diagnostics. Do not suppress a relationship error to make a quality gate appear successful.
+
 ## Data-driven documentation
 
 Release 1 shall support [sphinxcontrib.datatemplates](https://pypi.org/project/sphinxcontrib.datatemplates/) alongside Tracey. Eligible content rendered from templates and data may contain completed artifact definitions, bare references and typed relationships just like native document structures. Only the incorporated result is inspected, not unused data fields or template source. Data and templates are read-only to Tracey; use completed IDs in rendered definitions, because zero-suffix allocation cannot write back through a template. Tracey's own generated indexes and diagram reference-only rules remain unchanged. The supported versions and exact integration behavior are recorded by EXP-12 and the continuation ledger. If a Python data module changes while cached by a persistent Sphinx process, restart Sphinx. Tracey rejects stale semantic observations rather than reloading or independently executing the module. Separate normal Sphinx CLI builds observe changed local module files.
