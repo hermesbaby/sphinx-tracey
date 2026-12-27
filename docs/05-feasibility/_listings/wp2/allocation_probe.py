@@ -1,11 +1,12 @@
 """Disposable EXP-04 mechanism probe. Inputs are prevalidated observations,
 not a source scanner; never run it on real documentation.
 """
-from dataclasses import dataclass
-from pathlib import Path
+
 import os
 import re
 import tempfile
+from dataclasses import dataclass
+from pathlib import Path
 
 from filelock import FileLock
 
@@ -19,7 +20,9 @@ class Request:
 
 
 def parts(identifier):
-    match = re.fullmatch(rb"([A-Za-z0-9]+(?:[-_:][A-Za-z0-9]+)*?[-_:]?)([0-9]+)", identifier)
+    match = re.fullmatch(
+        rb"([A-Za-z0-9]+(?:[-_:][A-Za-z0-9]+)*?[-_:]?)([0-9]+)", identifier
+    )
     if not match or not re.search(rb"[A-Za-z]", match[1]):
         raise ValueError(f"not numbered: {identifier!r}")
     prefix, digits = match.groups()
@@ -39,16 +42,26 @@ def plan(snapshots, requests, occupied):
     patches = {}
     for request in sorted(requests, key=lambda r: (r.path, r.start)):
         family, prefix, digits = parts(request.identifier)
-        if int(digits) or snapshots[request.path][request.start:request.end] != request.identifier:
+        if (
+            int(digits)
+            or snapshots[request.path][request.start : request.end]
+            != request.identifier
+        ):
             raise ValueError("invalid or stale request")
         prior = patches.setdefault(request.path, [])
-        if request.start < 0 or request.end > len(snapshots[request.path]) or (prior and request.start < prior[-1][1]):
+        if (
+            request.start < 0
+            or request.end > len(snapshots[request.path])
+            or (prior and request.start < prior[-1][1])
+        ):
             raise ValueError("invalid or overlapping span")
         number = slots.get(family, 0) + 1
         slots[family] = number
         width = max(widths.get(family, 0), len(digits), len(str(number)))
         widths[family] = width
-        prior.append((request.start, request.end, prefix + str(number).zfill(width).encode()))
+        prior.append(
+            (request.start, request.end, prefix + str(number).zfill(width).encode())
+        )
     updated = {}
     for path, spans in patches.items():
         data = snapshots[path]
@@ -62,7 +75,9 @@ def safe_path(root, relative):
     path = root / relative
     if Path(relative).is_absolute() or ".." in Path(relative).parts:
         raise ValueError("unsafe path")
-    if any(p.is_symlink() for p in (path, *path.parents) if p != root and root in p.parents):
+    if any(
+        p.is_symlink() for p in (path, *path.parents) if p != root and root in p.parents
+    ):
         raise ValueError("symlink not supported")
     if not path.resolve().is_relative_to(root):
         raise ValueError("outside root")
@@ -89,7 +104,9 @@ def apply(root, snapshots, requests, occupied, *, dry_run=False, replace=os.repl
             path = safe_path(root, relative)
             temporary = None
             try:
-                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+                with tempfile.NamedTemporaryFile(
+                    dir=path.parent, delete=False
+                ) as handle:
                     temporary = Path(handle.name)
                     handle.write(data)
                     handle.flush()

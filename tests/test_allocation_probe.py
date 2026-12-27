@@ -1,16 +1,19 @@
+import os
 import sys
 from pathlib import Path
-import os
+
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "docs/05-feasibility/_listings/wp2"))
-from allocation_probe import Request, apply, PartialWriteError
+from allocation_probe import PartialWriteError, Request, apply
 
 
 def fixture(root):
-    sources = {"a.md": "é ^REQ-000\r\n^REQ:0\r\n".encode(),
-               "b.csv": b'"^REQ_00","hello, world"\r\n',
-               "c.svg": b'<text>REQ-008 ^REQ-000</text>'}
+    sources = {
+        "a.md": "é ^REQ-000\r\n^REQ:0\r\n".encode(),
+        "b.csv": b'"^REQ_00","hello, world"\r\n',
+        "c.svg": b"<text>REQ-008 ^REQ-000</text>",
+    }
     requests = []
     for name, tokens in [("a.md", [b"REQ-000", b"REQ:0"]), ("b.csv", [b"REQ_00"])]:
         for token in tokens:
@@ -24,8 +27,10 @@ def fixture(root):
 def test_batch_and_noop(tmp_path):
     sources, requests = fixture(tmp_path)
     occupied = [b"REQ-001", b"REQ-008"]
-    expected = {"a.md": "é ^REQ-009\r\n^REQ:010\r\n".encode(),
-                "b.csv": b'"^REQ_011","hello, world"\r\n'}
+    expected = {
+        "a.md": "é ^REQ-009\r\n^REQ:010\r\n".encode(),
+        "b.csv": b'"^REQ_011","hello, world"\r\n',
+    }
     before = {name: (tmp_path / name).stat().st_mtime_ns for name in sources}
     assert apply(tmp_path, sources, requests[::-1], occupied, dry_run=True) == expected
     assert {name: (tmp_path / name).stat().st_mtime_ns for name in sources} == before

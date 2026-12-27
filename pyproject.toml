@@ -12,7 +12,17 @@ license = "MIT"
 dependencies = ["sphinx>=9.1,<10", "myst-parser>=5.2,<6", "rapidfuzz>=3,<4"]
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "pypdf>=6,<7", "filelock>=3,<4", "sphinx==9.1.1", "myst-parser==5.2.0", "docutils==0.22.4", "markdown-it-py==4.4.0", "sphinx-design==0.8.0"]
+dev = [
+    "pytest>=8,<10",
+    "pypdf>=6,<7",
+    "filelock>=3,<4",
+    "sphinx==9.1.1",
+    "myst-parser==5.2.0",
+    "docutils==0.22.4",
+    "markdown-it-py==4.4.0",
+    "sphinx-design==0.8.0",
+    "ruff>=0.17.8",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -25,3 +35,16 @@ describe_command = "git describe --dirty --tags --long --match v[0-9]*"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+include = ["*.py", "*.pyi"]
+extend-exclude = [
+    "docs/05-feasibility/_listings/historical",
+    "docs/05-feasibility/_listings/exp09-11",
+    "docs/05-feasibility/_listings/wp1",
+    "docs/05-feasibility/_listings/wp1-round2",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "RUF100"]

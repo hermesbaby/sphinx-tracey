@@ -1,7 +1,9 @@
 """Check actual PDF destinations against the LaTeX label map and HTML links."""
+
 import argparse
-from pathlib import Path
 import re
+from pathlib import Path
+
 from pypdf import PdfReader
 
 IDS = {"REQ-001": "index", "req-001": "other", "REQ-002": "index", "REQ-003": "index"}
@@ -18,7 +20,11 @@ def check(html, latex):
             href = ("" if source == document else f"{document}.html") + "#" + anchor
             assert f'href="{href}"' in page, href
         label = f"{document}:{anchor}"
-        line = next(line for line in aux.splitlines() if line.startswith(r"\newlabel{" + label + "}"))
+        line = next(
+            line
+            for line in aux.splitlines()
+            if line.startswith(r"\newlabel{" + label + "}")
+        )
         match = re.search(r"\{(section[^{}]+)\}\{\}\}$", line)
         assert match, label
         expected.append(match[1])
@@ -34,9 +40,15 @@ def check(html, latex):
                 if destination in expected:
                     actual.append(destination)
     assert actual == expected * 2, actual
-    assert any(item.get("/Title") == "[REQ-003]" for item in reader.outline if isinstance(item, dict))
-    print("HTML: four exact anchors, eight links; PDF: eight verified GoTo links, four distinct destinations, heading bookmark")
-    print(dict(zip(IDS, expected)))
+    assert any(
+        item.get("/Title") == "[REQ-003]"
+        for item in reader.outline
+        if isinstance(item, dict)
+    )
+    print(
+        "HTML: four exact anchors, eight links; PDF: eight verified GoTo links, four distinct destinations, heading bookmark"
+    )
+    print(dict(zip(IDS, expected, strict=True)))
 
 
 if __name__ == "__main__":

@@ -1,8 +1,9 @@
 """Validate release tags before building (never publishes)."""
+
 import argparse
-from datetime import date, datetime, timezone
 import re
 import subprocess
+from datetime import UTC, date, datetime
 
 PATTERN = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})\.([1-9][0-9]*)")
 
@@ -36,12 +37,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("tag")
     args = parser.parse_args()
-    validate(git("tag", "--list", "v*").splitlines(), args.tag,
-             datetime.now(timezone.utc).date())
+    validate(
+        git("tag", "--list", "v*").splitlines(), args.tag, datetime.now(UTC).date()
+    )
     target = git("rev-parse", f"{args.tag}^{{commit}}")
     if target != git("rev-parse", "HEAD"):
         raise ValueError("checked out commit does not match tag")
-    subprocess.run(["git", "merge-base", "--is-ancestor", target, "origin/main"], check=True)
+    subprocess.run(
+        ["git", "merge-base", "--is-ancestor", target, "origin/main"], check=True
+    )
 
 
 if __name__ == "__main__":
