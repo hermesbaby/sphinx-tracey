@@ -61,6 +61,13 @@ jobs:
             uv pip freeze --python .venv/bin/python
           } > docs/_build/ci/python-environment.txt
 
+      - name: Install SVG vector converter
+        if: matrix.format == 'pdf'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends inkscape
+          inkscape --version
+
       - name: Install pinned TinyTeX distribution
         if: matrix.format == 'pdf'
         shell: bash

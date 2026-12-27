@@ -12,7 +12,7 @@ Use Python 3.12 and uv, run `uv sync --locked` and `uv run --locked pytest`.
 Update the lock explicitly when changing dependencies. Keep fixture experiments
 isolated from authored documentation, and record exact platform/dependency
 versions, commands and observed results. Build strict HTML and article-style PDF
-with the documented TinyTeX workflow. Never run experimental allocators against
+with the documented TinyTeX workflow and Inkscape on PATH (for build-time SVG-to-PDF conversion). Keep editable Draw.io SVG figures as source; do not commit generated PDF variants. Never run experimental allocators against
 the repository's authored sources.
 
 Keep requirements, design, ADRs and tests consistent. Report partial evidence

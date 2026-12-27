@@ -6,7 +6,7 @@
 
 The preferred progression applies to each coherent development increment, not to the whole product as a one-pass waterfall. Solid arrows show the preferred progression. Dashed arrows show representative feedback paths when discoveries or failures require revisiting an earlier activity.
 
-```{figure} _figures/development-workflow.*
+```{figure} _figures/development-workflow.drawio.svg
 :alt: Development workflow showing seven stages, an optional feasibility experiment during design, and eight dashed feedback paths.
 :width: 95%
 
