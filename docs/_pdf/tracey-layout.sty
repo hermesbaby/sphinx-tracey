@@ -1,8 +1,8 @@
 % Repository-local presentation for the approved A3.1 cover and H1/H3 page furniture.
 \input{tracey-metadata.sty}
 \usepackage{lastpage,etoolbox,needspace}
-% Prevent a small framed listing from starting in the last few lines of a page.
-\BeforeBeginEnvironment{sphinxVerbatim}{\Needspace{6\baselineskip}}
+% Reserve flexible space for framed listings; exact forced breaks can overfill a page.
+\BeforeBeginEnvironment{sphinxVerbatim}{\needspace{6\baselineskip}}
 \definecolor{TraceyOrange}{HTML}{CF6B3B}
 \definecolor{TraceyIvory}{HTML}{F3EEE1}
 \definecolor{TraceyCharcoal}{HTML}{382C29}
