@@ -3,6 +3,7 @@
 import os
 import subprocess
 from datetime import UTC, datetime
+from math import ceil, isqrt
 from pathlib import Path
 
 from docutils import nodes
@@ -159,11 +160,93 @@ def prepare_pdf(app):
             ) from exc
 
 
+def _automatic_column_weights(group, columns):
+    """Estimate readable proportions from native cell text, not Markdown padding."""
+    lengths = [1] * len(columns)
+    words = [1] * len(columns)
+    for section in group.children:
+        if not isinstance(section, (nodes.thead, nodes.tbody)):
+            continue
+        for row in section.children:
+            entries = [
+                child for child in row.children if isinstance(child, nodes.entry)
+            ]
+            # Keep native widths for tables with merged cells: a simple column
+            # estimate cannot reliably associate their text with individual columns.
+            if len(entries) != len(columns) or any(
+                entry.get("morecols") or entry.get("morerows") for entry in entries
+            ):
+                return [column["colwidth"] for column in columns]
+            for index, entry in enumerate(entries):
+                text = entry.astext()
+                length = max(map(len, text.splitlines()), default=0)
+                lengths[index] = max(lengths[index], length)
+                words[index] = max(words[index], max(map(len, text.split()), default=0))
+    # Reserve room for short identifiers and unbreakable literal words first.
+    # These are heuristics in points for our 10pt, 170mm-wide design, not fixed
+    # LaTeX widths: Sphinx normalizes their proportions to the actual linewidth.
+    minimums = [min(200, max(36, 12 + 5 * word)) for word in words]
+    spare = max(0, 480 - sum(minimums))
+    weights = [max(1, isqrt(length)) for length in lengths]
+    total = sum(weights)
+    return [
+        minimum + spare * weight // total
+        for minimum, weight in zip(minimums, weights, strict=True)
+    ]
+
+
+def _estimated_table_lines(group, columns):
+    """Estimate height sufficiently conservatively to page tall prose tables."""
+    weights = [column["colwidth"] for column in columns]
+    total = sum(weights)
+    capacities = [max(1, int((480 * weight / total - 12) / 5)) for weight in weights]
+    lines = 0
+    for section in group.children:
+        if not isinstance(section, (nodes.thead, nodes.tbody)):
+            continue
+        for row in section.children:
+            entries = [
+                child for child in row.children if isinstance(child, nodes.entry)
+            ]
+            lines += 1 + max(
+                (
+                    sum(
+                        max(1, ceil(len(line) / capacity))
+                        for line in entry.astext().splitlines()
+                    )
+                    for entry, capacity in zip(entries, capacities, strict=False)
+                ),
+                default=1,
+            )
+    return lines
+
+
 def paginate_pdf_tables(app, doctree, docname):
-    """Allow substantial native tables to span pages within the running margins."""
+    """Fill the local line width and paginate substantial native PDF tables."""
     if app.builder.name != "latex":
         return
     for table in doctree.findall(nodes.table):
-        if len(list(table.findall(nodes.row))) >= 18:
-            if "longtable" not in table["classes"]:
-                table["classes"].append("longtable")
+        classes = table["classes"]
+        tall = False
+        for group in table.children:
+            if not isinstance(group, nodes.tgroup):
+                continue
+            columns = [
+                child for child in group.children if isinstance(child, nodes.colspec)
+            ]
+            if not columns:
+                continue
+            if "colwidths-given" not in classes:
+                weights = _automatic_column_weights(group, columns)
+                for column, weight in zip(columns, weights, strict=True):
+                    column["colwidth"] = weight
+            if "colwidths-auto" in classes:
+                classes.remove("colwidths-auto")
+            if "colwidths-given" not in classes:
+                classes.append("colwidths-given")
+            # Sphinx normalizes the column weights against the local line width.
+            table["width"] = "100%"
+            tall |= _estimated_table_lines(group, columns) >= 40
+        if tall or len(list(table.findall(nodes.row))) >= 18:
+            if "longtable" not in classes:
+                classes.append("longtable")
