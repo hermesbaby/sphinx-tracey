@@ -1,4 +1,4 @@
-"""Native directive source adapters (EXP-09, REQ-043).
+"""Native directive source adapters (EXP-09, REQ-043, REQ-050).
 
 Only attach physical coordinates after matching native semantic cells/inline
 nodes to the exact source. A failed mapping is not an editable span.

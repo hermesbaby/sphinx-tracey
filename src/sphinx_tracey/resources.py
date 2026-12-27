@@ -314,8 +314,10 @@ def textual_labels(content, kind, first_line):
                 continue
             patterns = [
                 r'^\s*(?:component|class|actor|participant|rectangle|state|database|usecase|node|queue|interface|package)\s+"([^"]+)"',
-                r"^\s*(?:component|rectangle)\s+\[([^\]]+)\]",
-                rf"^\s*{alias}\s+[-.]+>+\s+{alias}\s*:\s*(.+)",
+                r"^\s*(?:(?:component|rectangle)\s+)?\[([^\]]+)\]",
+                rf"^\s*{alias}\s*[-.]+>+\s*{alias}\s*:\s*(.+)",
+                r'^\s*note\s+"([^"]+)"',
+                r"^\s*(?:title|caption|header|footer)\s+(.+)",
                 r"^\s*note\s+(?:left|right|top|bottom|over)\b[^:]*:\s*(.+)",
             ]
         else:
@@ -325,6 +327,8 @@ def textual_labels(content, kind, first_line):
             patterns = [
                 r'[\w.-]+(?:\[+|\(+|\{+)\s*"?([^"\]\)\}]+)"?\s*(?:\]+|\)+|\}+)',
                 r"--[>-]+\|([^|]+)\|",
+                r"--\s+([^|]+?)\s+--+>",
+                r"^\s*subgraph\s+[\w.-]+\s+\[([^\]]+)\]",
                 rf"^\s*{alias}\s*[-]+(?:>>?|x)\s*{alias}\s*:\s*(.+)",
                 r"^\s*(?:participant|actor)\s+[\w.-]+\s+as\s+(.+)",
                 r"^\s*[Nn]ote\s+(?:over|left of|right of)\s+[^:]+:\s*(.+)",

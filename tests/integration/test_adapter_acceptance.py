@@ -307,6 +307,16 @@ def test_generated_rst(site):
             "sequenceDiagram\nparticipant A as REQ-001\nA->>B: REQ-001\nNote over A,B: REQ-001",
             3,
         ),
+        (
+            "plantuml",
+            'title REQ-001\n[REQ-001] as A\nA->B: REQ-001\nnote "REQ-001" as N',
+            4,
+        ),
+        (
+            "mermaid",
+            "flowchart LR\nA -- REQ-001 --> B\nsubgraph S [REQ-001]\nB[REQ-001]\nend",
+            3,
+        ),
     ],
 )
 def test_diagram_visible_label_forms(site, kind, code, count):
@@ -338,7 +348,7 @@ def test_diagram_visible_label_forms(site, kind, code, count):
     ],
 )
 def test_native_template_loaders(site, monkeypatch, kind, file, content, expression):
-    """Every documented native loader produces eligible read-only output."""
+    """TST-38 (REQ-050): native loaders produce eligible read-only output."""
     import dbm
     import sys
 
@@ -550,7 +560,7 @@ def test_resource_disappearance_and_recovery(site):
 
 
 def test_diagram_protected_candidates(site):
-    """Reference-only labels diagnose unresolved candidates and ignore caret and URL text."""
+    """TST-34: labels diagnose unresolved/typo candidates, ignore caret and URLs."""
     site.conf('extensions += ["sphinxcontrib.mermaid"]')
     site.index("""
         # Title
@@ -561,7 +571,7 @@ def test_diagram_protected_candidates(site):
         :caption: ^FIG-001 Diagram.
 
         flowchart LR
-        REQ-099["REQ-001 REQ-002 ^REQ-003 ^REQ-000 https://example.invalid/REQ-004"]
+        REQ-099["REQ-001 REQ-002 RQE-001 ^REQ-003 ^REQ-000 https://example.invalid/REQ-004"]
         %% REQ-005
         ```
 
@@ -575,6 +585,7 @@ def test_diagram_protected_candidates(site):
     assert result.edges == {("FIG-001", "references", "REQ-001")}
     assert {o["target"] for o in result.model["occurrences"]} == {"REQ-001", "REQ-002"}
     assert "REQ-002" in result.warnings
+    assert "RQE-001" in result.warnings and "did you mean REQ-001" in result.warnings
 
 
 @pytest.mark.pdf
@@ -906,9 +917,11 @@ def test_external_mermaid_rendering(site):
         ```
         """)
     before = site.snapshot()
+    index_bytes = site.read()
     assert main(["allocate", str(site.src), "--dry-run"]) == 0
     assert site.snapshot() == before
     assert main(["allocate", str(site.src)]) == 0
+    assert site.read() == index_bytes.replace(b"^TC-000", b"^TC-001", 1)
     assert site.snapshot()["model.mmd"] == before["model.mmd"]
     result = site.build("html", strict=True)
     assert result.statuscode == 0, result.warnings
@@ -957,9 +970,11 @@ def test_plantuml_native_html(site):
         ```
         """)
     before = site.snapshot()
+    index_bytes = site.read()
     assert main(["allocate", str(site.src), "--dry-run"]) == 0
     assert site.snapshot() == before
     assert main(["allocate", str(site.src)]) == 0
+    assert site.read() == index_bytes.replace(b"^TC-000", b"^TC-001", 1)
     assert site.snapshot()["model.puml"] == before["model.puml"]
     result = site.build("html", strict=True)
     assert result.statuscode == 0, result.warnings
