@@ -1,4 +1,4 @@
-"""Read-only local graphical label observation (EXP-10 and EXP-11)."""
+"""Read-only local graphical label observation (EXP-10, EXP-11, REQ-046, REQ-047)."""
 
 from __future__ import annotations
 
@@ -273,24 +273,61 @@ def collect_placements(collector):
         )
 
 
+def _without_comment(text, marker):
+    """Strip a line comment outside a quoted label, preserving coordinates."""
+    quoted = escaped = False
+    for index, char in enumerate(text):
+        if escaped:
+            escaped = False
+        elif char == "\\":
+            escaped = True
+        elif char == '"':
+            quoted = not quoted
+        elif not quoted and text.startswith(marker, index):
+            return text[:index]
+    return text
+
+
 def textual_labels(content, kind, first_line):
     """Conservative visible label grammar; never scan aliases or directives."""
+    note = False
+    alias = r"[\w.-]+"
     for line, text in enumerate(content.splitlines(), first_line):
         if kind == "plantuml":
-            if text.lstrip().startswith(("'", "@", "!")):
+            text = _without_comment(text, "'")
+            if text.lstrip().startswith(("@", "!")):
+                continue
+            if re.match(r"^\s*end\s+note\s*$", text, re.I):
+                note = False
+                continue
+            if note:
+                if text.strip():
+                    yield (
+                        f"{kind}/line-{line}:{len(text) - len(text.lstrip()) + 1}",
+                        text.strip(),
+                    )
+                continue
+            if re.match(
+                r"^\s*note\s+(?:left|right|top|bottom|over)\b[^:]*$", text, re.I
+            ):
+                note = True
                 continue
             patterns = [
                 r'^\s*(?:component|class|actor|participant|rectangle|state|database|usecase|node|queue|interface|package)\s+"([^"]+)"',
-                r"^\s*\w+\s+[-.]+>+\s+\w+\s*:\s*(.+)",
-                r"^\s*note\s+(?:left|right|top|bottom)(?:\s+of\s+\w+)?\s*:\s*(.+)",
+                r"^\s*(?:component|rectangle)\s+\[([^\]]+)\]",
+                rf"^\s*{alias}\s+[-.]+>+\s+{alias}\s*:\s*(.+)",
+                r"^\s*note\s+(?:left|right|top|bottom|over)\b[^:]*:\s*(.+)",
             ]
         else:
-            if text.lstrip().startswith(("%%", "click ", "---")):
+            text = _without_comment(text, "%%")
+            if text.lstrip().startswith(("click ", "---")):
                 continue
             patterns = [
-                r'\w+\[\s*"([^"]+)"\s*\]',
+                r'[\w.-]+(?:\[+|\(+|\{+)\s*"?([^"\]\)\}]+)"?\s*(?:\]+|\)+|\}+)',
                 r"--[>-]+\|([^|]+)\|",
-                r'\w+\[([^"\]]+)\]',
+                rf"^\s*{alias}\s*[-]+(?:>>?|x)\s*{alias}\s*:\s*(.+)",
+                r"^\s*(?:participant|actor)\s+[\w.-]+\s+as\s+(.+)",
+                r"^\s*[Nn]ote\s+(?:over|left of|right of)\s+[^:]+:\s*(.+)",
             ]
         for pattern in patterns:
             for match in re.finditer(pattern, text):
@@ -334,7 +371,9 @@ class ResourceReader:
             start = first_line if content is not None else 1
             comment = False
             frontmatter = False
-            for line, value in enumerate(text.splitlines(), start):
+            visible = []
+            for value in text.splitlines():
+                visible.append("")
                 stripped = value.strip()
                 if kind == "plantuml":
                     if stripped.startswith("/'"):
@@ -368,11 +407,11 @@ class ResourceReader:
                         continue
                     if frontmatter:
                         continue
-                    value = value.split("%%", 1)[0]
-                records.extend(
-                    (relative, digest, locator, label)
-                    for locator, label in textual_labels(value, kind, line)
-                )
+                visible[-1] = value
+            records.extend(
+                (relative, digest, locator, label)
+                for locator, label in textual_labels("\n".join(visible), kind, start)
+            )
         else:
             tree = xml(raw)
             suffix = Path(relative).suffix.lower()

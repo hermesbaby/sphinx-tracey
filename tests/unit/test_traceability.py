@@ -53,8 +53,8 @@ def test_references_are_defined():
 
 # Preserve the original full-coverage assertions as mandatory release gates.
 # The separate exact-gap regression prevents any other loss of coverage.
-OUTSTANDING_REQUIREMENTS = {f"REQ-{i:03d}" for i in range(43, 51)}
-OUTSTANDING_SCENARIOS = {f"TST-{i}" for i in range(32, 39)}
+OUTSTANDING_REQUIREMENTS = {"REQ-045", "REQ-048", "REQ-050"}
+OUTSTANDING_SCENARIOS = {"TST-34", "TST-38"}
 
 
 def implemented_items() -> set[str]:
@@ -76,7 +76,7 @@ def test_integration_gap_is_exact():
 
 @pytest.mark.xfail(
     strict=True,
-    reason="Current TST-32 through TST-38 remain open; release runs with --runxfail",
+    reason="Current native adapter scenarios remain open; release runs with --runxfail",
 )
 def test_every_test_case_is_automated():
     """TST-29 (REQ-040)."""
@@ -85,7 +85,7 @@ def test_every_test_case_is_automated():
 
 @pytest.mark.xfail(
     strict=True,
-    reason="Current REQ-043 through REQ-050 remain open; release runs with --runxfail",
+    reason="Current graphical discovery/extraction and native template acceptance remain open; release runs with --runxfail",
 )
 def test_every_requirement_is_implemented_and_tested():
     """TST-29 (REQ-040)."""

@@ -294,6 +294,12 @@ class Renderer(native.SphinxRenderer):
             for node in result:
                 if isinstance(node, nodes.container):
                     node["tracey_unknown_wrapper"] = True
+        if name in {"xlsx-table", "excel-table", "spreadsheet-table"}:
+            from .adapters import _disable
+
+            for node in result:
+                for group in node.findall(nodes.tgroup):
+                    _disable(group)
         if name == "csv-table":
             from .adapters import map_csv
 

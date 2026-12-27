@@ -63,6 +63,11 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - run: uv pip install --no-deps -r requirements-dogfood.txt
+      - name: Install SVG vector converter for graphical PDF tests
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends inkscape
       - name: Install TinyTeX for actual PDF integration tests
         if: runner.os == 'Linux'
         shell: bash

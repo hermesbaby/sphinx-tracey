@@ -1,4 +1,4 @@
-"""Native directive source adapters (EXP-09).
+"""Native directive source adapters (EXP-09, REQ-043).
 
 Only attach physical coordinates after matching native semantic cells/inline
 nodes to the exact source. A failed mapping is not an editable span.
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import re
+import sys
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -77,6 +78,7 @@ def render_rst(renderer, token):
     inliner = states.Inliner()
     native = inliner.parse
     observations = []
+    origins = {}
 
     def observe(text, lineno, memo, parent):
         output, messages = native(text, lineno, memo, parent)
@@ -84,11 +86,64 @@ def render_rst(renderer, token):
         return output, messages
 
     inliner.parse = observe
-    MockRSTParser(inliner=inliner).parse(
-        "\n" * token_line(token) + token.content, newdoc
-    )
+    parser = MockRSTParser(inliner=inliner)
 
-    for text, line, output in observations:
+    # Native nested parsing must use the same instance-local observer.
+    # Wrap only the invoked directive class, not the global registry.
+    def run_directive(state, directive, match, name, presets):
+        native_run = type(state).__bases__[0].run_directive
+        if name == "datatemplate" or name.startswith("datatemplate:"):
+
+            class Observed(directive):
+                def run(self):
+                    start = len(observations)
+                    source, line = self.state_machine.get_source_and_line(self.lineno)
+                    with observe_templates(renderer, name) as loaded:
+                        result = super().run()
+                    generated = generated_origin(
+                        renderer,
+                        name,
+                        self.arguments,
+                        self.options,
+                        source or newdoc["source"],
+                        line,
+                        loaded,
+                        result,
+                    )
+                    for index in range(start, len(observations)):
+                        origins.setdefault(index, generated)
+                    return result
+
+            directive = Observed
+        return native_run(state, directive, match, name, presets)
+
+    def init_state(state, machine, debug=False):
+        type(state).__bases__[0].__init__(state, machine, debug)
+        state.nested_sm_kwargs = {
+            "state_classes": parser.state_classes,
+            "initial_state": "Body",
+        }
+
+    nested_cache = []
+    parser.state_classes = tuple(
+        type(
+            cls.__name__,
+            (cls,),
+            {
+                "__init__": init_state,
+                "nested_sm_cache": nested_cache,
+                **(
+                    {"run_directive": run_directive}
+                    if hasattr(cls, "run_directive")
+                    else {}
+                ),
+            },
+        )
+        for cls in parser.state_classes
+    )
+    parser.parse("\n" * token_line(token) + token.content, newdoc)
+
+    for index, (text, line, output) in enumerate(observations):
         if not output:
             continue
         parent = output[0].parent
@@ -149,7 +204,20 @@ def render_rst(renderer, token):
                     child[MARKUP] = True
                     child[:] = children
                 wrapper = nodes.inline("", "")
-                wrapper[CONTENT] = (str(source), physical_line, text, None)
+                generated = origins.get(index)
+                if generated is None:
+                    wrapper[CONTENT] = (str(source), physical_line, text, None)
+                else:
+                    wrapper[CONTENT] = (
+                        str(
+                            Path(renderer.sphinx_env.srcdir) / generated.invocation.path
+                        ),
+                        generated.invocation.line,
+                        text,
+                        None,
+                        None,
+                        generated,
+                    )
                 wrapper.extend(replacements)
                 start = parent.index(output[0])
                 parent[start : start + len(output)] = [wrapper]
@@ -198,7 +266,8 @@ def map_csv(
         )
         opts = parsed.options
         if "url" in opts:
-            _disable(table)
+            for group in table.findall(nodes.tgroup):
+                _disable(group)
             return
         if opts.get("encoding", "utf-8").lower().replace("_", "-") not in {
             "utf-8",
@@ -209,7 +278,8 @@ def map_csv(
             root = Path(renderer.sphinx_env.srcdir).resolve()
             filename = opts["file"]
             if Path(filename).suffix.lower() != ".csv":
-                _disable(table)
+                for group in table.findall(nodes.tgroup):
+                    _disable(group)
                 return
             source = (
                 root / filename.lstrip("/")
@@ -330,9 +400,6 @@ def map_generated(
     from sphinxcontrib.datatemplates.directive import DataTemplateLegacy
     from sphinxcontrib.datatemplates.domain import DataTemplateDomain
 
-    from .diagnostics import Location
-    from .model import Generated
-
     directive = (
         DataTemplateLegacy
         if name == "datatemplate"
@@ -345,16 +412,60 @@ def map_generated(
         line=position if block_text is not None else None,
         additional_options=additional_options,
     )
-    env = renderer.sphinx_env
     source = Path(str(renderer.document["source"]))
-    root = Path(env.srcdir).resolve()
-    data = parsed.options.get("source") or (
-        parsed.arguments[0] if parsed.arguments else None
+    generated = generated_origin(
+        renderer,
+        name,
+        parsed.arguments,
+        parsed.options,
+        source,
+        position,
+        loaded,
+        result,
     )
+    for node in result:
+        for wrapper in node.findall(nodes.inline):
+            if CONTENT in wrapper:
+                _, _, text, cell, *_ = wrapper[CONTENT]
+                wrapper[CONTENT] = (str(source), position, text, cell, None, generated)
+
+
+def generated_origin(
+    renderer, name, arguments, options, source, position, loaded, result
+):
+    from .diagnostics import Location
+    from .model import Generated
+
+    env = renderer.sphinx_env
+    source = Path(source)
+    root = Path(env.srcdir).resolve()
+    data = options.get("source") or (arguments[0] if arguments else None)
     if data:
-        data, _ = env.relfn2path(data)
-        data = Path(data).as_posix()
-    template = parsed.options.get("template")
+        # The native import loader accepts a module name, not a filename.
+        # Observe its already-loaded module; never import or execute it here.
+        if name == "datatemplate:import-module":
+            module = sys.modules.get(data)
+            filename = getattr(module, "__file__", None)
+            if filename:
+                path = Path(filename).resolve()
+                env.note_dependency(path)
+                data = (
+                    path.relative_to(root).as_posix()
+                    if path.is_relative_to(root)
+                    else str(path)
+                )
+        else:
+            data, filename = env.relfn2path(data)
+            env.note_dependency(filename)
+            data = Path(data).as_posix()
+            if name == "datatemplate:dbm":
+                # Some standard-library backends store multiple companion
+                # files and do not create the nominal database path.
+                for suffix in ("", ".db", ".dat", ".dir", ".pag"):
+                    path = Path(str(filename) + suffix)
+                    if path.is_file():
+                        env.note_dependency(path)
+    template = options.get("template")
     if loaded is None:
         for node in result:
             if isinstance(node, nodes.Element):
@@ -367,15 +478,10 @@ def map_generated(
         loaded = {}
     if template:
         template = loaded.get(template, template)
-    generated = Generated(
+    return Generated(
         name,
         Location(source.resolve().relative_to(root).as_posix(), position),
         data,
         template,
         tuple(sorted(set(loaded.values()))),
     )
-    for node in result:
-        for wrapper in node.findall(nodes.inline):
-            if CONTENT in wrapper:
-                _, _, text, cell, *_ = wrapper[CONTENT]
-                wrapper[CONTENT] = (str(source), position, text, cell, None, generated)

@@ -2,7 +2,7 @@
 
 The transform runs after parsing and before translation, so that the
 semantics belong to the authored text in every output language (REQ-019).
-See ADR-001 and the structural scope table of the requirements (REQ-003).
+See ADR-001 and the structural scope table of the requirements (REQ-003, REQ-044).
 """
 
 from __future__ import annotations

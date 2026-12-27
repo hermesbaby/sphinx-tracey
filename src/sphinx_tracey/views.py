@@ -1,4 +1,4 @@
-"""Generated views of the model (REQ-026, DD-10).
+"""Generated views of the model (REQ-026, REQ-049, DD-10).
 
 The directives only store their options. The content is created when a
 document is written, so that it always shows the complete model. Generated
