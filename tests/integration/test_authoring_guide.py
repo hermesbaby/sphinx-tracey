@@ -157,6 +157,13 @@ def test_distributed_tutorial(make_site, git, tmp_path):
         git(site.src, "commit", "-m", "Documented example")
         git(site.src, "push", "origin", "main")
         git(site.src, "remote", "set-head", "origin", "main")
+        git(
+            site.src,
+            "remote",
+            "set-url",
+            "origin",
+            f"https://example.invalid/{name}.git",
+        )
         result = site.build(strict=True)
         assert result.statuscode == 0, result.warnings
         assert "published 1 artifacts" in result.status
