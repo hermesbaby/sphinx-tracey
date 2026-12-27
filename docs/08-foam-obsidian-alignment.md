@@ -135,18 +135,11 @@ The system shall authenticate the operator. ^REQ-001
 ```markdown
 # Verification
 
-Attempt to start a measurement without authentication. ^TC-001
-
-```
-
-For the test artifact to own a typed verification reference, put the declaration inside its scope, for example in the same paragraph:
-
-```markdown
 Attempt to start a measurement without authentication.
 Verifies REQ-001. ^TC-001
 ```
 
-Alternatively use a heading-defined section in Tracey when its larger scope is desired; Foam can navigate to the heading but does not assign the same semantic scope to it.
+The declaration is inside the identified paragraph, so Tracey attributes the reference to the test artifact. Alternatively use a heading-defined section in Tracey when its larger scope is desired; Foam can navigate to the heading but does not assign the same semantic scope to it.
 
 | Authored form                    | Foam                | Tracey                                   |
 | -------------------------------- | ------------------- | ---------------------------------------- |
