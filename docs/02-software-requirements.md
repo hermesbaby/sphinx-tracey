@@ -43,7 +43,7 @@ Status: active normative specification baseline, reconciled 2026-12-27. The Rele
 : Support an explicit allocation CLI, dry-run, and live-save pre-build workflow using the same recognition/allocator contract; ordinary preview, CI and release builds shall not edit authored sources. Pending requests in ordinary builds warn and are not reference targets.
 
 ^REQ-013
-: Validate the complete effective source corpus, including eligible unchanged sources, supported includes, external CSV tables and read-only diagram references, before allocation. Reject invalid or conflicting plans before writes; lock cooperating writers, compare source snapshots, atomically replace individual files, stop/report partial writes, preserve unchanged file mtimes, and converge without rebuild loops.
+: Validate the complete effective source corpus, including eligible unchanged sources, supported includes, external CSV tables and read-only diagram references, before allocation. Reject invalid or conflicting plans before writes; dry-run shall perform the same path, snapshot and exact-edit validation without writing. Lock cooperating writers, compare source snapshots including reference-only observed inputs, atomically replace individual files, stop/report partial writes, preserve unchanged file mtimes, and converge without rebuild loops.
 
 ^REQ-014
 : Identify all authored bare reference occurrences and resolve exactly against the selected local/external registry. Unresolved recognized references warn; preserve occurrences, and emit generic directed edges only for resolved references with a structural owner.
@@ -82,7 +82,7 @@ Status: active normative specification baseline, reconciled 2026-12-27. The Rele
 : Expose a project-wide machine-readable deterministic versioned JSON model of definitions, scopes, occurrences, direct edges, structural metadata, diagnostics and provenance. Tracey-generated links shall never become authored occurrences; eligible datatemplate-rendered input is governed by REQ-050.
 
 ^REQ-026
-: Provide next-ID, index, list and trace matrix views; support sensible filtering/sorting, incoming/outgoing direct coverage and empty results. Next-ID includes inferred numbered families, excluding singletons; no mandatory configured family catalog.
+: Provide next-ID, index, list and trace matrix views; support sensible filtering/sorting, incoming/outgoing direct coverage and empty results. Next-ID includes inferred numbered families, excluding singletons; no mandatory configured family catalog. At the numerical limit, display exhaustion instead of an invalid proposed identifier; viewing an exhausted family is not an allocation request.
 
 ^REQ-027
 : Support optional explicit relationship-count constraints over selected families, direction and relationship type; never treat a generic mention or declared verification as successful execution. Unreferenced objects, self-references and semantic cycles are allowed.

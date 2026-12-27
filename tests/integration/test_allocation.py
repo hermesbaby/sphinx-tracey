@@ -301,6 +301,125 @@ def test_links_and_modes(site, capsys, tmp_path):
     assert "^REQ-000" in outside.read_text()
 
 
+@pytest.mark.skipif(os.name == "nt", reason="needs symbolic links")
+def test_dry_run_rejects_outside_project(site, tmp_path, capsys):
+    """TST-13 (REQ-012, REQ-013): dry-run validates the same target paths."""
+    outside = tmp_path / "outside.md"
+    outside.write_bytes(b"# Outside\n\n^REQ-000 Outside\n")
+    (site.src / "alias.md").symlink_to(outside)
+    site.index("# T\n\n```{toctree}\nalias\n```\n\n^REQ-000 Inside\n")
+    before = site.snapshot()
+    assert run(site, "--dry-run") == 1
+    assert "is outside of" in capsys.readouterr().err
+    assert site.snapshot() == before
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_snapshot_validation_in_both_modes(site, monkeypatch, capsys, dry_run):
+    """TST-13 (REQ-013): stale snapshots cannot produce a successful plan."""
+    site.index("# T\n\n^REQ-000 x\n")
+    original = cli.plan
+
+    def interfere(*args, **kwargs):
+        assignments = original(*args, **kwargs)
+        site.put("index.md", site.read() + b"\nchanged\n")
+        return assignments
+
+    monkeypatch.setattr(cli, "plan", interfere)
+    assert run(site, *(["--dry-run"] if dry_run else [])) == 1
+    assert "changed while it was read" in capsys.readouterr().err
+    assert b"^REQ-000" in site.read()
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+@pytest.mark.parametrize(
+    "path, content, incorporation",
+    [
+        ("refs.md", "# References\n\nREQ-007\n", "```{toctree}\nrefs\n```"),
+        ("refs.inc", "REQ-007\n", "```{include} refs.inc\n```"),
+        (
+            "refs.csv",
+            "Reference\nREQ-007\n",
+            "```{csv-table}\n:file: refs.csv\n:header-rows: 1\n```",
+        ),
+        (
+            "refs.svg",
+            '<svg xmlns="http://www.w3.org/2000/svg"><text>REQ-007</text></svg>',
+            "```{image} refs.svg\n```",
+        ),
+    ],
+)
+def test_reference_only_sources_are_snapshotted(
+    site, monkeypatch, capsys, dry_run, path, content, incorporation
+):
+    """TST-13 (REQ-009, REQ-013): edits to reserved slots invalidate plans."""
+    site.put(path, content)
+    site.index(f"# T\n\n^REQ-001 Existing\n\n^REQ-000 Pending\n\n{incorporation}\n")
+    original = cli.plan
+
+    def interfere(*args, **kwargs):
+        assignments = original(*args, **kwargs)
+        assert [assignment.id for assignment in assignments] == ["REQ-008"]
+        site.put(path, content.replace("REQ-007", "REQ-008"))
+        return assignments
+
+    monkeypatch.setattr(cli, "plan", interfere)
+    before = site.read()
+    assert run(site, *(["--dry-run"] if dry_run else [])) == 1
+    assert "changed while it was read" in capsys.readouterr().err
+    assert site.read() == before
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+@pytest.mark.parametrize("path", ["data.json", "_templates/fragment.j2"])
+def test_template_inputs_are_snapshotted(site, monkeypatch, capsys, dry_run, path):
+    """TST-13 (REQ-013, REQ-050): generated slots depend on read-only sources."""
+    site.conf(
+        'extensions += ["sphinxcontrib.datatemplates"]\ntemplates_path = ["_templates"]'
+    )
+    site.put("data.json", '{"target":"REQ-007"}')
+    site.put("_templates/fragment.j2", "{{ data.target }}\n")
+    site.put("_templates/main.j2", '{% include "fragment.j2" %}')
+    site.index("""\
+        # Title
+
+        ^REQ-001 Existing
+
+        ^REQ-000 Pending
+
+        ```{datatemplate:json} data.json
+        :template: main.j2
+        ```
+        """)
+    original = cli.plan
+
+    def interfere(*args, **kwargs):
+        assignments = original(*args, **kwargs)
+        assert [assignment.id for assignment in assignments] == ["REQ-008"]
+        site.put(path, '{"target":"REQ-008"}' if path == "data.json" else "REQ-008\n")
+        return assignments
+
+    monkeypatch.setattr(cli, "plan", interfere)
+    before = site.read()
+    assert run(site, *(["--dry-run"] if dry_run else [])) == 1
+    assert "changed while it was read" in capsys.readouterr().err
+    assert site.read() == before
+
+
+@pytest.mark.skipif(os.name == "nt", reason="needs symbolic links")
+def test_physical_path_order(site, capsys):
+    """TST-12 (REQ-011): physical names, not symlink aliases, determine order."""
+    site.put("z.inc", "# Alias\n\n^REQ-000 Last\n")
+    (site.src / "a.md").symlink_to("z.inc")
+    site.index("# T\n\n```{toctree}\na\n```\n\n^REQ-000 First\n")
+    assert run(site, "--dry-run") == 0
+    assert "index.md:7:1: REQ-000 -> REQ-001" in capsys.readouterr().out
+    assert run(site) == 0
+    assert b"^REQ-001 First" in site.read()
+    assert b"^REQ-002 Last" in site.read("z.inc")
+    assert (site.src / "a.md").is_symlink()
+
+
 FRAGMENTS = [
     "^REQ-000",
     "^REQ-001",

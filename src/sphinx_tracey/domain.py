@@ -39,11 +39,12 @@ class TraceyDomain(Domain):
     object_types = {"artifact": ObjType("artifact")}
     initial_data = {"documents": {}, "fingerprints": {}, "labels": {}}
     #: Increment when the stored data change.
-    data_version = 4
+    data_version = 5
 
     app: Sphinx
     model: Model | None = None
     external: Sequence[External] = ()
+    source_snapshots: tuple[tuple[str, str], ...] = ()
 
     @property
     def documents(self) -> dict[str, DocumentData]:
@@ -100,8 +101,12 @@ class TraceyDomain(Domain):
         """
         from .resources import incorporate
 
+        effective = incorporate(self.documents, Path(self.env.srcdir), self.env)
+        self.source_snapshots = tuple(
+            item for document in effective.values() for item in document.sources.items()
+        )
         self.model = build_model(
-            incorporate(self.documents, Path(self.env.srcdir), self.env),
+            effective,
             self.vocabulary,
             self.external,
             self.constraints,

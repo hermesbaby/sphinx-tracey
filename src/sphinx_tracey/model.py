@@ -126,7 +126,7 @@ class DocumentData:
     words: dict[str, tuple[int, ...]] = field(default_factory=dict)
     statements: list[Statement] = field(default_factory=list)
     diagnostics: list[Diagnostic] = field(default_factory=list)
-    #: ``path -> SHA-256`` of the sources with definitions (REQ-013).
+    #: ``path -> SHA-256`` of observed authored/semantic source inputs (REQ-013).
     sources: dict[str, str] = field(default_factory=dict)
     #: The document contains generated views.
     views: bool = False

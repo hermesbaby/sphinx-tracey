@@ -427,6 +427,38 @@ def test_views(site):
     assert model.model["valid"] is True
 
 
+@pytest.mark.parametrize("reserved_by_reference", [False, True])
+def test_next_id_at_numerical_limit(site, reserved_by_reference):
+    """TST-20 (REQ-010, REQ-026): never advertise an invalid next ID."""
+    limit = "REQ-" + "9" * 18
+    last = "REQ-" + str(10**18 - 2)
+    occupied = f"Reserved {limit}." if reserved_by_reference else f"^{limit} Last"
+    site.index(
+        f"# Title\n\n^{last} Prior\n\n{occupied}\n\n"
+        "^TC-009 Test\n\n```{trace-next-id}\n```\n"
+    )
+    result = site.build(strict=not reserved_by_reference)
+    assert result.statuscode == 0
+    table = re.search(r"<table.*?</table>", result.body(), re.DOTALL).group()
+    assert cells(table) == [
+        ["Family", "Next ID", "Last ID", "Artifacts"],
+        [
+            "REQ",
+            "Exhausted",
+            last if reserved_by_reference else limit,
+            "1" if reserved_by_reference else "2",
+        ],
+        ["TC", "TC-010", "TC-009", "1"],
+    ]
+    assert "REQ-1000000000000000000" not in result.body()
+    # The final valid slot is still offered before it has been reserved.
+    site.index(f"# Title\n\n^{last} Prior\n\n```{{trace-next-id}}\n```\n")
+    result = site.build(strict=True)
+    assert result.statuscode == 0
+    table = re.search(r"<table.*?</table>", result.body(), re.DOTALL).group()
+    assert cells(table)[1] == ["REQ", limit, last, "1"]
+
+
 @pytest.mark.parametrize(
     "options",
     [

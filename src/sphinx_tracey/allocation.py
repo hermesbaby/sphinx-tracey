@@ -35,18 +35,25 @@ class Assignment(NamedTuple):
     id: str
 
 
-def plan(model: Model) -> list[Assignment]:
+def plan(model: Model, srcdir: Path, root: Path) -> list[Assignment]:
     """Assign the next numbers in the order of paths and positions (REQ-010, REQ-011)."""
     slots = {family: max(numbers) for family, numbers in model.slots.items()}
     widths = dict(model.widths)
     result = []
-    for item in sorted(model.pending, key=lambda d: (d.location.path, d.location)):
+    pending = []
+    physical_root = Path(os.path.realpath(root))
+    for item in model.pending:
         if item.span is None:
             raise AllocationError(
                 "allocation_conflict",
                 f"{item.location}: the exact position of {item.id} is unknown; move the "
                 "definition out of the enclosing directive",
             )
+        path = _resolve(srcdir, item.location.path, physical_root)
+        pending.append(
+            (os.path.normcase(path.relative_to(physical_root).as_posix()), item)
+        )
+    for _, item in sorted(pending, key=lambda entry: (entry[0], entry[1].span.start)):
         identifier = parse_identifier(item.id)
         family = identifier.family
         number = slots.get(family, 0) + 1
@@ -63,12 +70,17 @@ def plan(model: Model) -> list[Assignment]:
 
 
 def apply(
-    assignments: list[Assignment], srcdir: Path, digests: Mapping[str, str], root: Path
+    assignments: list[Assignment],
+    srcdir: Path,
+    digests: Mapping[str, str],
+    root: Path,
+    dry_run: bool = False,
 ) -> list[Path]:
     """Replace the tokens file by file and return the changed files.
 
     Every single file is replaced atomically, a set of files is not. All
     checks precede the first write; an error reports the completed files.
+    Dry-run performs the same preflight but never writes.
     """
     edits: dict[Path, list[Assignment]] = {}
     for item in assignments:
@@ -81,6 +93,8 @@ def apply(
                 "allocation_conflict", f"{name} changed while it was read; run it again"
             )
     contents = {path: _replace(_read(path), items) for path, items in edits.items()}
+    if dry_run:
+        return []
     done: list[Path] = []
     for path, items in edits.items():
         digest = digests[items[0].definition.location.path]

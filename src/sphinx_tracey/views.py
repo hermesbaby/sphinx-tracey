@@ -17,7 +17,7 @@ from sphinx.util.docutils import SphinxDirective
 
 from .model import Artifact, Edge, Model
 from .relationships import GENERIC, ConfigurationError, parse_family
-from .syntax import Family, natural_key, parse_identifier
+from .syntax import MAX_DIGITS, Family, natural_key, parse_identifier
 
 if TYPE_CHECKING:
     from .domain import TraceyDomain
@@ -258,10 +258,15 @@ def _render_next_id(
             continue
         number = max(model.slots[family]) + 1
         last = max(members, key=lambda i: (i.number, i.text))
+        next_id = (
+            nodes.Text("Exhausted")
+            if len(str(number)) > MAX_DIGITS
+            else nodes.literal("", last.with_number(number, model.widths[family]))
+        )
         rows.append(
             [
                 [nodes.Text(str(family))],
-                [nodes.literal("", last.with_number(number, model.widths[family]))],
+                [next_id],
                 [linker.link(last.text)],
                 [nodes.Text(str(len(members)))],
             ]

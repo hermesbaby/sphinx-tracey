@@ -139,16 +139,19 @@ def _allocate(
     for item in model.diagnostics:
         if item.code.startswith("inventory_"):
             print(f"warning: {item.text} [tracey.{item.code}]", file=sys.stderr)
-    assignments = plan(model)
+    worktree = query("rev-parse", "--show-toplevel", cwd=srcdir)
+    root = Path(worktree) if worktree else srcdir
+    assignments = plan(model, srcdir, root)
     if not assignments:
         print("No pending numbers.")
         return 0
-    if not dry_run:
-        digests: dict[str, str] = {}
-        for document in domain.documents.values():
-            digests.update(document.sources)
-        worktree = query("rev-parse", "--show-toplevel", cwd=srcdir)
-        apply(assignments, srcdir, digests, Path(worktree) if worktree else srcdir)
+    digests: dict[str, str] = {}
+    for path, digest in domain.source_snapshots:
+        if digests.setdefault(path, digest) != digest:
+            raise AllocationError(
+                "allocation_conflict", f"{path} changed while it was read; run it again"
+            )
+    apply(assignments, srcdir, digests, root, dry_run)
     for item in assignments:
         print(f"{item.definition.location}: {item.definition.id} -> {item.id}")
     return 0

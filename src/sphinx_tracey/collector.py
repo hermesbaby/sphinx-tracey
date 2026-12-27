@@ -8,6 +8,7 @@ See ADR-001 and the structural scope table of the requirements (REQ-003, REQ-044
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import os
 import re
 from collections.abc import Iterator
@@ -161,6 +162,13 @@ class Collector(SphinxTransform):
         if not self.is_authored(Path(self.env.doc2path(docname))):
             return  # A virtual document of another extension (RSK-010).
         self.docname = docname
+        self.snapshot(str(self.env.doc2path(docname)))
+        for _, sources in blocks:
+            for source in sources:
+                if source.generated is None:
+                    self.snapshot(source.path)
+                else:
+                    self.snapshot_generated(source.generated)
         self.vocabulary: Vocabulary = domain.vocabulary
         self.check_generated()
         from .adapters import PROBLEM
@@ -225,6 +233,41 @@ class Collector(SphinxTransform):
             except (OSError, LookupError):
                 self.files[path] = None
         return self.files[path]
+
+    def snapshot(self, path: str) -> None:
+        """Keep the digest of every observed authored text source, not only anchors."""
+        file = self.file(str(path))
+        if file is not None:
+            self.data.sources.setdefault(self.display(path), file.digest)
+        else:
+            self.report(
+                "unsupported_context",
+                "cannot snapshot authored source",
+                Location(self.display(path), 1),
+            )
+
+    def snapshot_generated(self, origin: Generated) -> None:
+        """Record actual local inputs observed by the native template adapter."""
+        paths = {origin.data, origin.template, *origin.templates} - {None}
+        if origin.directive == "datatemplate:dbm" and origin.data:
+            paths.update(
+                origin.data + suffix for suffix in (".db", ".dat", ".dir", ".pag")
+            )
+        for name in sorted(paths):
+            path = Path(self.env.srcdir) / name
+            relative = self.display(str(path))
+            if relative not in self.data.sources and path.is_file():
+                try:
+                    with path.open("rb") as stream:
+                        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                except OSError:
+                    self.report(
+                        "unsupported_context",
+                        f"cannot snapshot template input {name}",
+                        origin.invocation,
+                    )
+                    continue
+                self.data.sources[relative] = digest
 
     def display(self, path: str) -> str:
         """Return the path relative to the source directory, if possible."""
@@ -383,8 +426,6 @@ class Collector(SphinxTransform):
                         location,
                     )
                     continue
-            if file and anchor.source.generated is None:
-                self.data.sources[self.display(anchor.source.path)] = file.digest
             definition = Definition(
                 identifier.text,
                 self.docname,

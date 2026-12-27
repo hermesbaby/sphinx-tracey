@@ -446,6 +446,7 @@ def incorporate(documents, root, env):
             words=original.words.copy(),
             blocks=original.blocks.copy(),
             diagnostics=original.diagnostics.copy(),
+            sources=original.sources.copy(),
         )
         derived[name] = document
         for placement in document.placements:
@@ -471,6 +472,8 @@ def incorporate(documents, root, env):
                     )
                 )
                 continue
+            for dependency in dependencies:
+                document.sources.setdefault(dependency, reader.raw[dependency][1])
             for dependency in dependencies - {placement.location.path}:
                 env.note_dependency(dependency, docname=name)
             for path, digest, locator, label in labels:
