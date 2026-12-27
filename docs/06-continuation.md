@@ -54,7 +54,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-014     | Bare references                  | TST-08, TST-10, TST-14, TST-16, TST-34         | Traced | Regression evidence; final acceptance pending                      |
 | REQ-015     | Exclusive ownership              | TST-03, TST-04, TST-14, TST-36                 | Traced | Regression evidence; final acceptance pending                      |
 | REQ-016     | Typed declarations               | TST-14, TST-15, TST-16, TST-17, TST-34         | Traced | Prose extension open                                               |
-| REQ-017     | Canonical edges and reachability | TST-15, TST-16, TST-17                         | Traced | On-request traversal contract open                                 |
+| REQ-017     | Canonical edges and reachability | TST-15, TST-16, TST-17                         | Traced | Approved multi-hop; implementation open                            |
 | REQ-018     | Typed table columns              | TST-17                                         | Traced | Regression evidence; final acceptance pending                      |
 | REQ-019     | Multilingual vocabulary          | TST-15, TST-16                                 | Traced | Regression evidence; final acceptance pending                      |
 | REQ-020     | Similarity diagnostics           | TST-10, TST-18, TST-31                         | Traced | Regression evidence; final acceptance pending                      |
@@ -117,7 +117,7 @@ Experiments are not marked closed simply because production fixtures exist. The 
 
 | Experiment | Open decision | Evidence / remaining action                                                      | Work package        |
 | ---------- | ------------- | -------------------------------------------------------------------------------- | ------------------- |
-| EXP-01     | OD-01         | Parser/lexical fixtures; settle numeric bounds and version matrix                | WP-04, WP-16        |
+| EXP-01     | OD-01         | Parser/lexical fixtures; verify approved lexical bounds and version matrix       | WP-04, WP-16        |
 | EXP-02     | OD-02         | Scope witnesses, selected byte mappings; grid defect and exact scope ranges      | WP-04, WP-09, WP-16 |
 | EXP-03     | OD-03         | Native actual HTML/PDF link tests; final case and bookmark matrix                | WP-16               |
 | EXP-04     | OD-04         | Allocation tests and byte-edit probes; exhaustion, safety and CLI migration      | WP-04, WP-13, WP-17 |
@@ -146,14 +146,14 @@ Risk dispositions: all 16 risks remain monitored; the controls and evidence exis
 
 ### Architecture review and scope
 
-ADR-001 through ADR-007 remain the current accepted core design (structural scope, identity/families, inventory, explicit relationships, native processing, adapter boundary and graphical reference-only policy). ADR-008 through ADR-011 and DD-23 through DD-26 are accepted evolution directions, not a frozen first-release query/discovery interface. ADR-012 sets the CLI-first/Typer direction; argparse is still implemented. ADR-013 is an existing requirement through REQ-051, partially implemented. ADR-014 through ADR-019 are accepted TIF architecture, with requirements, schema, migration and verification yet to be activated. DD-01 through DD-22 remain the core design. The detailed implementation organization differs from the original candidate module names and is recorded in the software design.
+ADR-001 through ADR-007 remain the current accepted core design (structural scope, identity/families, inventory, explicit relationships, native processing, adapter boundary and graphical reference-only policy). ADR-008 through ADR-011 and DD-23 through DD-26 are approved Release 1 directions; detailed query/discovery interfaces remain to be specified. ADR-012 sets the CLI-first/Typer direction; argparse is still implemented. ADR-013 is an existing requirement through REQ-051, partially implemented. ADR-014 through ADR-019 are accepted TIF architecture, with requirements, schema, migration and verification yet to be activated. DD-01 through DD-22 remain the core design. The detailed implementation organization differs from the original candidate module names and is recorded in the software design.
 
 The current local export is tracey.json (schema version 1), with scope kind/start line and no complete scoped content. Inventory uses reduced snapshot.json files with one URI per artifact. TIF, exact revision-specific scope ranges, content inclusion, independent validation, distributed edge evidence, CLI queries and the interactive explorer are not yet production contracts. Do not publish extra source content by default or republish imported facts as local evidence. Preserve current branch-selection semantics during migration.
 
 ## Open technical decisions
 
 ^OD-01
-: Stable MyST parser integration, protected contexts, numeric-only lexical safeguard, compound family key refinements, supported versions and precise Setext handling: EXP-01, EXP-02.
+: Stable MyST parser integration, protected contexts, approved ASCII-letter initial and 18-digit suffix bounds, compound family key verification, supported versions and precise Setext handling: EXP-01, EXP-02.
 
 ^OD-02
 : Scope/source provenance for complex nested tables/captions/containers, includes and exact node mapping: EXP-02.
@@ -194,13 +194,13 @@ The current local export is tracey.json (schema version 1), with scope kind/star
 ^OD-14
 : Datatemplates compatibility (EXP-12): confirm native extension compatibility, invocation/render provenance, template/data dependencies and invalidation, semantic scope parity, supported versions and extension load order. Read-only semantic input supports completed definitions and references; no inverse rendering or allocation from generated tokens.
 
-### Product-owner decisions required before dependent implementation
+### Approved Release 1 decisions (G1, 2026-12-27)
 
-- Confirm the provisional numeric-only exclusion and the implemented numbered/singleton family policy; decide the numeric range contract. The implementation currently rejects suffixes exceeding 18 digits but can allocate a 19-digit suffix at exhaustion. Reproduced in a disposable Sphinx project; the next strict build fails after the allocator writes an invalid ID. Choose whether to document a bounded range and fail the whole allocation plan before writes, or support a larger agreed range (OD-01, OD-04, WP-04).
-- Confirm whether optional first-free allocation and arbitrary custom conjunction options need additional first-release behavior; the highest-plus-one default remains normative. Do not change the default silently.
-- Clarify the requested interface and acceptance semantics for on-demand transitive reachability in REQ-017. The current public CLI exposes allocation only and static views expose direct edges. This existing requirement must not disappear merely because graph queries are future work (OD-08, WP-13).
-- Decide the first public release scope for TIF, Typer/graph queries, first-use type discovery and the interactive explorer. None of these architectural directions by itself authorizes expanding or reducing mandatory requirements. Maintain REQ-051 and REQ-052 regardless of sequencing.
-- Approve public schema/coordinate semantics, supported versions and interface stability policy, and migration and privacy/publication requirements before implementation of TIF. Resolve supported diagram labels/unsupported diagnostics and precise sentence boundaries under their respective work packages.
+- Identifier syntax: start with an ASCII letter; keep the existing allowed internal characters and family semantics. Limit the numerical suffix to 18 digits including padding.
+- Allocation: highest occupied slot plus one only. On exhaustion emit an error and reject the entire batch before writes (REQ-010, REQ-013, WP-04). The current implementation can generate an invalid 19-digit ID; this remains a defect until tested and corrected.
+- Multi-hop traceability analysis is approved: shared on-demand analysis through CLI, Sphinx directives and HTML explorer, selected relationship types/families/project scope, direction, maximum depth, cycle-safe traversal and explanatory paths. No inferred semantic edge or claim of successful verification. See REQ-017, ADR-011, WP-13 and WP-15.
+- All seven proposed features are in Release 1: TIF (WP-08/10), exact source/scope provenance (WP-09), unified Git inventory (WP-11), Typer CLI and standalone analysis/quality gates (WP-13), automatic relationship-type discovery (WP-14), interactive HTML explorer (WP-15). Existing requirements, including i18n and typed prose, remain mandatory.
+- Detailed schema/coordinate semantics, compatibility, migration, privacy/publication requirements, declaration grammar and query/interface contracts are refined and verified within their work packages before implementation. Preserve existing explicit additive vocabulary and conjunction configuration; no extra arbitrary conjunction feature is approved here. These engineering refinements are not G1 blockers; new product decisions are escalated when needed.
 
 ## Development plan
 
@@ -210,17 +210,17 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 
 | Work package                               | Status                    | Deliverable / acceptance                                                                                                                         |
 | ------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| WP-01 Specification reconciliation         | Reviewed; decision hold   | Align statuses, batch behavior, actual interfaces and design; resolve product-owner choices before dependent work                                |
+| WP-01 Specification reconciliation         | Approved                  | Align statuses, batch behavior, actual interfaces and design; resolve product-owner choices before dependent work                                |
 | WP-02 Verification/evidence reconciliation | Reviewed; acceptance open | Inventory all 52 requirements, 40 scenarios, 19 ADRs, 12 experiments, 16 risks; retain gaps and CI provenance; correct numbered-binder discovery |
-| WP-03 Backlog consolidation                | Prepared                  | One current backlog and historical evidence link; verify documentation and test infrastructure before integration                                |
+| WP-03 Backlog consolidation                | Approved                  | One current backlog and historical evidence link; verify documentation and test infrastructure before integration                                |
 
-**G1 — Specification baseline:** reconciliation and backlog reviewed, decisions for dependent work and first-release scope agreed. Do not claim G1 passed while product choices remain open.
+**G1 — Specification baseline: passed (2026-12-27).** Reconciliation and backlog reviewed, product decisions and complete Release 1 scope approved. This is specification/scope approval, not runtime acceptance or authorization to release.
 
 ### Phase 2 — Existing functionality
 
 | Work package                       | Status  | Deliverable / acceptance                                                                                                                                                                                                           |
 | ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| WP-04 Core defect correction       | Open    | Reproduce and resolve numerical exhaustion before edits, detached grid-item warning without suppressing native validation, and other agreed core gaps; preserve exact scope and allocation behavior                                |
+| WP-04 Core defect correction       | Open    | Verify initial-letter/18-digit grammar and resolve numerical exhaustion before edits, detached grid-item warning without suppressing native validation, and other agreed core gaps; preserve exact scope and allocation behavior   |
 | WP-05 Typed prose relationships    | Open    | REQ-052 and TST-40: exact sentence boundaries, multilingual predicates, line/cell parity, wrapped text, provenance and negative controls; no duplicate evidence or free-form NLP                                                   |
 | WP-06 Relationship authoring guide | Partial | English chapter exists. Complete all five phrase/conjunction references, generic/typed/structural distinctions, neutral direction, multi-target, table/prose, configuration, troubleshooting, coverage/views and verified examples |
 | WP-07 Graphical compatibility      | Partial | REQ-045 and REQ-048: supported visible label grammar, diagnostics, safe resources/placement, no source changes, no typed edges inside graphics; verify TST-34–TST-37                                                               |
@@ -237,8 +237,8 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | WP-11 Unified Git inventory       | Planned                 | Compatible migration, branch precedence, publication projection, distributed evidence and backlinks, no imported facts republished, offline/concurrent/stale failure tests; depends on WP-10                                                              |
 | WP-12 Internationalization        | Partial                 | REQ-051 and TST-39: real HermesBaby dependency compatibility, identifier diagnostics, per-language destinations and concurrent publication, unchanged graph, actual HTML/PDF; coordinate with WP-11 or retain compatible current contract if TIF deferred |
 | WP-13 CLI migration and queries   | Planned                 | ADR-012 Typer migration with preserved allocation, independent validation/queries, reachability and quality outputs, exit semantics and subprocess tests; shared model contract                                                                           |
-| WP-14 Type discovery              | Candidate               | Explicit first-use declaration grammar, deterministic discovered types and conflict controls; no arbitrary NLP, mandatory catalog or silent change of existing vocabulary                                                                                 |
-| WP-15 HTML explorer               | Candidate               | Shared model, tables/cards/trees/matrices, backlinks, orphan findings and filtering; no 2D node-edge view, placeholders, transclusion or native MCP; HTML-only directive and offline behavior feasibility                                                 |
+| WP-14 Type discovery              | Approved; planned       | Explicit first-use declaration grammar, deterministic discovered types and conflict controls; no arbitrary NLP, mandatory catalog or silent change of existing vocabulary                                                                                 |
+| WP-15 HTML explorer               | Approved; planned       | Shared model, tables/cards/trees/matrices, backlinks, orphan findings and filtering; no 2D node-edge view, placeholders, transclusion or native MCP; HTML-only directive and offline behavior feasibility                                                 |
 
 **G3 — Selected feature completion:** all approved first-release functionality implemented and independently verified; candidates deferred only with explicit scope disposition. WP-08 precedes WP-09/10, WP-11 follows the TIF contract, WP-12 coordinates with inventory, and WP-13/15 consume shared semantics. Independent work may proceed after its own requirements and dependencies are resolved.
 
@@ -255,8 +255,8 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 
 ### Deferred or excluded
 
-The explorer and automatic relationship-type discovery remain candidates until scope is agreed; multiple-level projections, semantic diff and additional adapters are later ideas. Native MCP, placeholder artifacts, artifact transclusion, mandatory project-wide catalogs, general note management and 2D node-edge explorer rendering are not planned. Spreadsheet semantics, arbitrary NLP, graphical source write-back and certification claims remain excluded from the current requirements.
+The explorer and automatic relationship-type discovery are approved for Release 1; multiple-level projections, semantic diff and additional adapters are later ideas. Native MCP, placeholder artifacts, artifact transclusion, mandatory project-wide catalogs, general note management and 2D node-edge explorer rendering are not planned. Spreadsheet semantics, arbitrary NLP, graphical source write-back and certification claims remain excluded from the current requirements.
 
 ### Integration and next step
 
-No runtime extension change or acceptance waiver is made by this reconciliation. The next development work is WP-04 through WP-07 once relevant decisions above are agreed. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.
+No runtime extension change or acceptance waiver is made by this G1 approval. Phase 2 starts with WP-04, followed by WP-05 through WP-07. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.

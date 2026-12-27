@@ -2,7 +2,7 @@
 
 **DR;TL:** Increase the expressive, analytical and validation capabilities of sphinx-tracey without imposing additional complexity on authors who do not need them. Discover the information model from authoritative engineering sources, derive a builder-independent portable report, and use one analysis engine for locally parameterized Sphinx views and independent command-line quality gates.
 
-This document complements the [extension comparison](07-extension-comparison.md) and [Foam and Obsidian alignment](08-foam-obsidian-alignment.md). It records the agreed architectural direction and candidate enhancements inspired by Melexis and Sphinx-Needs. It does not redefine the current release baseline or authorize implementation of every candidate. Architecture decisions are recorded in the [software design](03-software-design.md); proposed behavior must pass the normal requirements, design and verification process before entering a release.
+This document complements the [extension comparison](07-extension-comparison.md) and [Foam and Obsidian alignment](08-foam-obsidian-alignment.md). It records the agreed architectural direction and candidate enhancements inspired by Melexis and Sphinx-Needs. Release 1 includes TIF, exact provenance, unified Git inventory, Typer CLI, independent analysis/quality gates, automatic type discovery and the HTML explorer as approved in G1. Other candidate ideas are not automatically approved. Architecture decisions are recorded in the [software design](03-software-design.md); proposed behavior must pass the normal requirements, design and verification process before entering a release.
 
 The [Tracey Interchange Format](11-tracey-interchange-format.md) further elaborates the portable report contract, source and build provenance, optional content, unified Git inventory and conformance boundaries.
 
@@ -166,7 +166,7 @@ The following opportunities should be evaluated for value, feasibility and philo
 | External information connectors                 | Sphinx-Needs          | Conditional            | Low                |
 | Dynamic attribute computation / rich layouts    | Sphinx-Needs          | Conditional            | Low                |
 
-Multi-hop analysis should find explicable paths through existing direct edges, not create new authored relationships or claim transitive satisfaction. The proposed interactive explorer provides direct and multi-hop navigation through tables, cards, trees and matrices, not generated 2D node-edge diagrams. Derived displays remain outside input discovery. Existing read-only extraction from authored drawings is unaffected.
+Approved on-demand multi-hop analysis through CLI, Sphinx directives and HTML explorer shall find explicable paths through existing direct edges, not create new authored relationships or claim transitive satisfaction. The proposed interactive explorer provides direct and multi-hop navigation through tables, cards, trees and matrices, not generated 2D node-edge diagrams. Derived displays remain outside input discovery. Existing read-only extraction from authored drawings is unaffected.
 
 Semantic diff should compare compatible model snapshots: added, changed or retired artifacts; changed direct relationships; newly uncovered artifacts; and potentially impacted downstream artifacts. Distinguish changed content from mere source movement or formatting, and an impact candidate from a proven defect. Preserve revision and branch provenance. Do not silently compare incomplete or incompatible snapshots.
 

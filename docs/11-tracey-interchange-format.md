@@ -2,7 +2,7 @@
 
 **DR;TL:** One open, version-aware JSON format for local semantic exports, cross-project inventory exchange and independent tooling. Reference authored scopes precisely rather than replicate their contents by default. Allow explicitly requested content embedding. Reuse relevant standards without requiring their entire infrastructure.
 
-Status: accepted architectural direction, 2026-12-27. This document consolidates the approved concept; it is not evidence that the new format is implemented. The current local model export and the current Git inventory snapshot remain the production contracts until the migration is designed, specified, tested and integrated. The formal schema, command syntax, format identifier and publication policy details still need implementation. See ADR-014 through ADR-019 and the [continuation](06-continuation.md).
+Status: accepted architecture and approved Release 1 scope, 2026-12-27. This document consolidates the approved concept; it is not evidence that the new format is implemented. The current local model export and the current Git inventory snapshot remain the production contracts until the migration is designed, specified, tested and integrated. The formal schema, command syntax, format identifier and publication policy details still need implementation. See ADR-014 through ADR-019 and the [continuation](06-continuation.md).
 
 ## Purpose and interoperability
 

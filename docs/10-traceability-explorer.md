@@ -2,7 +2,7 @@
 
 **DR;TL:** Tracey already derives an engineering knowledge graph. Make that graph useful to engineers through a read-only, interactive traceability explorer (tables, cards, trees, matrices, backlinks and findings), not a 2D node-edge visualization. Use the existing versioned semantic model. Extend the common CLI for automated inspection and evaluation, including AI agents. Preserve the document-centric, configuration-light philosophy.
 
-Design discussion, 2026-12-27. The product owner's direction and explicit exclusions below inform future evolution. The proposed explorer, interface names, deployment mechanisms and detailed behavior are candidates for discussion, feasibility and approval, not current release requirements or implemented functionality. This document complements [alignment with Foam and Obsidian](08-foam-obsidian-alignment.md) and the [evolution strategy](09-evolution-strategy.md).
+Design discussion, 2026-12-27. The product owner's direction and explicit exclusions below inform future evolution. The explorer is approved for Release 1 at G1; interface names, deployment mechanisms and detailed behavior remain to be refined and verified in WP-15, not implemented functionality. This document complements [alignment with Foam and Obsidian](08-foam-obsidian-alignment.md) and the [evolution strategy](09-evolution-strategy.md).
 
 ## Decisions and disposition of ideas
 

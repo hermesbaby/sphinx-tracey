@@ -2,7 +2,7 @@
 
 **DR;TL:** Tracey shall derive a deterministic, case-sensitive engineering artifact and relationship model from authored documentation and incorporated source resources, support safe automatic allocation and distributed traceability, and expose actionable diagnostics and native Sphinx outputs.
 
-Status: active normative specification baseline, reconciled 2026-12-27. Requirements marked provisional identify an outstanding design choice. The requirements, tables and grammar below are normative; examples are independent fixtures. Implementation and acceptance status are tracked separately in the [continuation](06-continuation.md). Architectural evolution does not change these requirements until explicitly approved.
+Status: active normative specification baseline, reconciled 2026-12-27. The Release 1 scope is approved in the continuation; detailed requirements for the new architecture will be refined in its scheduled increments. The requirements, tables and grammar below are normative; examples are independent fixtures. Implementation and acceptance status are tracked separately in the [continuation](06-continuation.md). Architectural evolution does not change these requirements until explicitly approved.
 
 ## Requirements
 
@@ -10,7 +10,7 @@ Status: active normative specification baseline, reconciled 2026-12-27. Requirem
 : Recognize a definition only as a single unescaped caret immediately followed by a valid identifier, at an eligible leading or trailing structural boundary. Bare complete identifiers are references. No legacy or configurable syntax.
 
 ^REQ-002
-: Apply the lexical grammar and protected-context rules below; consume malformed definition candidates once, warn with location and correction guidance, and create no artifact, reference or allocation from their spans.
+: Apply the lexical grammar (ASCII letter as the first character and at most 18 digits in a trailing decimal suffix) and protected-context rules below; consume malformed definition candidates once, warn with location and correction guidance, and create no artifact, reference or allocation from their spans.
 
 ^REQ-003
 : Determine the entire artifact scope using the structural scope table; leading and trailing placements yield equivalent identity and scope. No physical-line or partial-paragraph scopes, no forward attachment, no sentence-level artifact scopes. Relationship recognition within prose does not change artifact scope.
@@ -34,7 +34,7 @@ Status: active normative specification baseline, reconciled 2026-12-27. Requirem
 : Enforce unique integer slots within an effective numbered family, even when two spellings or zero padding differ; reserve slots of recognized unresolved references.
 
 ^REQ-010
-: Allocate the highest occupied slot plus one by default, starting at one; a first-free policy may be offered as a non-mandatory option only if explicitly specified. Compute width as the maximum of existing completed family member width, request width, and required digits; preserve authored delimiters and capitalization.
+: Allocate the highest occupied slot plus one, starting at one; no alternative strategy is required. Compute width as the maximum of existing completed family member width, request width, and required digits; preserve authored delimiters and capitalization. If any planned assignment exceeds 18 suffix digits, emit an allocation exhaustion error and reject the entire batch before source writes, including in dry-run and live-save modes.
 
 ^REQ-011
 : Allocate batches deterministically by normalized project-relative physical path and source offset, reserve planned assignments, update only pending token spans, preserve all other bytes/encoding/line endings, and never automatically rename or renumber completed IDs. Multiple eligible blocks, files and numbered families may contain simultaneous requests; repeated identical pending tokens are independent requests, not completed duplicate identities. The one-anchor-per-element rule remains applicable.
@@ -55,7 +55,7 @@ Status: active normative specification baseline, reconciled 2026-12-27. Requirem
 : Recognize typed relationships exclusively from complete controlled declarations, including declarations embedded as sentences in ordinary prose (REQ-052), and typed table columns as specified below. Support explicit/implicit subjects, active/passive direction, compatible neutral vocabulary and multiple full target identifiers.
 
 ^REQ-017
-: Resolve and validate both endpoints of typed edges; deduplicate canonical source/type/target edges but preserve each authored occurrence, matched vocabulary, source provenance and direction. Compute transitive reachability only on request.
+: Resolve and validate both endpoints of typed edges; deduplicate canonical source/type/target edges but preserve each authored occurrence, matched vocabulary, source provenance and direction. Provide on-demand multi-hop traceability analysis through the CLI, Sphinx directives and the HTML explorer, using one shared analysis contract. Allow selection of artifact families, relationship types, forward/backward/bidirectional traversal, maximum hop depth and local/selected external project scope. Return unique reachable artifacts and explainable paths of existing directed edges and their provenance; distinguish direct from indirect connections, handle cycles without infinite traversal, and report incomplete models explicitly. Never infer, persist or publish new semantic edges, equate containment with a semantic edge, or claim verification success or transitive satisfaction from an indirect path.
 
 ^REQ-018
 : Support multiple typed table columns, explicit cell declarations, neutral headers, mixed styles, redundant compatible predicates, and empty cells. Diagnose conflicting header/cell predicates, invalid nonempty typed cells or missing implicit subjects.
@@ -167,7 +167,8 @@ Status: active normative specification baseline, reconciled 2026-12-27. Requirem
 ~~~ebnf
 definition = "^", identifier ;
 reference = identifier ;
-identifier = segment, { delimiter, segment } ;
+identifier = initial_segment, { delimiter, segment } ;
+initial_segment = ASCII letter, { alphanumeric } ;
 segment = alphanumeric, { alphanumeric } ;
 delimiter = "-" | "_" | "." | ":" ;
 alphanumeric = ASCII letter | ASCII decimal digit ;
@@ -175,7 +176,7 @@ alphanumeric = ASCII letter | ASCII decimal digit ;
 
 A definition has no internal whitespace, repeated separator, trailing separator or slash. Do not accept a prefix of a longer malformed candidate as a valid identifier. Carets inside native syntax are protected. A leading/trailing anchor lies at a logical content boundary (after structural Markdown markers), not merely at the start/end of an arbitrary wrapped line. Whitespace outside the token is permitted. A detached leading marker warns. For a table row the first cell must start with the anchor or the last cell end with it; one-column tables permit either. Header cells are not row artifacts. Explicit captions/title associations take precedence.
 
-The maximal nonempty decimal suffix determines a numbered identity; zero is reserved for pending allocations. Separator type before the suffix is immaterial, and the other separators separate family segments irrespective of kind. Case and segment boundaries remain significant. A contiguous prefix without internal delimiter is one segment. A non-numbered identity is a singleton with a distinct family kind. **Provisional lexical safeguard:** a numbered identifier must have a nonempty prefix containing at least one ASCII letter, to avoid reserving ordinary numbers; confirm through EXP-01 before implementation freeze. Family membership does not normalize the exact identifier used for linking.
+The maximal nonempty decimal suffix determines a numbered identity; zero is reserved for pending allocations. Separator type before the suffix is immaterial, and the other separators separate family segments irrespective of kind. Case and segment boundaries remain significant. A contiguous prefix without internal delimiter is one segment. A non-numbered identity is a singleton with a distinct family kind. Every identifier starts with an ASCII letter; numeric-only and digit-leading identifiers are invalid. The trailing decimal suffix, if present, contains at most 18 digits, including leading zeros. Internal digits remain permitted. Family membership does not normalize the exact identifier used for linking.
 
 | Literal candidate                                                   | Interpretation                                                                        |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -184,6 +185,7 @@ The maximal nonempty decimal suffix determines a numbered identity; zero is rese
 | `^REQCAMERA-003`                                                    | Distinct family, one segment                                                          |
 | `^req-001`                                                          | Different case-sensitive family                                                       |
 | `^REQ, ^AUTHENTICATION`                                             | Completed singletons                                                                  |
+| `^123, ^2D-REQ-001, ^REQ-1000000000000000000`                       | Invalid initial character or suffix longer than 18 digits                             |
 | `^REQ-000, ^REQ:0`                                                  | Pending allocation                                                                    |
 | `^REQ-010, ^REQ-100`                                                | Completed IDs                                                                         |
 | `^REQ-, ^REQ., ^REQ:, ^REQ_, ^REQ--001, ^REQ/001`                   | Malformed, no definition                                                              |
@@ -302,6 +304,7 @@ All five languages are available together with no mandatory language selection. 
 | undefined_reference, potential_typo                                                    | Warning    | Known unresolved or conservative unknown-family suggestion                                              |
 | similar_definition, similar_family                                                     | Warning    | Near-duplicate; valid identities retained                                                               |
 | pending_allocation                                                                     | Warning    | Read-only build has pending allocation                                                                  |
+| allocation_exhausted                                                                   | Error      | Next number exceeds the 18-digit suffix limit; reject the whole batch before writes                     |
 | allocation_conflict, allocation_write_failed                                           | Error      | Unsafe plan/snapshot or partial write                                                                   |
 | relationship_conflict, missing_subject, ambiguous_predicate, invalid_relationship_cell | Error      | Invalid controlled relation                                                                             |
 | unsupported_context, repeated_definition                                               | Error      | Recognized but unsupported structural semantic state                                                    |

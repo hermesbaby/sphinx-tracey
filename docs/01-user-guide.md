@@ -189,7 +189,7 @@ The embedded anchor and detached paragraph anchor are invalid. A caret inside a 
 
 Allowed identifier characters are ASCII letters/digits with internal hyphen, underscore, dot or colon separators. Slash, whitespace, empty segments and terminating separators are not allowed. The final contiguous decimal digits form a number; absence of such a suffix gives a non-numbered singleton identity.
 
-Numbered family selection ignores the kind of delimiter, including the separator immediately before the numeric suffix. Case and internal segment boundaries remain significant (see termination and family rules in the requirements). `REQ-001` and `REQ_002` share the same number space. An identifier without numbers, such as `AUTHENTICATION`, is a valid singleton. Exact references still require the authored spelling.
+Numbered family selection ignores the kind of delimiter, including the separator immediately before the numeric suffix. Case and internal segment boundaries remain significant (see termination and family rules in the requirements). `REQ-001` and `REQ_002` share the same number space. An identifier without numbers, such as `AUTHENTICATION`, is a valid singleton. Exact references still require the authored spelling. The agreed Release 1 grammar requires an ASCII letter at the start; for example, `REQ-2D-001` is valid but `2D-REQ-001` and `123` are not. A numerical suffix may contain up to 18 digits, including leading zeros.
 
 ~~~markdown
 ^REQ-000 New requirement.
@@ -197,7 +197,7 @@ Numbered family selection ignores the kind of delimiter, including the separator
 ^REQ:0000 New requirement with a wider preferred number.
 ~~~
 
-An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are completed IDs. A bare `^REQ` defines the singleton `REQ`; `^REQ-` is malformed. Allocate via the explicit authoring command or the live-save pre-build workflow. Ordinary preview and release builds never edit authored sources. In live mode the allocator changes only the pending anchor token in an eligible definition-bearing source (including safe CSV and embedded reStructuredText); any embedded/external graphical content is read-only. It chooses the next sequential number by default, respecting occupied slots, existing width, request width, and delimiter choice. One allocation command handles independent pending requests in multiple eligible blocks, files and numbered families, even when pending tokens have identical spelling. Two defining anchors in one structural element are invalid. The allocator reserves recognized unresolved slots, preserves padding and delimiters, and a no-op rerun does not change sources. Completed IDs never change automatically. Retire a definition by keeping it in an ordinary retirement chapter if its number must stay reserved.
+An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are completed IDs. A bare `^REQ` defines the singleton `REQ`; `^REQ-` is malformed. Allocate via the explicit authoring command or the live-save pre-build workflow. Ordinary preview and release builds never edit authored sources. In live mode the allocator changes only the pending anchor token in an eligible definition-bearing source (including safe CSV and embedded reStructuredText); any embedded/external graphical content is read-only. It chooses the highest occupied number plus one, respecting occupied slots, existing width, request width, and delimiter choice. One allocation command handles independent pending requests in multiple eligible blocks, files and numbered families, even when pending tokens have identical spelling. Two defining anchors in one structural element are invalid. The allocator reserves recognized unresolved slots, preserves padding and delimiters, and a no-op rerun does not change sources. Completed IDs never change automatically. If this would require a 19-digit suffix, allocation must emit an error and leave the entire batch untouched. This exhaustion behavior and the initial-letter restriction are scheduled corrections, not yet verified implementation behavior. Retire a definition by keeping it in an ordinary retirement chapter if its number must stay reserved.
 
 ## Internationalized documents
 
@@ -242,6 +242,12 @@ REQ-001 is verified by TC-001.
 An inverse phrase reverses the written endpoints. Tracey stores only the canonical direction and retains each authored declaration as evidence, not three separate canonical edges. Predicate phrases are case-insensitive; identifiers are case-sensitive.
 
 When a configured neutral phrase does not establish a direction, an allowed source/target family pair must determine exactly one orientation. Otherwise Tracey reports ambiguity. Family names are inferred from artifact definitions; neither test nor requirement semantics follow from the ID prefix alone.
+
+### On-demand multi-hop traceability analysis (Release 1, planned)
+
+Follow existing direct relationships to find indirect connections without asserting a new relationship. For example, in a disposable model, a software test verifies a software requirement, which satisfies a system requirement. A backward traversal from the system requirement can find the test two hops away; this does not assert that the test verifies the system requirement directly or that it passed.
+
+The planned shared analysis engine supports forward, backward and bidirectional traversal, selected relationship types and artifact families, maximum depth, and selected local/external projects. The CLI, Sphinx report directives and interactive HTML explorer will show direct and indirect connections with explanatory paths, terminate cycles and identify incomplete evidence. No analysis edits authored sources or adds edges to the inventory. See the [evolution strategy](09-evolution-strategy.md) and [explorer design](10-traceability-explorer.md). Command and directive syntax remain to be specified in WP-13.
 
 ### Built-in English relationship vocabulary
 
