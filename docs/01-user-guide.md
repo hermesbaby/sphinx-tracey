@@ -536,6 +536,11 @@ REQ-001 is verified by TC-001.
 | ---------- | ----------- | ----------- |
 | ^AUDIT-001 | Risk review | REQ-001     |
 
+~~~
+
+Append the direct verification coverage views to `index.md`:
+
+~~~markdown
 ## Direct verification coverage
 
 ```{trace-index}
