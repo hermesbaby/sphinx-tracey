@@ -851,3 +851,127 @@ def test_template_dependency_removal(site, removed):
     assert result.statuscode != 0
     assert not result.model["occurrences"]
     assert "unsupported_context" in result.warnings
+
+
+def test_import_module_stale_process_is_diagnosed(site, monkeypatch):
+    """Native Python import caching must not silently certify stale references."""
+    import sys
+
+    name = "tracey_stale_data"
+    site.put(name + ".py", 'target = "REQ-001"\n')
+    monkeypatch.syspath_prepend(str(site.src))
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)
+    site.conf('extensions += ["sphinxcontrib.datatemplates"]')
+    site.index(f"""
+        # Title
+
+        ^REQ-001 One.
+
+        ^REQ-002 Two.
+
+        ```{{datatemplate:import-module}} {name}
+
+        ^TC-001 Verification.
+        Verifies {{{{ data.target }}}}.
+        ```
+        """)
+    try:
+        result = site.build("tracey", strict=True)
+        assert result.statuscode == 0, result.warnings
+        assert result.edges == {("TC-001", "verifies", "REQ-001")}
+        site.put(name + ".py", 'target = "REQ-002" # changed\n')
+        result = site.build("tracey", strict=True)
+        assert result.statuscode != 0
+        assert "restart" in result.warnings
+        assert not result.model["occurrences"]
+    finally:
+        sys.modules.pop(name, None)
+
+
+def test_external_mermaid_rendering(site):
+    """External Mermaid source and its native HTML output remain intact."""
+    from sphinx_tracey.cli import main
+
+    site.conf('extensions += ["sphinxcontrib.mermaid"]')
+    site.put("model.mmd", 'flowchart LR\nREQ099["REQ-001"] -->|REQ-001| B\n')
+    site.index("""
+        # Title
+
+        ^REQ-001 Requirement.
+
+        ^TC-000 Pending.
+
+        ```{mermaid} model.mmd
+        :caption: ^FIG-001 Diagram.
+        ```
+        """)
+    before = site.snapshot()
+    assert main(["allocate", str(site.src), "--dry-run"]) == 0
+    assert site.snapshot() == before
+    assert main(["allocate", str(site.src)]) == 0
+    assert site.snapshot()["model.mmd"] == before["model.mmd"]
+    result = site.build("html", strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert "mermaid" in result.body()
+    assert "REQ099" in result.body()
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert result.edges == {("FIG-001", "references", "REQ-001")}
+    assert [o["resource"]["locator"] for o in result.model["occurrences"]] == [
+        "mermaid/line-2:9",
+        "mermaid/line-2:23",
+    ]
+    assert {o["resource"]["path"] for o in result.model["occurrences"]} == {"model.mmd"}
+
+
+def test_plantuml_native_html(site):
+    """Native PlantUML renders the original embedded and external diagram labels."""
+    import os
+    import shutil
+
+    from sphinx_tracey.cli import main
+
+    if not shutil.which("plantuml"):
+        if os.environ.get("TRACEY_REQUIRE_DIAGRAMS"):
+            pytest.fail("native PlantUML is required")
+        pytest.skip("needs native PlantUML")
+    site.conf(
+        'extensions += ["sphinxcontrib.plantuml"]\nplantuml_output_format = "svg"'
+    )
+    site.put("model.puml", '@startuml\ncomponent "REQ-001" as A\n@enduml\n')
+    site.index("""
+        # Title
+
+        ^REQ-001 Requirement.
+
+        ^TC-000 Pending.
+
+        ```{uml} model.puml
+        :caption: ^FIG-001 External.
+        ```
+
+        ```{uml}
+        :caption: ^FIG-002 Embedded.
+
+        component "REQ-001" as B
+        ```
+        """)
+    before = site.snapshot()
+    assert main(["allocate", str(site.src), "--dry-run"]) == 0
+    assert site.snapshot() == before
+    assert main(["allocate", str(site.src)]) == 0
+    assert site.snapshot()["model.puml"] == before["model.puml"]
+    result = site.build("html", strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert "plantuml" in result.body()
+    assert 'id="FIG-001"' in result.body()
+    assert 'id="FIG-002"' in result.body()
+    svgs = list(result.out.rglob("plantuml-*.svg"))
+    assert len(svgs) == 2
+    assert all("REQ-001" in path.read_text(encoding="utf-8") for path in svgs)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert result.edges == {
+        ("FIG-001", "references", "REQ-001"),
+        ("FIG-002", "references", "REQ-001"),
+    }

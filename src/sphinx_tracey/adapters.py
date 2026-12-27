@@ -7,10 +7,12 @@ nodes to the exact source. A failed mapping is not an editable span.
 from __future__ import annotations
 
 import csv
+import hashlib
 import re
 import sys
 from contextlib import contextmanager
 from pathlib import Path
+from weakref import WeakKeyDictionary
 
 from docutils import nodes
 from docutils.parsers.rst import states
@@ -30,6 +32,13 @@ ANCHOR = "tracey_anchor"
 MARKUP = "tracey_markup"
 LITERAL = "tracey_literal"
 PROBLEM = "tracey_adapter_problem"
+
+_MODULE_FINGERPRINTS = WeakKeyDictionary()
+
+
+class StaleModuleError(ValueError):
+    """The native module is cached despite a changed dependency."""
+
 
 _ANCHOR = re.compile(r"(?<![\w)\]}#^\\])" + CANDIDATE.pattern)
 
@@ -100,16 +109,24 @@ def render_rst(renderer, token):
                     source, line = self.state_machine.get_source_and_line(self.lineno)
                     with observe_templates(renderer, name) as loaded:
                         result = super().run()
-                    generated = generated_origin(
-                        renderer,
-                        name,
-                        self.arguments,
-                        self.options,
-                        source or newdoc["source"],
-                        line,
-                        loaded,
-                        result,
-                    )
+                    try:
+                        generated = generated_origin(
+                            renderer,
+                            name,
+                            self.arguments,
+                            self.options,
+                            source or newdoc["source"],
+                            line,
+                            loaded,
+                            result,
+                        )
+                    except StaleModuleError as exc:
+                        generated = None
+                        for node in result:
+                            if isinstance(node, nodes.Element):
+                                _problem(
+                                    node, str(exc), source or newdoc["source"], line
+                                )
                     for index in range(start, len(observations)):
                         origins.setdefault(index, generated)
                     return result
@@ -205,6 +222,9 @@ def render_rst(renderer, token):
                     child[:] = children
                 wrapper = nodes.inline("", "")
                 generated = origins.get(index)
+                if index in origins and generated is None:
+                    # Do not publish any semantic observations from stale data.
+                    continue
                 if generated is None:
                     wrapper[CONTENT] = (str(source), physical_line, text, None)
                 else:
@@ -413,16 +433,23 @@ def map_generated(
         additional_options=additional_options,
     )
     source = Path(str(renderer.document["source"]))
-    generated = generated_origin(
-        renderer,
-        name,
-        parsed.arguments,
-        parsed.options,
-        source,
-        position,
-        loaded,
-        result,
-    )
+    try:
+        generated = generated_origin(
+            renderer,
+            name,
+            parsed.arguments,
+            parsed.options,
+            source,
+            position,
+            loaded,
+            result,
+        )
+    except StaleModuleError as exc:
+        for node in result:
+            if isinstance(node, nodes.Element):
+                _disable(node)
+                _problem(node, str(exc), source, position)
+        return
     for node in result:
         for wrapper in node.findall(nodes.inline):
             if CONTENT in wrapper:
@@ -449,6 +476,20 @@ def generated_origin(
             if filename:
                 path = Path(filename).resolve()
                 env.note_dependency(path)
+                # The native loader may return the same Python module object in
+                # a long-lived process. Never silently certify old data.
+                try:
+                    with path.open("rb") as stream:
+                        fingerprint = hashlib.file_digest(stream, "sha256").digest()
+                except OSError as exc:
+                    raise StaleModuleError(
+                        "data module unavailable; restart Sphinx"
+                    ) from exc
+                previous = _MODULE_FINGERPRINTS.setdefault(module, fingerprint)
+                if previous != fingerprint:
+                    raise StaleModuleError(
+                        "data module changed while cached; restart Sphinx"
+                    )
                 data = (
                     path.relative_to(root).as_posix()
                     if path.is_relative_to(root)
