@@ -10,6 +10,10 @@ The former repository was renamed sphinx-tracey-old. All 124 tracked files, incl
 
 The previous document landscape and old requirement numbers have been superseded, not silently renumbered in a running production registry: this is a fresh pre-implementation baseline. Read prior decisions via this consolidation and the migration notes, not as alternative authoring syntax.
 
+### CLI architecture direction
+
+ADR-008 records CLI-first access for humans, CI, scripts and AI agents, with Typer preferred for alignment with HermesBaby. A native MCP server is not planned. The recovered CLI still uses argparse; the migration and regression verification are outstanding. Resolve the public command and output contracts via OD-08; no new graph commands are included in current release acceptance on the basis of this decision alone.
+
 ## Production implementation recovery (2026-12-27)
 
 The earlier production branch at [c565112](https://github.com/hermesbaby/sphinx-tracey/commit/c5651120fc806c852f55fb9ad727f5affbbc1e2a) has 15 unique commits, with successful historical CI for its earlier specification. The integration preserves those commits as merge ancestry, keeps the current binder and quality configurations authoritative, and recovers the production package, CLI, regression tests, packaging/benchmark/PDF tools and adapted release workflow. The discarded older document and configuration variants remain accessible in the preserved ancestry; they do not supersede this binder.
