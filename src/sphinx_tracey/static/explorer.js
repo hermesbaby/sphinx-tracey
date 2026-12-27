@@ -63,7 +63,10 @@
   const options=(select,values,selected) => {
     for(const value of values) {const option=el("option",value||"All");option.value=value;option.selected=value===selected;select.append(option);}
   };
-  const label=(title,control) => add(el("label"),el("span",title),control);
+  const label=(title,control) => {
+    control.setAttribute("aria-label",title);
+    return add(el("label"),el("span",title),control);
+  };
   const named=(identity) => identity.project+" · "+identity.id;
   const unique=values=>[...new Set(values.filter(Boolean))].sort(compare);
   function mount(root,data) {
