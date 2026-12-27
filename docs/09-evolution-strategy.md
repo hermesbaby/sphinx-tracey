@@ -86,7 +86,7 @@ A separate report should not require generation of a rendered document. The exis
 
 ## Independent command-line evaluation
 
-The proposed reader consumes an existing exported model. It should not need to rebuild documentation, fetch a new inventory or inspect unpublished local edits. It evaluates the exact report snapshot supplied by the caller. Different CI stages may apply different criteria to the same report.
+The approved Release 1 design includes an independent reader of an existing exported model. It should not need to rebuild documentation, fetch a new inventory or inspect unpublished local edits. It evaluates the exact report snapshot supplied by the caller. Different CI stages may apply different criteria to the same report.
 
 Illustrative interface, not a frozen CLI:
 
