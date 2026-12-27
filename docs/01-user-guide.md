@@ -430,6 +430,21 @@ A complete declaration may appear in a cell. Alternatively, a recognized column 
 
 Use multiple predicate columns for different relationship types. Empty relationship cells add no edge; conflicting header/cell predicates and invalid nonempty typed cells are diagnosed. The direction is canonicalized exactly as for declarations in text.
 
+#### Relationship-only tables (planned for Release 1)
+
+When the artifacts are already defined elsewhere, REQ-053 will allow a bare identifier in the first cell to supply the subject of recognized relationship columns:
+
+~~~markdown
+| ID     | Verifies         |
+| ------ | ---------------- |
+| TC-001 | REQ-001, REQ-002 |
+| TC-002 | REQ-003          |
+~~~
+
+This declares three direct verification relationships without creating new artifact definitions. Multiple recognized predicate columns and inverse headers work the same way. The first cell must contain exactly one bare identifier; its heading need not be ID. The subject and targets must resolve to existing artifacts. Ordinary non-relationship columns keep their normal reference semantics. No additional configuration is needed.
+
+This behavior is specified but not yet implemented. Until then, use complete explicit declarations naming the existing subject and targets, or typed columns in rows that define artifacts.
+
 ### Adding languages and project terminology
 
 English, German, French, Spanish and Italian declarations can be mixed in the same authored corpus, regardless of Sphinx output language. For example:

@@ -99,6 +99,25 @@ Given a resolved test case, use this definition-list example:
 - Test sentence punctuation adjacent to identifiers with dot or colon separators, decimals, abbreviations, and protected inline content. Require negative results for arbitrary substrings, negation, conditional or qualified wording, disjunction, quoted statements and questions. Mere recognized identifier mentions remain generic references; unresolved endpoints and missing implicit subjects retain existing diagnostics.
 - Repeat in eligible definition-list bodies, paragraphs within nested scopes, supported parsed table cells and generated text, retaining typed-header conflicts and graphical/reference-only exclusions. Confirm builder-independent model, native link rendering and clean/incremental/parallel equivalence.
 
+### ^TST-41 — Relationship-only table rows (planned)
+
+Verifies REQ-053.
+
+Define both test cases and all three requirements outside the table (including definitions in other documents and forward references). Build the following native Markdown table:
+
+~~~markdown
+| ID     | Verifies         |
+| ------ | ---------------- |
+| TC-001 | REQ-001, REQ-002 |
+| TC-002 | REQ-003          |
+~~~
+
+- Require exactly the three corresponding canonical verification edges, no additional artifact definitions or changed scopes, and links to the existing definitions.
+- Repeat with a different first-column heading, multiple predicate columns, empty cells, inverse/localized/neutral headers, additive lists and repeated forward/inverse declarations. Verify canonical direction, deduplication and distinct subject/header/target provenance.
+- Repeat under an identified enclosing scope and with existing explicit row definitions. The bare subject governs typed columns only; structural ownership and ordinary generic references are unchanged. Existing explicit row definitions and ordinary tables retain their behavior.
+- Exercise unresolved subjects/targets, conflicting explicit subjects, ambiguous first cells and unrecognized headers. No spurious typed edges, allocation, duplicate definitions or enclosing-scope fallback for unresolved subjects; require applicable diagnostics.
+- Parameterize supported native table formats and local/external registry resolution, including HTML/PDF links and clean/incremental/parallel equivalence. No executable acceptance evidence exists yet.
+
 ### Authoring-guide conformance for TST-14–TST-20
 
 Extract the complete configuration and Markdown example directly from the user guide and build it in a disposable project. Check generic and typed edges, containment without semantic edges, active/inverse evidence deduplication, neutral family orientation, the direct index/matrix output and the strict coverage-negative case. Verify that every supported built-in phrase and conjunction appears in the vocabulary tables. This is separate from the actual binder dogfood and from independent parser/registry tests.

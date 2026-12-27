@@ -131,10 +131,11 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-050     | Datatemplates                    | TST-38                                         | Traced | Native loader fixtures; version matrix open                        |
 | REQ-051     | Internationalization             | TST-39                                         | Open   | Native gettext partial; language destinations and HermesBaby open  |
 | REQ-052     | Prose sentences                  | TST-40                                         | Traced | Sentence and line fixtures; final acceptance pending               |
+| REQ-053     | Relationship-only rows           | TST-41                                         | Open   | Approved; implementation and verification pending                  |
 
 ### Scenario and evidence review
 
-The scenario groups below account for all 40 scenarios. Existing executable tests cite the scenario IDs in test docstrings; the trace regression independently checks their existence. Use the [reviewed tests tree](https://github.com/hermesbaby/sphinx-tracey/tree/90c2ec7242adf2c9d1e2364365e0348ca758b74a/tests) and the named executable fixtures and compare against the **entire** scenario specification, including its negative and boundary cases.
+The scenario groups below account for all 41 scenarios. Existing executable tests cite the scenario IDs in test docstrings; the trace regression independently checks their existence. Use the [reviewed tests tree](https://github.com/hermesbaby/sphinx-tracey/tree/90c2ec7242adf2c9d1e2364365e0348ca758b74a/tests) and the named executable fixtures and compare against the **entire** scenario specification, including its negative and boundary cases.
 
 | Scenarios     | Executable evidence / location                                             | Disposition                                                   |
 | ------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -151,6 +152,7 @@ The scenario groups below account for all 40 scenarios. Existing executable test
 | TST-38        | adapter acceptance, source adapters and generated scope fixtures           | Traced; datatemplates version matrix open                     |
 | TST-39        | native translation fixtures in rendering; planned end-to-end specification | Open; native Sphinx evidence is partial                       |
 | TST-40        | `test_prose.py`, line/cell/adapter regression suites                       | Traced; prose fixtures pass; final acceptance pending         |
+| TST-41        | No executable fixture yet                                                  | Planned; relationship-only rows                               |
 
 ### Feasibility and risk review
 
@@ -267,6 +269,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | WP-05 Typed prose relationships    | Implemented | REQ-052 and TST-40: exact sentence boundaries, multilingual predicates, line/cell parity, wrapped text, provenance and negative controls; no duplicate evidence or free-form NLP                                                   |
 | WP-06 Relationship authoring guide | Implemented | All five built-in phrase/conjunction tables; runnable verified authoring, direction, configuration and coverage example; view options and diagnostics documented                                                                   |
 | WP-07 Graphical compatibility      | Partial     | REQ-045 and REQ-048: supported visible label grammar, diagnostics, safe resources/placement, no source changes, no typed edges inside graphics; verify TST-34–TST-37                                                               |
+| WP-07a Relationship-only rows      | Planned     | REQ-053 and TST-41: existing row subjects, native typed columns, no new definitions, canonical validation and provenance; implement before Release 1                                                                               |
 
 **G2 — Existing functionality:** complete existing core requirements and their actual tests except explicitly scheduled i18n and graph-query commitments; preserve REQ-017. No release authorization at this gate.
 
@@ -301,6 +304,8 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 The explorer and automatic relationship-type discovery are approved for Release 1; multiple-level projections, semantic diff and additional adapters are later ideas. Native MCP, placeholder artifacts, artifact transclusion, mandatory project-wide catalogs, general note management and 2D node-edge explorer rendering are not planned. Spreadsheet semantics, arbitrary NLP, graphical source write-back and certification claims remain excluded from the current requirements.
 
 ### Integration and next step
+
+Relationship-only table requirement (REQ-053, DD-06/DD-07, TST-41): approved for Release 1. User guide and specification updated; runtime implementation and executable verification remain pending in WP-07a.
 
 WP-06 completion increment: the existing five-language vocabulary tables are checked against the actual registered language packs. The user guide now includes a copyable, self-contained strict-build example with custom neutral vocabulary, exact direct verification coverage, incoming index and matrix, duplicate-evidence and containment explanations, actual view options, export and troubleshooting. The new integration fixture reads the configuration and Markdown directly from the guide, tests the exact edges, evidence, HTML views and a strict negative coverage result. The planned report/explorer interfaces remain expressly distinct from implemented directives. No runtime directive changed.
 
