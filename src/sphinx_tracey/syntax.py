@@ -11,10 +11,13 @@ from collections.abc import Iterator
 from functools import lru_cache
 from typing import NamedTuple
 
+# Scan the entire identifier-shaped candidate, even with an invalid leading
+# digit, so that no valid fragment can be salvaged from it.
 _ID = r"[A-Za-z0-9]+(?:[-_.:][A-Za-z0-9]+)*"
+_INITIAL_LETTER = re.compile(r"[A-Za-z]")
 _DELIMITER = re.compile(r"[-_.:]")
 _SUFFIX = re.compile(r"(.*?)([0-9]+)", re.DOTALL)
-#: Longer numbers are not plausible identifiers and would be expensive to handle.
+#: Maximum trailing decimal suffix width (REQ-002, REQ-010).
 MAX_DIGITS = 18
 
 IDENTIFIER = re.compile(_ID)
@@ -32,7 +35,7 @@ _AFTER = r"(?![\w/\\@^])(?!-(?!-))(?![.:]+[\w/\\])"
 _REFERENCE = re.compile(rf"{_BEFORE}(?>{_ID}){_AFTER}")
 # "REQ-001/REQ-002" lists two identifiers, "docs/REQ-001" is a path.
 _SLASHED = re.compile(rf"{_BEFORE}(?>{_ID}(?:/{_ID})+){_AFTER}")
-_NUMBERED = re.compile(r"(?=.*[A-Za-z]).*[0-9]")
+_NUMBERED = re.compile(r"[A-Za-z].*[0-9]")
 # URLs and wikilinks are native or foreign syntax (REQ-024).
 WIKILINK = re.compile(r"!?\[\[[^\[\]\n]*\]\]")
 _PROTECTED = re.compile(
@@ -77,14 +80,13 @@ class Identifier(NamedTuple):
 @lru_cache(maxsize=65536)
 def parse_identifier(text: str) -> Identifier | None:
     """Return the identifier *text*, or ``None`` if it violates the grammar."""
-    if not IDENTIFIER.fullmatch(text):
+    if not _INITIAL_LETTER.match(text) or not IDENTIFIER.fullmatch(text):
         return None
     match = _SUFFIX.fullmatch(text)
     if match is None:
         return Identifier(text, Family(False, (text,)), text, None, 0)
     prefix, digits = match.groups()
-    # Ordinary numbers such as 1.2.3 must stay ordinary text (EXP-01).
-    if len(digits) > MAX_DIGITS or not re.search("[A-Za-z]", prefix):
+    if len(digits) > MAX_DIGITS:
         return None
     segments = tuple(filter(None, _DELIMITER.split(prefix)))
     return Identifier(text, Family(True, segments), prefix, int(digits), len(digits))
@@ -101,8 +103,8 @@ def explain_malformed(candidate: str) -> str:
         return f"it must not end with {body[-1]!r}; put a space after the identifier"
     if re.search(r"[-_.:]{2}", body):
         return "delimiters must not be repeated"
-    if not re.search("[A-Za-z]", body):
-        return "it needs at least one letter before the number"
+    if not _INITIAL_LETTER.match(body):
+        return "it must start with an ASCII letter"
     if IDENTIFIER.fullmatch(body):
         return f"the number has more than {MAX_DIGITS} digits"
     return "only ASCII letters, digits and single delimiters are allowed"
@@ -130,7 +132,9 @@ def scan_references(text: str) -> Iterator[tuple[int, str]]:
                     position += len(part) + 1
         found.sort()
     for position, word in found:
-        if not any(start <= position < end for start, end in spans):
+        if _INITIAL_LETTER.match(word) and not any(
+            start <= position < end for start, end in spans
+        ):
             yield position, word
 
 

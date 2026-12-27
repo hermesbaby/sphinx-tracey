@@ -401,3 +401,43 @@ def test_entry_point(site):
         capture_output=True,
     )
     assert b"^REQ-001" in site.read()
+
+
+@pytest.mark.parametrize("occupied_by_reference", [False, True])
+@pytest.mark.parametrize("mode", ["write", "dry-run", "live"])
+def test_numerical_exhaustion_rejects_batch(site, capsys, occupied_by_reference, mode):
+    """TST-11, TST-13 (REQ-010, REQ-013): exhaustion never modifies sources."""
+    limit = "ZREQ-" + "9" * 18
+    occupied = (
+        f"^ZREQ-1 Existing; see {limit}"
+        if occupied_by_reference
+        else f"^{limit} Existing"
+    )
+    site.index(f"# T\n\n```{{toctree}}\na\n```\n\n{occupied}\n\n^ZREQ-0 Pending\n")
+    other = site.put("a.md", "# A\n\n^AREQ-0 Pending\n")
+    before = site.snapshot()
+    mtimes = {path: path.stat().st_mtime_ns for path in [other, site.src / "index.md"]}
+    args = {
+        "write": [],
+        "dry-run": ["--dry-run"],
+        "live": ["-d", str(site.base / "live")],
+    }[mode]
+    assert run(site, *args) == 1
+    assert "tracey.allocation_exhausted" in capsys.readouterr().err
+    assert site.snapshot() == before
+    assert all(path.stat().st_mtime_ns == mtime for path, mtime in mtimes.items())
+
+
+def test_final_slot_and_batch_exhaustion(site, capsys):
+    """TST-11, TST-13 (REQ-010, REQ-013): final slot and competing requests."""
+    before_limit = "REQ-" + "9" * 17 + "8"
+    limit = "REQ-" + "9" * 18
+    site.index(f"# T\n\n^{before_limit} Existing\n\n^REQ-0 First\n\n^REQ-0 Second\n")
+    before = site.snapshot()
+    assert run(site) == 1
+    assert "tracey.allocation_exhausted" in capsys.readouterr().err
+    assert site.snapshot() == before
+    site.index(f"# T\n\n^{before_limit} Existing\n\n^REQ-0 First\n")
+    assert run(site) == 0
+    assert f"^{limit} First" in site.read().decode()
+    assert site.build(strict=True).statuscode == 0

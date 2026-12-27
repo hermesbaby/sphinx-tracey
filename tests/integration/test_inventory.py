@@ -12,6 +12,7 @@ from sphinx_tracey.git import normalize_url, redact
 from sphinx_tracey.inventory import (
     Repository,
     Snapshot,
+    SnapshotError,
     Synchronizer,
     encode,
     snapshot_path,
@@ -481,3 +482,22 @@ def test_unusable_url(site, git, setting, code):
     site.index("# T\n\n^REQ-1 x\n")
     result = site.build()
     assert code in result.codes and ">[REQ-1]<" in result.body()
+
+
+@pytest.mark.parametrize("identifier", ["123", "2D", "2D-REQ-001", "REQ-" + "0" * 19])
+def test_import_rejects_invalid_identifier_bounds(identifier):
+    """TST-02, TST-24 (REQ-002, REQ-032): same grammar for imported identities."""
+    content = {
+        "schema_version": 1,
+        "project": "P",
+        "branch": "main",
+        "default_branch": "main",
+        "commit": "abc",
+        "committed": "2026-12-27T00:00:00Z",
+        "repository": None,
+        "artifacts": [
+            {"id": identifier, "uri": None, "kind": "paragraph", "title": ""}
+        ],
+    }
+    with pytest.raises(SnapshotError, match="invalid identifier"):
+        Snapshot.parse(json.dumps(content).encode(), snapshot_path("P", "main"))

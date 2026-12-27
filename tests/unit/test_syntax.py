@@ -82,6 +82,9 @@ def test_only_zero_requests_an_allocation(text, pending):
         "REQ 1",
         "RÄQ-1",
         "123",
+        "2D",
+        "2D-REQ-001",
+        "REQ-" + "0" * 19,
         "1.2.3",
         "2026-12",
         "REQ-" + "1" * 19,
@@ -100,6 +103,7 @@ def test_invalid_identifiers(text):
         ("^REQ/001", "slash"),
         ("^^REQ-001", "one caret"),
         ("^123", "letter"),
+        ("^2D-REQ-001", "start with an ASCII letter"),
         ("^RÄQ-1", "ASCII"),
         ("^REQ-" + "1" * 19, "18 digits"),
     ],
@@ -119,6 +123,7 @@ def test_guidance(candidate, hint):
         ("REQ-001–REQ-005 REQ-001--REQ-005", ["REQ-001", "REQ-005"] * 2),
         ("REQ-001/REQ-002", ["REQ-001", "REQ-002"]),
         ("REQ-001abc", ["REQ-001abc"]),
+        ("2D-REQ-001 2D 123", []),
         ("REQ-001-a", ["REQ-001-a"]),
         ("REQ-001- REQ-001_ -REQ-001 REQ-001/ /REQ-001 REQ-001..002", []),
         ("REQ-001ä äREQ-001 #REQ-001 @REQ-001 REQ-001@x ^REQ-001 REQ-001^2", []),
@@ -148,3 +153,11 @@ def test_natural_order():
     """TST-20 (REQ-026)."""
     ids = ["REQ-10", "REQ-2", "req-2", "ADR-1", "REQ"]
     assert sorted(ids, key=natural_key) == ["ADR-1", "REQ", "REQ-2", "req-2", "REQ-10"]
+
+
+def test_identifier_boundary():
+    """TST-02 (REQ-002): initial letter and exactly eighteen suffix digits."""
+    identifier = parse_identifier("REQ-2D-" + "9" * 18)
+    assert identifier is not None
+    assert identifier.number == 10**18 - 1
+    assert identifier.width == 18

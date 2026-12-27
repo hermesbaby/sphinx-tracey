@@ -12,7 +12,7 @@ The full prior evidence ledger is preserved verbatim in [the reviewed revision](
 
 - [x] Package, uv lock, test suites, ChronVer tools, release workflow, contributor/agent guides, coding conventions and lint/format CI are present.
 - [x] Core parser, structural scopes, exact registry, deterministic allocation, native links/views, JSON export, Git snapshots, similarity and lifecycle are integrated.
-- [x] Independent simultaneous allocation fixture verifies mixed blocks/files/families, padding, reserved slots, digit growth and no-op behavior; the new numerical exhaustion defect is separate.
+- [x] Independent simultaneous allocation fixture verifies mixed blocks/files/families, padding, reserved slots, digit growth and no-op behavior; the identifier-boundary increment adds explicit exhaustion rejection tests.
 - [x] Native table, CSV, embedded reStructuredText, glossary, Sphinx Design and graphical adapter fixtures are present; complete scope and graphical grammar acceptance is still open.
 - [x] Native datatemplates loaders, read-only generated semantics and dependency fixtures are integrated; remaining supported-version acceptance is open.
 - [x] Fifteen canonical typed relationship keys and five authoring language packs are implemented, independent of output language.
@@ -47,10 +47,10 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-007     | Corpus discovery                 | TST-09, TST-10, TST-31                         | Traced | Regression evidence; final acceptance pending                      |
 | REQ-008     | Zero-only requests               | TST-09, TST-11                                 | Traced | Regression evidence; final acceptance pending                      |
 | REQ-009     | Reserved numeric slots           | TST-08, TST-10, TST-11, TST-21, TST-23         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-010     | Sequential allocation            | TST-11                                         | Traced | Numeric exhaustion defect                                          |
-| REQ-011     | Batch order and byte edits       | TST-11, TST-12, TST-33, TST-38                 | Traced | Batch fixture passes; exhaustion open                              |
+| REQ-010     | Sequential allocation            | TST-11                                         | Traced | Exhaustion regression covered; final acceptance open               |
+| REQ-011     | Batch order and byte edits       | TST-11, TST-12, TST-33, TST-38                 | Traced | Batch and exhaustion regressions covered                           |
 | REQ-012     | CLI and live save                | TST-12, TST-13, TST-33                         | Traced | Regression evidence; final acceptance pending                      |
-| REQ-013     | Source safety                    | TST-12, TST-13, TST-33, TST-38                 | Traced | Unsafe-plan rejection at exhaustion open                           |
+| REQ-013     | Source safety                    | TST-12, TST-13, TST-33, TST-38                 | Traced | Exhaustion rejects whole batch; safety matrix open                 |
 | REQ-014     | Bare references                  | TST-08, TST-10, TST-14, TST-16, TST-34         | Traced | Regression evidence; final acceptance pending                      |
 | REQ-015     | Exclusive ownership              | TST-03, TST-04, TST-14, TST-36                 | Traced | Regression evidence; final acceptance pending                      |
 | REQ-016     | Typed declarations               | TST-14, TST-15, TST-16, TST-17, TST-34         | Traced | Prose extension open                                               |
@@ -98,7 +98,7 @@ The scenario groups below account for all 40 scenarios. Existing executable test
 | Scenarios     | Executable evidence / location                                             | Disposition                                                   |
 | ------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | TST-01–TST-10 | `test_syntax.py`, `test_scope_conformance.py`, registry and adapter suites | Traced; scope matrix and native grid defect open              |
-| TST-11–TST-13 | `test_allocation.py`                                                       | Traced; exhaustion and final safety acceptance open           |
+| TST-11–TST-13 | `test_allocation.py`                                                       | Traced; exhaustion regression covered; final safety open      |
 | TST-14–TST-18 | `test_relationships.py`, registry, similarity, native scope/adapter suites | Traced; provenance, precision and prose extension open        |
 | TST-19–TST-21 | `test_rendering.py`, registry and allocation suites                        | Traced; actual links passed CI; final candidate review open   |
 | TST-22–TST-26 | `test_inventory.py`                                                        | Traced; existing snapshot format only                         |
@@ -136,7 +136,7 @@ Risk dispositions: all 16 risks remain monitored; the controls and evidence exis
 | ---------------------------------- | ------------------------------------------------------------------------------------------- | ------------------- |
 | RSK-001, RSK-002, RSK-013, RSK-016 | Parser/byte/scope controls tested; complex native boundary and provenance gaps remain       | WP-04, WP-09, WP-16 |
 | RSK-003, RSK-010                   | Native destination and Filetree tests pass selected stacks; repeat final matrix             | WP-16               |
-| RSK-004, RSK-008                   | Source safety and conflict tests; numeric exhaustion and unsaved-buffer limitation          | WP-04, WP-17        |
+| RSK-004, RSK-008                   | Source safety and exhaustion tests; unsaved-buffer limitation                               | WP-04, WP-17        |
 | RSK-005                            | Incremental and parallel regressions; verify affected outputs after migration               | WP-11, WP-16        |
 | RSK-006, RSK-009                   | Inventory safeguards implemented; validate migration, provenance and concurrent publication | WP-11, WP-12, WP-17 |
 | RSK-007                            | Similarity controls; realistic workload and false-positive acceptance outstanding           | WP-17               |
@@ -197,7 +197,7 @@ The current local export is tracey.json (schema version 1), with scope kind/star
 ### Approved Release 1 decisions (G1, 2026-12-27)
 
 - Identifier syntax: start with an ASCII letter; keep the existing allowed internal characters and family semantics. Limit the numerical suffix to 18 digits including padding.
-- Allocation: highest occupied slot plus one only. On exhaustion emit an error and reject the entire batch before writes (REQ-010, REQ-013, WP-04). The current implementation can generate an invalid 19-digit ID; this remains a defect until tested and corrected.
+- Allocation: highest occupied slot plus one only. On exhaustion emit an error and reject the entire batch before writes (REQ-010, REQ-013, WP-04). The identifier-boundary increment corrects the former 19-digit allocation defect; final acceptance is tracked in WP-04.
 - Multi-hop traceability analysis is approved: shared on-demand analysis through CLI, Sphinx directives and HTML explorer, selected relationship types/families/project scope, direction, maximum depth, cycle-safe traversal and explanatory paths. No inferred semantic edge or claim of successful verification. See REQ-017, ADR-011, WP-13 and WP-15.
 - All seven proposed features are in Release 1: TIF (WP-08/10), exact source/scope provenance (WP-09), unified Git inventory (WP-11), Typer CLI and standalone analysis/quality gates (WP-13), automatic relationship-type discovery (WP-14), interactive HTML explorer (WP-15). Existing requirements, including i18n and typed prose, remain mandatory.
 - Detailed schema/coordinate semantics, compatibility, migration, privacy/publication requirements, declaration grammar and query/interface contracts are refined and verified within their work packages before implementation. Preserve existing explicit additive vocabulary and conjunction configuration; no extra arbitrary conjunction feature is approved here. These engineering refinements are not G1 blockers; new product decisions are escalated when needed.
@@ -220,7 +220,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 
 | Work package                       | Status  | Deliverable / acceptance                                                                                                                                                                                                           |
 | ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| WP-04 Core defect correction       | Open    | Verify initial-letter/18-digit grammar and resolve numerical exhaustion before edits, detached grid-item warning without suppressing native validation, and other agreed core gaps; preserve exact scope and allocation behavior   |
+| WP-04 Core defect correction       | Partial | Initial-letter/18-digit grammar and exhaustion regression covered; remaining detached grid-item warning without suppressing native validation, and other agreed core gaps; preserve exact scope and allocation behavior            |
 | WP-05 Typed prose relationships    | Open    | REQ-052 and TST-40: exact sentence boundaries, multilingual predicates, line/cell parity, wrapped text, provenance and negative controls; no duplicate evidence or free-form NLP                                                   |
 | WP-06 Relationship authoring guide | Partial | English chapter exists. Complete all five phrase/conjunction references, generic/typed/structural distinctions, neutral direction, multi-target, table/prose, configuration, troubleshooting, coverage/views and verified examples |
 | WP-07 Graphical compatibility      | Partial | REQ-045 and REQ-048: supported visible label grammar, diagnostics, safe resources/placement, no source changes, no typed edges inside graphics; verify TST-34–TST-37                                                               |
@@ -259,4 +259,8 @@ The explorer and automatic relationship-type discovery are approved for Release 
 
 ### Integration and next step
 
-No runtime extension change or acceptance waiver is made by this G1 approval. Phase 2 starts with WP-04, followed by WP-05 through WP-07. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.
+G1 was integrated at [987eb24](https://github.com/hermesbaby/sphinx-tracey/commit/987eb244c2eef3f95540a3bc4b9e333658e3e154). Implementation ([run 52154423277](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52154423277)), documentation ([run 52154423368](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52154423368)) and Markdown lint ([run 52154423294](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52154423294)) passed. Local strict dogfood HTML and TinyTeX PDF passed (109 pages, 1,025 internal links, 870 destinations, no checker problems); the non-PDF test run on Linux reported 605 passed, one skipped, three deselected and three known expected failures.
+
+WP-04 identifier-boundary increment: focused tests first reproduced the incorrect acceptance of digit-leading candidates and 19-digit assignments (11 failures), then passed after enforcing the initial-letter rule and checking the numerical bound before returning any allocation plan. The tests cover the last valid slot, occupied definitions and unresolved references, same-family batch exhaustion, unrelated requests, byte and mtime preservation, explicit CLI, dry-run, cached live-save, malformed source candidates and invalid imported identities. The remaining grid-item defect and full acceptance gate stay open.
+
+G1 approved scope without a runtime acceptance waiver. Phase 2 has started with the identifier-boundary increment of WP-04; finish remaining core defects before WP-05 through WP-07. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.

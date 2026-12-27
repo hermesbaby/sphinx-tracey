@@ -52,6 +52,9 @@ def test_paragraph_boundaries(site):
         ("^^REQ-001 text", "malformed_definition"),
         ("^REQ-001ä text", "malformed_definition"),
         ("^123 text", "malformed_definition"),
+        ("^2D text", "malformed_definition"),
+        ("^2D-REQ-001 text", "malformed_definition"),
+        ("^REQ-1000000000000000000 text", "malformed_definition"),
         ("- a\n\n<!-- c -->\n\n% comment\n\n^REQ-001", "ambiguous_scope"),
         ("| A |\n|---|\n| b |\n^REQ-001", "ambiguous_scope"),
         ("| ^REQ-001 | B |\n|---|---|\n| a | b |", "misplaced_anchor"),
@@ -489,3 +492,14 @@ def test_restructuredtext_is_native(site):
         """)
     assert set(result.ids) == {"REQ-001", "REQ-003"}
     assert result.owners == [("REQ-001", "REQ-003")]
+
+
+def test_digit_leading_tokens_do_not_recover_a_known_suffix(site):
+    """TST-02, TST-08 (REQ-002, REQ-007): malformed candidates are consumed whole."""
+    result = site.model(
+        "# T\n\n^REQ-001 Existing\n\n^2D-REQ-001 Invalid\n\nSee 2D-REQ-001.\n"
+    )
+    assert set(result.ids) == {"REQ-001"}
+    assert result.model["occurrences"] == []
+    assert result.model["pending"] == []
+    assert [code.partition(":")[2] for code in result.codes] == ["malformed_definition"]

@@ -69,13 +69,13 @@ Passing native Sphinx translation fixtures alone do not satisfy this end-to-end 
 
 ## Typed relationships in prose conformance
 
-### Additional acceptance cases for TST-02, TST-11, TST-13 and TST-16 (planned)
+### Additional acceptance cases for TST-02, TST-11, TST-13 and TST-16
 
 - TST-02: Reject numeric-only and digit-leading definitions, including digit-leading singletons and numbered IDs; consume the invalid candidate without recovering a valid substring. Accept ASCII-letter-leading IDs with internal digits, and exactly 18 suffix digits; reject 19 digits, including zero padding. Validate imported identifiers consistently.
 - TST-11 and TST-13: Starting one slot below the limit, allocate the final valid number successfully. With the limit occupied by a definition or recognized unresolved reference, fail the next request with allocation_exhausted. In a multi-file, multi-family batch (including two requests competing for the final slot), an exhaustion error prevents every write; original bytes and mtimes remain unchanged. Exercise dry-run, explicit CLI and live-save; verify nonzero failure and no invalid ID.
 - TST-16: Use a direct and indirect chain with different canonical types, a cycle, multiple paths, an isolated artifact and external edges. Request forward, backward and bidirectional traversals with type/family/project filters and hop bounds; verify unique reachable artifacts, correct distances/directions, explanatory existing edge witnesses and termination. Exercise no-hop/direct-only cases, incomplete inventories and no matching targets. Compare CLI, directive and HTML explorer semantics for the same query; verify no source edits, graph mutation, export of derived edges or implication of test success.
 
-These additional cases are unverified until the corresponding WP-04 and WP-13/WP-15 executable acceptance tests pass.
+The lexical and exhaustion cases have executable witnesses in the syntax, scope, inventory and allocation suites. The multi-hop cases remain planned under WP-13/WP-15; see the continuation for actual verification status.
 
 ### ^TST-40 — Complete declarations within prose (planned)
 

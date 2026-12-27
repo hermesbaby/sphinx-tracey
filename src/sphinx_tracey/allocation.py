@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from .model import Definition, Model
-from .syntax import parse_identifier
+from .syntax import MAX_DIGITS, parse_identifier
 
 
 class AllocationError(Exception):
@@ -51,6 +51,12 @@ def plan(model: Model) -> list[Assignment]:
         family = identifier.family
         number = slots.get(family, 0) + 1
         width = max(widths.get(family, 0), identifier.width, len(str(number)))
+        if width > MAX_DIGITS:
+            raise AllocationError(
+                "allocation_exhausted",
+                f"{item.location}: family {family} exceeds the {MAX_DIGITS}-digit "
+                "suffix limit; nothing was changed",
+            )
         slots[family], widths[family] = number, width
         result.append(Assignment(item, identifier.with_number(number, width)))
     return result

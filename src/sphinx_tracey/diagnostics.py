@@ -21,6 +21,7 @@ SEVERITY: dict[str, str] = {
     "similar_definition": WARNING,
     "similar_family": WARNING,
     "pending_allocation": WARNING,
+    "allocation_exhausted": ERROR,
     "allocation_conflict": ERROR,
     "allocation_write_failed": ERROR,
     "relationship_conflict": ERROR,
