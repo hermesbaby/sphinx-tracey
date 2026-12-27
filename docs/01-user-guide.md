@@ -4,6 +4,23 @@
 
 Status: intended behavior, not an installed product. Examples are independent literal fixtures.
 
+## Recovered implementation quick start
+
+For development and evaluation, install the package using the locked repository setup. Enable it in an independent Sphinx project:
+
+~~~python
+extensions = ["sphinx_tracey"]
+~~~
+
+The recovered extension activates MyST. Use a disposable project when testing allocation; ordinary builds do not write to sources.
+
+~~~bash
+sphinx-tracey allocate docs --dry-run
+sphinx-build -b tracey docs _build/tracey
+~~~
+
+The implementation provides the directives `trace-index`, `trace-list`, `trace-matrix` and `trace-next-id`, plus the configuration keys `tracey_inventory_url`, `tracey_relationships`, `tracey_conjunctions`, `tracey_constraints` and `tracey_id_format`. The current integration does not claim that all directive and generated-source compatibility requirements below are implemented; consult the continuation ledger.
+
 ## Purpose and workflow
 
 Tracey supports requirements, decisions, risks, test cases, work orders and arbitrary engineering artifacts. It does not interpret prose as engineering evidence or certify regulatory compliance. Authors continue to use Markdown, Git, Sphinx and their usual editors. Foam and Obsidian share the trailing-anchor convention for some blocks; Tracey's leading anchors, section scope, table rows, wider grammar and bare references deliberately extend that convention. No full wikilink interoperability is promised.
@@ -217,4 +234,4 @@ Generated indexes, lists, next-number views, matrices, backlinks and machine-rea
 
 Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
 
-The production implementation and supported version matrix will be established by the feasibility and verification gates. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+The earlier production implementation is available for development, but the expanded adapter requirements and supported version matrix remain subject to the feasibility and verification gates. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).

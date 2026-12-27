@@ -35,5 +35,6 @@ resources, historical evidence and original fixture bytes when intentionally pre
 
 During initial development, make small coherent commits and use feature branches for major increments;
 integrate directly into main only after applicable checks pass, without pull requests.
+Delete fully merged branches only after checking commit reachability from main.
 After transition to maintenance, use pull requests. Follow the documented release gates;
 do not tag or publish development artifacts without authorization.

@@ -2,7 +2,7 @@
 
 **DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support artifact authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
-Status: specification baseline, 2026-12-26; production implementation and verification pending. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
+Status: specification baseline, 2026-12-26; earlier production implementation recovered; current-baseline acceptance and expanded adapter support remain pending. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
 
 ## Documentation
 
@@ -18,7 +18,7 @@ Status: specification baseline, 2026-12-26; production implementation and verifi
 
 Definitions use the leading caret convention in the first column of tables or at the boundary of a heading or paragraph. References use full identifiers. REQ identifies requirements, DD design decisions, ADR rationale-bearing architectural decisions, RSK risks, TST verification scenarios, EXP experiments and OD open technical questions. An identifier is defined once; links are not inferred from containment. Code examples are literal and do not define project artifacts.
 
-The project follows the documentation organization of [sphinx-filetree](https://github.com/basejumpa/sphinx-filetree/tree/main/docs). Production documentation shall eventually exercise both extensions directly. Until then, bootstrap with ordinary Sphinx/MyST; the source remains readable.
+The project follows the documentation organization of [sphinx-filetree](https://github.com/basejumpa/sphinx-filetree/tree/main/docs). Documentation exercises the recovered Tracey implementation now. Filetree remains required for full dogfooding and release; the native toctree remains the interim fallback.
 
 ~~~{toctree}
 :hidden:

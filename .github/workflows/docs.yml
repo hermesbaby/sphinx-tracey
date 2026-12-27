@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "docs/**"
+      - "src/**"
+      - "tools/check_pdf.py"
       - ".github/workflows/docs.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
@@ -11,11 +13,18 @@ on:
   pull_request:
     paths:
       - "docs/**"
+      - "src/**"
+      - "tools/check_pdf.py"
       - ".github/workflows/docs.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
       - "uv.lock"
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,6 +38,8 @@ jobs:
     name: Build ${{ matrix.format }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      TRACEY_DOCS_DOGFOOD: ${{ inputs.release && '1' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -45,15 +56,14 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-          cache-dependency-glob: docs/05-feasibility/_listings/exp09-11/requirements.txt
+          cache-dependency-glob: uv.lock
 
-      - name: Install pinned bootstrap documentation dependencies
+      - name: Install locked documentation and implementation dependencies
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p docs/_build/ci
-          uv venv --python 3.12
-          uv pip sync --python .venv/bin/python docs/05-feasibility/_listings/exp09-11/requirements.txt
+          uv sync --locked
           {
             .venv/bin/python --version
             .venv/bin/python -m sphinx --version
@@ -95,6 +105,7 @@ jobs:
           .venv/bin/python -m sphinx -M latexpdf docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/pdf.log
           grep -F '{sphinxhowto}' docs/_build/latex/sphinx-tracey.tex
           test -s docs/_build/latex/sphinx-tracey.pdf
+          .venv/bin/python tools/check_pdf.py docs/_build/latex/sphinx-tracey.pdf
           if ! command -v pdfinfo >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends poppler-utils

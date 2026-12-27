@@ -9,7 +9,8 @@ AI contributors shall also follow [AGENTS.md](AGENTS.md).
 
 During initial implementation use small coherent commits and feature branches for major
 increments; fast-forward or merge to main only when applicable checks pass.
-No pull requests are used during this initial phase. The maintenance phase uses pull requests instead.
+No pull requests are used during this initial phase.
+Delete fully merged feature branches only after verifying that all their commits are reachable from main; retain unmerged or shared work. The maintenance phase uses pull requests instead.
 Keep requirements, design, ADRs, test scenarios, user-facing documentation and tests consistent.
 Ask the product owner before changing approved observable behavior or scope.
 Record progress and reproducible evidence in the continuation checklist; never claim an unverified gate has passed.
@@ -26,7 +27,7 @@ uv sync --locked
 npm ci
 ```
 
-Run the applicable non-mutating checks before integration:
+Run the applicable non-mutating checks before integration. The recovered earlier implementation has explicitly recorded strict expected failures for outstanding current-baseline acceptance coverage in tests/unit/test_traceability.py. The release gate runs the full suite with `--runxfail`, so those gaps prevent publication. Do not remove or suppress other failing checks.
 
 ```bash
 npm run lint:markdown
@@ -44,8 +45,7 @@ uv run --locked sphinx-build -M html docs docs/_build -W --keep-going
 uv run --locked sphinx-build -M latexpdf docs docs/_build -W --keep-going
 ```
 
-The bootstrap documentation CI uses the separate pinned feasibility requirements file
-until the production extensions are available. The final dogfood gate requires both extensions.
+The documentation CI uses the locked environment and the recovered Tracey extension. Native toctree navigation is the interim fallback until Filetree is available. The final dogfood gate requires both extensions and fails if Filetree is absent.
 CI checks are non-mutating, path-filtered, and must pass for the affected change.
 
 ## Markdown source conventions

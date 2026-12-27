@@ -1,3 +1,4 @@
+# Package metadata and development-only tooling (REQ-038, REQ-039).
 [build-system]
 requires = ["setuptools>=80", "setuptools-scm>=9"]
 build-backend = "setuptools.build_meta"
@@ -10,6 +11,9 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = ["sphinx>=9.1,<10", "myst-parser>=5.2,<6", "rapidfuzz>=3,<4"]
+
+[project.scripts]
+sphinx-tracey = "sphinx_tracey.cli:main"
 
 [dependency-groups]
 dev = [
@@ -27,6 +31,9 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+sphinx_tracey = ["py.typed", "static/*.css"]
+
 [tool.setuptools_scm]
 tag_regex = '^v(?P<version>[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[1-9][0-9]*)$'
 
@@ -35,6 +42,8 @@ describe_command = "git describe --dirty --tags --long --match v[0-9]*"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["pdf: requires an actual PDF toolchain", "packaging: builds distributions with uv"]
 
 [tool.ruff]
 target-version = "py312"

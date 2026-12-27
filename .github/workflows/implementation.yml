@@ -12,6 +12,10 @@ on:
       - "LICENSE"
       - "docs/05-feasibility/_listings/wp2/**"
       - ".github/workflows/implementation.yml"
+      - ".github/scripts/setup-tinytex.sh"
+      - "docs/02-software-requirements.md"
+      - "docs/04-software-test-specification.md"
+      - "docs/05-feasibility/index.md"
   pull_request:
     paths:
       - "src/**"
@@ -23,7 +27,16 @@ on:
       - "LICENSE"
       - "docs/05-feasibility/_listings/wp2/**"
       - ".github/workflows/implementation.yml"
+      - ".github/scripts/setup-tinytex.sh"
+      - "docs/02-software-requirements.md"
+      - "docs/04-software-test-specification.md"
+      - "docs/05-feasibility/index.md"
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,5 +60,18 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run --locked pytest
+      - name: Install TinyTeX for actual PDF integration tests
+        if: runner.os == 'Linux'
+        shell: bash
+        run: bash .github/scripts/setup-tinytex.sh
+      - name: Verify recovered implementation and known acceptance gaps
+        if: ${{ !inputs.release }}
+        env:
+          TRACEY_REQUIRE_PDF: ${{ runner.os == 'Linux' && '1' || '' }}
+        run: uv run --locked pytest
+      - name: Require complete acceptance for release
+        if: inputs.release
+        env:
+          TRACEY_REQUIRE_PDF: ${{ runner.os == 'Linux' && '1' || '' }}
+        run: uv run --locked pytest --runxfail
       - run: uv build

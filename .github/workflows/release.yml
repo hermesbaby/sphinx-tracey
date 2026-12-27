@@ -1,0 +1,108 @@
+# Publication to PyPI from a valid release tag on main only (REQ-039, DD-16).
+#
+# Prerequisites outside this file: a protected "pypi" environment, a
+# PyPI trusted publisher for this workflow, and a rule that protects the tags.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Validate tag, sequence and reachability from main
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          version="$(python3 tools/chronver.py validate "$TAG" --main origin/main)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Require a license
+        run: test -s LICENSE
+
+  test:
+    needs: validate
+    uses: ./.github/workflows/implementation.yml
+    with:
+      release: true
+  documentation:
+    needs: validate
+    uses: ./.github/workflows/docs.yml
+    with:
+      release: true
+
+  build:
+    needs: [validate, test, documentation]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: astral-sh/setup-uv@v6
+      - run: uv build
+      - name: Verify the exact version and smoke-test both distributions
+        run: |
+          test -f "dist/sphinx_tracey-$VERSION-py3-none-any.whl"
+          test -f "dist/sphinx_tracey-$VERSION.tar.gz"
+          test "$(ls dist | wc -l)" -eq 2
+          mkdir -p "$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke"
+          printf 'extensions = ["sphinx_tracey"]\nproject = "Smoke"\n' > conf.py
+          printf '# Smoke\n\n^REQ-001 Text\n\n^REQ-000 New\n\n^TC-001 Verifies REQ-001\n' > index.md
+          for file in "$GITHUB_WORKSPACE"/dist/*.whl "$GITHUB_WORKSPACE"/dist/*.tar.gz; do
+            uv venv --clear --python 3.12 "$RUNNER_TEMP/venv"
+            uv pip install --python "$RUNNER_TEMP/venv" "$file"
+            "$RUNNER_TEMP/venv/bin/python" -c \
+              "import os, sphinx_tracey as s; assert s.__version__ == os.environ['VERSION']"
+            rm -rf "$RUNNER_TEMP/html"
+            sed -i 's/REQ-002 New/REQ-000 New/' index.md
+            "$RUNNER_TEMP/venv/bin/sphinx-tracey" allocate .
+            grep -Fxq '^REQ-002 New' index.md
+            "$RUNNER_TEMP/venv/bin/sphinx-build" -W . "$RUNNER_TEMP/html"
+            grep -q 'href="#REQ-001"' "$RUNNER_TEMP/html/index.html"
+          done
+      - name: Record the provenance
+        run: |
+          {
+            echo "Tag: $GITHUB_REF_NAME, commit: $GITHUB_SHA, version: $VERSION"
+            echo "Run: $GITHUB_RUN_ID, number $GITHUB_RUN_NUMBER, attempt $GITHUB_RUN_ATTEMPT"
+            (cd dist && sha256sum *)
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: astral-sh/setup-uv@v6
+      - run: uv publish --trusted-publishing always dist/*

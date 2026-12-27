@@ -1,0 +1,18 @@
+/* Identifiers of sphinx-tracey. Override these rules in your own stylesheet. */
+.tracey-id,
+.tracey-pending,
+.tracey-ref {
+  white-space: nowrap;
+}
+.tracey-id {
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+.tracey-pending,
+.tracey-invalid,
+.tracey-undefined {
+  text-decoration: underline wavy #c0392b;
+}
+table.tracey-matrix td:not(:first-child) {
+  text-align: center;
+}

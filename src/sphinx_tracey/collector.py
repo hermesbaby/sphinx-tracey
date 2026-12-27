@@ -1,0 +1,704 @@
+"""Derive definitions, scopes, mentions and declarations from a document tree.
+
+The transform runs after parsing and before translation, so that the
+semantics belong to the authored text in every output language (REQ-019).
+See ADR-001 and the structural scope table of the requirements (REQ-003).
+"""
+
+from __future__ import annotations
+
+import contextlib
+import os
+import re
+from collections.abc import Iterator
+from pathlib import Path
+from typing import NamedTuple
+
+from docutils import nodes
+from sphinx import addnodes
+from sphinx.transforms import SphinxTransform
+
+from .diagnostics import Diagnostic, Location
+from .model import NO_OWNER, Block, Definition, DocumentData, Mention, Statement
+from .parser import ANCHOR, CONTENT, GENERATED, MARKUP, marker
+from .relationships import EMPTY_CELLS, Predicate, Vocabulary
+from .sources import LineFinder, SourceFile
+from .syntax import explain_malformed, parse_identifier, scan_references
+
+#: Attribute of blocks whose text can contain references.
+ELIGIBLE = "tracey_eligible"
+#: Attribute of scope elements with the anchors that they shall receive.
+DESTINATIONS = "tracey_destinations"
+
+OPAQUE = "\N{OBJECT REPLACEMENT CHARACTER}"
+_TITLE_LENGTH = 80
+_INVISIBLE = (
+    nodes.comment,
+    nodes.system_message,
+    nodes.substitution_definition,
+    addnodes.index,
+)
+_RAW_PROTECT = re.compile(
+    r"\s*<(/?)(a|code|del|kbd|pre|s|samp|script|style)\b", re.IGNORECASE
+)
+_RAW_BREAK = re.compile(r"\s*<br\b", re.IGNORECASE)
+
+#: Elements that a separate trailing anchor can identify (REQ-003).
+_STRUCTURED: tuple[tuple[type[nodes.Node], str], ...] = (
+    (nodes.bullet_list, "list"),
+    (nodes.enumerated_list, "list"),
+    (nodes.definition_list, "list"),
+    (nodes.field_list, "list"),
+    (nodes.table, "table"),
+    (nodes.figure, "figure"),
+    (nodes.image, "figure"),
+    (nodes.literal_block, "listing"),
+    (nodes.doctest_block, "listing"),
+    (nodes.block_quote, "blockquote"),
+    (nodes.Admonition, "admonition"),
+    (nodes.topic, "admonition"),
+    (nodes.sidebar, "admonition"),
+    (nodes.math_block, "equation"),
+    (nodes.container, "container"),
+    (nodes.compound, "container"),
+)
+
+
+class Atom(NamedTuple):
+    """A piece of inline content."""
+
+    #: ``text``, ``anchor``, ``break`` or ``object``.
+    kind: str
+    node: nodes.Node
+    text: str = ""
+
+
+def atoms(block: nodes.Element) -> Iterator[Atom]:
+    """Yield the inline content of a block, separating eligible text (REQ-002)."""
+    protected = 0
+    for child in block.children:
+        if isinstance(child, nodes.Text):
+            if protected:
+                yield Atom("object", child, str(child))
+                continue
+            for index, line in enumerate(str(child).split("\n")):
+                if index:
+                    yield Atom("break", child)
+                if line:
+                    yield Atom("text", child, line)
+        elif isinstance(child, nodes.raw):
+            if child.get("format") == "html":
+                match = _RAW_PROTECT.match(child.astext())
+                if match:
+                    protected = max(0, protected + (-1 if match[1] else 1))
+                elif _RAW_BREAK.match(child.astext()):
+                    yield Atom("break", child)
+        elif isinstance(child, nodes.Element) and child.get(ANCHOR):
+            yield Atom("object" if protected else "anchor", child, child.astext())
+        elif not protected and child.get(MARKUP):
+            yield from atoms(child)
+        elif not isinstance(child, _INVISIBLE):
+            yield Atom("object", child, child.astext())
+
+
+class _Source(NamedTuple):
+    """Where the inline content of a block was written."""
+
+    path: str
+    line: int
+    content: str
+    cell: int | None
+
+
+class _Anchor(NamedTuple):
+    node: nodes.Element
+    block: nodes.Element
+    source: _Source
+    text: str
+
+
+class _Scope(NamedTuple):
+    node: nodes.Element
+    kind: str
+    placement: str
+
+
+class _Rejected(Exception):
+    """An anchor has no valid scope."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class Collector(SphinxTransform):
+    """Collect the facts of one document (TST-01 to TST-07, TST-14 to TST-17)."""
+
+    # After PreserveTranslatableMessages (10) and before Locale (20).
+    default_priority = 15
+
+    def apply(self, **kwargs: object) -> None:
+        document = self.document
+        self.data = DocumentData()
+        self.files: dict[str, SourceFile | None] = {}
+        self.paths: dict[str, str] = {}
+        #: ``id(scope element) -> definition index``.
+        self.scopes: dict[int, int] = {}
+        self.found: list[tuple[nodes.Element, Definition, _Anchor]] = []
+        blocks = self.unwrap()
+        domain = self.env.get_domain("tracey")
+        docname = self.env.docname
+        if not self.is_authored(Path(self.env.doc2path(docname))):
+            return  # A virtual document of another extension (RSK-010).
+        self.docname = docname
+        self.vocabulary: Vocabulary = domain.vocabulary
+        self.check_generated()
+        for block, sources in blocks:
+            conditional = self.condition(block)
+            block[ELIGIBLE] = not conditional
+            anchors = [
+                _Anchor(atom.node, block, sources[0], atom.text)
+                for atom in atoms(block)
+                if atom.kind == "anchor"
+            ]
+            self.check_anchors(block, anchors, conditional)
+        self.finish_definitions()
+        for block, sources in blocks:
+            if block[ELIGIBLE]:
+                self.collect_text(block, sources[0])
+        self.data.views = any(
+            isinstance(node, nodes.Element) and node.tagname == "tracey_view"
+            for node in document.findall()
+        )
+        domain.documents[docname] = self.data
+
+    def is_authored(self, path: Path) -> bool:
+        """Exclude documents that another extension keeps outside of the sources."""
+        srcdir = Path(self.env.srcdir)
+        real = Path(os.path.realpath(path))
+        if real.is_relative_to(os.path.realpath(self.env.doctreedir)):
+            return False
+        return path.is_relative_to(srcdir) or real.is_relative_to(
+            os.path.realpath(srcdir)
+        )
+
+    def unwrap(self) -> list[tuple[nodes.Element, list[_Source]]]:
+        """Remove the transient nodes of the renderer and return their blocks."""
+        blocks: dict[int, tuple[nodes.Element, list[_Source]]] = {}
+        for node in list(self.document.findall(nodes.inline)):
+            if CONTENT not in node:
+                continue
+            block = node.parent
+            index = block.index(node)
+            block[index : index + 1] = node.children
+            blocks.setdefault(id(block), (block, []))[1].append(_Source(*node[CONTENT]))
+        return list(blocks.values())
+
+    # Positions
+
+    def file(self, path: str) -> SourceFile | None:
+        if path not in self.files:
+            try:
+                self.files[path] = SourceFile(Path(path), self.config.source_encoding)
+            except (OSError, LookupError):
+                self.files[path] = None
+        return self.files[path]
+
+    def display(self, path: str) -> str:
+        """Return the path relative to the source directory, if possible."""
+        path = os.fspath(path)  # Sphinx has its own type of paths
+        if path not in self.paths:
+            relative = path
+            if os.path.isabs(path):
+                with contextlib.suppress(ValueError):  # another drive on Windows
+                    relative = os.path.relpath(path, self.env.srcdir)
+            self.paths[path] = Path(relative).as_posix()
+        return self.paths[path]
+
+    def locate(self, source: _Source, row: int) -> tuple[int, int | None]:
+        """Return the physical line and column where a content line starts."""
+        lines = source.content.split("\n")
+        file = self.file(source.path)
+        if file is not None and row < len(lines):
+            found = file.find_line(source.line + row, lines[row], source.cell)
+            if found:
+                return found
+        return source.line + row, None
+
+    def report(self, code: str, message: str, location: Location) -> None:
+        self.data.diagnostics.append(Diagnostic(code, message, location))
+
+    # Definitions
+
+    def condition(self, node: nodes.Element) -> str | None:
+        """Return the directive that makes this content builder-dependent."""
+        while node is not None:
+            if isinstance(node, addnodes.only) or node.tagname == "ifconfig":
+                return node.tagname
+            node = node.parent
+        return None
+
+    def anchor_location(self, anchor: _Anchor) -> tuple[Location, int, int | None]:
+        _, row, column = anchor.node[ANCHOR]
+        line, base = self.locate(anchor.source, row)
+        if base is None:
+            return Location(self.display(anchor.source.path), line), line, None
+        content = anchor.source.content.split("\n")[row]
+        if anchor.source.cell is not None:
+            column += content.count("|", 0, column)  # "\|" is unescaped in cells
+        return (
+            Location(self.display(anchor.source.path), line, base + column + 1),
+            line,
+            base + column,
+        )
+
+    def check_anchors(
+        self, block: nodes.Element, anchors: list[_Anchor], conditional: str | None
+    ) -> None:
+        for anchor in anchors:
+            text = anchor.text
+            location, line, column = self.anchor_location(anchor)
+            identifier = parse_identifier(text[1:])
+            if identifier is None:
+                self.reject(
+                    anchor,
+                    "malformed_definition",
+                    f"{text} is no valid definition: {explain_malformed(text)}",
+                    location,
+                )
+                continue
+            if conditional:
+                self.reject(
+                    anchor,
+                    "unsupported_context",
+                    f"{text} depends on '{conditional}'; artifacts must exist in every "
+                    "output",
+                    location,
+                )
+                continue
+            try:
+                scope, kind, placement = self.find_scope(block, anchor, line)
+            except _Rejected as exc:
+                self.reject(anchor, exc.code, str(exc), location)
+                continue
+            file = self.file(anchor.source.path)
+            span = (
+                file.span(line, column, text) if file and column is not None else None
+            )
+            if file:
+                self.data.sources[self.display(anchor.source.path)] = file.digest
+            definition = Definition(
+                identifier.text,
+                self.docname,
+                location,
+                span,
+                kind,
+                placement,
+                "",
+                scope.line or line,
+                None,
+            )
+            self.found.append((scope, definition, anchor))
+
+    def check_generated(self) -> None:
+        """Report the results of substitutions, which nobody authored (REQ-036)."""
+        path = self.display(self.env.doc2path(self.docname))
+        for node in self.document.findall(nodes.inline):
+            if GENERATED in node:
+                self.report(
+                    "unsupported_context",
+                    f"{node.astext()} is generated by a substitution; write it in the "
+                    "source",
+                    Location(path, node[GENERATED]),
+                )
+                node["classes"].append("tracey-invalid")
+                del node[ANCHOR]
+
+    def reject(
+        self, anchor: _Anchor, code: str, message: str, location: Location
+    ) -> None:
+        self.report(code, message, location)
+        anchor.node["classes"].append("tracey-invalid")
+
+    def find_scope(self, block: nodes.Element, anchor: _Anchor, line: int) -> _Scope:
+        """Apply the structural scope table to a syntactically valid anchor."""
+        text = anchor.text
+        content = [
+            a
+            for a in atoms(block)
+            if a.kind != "break" and (a.text.strip() or a.kind == "object")
+        ]
+        others = [a for a in content if a.kind != "anchor"]
+        position = next(i for i, a in enumerate(content) if a.node is anchor.node)
+        leading = all(a.kind == "anchor" for a in content[:position])
+        trailing = all(a.kind == "anchor" for a in content[position + 1 :])
+        placement = "leading" if leading else "trailing"
+        alone = not others
+        if not leading and not trailing:
+            raise _Rejected(
+                "misplaced_anchor",
+                (
+                    f"{text} is inside of the text; move it to the beginning or the end of the "
+                    "element, or escape the caret"
+                ),
+            )
+        parent = block.parent
+        if isinstance(block, nodes.title):
+            return self.title_scope(parent, text, placement)
+        if isinstance(block, nodes.caption):
+            if isinstance(parent, nodes.figure):
+                return _Scope(parent, "figure", placement)
+            if isinstance(parent, nodes.container):
+                return _Scope(parent, "listing", placement)
+            raise self.unsupported(text, parent)
+        if isinstance(block, nodes.term) and isinstance(
+            parent, nodes.definition_list_item
+        ):
+            return _Scope(parent, "definition", placement)
+        if not isinstance(block, nodes.paragraph):
+            raise self.unsupported(text, block)
+        first = parent.index(block) == 0
+        if isinstance(parent, nodes.entry):
+            return self.row_scope(block, anchor, line, leading, trailing, placement)
+        if isinstance(parent, nodes.list_item) and first:
+            return _Scope(parent, "list-item", placement)
+        if isinstance(parent, nodes.block_quote):
+            body = [c for c in parent.children if not isinstance(c, nodes.attribution)]
+            if first or (trailing and not alone and body[-1] is block):
+                return _Scope(parent, "blockquote", placement)
+        if isinstance(parent, nodes.footnote) and all(
+            isinstance(c, nodes.label) for c in parent.children[: parent.index(block)]
+        ):
+            return _Scope(parent, "footnote", placement)
+        if alone:
+            return self.detached_scope(block, text)
+        return _Scope(block, "paragraph", placement)
+
+    def title_scope(self, parent: nodes.Element, text: str, placement: str) -> _Scope:
+        if isinstance(parent, nodes.section):
+            root = parent.parent
+            if isinstance(root, nodes.document):
+                sections = [c for c in root.children if isinstance(c, nodes.section)]
+                if sections == [parent]:
+                    return _Scope(root, "document", placement)
+            return _Scope(parent, "section", placement)
+        if isinstance(parent, nodes.table):
+            return _Scope(parent, "table", placement)
+        if isinstance(parent, nodes.Admonition | nodes.topic | nodes.sidebar):
+            return _Scope(parent, "admonition", placement)
+        raise self.unsupported(text, parent)
+
+    def row_scope(
+        self,
+        block: nodes.Element,
+        anchor: _Anchor,
+        line: int,
+        leading: bool,
+        trailing: bool,
+        placement: str,
+    ) -> _Scope:
+        """Accept the outer boundaries of the first and the last cell only."""
+        entry, row, text = block.parent, block.parent.parent, anchor.text
+        if isinstance(row.parent, nodes.thead):
+            raise _Rejected(
+                "misplaced_anchor",
+                (
+                    f"{text} is in a table header, which is no artifact; use the caption or a "
+                    "separate line after the table"
+                ),
+            )
+        paragraphs = [c for c in entry.children if not isinstance(c, _INVISIBLE)]
+        if leading and entry is row[0] and paragraphs[0] is block:
+            pass
+        elif trailing and entry is row[-1] and paragraphs[-1] is block:
+            placement = "trailing"
+        else:
+            raise _Rejected(
+                "misplaced_anchor",
+                (f"{text} must start the first cell or end the last cell of its row"),
+            )
+        file = self.file(anchor.source.path)
+        if anchor.source.cell is not None and file and "|" not in file.line(line):
+            raise _Rejected(
+                "ambiguous_scope",
+                (
+                    f"{text} continues the table as a row; insert a blank line before it to "
+                    "identify the table"
+                ),
+            )
+        return _Scope(row, "row", placement)
+
+    def detached_scope(self, block: nodes.Element, text: str) -> _Scope:
+        """Attach a separate anchor backwards to a structured element only."""
+        siblings = block.parent.children
+        index = siblings.index(block)
+        previous = siblings[index - 1] if index else None
+        for type_, kind in _STRUCTURED:
+            if isinstance(previous, type_):
+                return _Scope(previous, kind, "detached")
+        if isinstance(previous, nodes.comment | nodes.target):
+            raise _Rejected(
+                "ambiguous_scope",
+                (
+                    f"{text} is separated from the preceding element by a comment or a target"
+                ),
+            )
+        if isinstance(previous, nodes.General) and not isinstance(
+            previous, nodes.paragraph | nodes.raw | nodes.TextElement | nodes.Invisible
+        ):
+            return _Scope(previous, previous.tagname, "detached")  # such as a diagram
+        raise _Rejected(
+            "stray_identifier",
+            (
+                f"{text} stands alone and is not attached to anything; put it at the beginning or "
+                "the end of its paragraph or heading"
+            ),
+        )
+
+    @staticmethod
+    def unsupported(text: str, node: nodes.Element) -> _Rejected:
+        return _Rejected(
+            "unsupported_context", f"{text} cannot identify a {node.tagname} element"
+        )
+
+    def finish_definitions(self) -> None:
+        """Reject competing anchors and determine the structural hierarchy."""
+        groups: dict[int, list[tuple[nodes.Element, Definition, _Anchor]]] = {}
+        for item in self.found:
+            groups.setdefault(id(item[0]), []).append(item)
+        for group in groups.values():
+            scope, definition, anchor = group[0]
+            if len(group) > 1:
+                first = definition.location
+                for _, other, other_anchor in group:
+                    self.reject(
+                        other_anchor,
+                        "multiple_definitions",
+                        f"^{other.id} is one of {len(group)} anchors of the same "
+                        f"{other.kind}, which starts at line {first.line}",
+                        other.location,
+                    )
+                self.scopes[id(scope)] = NO_OWNER
+                continue
+            self.scopes[id(scope)] = len(self.data.definitions)
+            self.data.definitions.append(definition)
+            pending = parse_identifier(definition.id).pending
+            visible = marker(anchor.text, self.config)
+            anchor.node["classes"] += visible["classes"]
+            anchor.node[:] = visible.children
+            if not pending:
+                scope.setdefault(DESTINATIONS, []).append(
+                    len(self.data.definitions) - 1
+                )
+        for scope, definition, anchor in self.found:
+            if self.scopes[id(scope)] != NO_OWNER:
+                owner = self.owner(scope.parent)
+                definition.parent = None if owner == NO_OWNER else owner
+                definition.title = self.describe(scope, definition, anchor)
+
+    def owner(self, node: nodes.Element | None) -> int | None:
+        """Return the innermost identified scope (REQ-015)."""
+        while node is not None:
+            if id(node) in self.scopes:
+                return self.scopes[id(node)]
+            node = node.parent
+        return None
+
+    def describe(
+        self, scope: nodes.Element, definition: Definition, anchor: _Anchor
+    ) -> str:
+        """Return a short title for indexes and tooltips."""
+        source: nodes.Element | None = anchor.block
+        if definition.kind == "row":
+            texts = [
+                "" if self.predicate(scope, index) else self.plain(entry)
+                for index, entry in enumerate(scope.children)
+            ]
+            return _shorten(next(filter(None, texts), ""))
+        if definition.placement == "detached":
+            source = next(
+                (
+                    n
+                    for n in scope.children
+                    if isinstance(n, nodes.title | nodes.caption)
+                ),
+                None,
+            )
+        return _shorten(self.plain(source) if source is not None else "")
+
+    def plain(self, node: nodes.Element) -> str:
+        """Return the text without anchors."""
+        parts = []
+        for child in node.findall(nodes.Text):
+            parent = child.parent
+            if not (
+                isinstance(parent, nodes.Element) and parent.get(ANCHOR)
+            ) and not isinstance(parent, nodes.raw):
+                parts.append(str(child))
+        return " ".join("".join(parts).split())
+
+    # References and declarations
+
+    def collect_text(self, block: nodes.Element, source: _Source) -> None:
+        owner = self.owner(block)
+        index = len(self.data.blocks)
+        self.data.blocks.append(Block(self.display(source.path), owner))
+        rows: list[tuple[str, dict[int, Mention]]] = [("", {})]
+        finders: dict[int, tuple[LineFinder, int, int | None]] = {}
+        contents = source.content.split("\n")
+        words: dict[str, list[int]] = {}
+        for atom in atoms(block):
+            text, mentions = rows[-1]
+            row = len(rows) - 1
+            if atom.kind == "break":
+                rows.append(("", {}))
+            elif atom.kind == "text":
+                for position, word in scan_references(atom.text):
+                    if row not in finders:
+                        line, base = self.locate(source, row)
+                        content = contents[row] if row < len(contents) else ""
+                        finders[row] = LineFinder(content), line, base
+                    finder, line, base = finders[row]
+                    column = finder.find(word)
+                    column = 0 if base is None else base + column + 1
+                    words.setdefault(word, []).extend((index, line, column))
+                    mentions[len(text) + position] = Mention(word, index, line, column)
+                rows[-1] = (text + atom.text, mentions)
+            elif atom.kind == "object":
+                rows[-1] = (text + OPAQUE, mentions)
+        for word, flat in words.items():
+            self.data.words[word] = self.data.words.get(word, ()) + tuple(flat)
+        header, in_row = self.column_header(block)
+        if header:
+            self.cell_statement(index, source, header, in_row, rows)
+        elif isinstance(block, nodes.paragraph):
+            for number, (text, mentions) in enumerate(rows):
+                declaration = self.vocabulary.parse(text) if mentions else None
+                if declaration and declaration.predicate:
+                    line = next(iter(mentions.values())).line if mentions else number
+                    self.add_statement(index, line, None, declaration, mentions, in_row)
+
+    def add_statement(self, index, line, header, declaration, mentions, in_row) -> None:
+        subject = declaration.subject and mentions[declaration.subject[0]]
+        targets = tuple(mentions[position] for position, _ in declaration.targets)
+        first = min(filter(None, [subject, *targets]), key=lambda m: m.column)
+        self.data.statements.append(
+            Statement(
+                index,
+                line,
+                first.column,
+                header,
+                declaration.predicate,
+                subject or None,
+                targets,
+                None,
+                in_row,
+            )
+        )
+
+    def column_header(self, block: nodes.Element) -> tuple[Predicate | None, bool]:
+        """Return the predicate of the column and whether the row is an artifact."""
+        entry = block.parent
+        if not isinstance(entry, nodes.entry) or not isinstance(
+            entry.parent.parent, nodes.tbody
+        ):
+            return None, False
+        row = entry.parent
+        return self.predicate(row, row.index(entry)), id(row) in self.scopes
+
+    def predicate(self, row: nodes.row, column: int) -> Predicate | None:
+        """Return the relationship that the header of a column declares."""
+        group = row.parent.parent
+        head = next((c for c in group.children if isinstance(c, nodes.thead)), None)
+        if head is None or not head.children or column >= len(head.children[-1]):
+            return None
+        return self.vocabulary.find(self.plain(head.children[-1][column]))
+
+    def cell_statement(self, index, source, header, in_row, rows) -> None:
+        """Interpret a cell below a relationship header (REQ-018)."""
+        text = ""
+        mentions: dict[int, Mention] = {}
+        for part, found in rows:
+            text += " " if text else ""
+            mentions.update({len(text) + position: m for position, m in found.items()})
+            text += part
+        if text.strip() in EMPTY_CELLS:
+            return
+        declaration = self.vocabulary.parse(text)
+        if declaration:
+            line = declaration.targets and mentions[declaration.targets[0][0]].line
+            self.add_statement(index, line, header, declaration, mentions, in_row)
+        else:
+            line, _ = self.locate(source, 0)
+            self.data.statements.append(
+                Statement(
+                    index,
+                    line,
+                    0,
+                    header,
+                    None,
+                    None,
+                    (),
+                    _shorten(text.replace(OPAQUE, "\N{HORIZONTAL ELLIPSIS}").strip()),
+                    in_row,
+                )
+            )
+
+
+def _shorten(text: str) -> str:
+    if len(text) <= _TITLE_LENGTH:
+        return text
+    return text[: _TITLE_LENGTH - 1].rsplit(" ", 1)[0] + "\N{HORIZONTAL ELLIPSIS}"
+
+
+class Destinations(SphinxTransform):
+    """Give scopes native link targets that distinguish case (REQ-023, DD-09).
+
+    It runs after translation, which replaces the inline content, and before
+    the collectors, which copy titles and section identifiers.
+    """
+
+    default_priority = 875
+
+    def apply(self, **kwargs: object) -> None:
+        data = self.env.get_domain("tracey").documents.get(self.env.docname)
+        for node in list(self.document.findall(nodes.Element)):
+            for index in node.attributes.pop(DESTINATIONS, ()):
+                definition = data.definitions[index]
+                definition.anchor = self.unique(definition.id)
+                self.place(node, definition.anchor)
+
+    def unique(self, name: str) -> str:
+        """Avoid native identifiers, which are always in lower case."""
+        while name in self.document.ids:
+            name = f"tracey-{name}"
+        return name
+
+    def place(self, scope: nodes.Element, name: str) -> None:
+        if isinstance(scope, nodes.document):
+            scope = next(c for c in scope.children if isinstance(c, nodes.section))
+        native = (nodes.section, nodes.figure, nodes.table, nodes.literal_block)
+        if isinstance(scope, native) or "literal-block-wrapper" in scope.get(
+            "classes", ()
+        ):
+            scope["ids"].append(name)
+            self.document.ids[name] = scope  # used by native numbered references
+            return
+        target = nodes.target("", "", ids=[name])
+        self.document.ids[name] = target
+        if isinstance(
+            scope,
+            nodes.row
+            | nodes.list_item
+            | nodes.definition_list_item
+            | nodes.footnote
+            | nodes.paragraph,
+        ):
+            text = next(
+                n
+                for n in scope.findall(nodes.TextElement)
+                if not isinstance(n, nodes.label)
+            )
+            text.insert(0, target)
+        else:
+            scope.parent.insert(scope.parent.index(scope), target)

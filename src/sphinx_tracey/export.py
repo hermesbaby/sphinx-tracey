@@ -1,0 +1,149 @@
+"""Machine-readable export of the model (REQ-025, DD-10)."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+from sphinx.builders import Builder
+
+from .diagnostics import ERROR, Location
+from .model import Definition, Model
+
+#: Increment when a consumer has to adapt.
+SCHEMA_VERSION = 1
+
+
+def _location(location: Location | None) -> dict[str, Any] | None:
+    if location is None:
+        return None
+    return {
+        "path": location.path,
+        "line": location.line,
+        "column": location.column or None,
+    }
+
+
+def _definition(item: Definition) -> dict[str, Any]:
+    return {
+        "document": item.docname,
+        "anchor": item.anchor or None,
+        "location": _location(item.location),
+        "placement": item.placement,
+        "scope": {"kind": item.kind, "line": item.scope_line},
+    }
+
+
+def export_model(model: Model, project: str) -> dict[str, Any]:
+    """Return the model as plain data in a deterministic order.
+
+    ``valid`` is false if errors affected the semantics; the model then
+    contains only the unaffected part.
+    """
+    artifacts = []
+    for artifact in model.artifacts.values():
+        identifier = artifact.identifier
+        entry: dict[str, Any] = {
+            "id": artifact.id,
+            "family": list(identifier.family.segments),
+            "number": identifier.number,
+            "title": artifact.title,
+            "parent": artifact.parent,
+        }
+        if artifact.definition:
+            entry |= _definition(artifact.definition)
+        else:
+            external = artifact.external
+            entry |= {
+                "project": external.project,
+                "branch": external.branch,
+                "uri": external.uri,
+                "scope": {"kind": external.kind, "line": None},
+            }
+        artifacts.append(entry)
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "project": project,
+        "valid": not (
+            model.unsafe or any(d.severity == ERROR for d in model.diagnostics)
+        ),
+        "artifacts": artifacts,
+        "pending": [{"id": item.id, **_definition(item)} for item in model.pending],
+        "occurrences": [
+            {
+                "target": item.target,
+                "status": item.status,
+                "owner": item.owner,
+                "relationship": item.relationship,
+                "document": item.docname,
+                "location": _location(item.location),
+            }
+            for item in model.occurrences
+        ],
+        "relationships": [
+            {
+                "source": edge.source,
+                "type": edge.type,
+                "target": edge.target,
+                "evidence": [
+                    {
+                        "location": _location(e.location),
+                        "phrase": e.phrase or None,
+                        "direction": e.direction,
+                    }
+                    for e in evidence
+                ],
+            }
+            for edge, evidence in model.edges.items()
+        ],
+        "diagnostics": [
+            {
+                "code": f"tracey.{item.code}",
+                "severity": item.severity,
+                "message": item.message,
+                "location": _location(item.location),
+                "related": [_location(related) for related in item.related],
+            }
+            for item in model.diagnostics
+        ],
+    }
+
+
+def dumps(data: Any) -> str:
+    """Serialize with a stable layout."""
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+
+class ModelBuilder(Builder):
+    """Write ``tracey.json`` and nothing else: ``sphinx-build -b tracey``."""
+
+    name = "tracey"
+    format = ""
+    epilog = "The traceability model is in %(outdir)s/tracey.json."
+    allow_parallel = True
+
+    def get_outdated_docs(self) -> Iterator[str]:
+        yield from self.env.found_docs
+
+    def get_target_uri(self, docname: str, typ: str | None = None) -> str:
+        return ""
+
+    def prepare_writing(self, docnames: set[str]) -> None:
+        pass
+
+    def write_doc(self, docname: str, doctree: Any) -> None:
+        pass
+
+    def write_documents(self, docnames: Any) -> None:
+        """The model needs no rendered documents."""
+
+    def finish(self) -> None:
+        model = self.env.get_domain("tracey").model
+        path = Path(self.outdir, "tracey.json")
+        path.write_text(
+            dumps(export_model(model, self.config.project)),
+            encoding="utf-8",
+            newline="\n",
+        )

@@ -1,5 +1,6 @@
-"""Bootstrap documentation: no dependency on unimplemented Tracey code."""
+"""Dogfood the recovered Tracey implementation; Filetree is mandatory for release."""
 
+import os
 import shutil
 import subprocess
 from importlib.util import find_spec
@@ -11,7 +12,17 @@ project = "sphinx-tracey"
 extensions = ["myst_parser"]
 if find_spec("sphinx_filetree") is not None:
     extensions.append("sphinx_filetree")
-# Enable sphinx_tracey explicitly when the implementation is ready.
+# Enable Tracey in ordinary documentation builds. Missing Filetree is accepted
+# only for intermediate dogfooding, never for a release.
+if (
+    os.environ.get("TRACEY_DOCS_DOGFOOD") == "1"
+    and find_spec("sphinx_filetree") is None
+):
+    raise ExtensionError(
+        "Full dogfooding requires the locked sphinx-filetree dependency"
+    )
+extensions.append("sphinx_tracey")
+tracey_constraints = [{"family": "REQ", "type": "verifies"}]
 root_doc = "index"
 exclude_patterns = ["_build", "**/_listings/**", "**/_attachments/**", "**/_figures/**"]
 html_theme = "alabaster"
