@@ -45,6 +45,77 @@ Status: specified, not executed against production implementation. Test cases re
 | ^TST-37 | Edit/remove/move resource or placement without editing its document, nested dependencies, dependency cycles, missing paths, unsafe XML entities/expanded data, symlink escape, clean/incremental/parallel outputs                                                                                                                                                                                         | Equivalent valid model, ownership, locations, diagnostics and views; no stale edges, unsafe resource reads, graph mutation or fabricated results; deterministic resource tracking and bounded failure                                                                                                                    | REQ-021, REQ-037, REQ-041, REQ-045, REQ-047, REQ-048, REQ-049          |
 | ^TST-38 | Both extensions installed; native datatemplate directives for CSV, JSON, YAML, XML, DBM, import-module and nodata with inline and file templates, embedded rST/MyST usage, rendered table/paragraph/heading, completed and pending IDs, typed and bare references, duplicate renders, unused data/hidden branches and generated Tracey views; change/remove data or template without editing the document | Normal semantic model, exact live HTML/PDF destinations, duplicate/pending diagnostics, no claims of editable physical ranges, original input bytes unchanged in preview and allocator, no hidden/generated occurrences; compare clean/incremental/parallel and dependency/version combinations; preserve native outputs | REQ-005, REQ-011, REQ-013, REQ-023, REQ-024, REQ-036, REQ-037, REQ-050 |
 
+## Scope conformance subfixtures
+
+TST-01 through TST-07, TST-14, TST-27, TST-32, TST-33 and TST-38 require more than detection of a definition and classification of its kind. Verify the selected structural subtree independently of the resolved occurrence and relationship model. These cases refine the existing scenarios; they introduce no new authoring rules.
+
+For each positive fixture, use distinct ordered text witnesses immediately before, within and after the intended element, including its first and last child and adjacent siblings. The executable input fixtures are in [test_scope_conformance.py](https://github.com/hermesbaby/sphinx-tracey/blob/main/tests/integration/test_scope_conformance.py). Use real Sphinx parsing; a test-only transform observes the selected native scope before navigation destinations replace the scope annotations. Compare its witness sequence with the authored expectation (not a second implementation of scope resolution). Also compare the independently exported kind, parent and occurrence ownership. Text in a protected descendant remains structurally inside the artifact but must not generate occurrences. An explicitly identified child remains part of its parent's structural extent, while its references belong exclusively to the child.
+
+### Concrete boundary expectations
+
+The following data table identifies the executable fixtures by their test parameter IDs. Numbers denote the distinct authored witnesses (for example, 2 denotes the literal identifier `REF-102`); the artifact under test is `SC-001`. In every ordinary fixture, witnesses 1 and 8 surround the tested construct and must remain unowned. Every other eligible witness not listed in the ownership column must also be present exactly once and unowned; protected witnesses must be absent from the reference model. No unexpected artifact, scope, diagnostic or occurrence is permitted.
+
+| Fixture parameter               | Expected scope kind | Exact membership witnesses | Exclusive ownership witnesses |
+| ------------------------------- | ------------------- | -------------------------- | ----------------------------- |
+| `paragraph-leading`             | paragraph           | 2, 3                       | 2, 3                          |
+| `paragraph-trailing-hard-break` | paragraph           | 2, 3                       | 2, 3                          |
+| `paragraph-rewrapped`           | paragraph           | 2, 3                       | 2, 3                          |
+| `paragraph-marker-line`         | paragraph           | 2, 3                       | 2, 3                          |
+| `atx`                           | section             | 2, 3, 4, 5                 | 2, 3, 4, 5                    |
+| `setext`                        | section             | 2, 3, 4, 5                 | 2, 3, 4, 5                    |
+| `nested-list-item`              | list-item           | 2, 3, 4                    | 2, 3, 4                       |
+| `ordered-item-trailing`         | list-item           | 2, 3                       | 2, 3                          |
+| `task-item`                     | list-item           | 2                          | 2                             |
+| `whole-list`                    | list                | 2, 3, 4                    | 2, 3, 4                       |
+| `row-first-cell`                | row                 | 3, 4                       | 3, 4                          |
+| `row-last-cell`                 | row                 | 3, 4                       | 3, 4                          |
+| `row-one-cell`                  | row                 | 3                          | 3                             |
+| `whole-table`                   | table               | 2, 3, 4                    | 2, 3, 4                       |
+| `table-caption`                 | table               | 2, 3, 4                    | 2, 3, 4                       |
+| `multiline-list-table`          | row                 | 3, 4, 5                    | 3, 4, 5                       |
+| `inline-csv`                    | row                 | 3, 4                       | 3, 4                          |
+| `quote-leading`                 | blockquote          | 2, 3                       | 2, 3                          |
+| `quote-trailing`                | blockquote          | 2, 3                       | 2, 3                          |
+| `quote-detached`                | blockquote          | 2, 3                       | 2, 3                          |
+| `admonition-title`              | admonition          | 2, 3, 4                    | 2, 3, 4                       |
+| `admonition-detached`           | admonition          | 2, 3                       | 2, 3                          |
+| `div-detached`                  | container           | 2, 3                       | 2, 3                          |
+| `paragraph-in-container`        | paragraph           | 3                          | 3                             |
+| `definition-list`               | definition          | 2, 3, 4                    | 2, 3, 4                       |
+| `glossary-alternatives`         | definition          | 2, 3, 4, 5                 | 2, 3, 4, 5                    |
+| `footnote`                      | footnote            | 2, 3                       | 2, 3                          |
+| `figure-caption`                | figure              | 2, 3                       | 2, 3                          |
+| `figure-detached`               | figure              | 2, 3                       | 2, 3                          |
+| `image-detached`                | figure              | 2                          | None                          |
+| `listing-caption`               | listing             | 2, 3, 4                    | 2                             |
+| `fenced-listing`                | listing             | 2, 3                       | None                          |
+| `indented-listing`              | listing             | 2, 3                       | None                          |
+| `equation`                      | equation            | 2, 3                       | None                          |
+| `card-title`                    | card                | 2, 3, 4                    | 2, 3, 4                       |
+| `dropdown-title`                | dropdown            | 2, 3, 4                    | 2, 3, 4                       |
+| `tab-item`                      | tab-item            | 2, 3                       | 2, 3                          |
+| `grid-detached`                 | grid                | 2, 3                       | 2, 3                          |
+| `hlist-item`                    | list-item           | 2                          | 2                             |
+| `tab-set-detached`              | tab-set             | 2, 3, 4, 5                 | 2, 3, 4, 5                    |
+| `admonition-backtick`           | admonition          | 2, 3                       | 2, 3                          |
+| `rst-grid-table`                | row                 | 3, 4                       | 3, 4                          |
+| `rst-paragraph`                 | paragraph           | 2, 3                       | 2, 3                          |
+| `rst-list`                      | list-item           | 2, 3                       | 2, 3                          |
+
+### Nested scopes, adapters and rejected associations
+
+- Nested sections, list items and paragraphs: outer document owns witnesses 1 and 7–8; section owns 2; enclosing list item owns 3 and 5; nested list item owns 4; separately identified paragraph owns 6. Inclusive structural membership: document 1–8, section 2–6, enclosing list item 3–5, inner list item 4, paragraph 6. Verify all five parent assignments and the complete owner sequence (TST-03, TST-04, TST-14).
+- Nested Design grid/card/dropdown: grid contains 2–7, card contains 2–6, dropdown contains 4–5; grid directly owns 7, card owns 2, 3 and 6, dropdown owns 4–5; 1 and 8 are unowned. Verify both parent relationships (TST-06, TST-14, TST-32).
+- External CSV, with backtick and colon fences: a quoted multiline row contains and owns 3–5; header 2, other row 6 and surrounding 1 and 8 remain unowned. Expect exact semantic parity with native table scopes, regardless of physical ordering of the occurrence export (TST-05, TST-33).
+- Included source: section contains 2–6, including content from another physical file, and owns 2, 3, 5 and 6; nested paragraph contains and owns 4; outside 1, 7 and 8 remain unowned (TST-03, TST-14, TST-27).
+- Generated data-template paragraph: contains and owns 2–3; 1, 5 and 8 remain unowned; hidden witness 4 appears in neither structural membership nor occurrence model (TST-38).
+- Reject two anchors on one paragraph or row (two multiple-definitions diagnostics, no artifact); reject a middle-cell anchor (misplaced-anchor diagnostic); reject an isolated forward anchor, detached ordinary-paragraph/Setext anchor, detached anchor inside a quote after an ordinary paragraph and cross-container backward attachment (stray-identifier diagnostic). No recovered anchor reference, semantic edge or scope; strict build fails (TST-02, TST-06).
+- Unknown compatible wrapper: its middle paragraph contains and owns only witness 3; 1, 2, 4 and 8 remain unowned. The wrapper is not itself identified (TST-06, TST-32).
+- Detached grid item: first item contains and owns 2–3; sibling 4 and surrounding 1 and 8 remain unowned. Require strict native build success as well as the exact semantic model. The current native grid validation fails; retain this precise release-blocking expected failure until a compatible mechanism is verified (TST-06, TST-32).
+- Retain the remaining existing scenario fixtures, including graphical placement ownership, protected navigation/options, resource provenance, native destinations, and the negative allocation controls. The witness fixtures supplement rather than replace them.
+
+A scope conformance result is passing only when observed structural membership, context, containment and ownership match the independent expected data. Passing the scope-kind assertion alone, or executing a test annotated with a scenario ID, does not establish boundary correctness. Every mandatory supported context and relevant placement, including the remaining complex nested native structures in EXP-02 and EXP-09, needs positive and negative boundary evidence before release.
+
 ## Verification approach
 
 - Unit: grammar, token boundaries, family/slot semantics, ownership, direction, edge deduplication, similarity ranking, inventory schema and allocation plans.
