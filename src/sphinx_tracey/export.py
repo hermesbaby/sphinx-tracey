@@ -51,6 +51,7 @@ def _generated(generated: Generated | None) -> dict[str, Any]:
             "invocation": _location(generated.invocation),
             "data": generated.data,
             "template": generated.template,
+            "templates": list(generated.templates),
         }
     }
 

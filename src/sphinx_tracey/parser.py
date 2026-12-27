@@ -242,6 +242,14 @@ class Renderer(native.SphinxRenderer):
                         token_line(token),
                     )
 
+    def render_colon_fence(self, token: SyntaxTreeNode) -> None:
+        # MyST dispatches eval-rst specially only for backtick fences.
+        # Apply its native rST adapter to the equivalent enabled colon fence.
+        if token.info.strip() == "{eval-rst}":
+            self.render_restructuredtext(token)
+        else:
+            super().render_colon_fence(token)
+
     def render_restructuredtext(self, token: SyntaxTreeNode) -> None:
         from .adapters import render_rst
 
@@ -257,14 +265,17 @@ class Renderer(native.SphinxRenderer):
         *,
         block_text=None,
     ):
-        result = super().run_directive(
-            name,
-            first_line,
-            content,
-            position,
-            additional_options,
-            block_text=block_text,
-        )
+        from .adapters import observe_templates
+
+        with observe_templates(self, name) as loaded:
+            result = super().run_directive(
+                name,
+                first_line,
+                content,
+                position,
+                additional_options,
+                block_text=block_text,
+            )
         if name not in {
             "container",
             "div",
@@ -320,6 +331,7 @@ class Renderer(native.SphinxRenderer):
                 position,
                 additional_options,
                 block_text,
+                loaded,
             )
         return result
 

@@ -53,6 +53,7 @@ class Generated(NamedTuple):
     invocation: Location
     data: str | None
     template: str | None
+    templates: tuple[str, ...] = ()
 
 
 class Placement(NamedTuple):

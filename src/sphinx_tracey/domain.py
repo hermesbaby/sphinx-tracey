@@ -39,7 +39,7 @@ class TraceyDomain(Domain):
     object_types = {"artifact": ObjType("artifact")}
     initial_data = {"documents": {}, "fingerprints": {}, "labels": {}}
     #: Increment when the stored data change.
-    data_version = 3
+    data_version = 4
 
     app: Sphinx
     model: Model | None = None

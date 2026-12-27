@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import re
+from contextlib import contextmanager
 from pathlib import Path
 
 from docutils import nodes
@@ -180,10 +181,13 @@ def map_csv(
 ):
     """Bind native table cell observations to dialect-mapped physical bytes."""
     tables = [table for root in result for table in root.findall(nodes.table)]
+    source = Path(str(renderer.document["source"]))
     if not tables:
+        for node in result:
+            if isinstance(node, nodes.system_message):
+                _problem(node, "native CSV table could not be parsed", source, position)
         return
     table = tables[0]
-    source = Path(str(renderer.document["source"]))
     try:
         parsed = parse_directive_text(
             CSVTable,
@@ -256,6 +260,48 @@ def map_csv(
         _problem(table, f"CSV source mapping unavailable: {exc}", source, position)
 
 
+@contextmanager
+def observe_templates(renderer, name):
+    """Observe actual native template loads without rendering a second time."""
+    if name != "datatemplate" and not name.startswith("datatemplate:"):
+        yield None
+        return
+    env = renderer.sphinx_env
+    bridge = getattr(env.get_domain("tracey").app.builder, "templates", None)
+    environment = getattr(bridge, "environment", None)
+    loader = getattr(environment, "loader", None)
+    native = getattr(loader, "get_source", None)
+    if native is None:
+        yield None
+        return
+    root = Path(env.srcdir).resolve()
+    loaded = {}
+
+    def get_source(environment, template):
+        contents, filename, uptodate = native(environment, template)
+        path = Path(filename).resolve()
+        env.note_dependency(path)
+        loaded[template] = (
+            path.relative_to(root).as_posix() if path.is_relative_to(root) else template
+        )
+        return contents, filename, uptodate
+
+    # A cached Jinja template would bypass the loader and hide its dependency
+    # from the current invocation. Keep this change local to one directive.
+    cache = environment.cache
+    had_override = "get_source" in vars(loader)
+    loader.get_source = get_source
+    environment.cache = None
+    try:
+        yield loaded
+    finally:
+        environment.cache = cache
+        if had_override:
+            loader.get_source = native
+        else:
+            del loader.get_source
+
+
 def map_generated(
     renderer,
     result,
@@ -265,11 +311,20 @@ def map_generated(
     position,
     additional_options,
     block_text,
+    loaded,
 ):
     """Use native generated semantic nodes, but never map them to authored bytes."""
     if not any(
         CONTENT in wrapper for node in result for wrapper in node.findall(nodes.inline)
     ):
+        for node in result:
+            if isinstance(node, nodes.system_message):
+                _problem(
+                    node,
+                    "native data-template could not be rendered",
+                    renderer.document["source"],
+                    position,
+                )
         return
 
     from sphinxcontrib.datatemplates.directive import DataTemplateLegacy
@@ -300,37 +355,24 @@ def map_generated(
         data, _ = env.relfn2path(data)
         data = Path(data).as_posix()
     template = parsed.options.get("template")
+    if loaded is None:
+        for node in result:
+            if isinstance(node, nodes.Element):
+                _problem(
+                    node,
+                    "data-template loader provenance unavailable",
+                    source,
+                    position,
+                )
+        loaded = {}
     if template:
-        from jinja2 import TemplateNotFound, meta
-
-        bridge = env.get_domain("tracey").app.builder.templates
-        environment = getattr(bridge, "environment", None)
-        seen = set()
-
-        def trace_template(name):
-            if name in seen or environment is None:
-                return None
-            seen.add(name)
-            try:
-                contents, filename, _ = environment.loader.get_source(environment, name)
-            except TemplateNotFound:
-                return None
-            path = Path(filename).resolve()
-            if path.is_relative_to(root):
-                env.note_dependency(path)
-            for child in meta.find_referenced_templates(environment.parse(contents)):
-                if child is not None:
-                    trace_template(child)
-            return (
-                path.relative_to(root).as_posix() if path.is_relative_to(root) else name
-            )
-
-        template = trace_template(template) or template
+        template = loaded.get(template, template)
     generated = Generated(
         name,
         Location(source.resolve().relative_to(root).as_posix(), position),
         data,
         template,
+        tuple(sorted(set(loaded.values()))),
     )
     for node in result:
         for wrapper in node.findall(nodes.inline):

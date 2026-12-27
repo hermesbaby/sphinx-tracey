@@ -71,6 +71,7 @@ def model_labels(root):
     pages = [root] if tag(root) == "mxGraphModel" else root.findall("diagram")
     if not pages:
         raise ValueError("missing Draw.io model")
+    expanded_bytes = 0
     for number, page in enumerate(pages):
         model = page if tag(page) == "mxGraphModel" else page.find("mxGraphModel")
         if model is None:
@@ -84,10 +85,22 @@ def model_labels(root):
                 or inflater.unused_data
             ):
                 raise ValueError("invalid or oversized compressed Draw.io page")
+            expanded_bytes += len(raw)
+            if expanded_bytes > MAX_XML:
+                raise ValueError("combined Draw.io page expansion exceeds size limit")
             model = xml(urllib.parse.unquote_to_bytes(raw))
         if tag(model) != "mxGraphModel":
             raise ValueError("invalid Draw.io model")
+        wrapped = {
+            id(child)
+            for parent in model.iter()
+            if tag(parent) in {"object", "UserObject"} and parent.get("label")
+            for child in parent
+            if tag(child) == "mxCell"
+        }
         for index, cell in enumerate(model.iter()):
+            if id(cell) in wrapped:
+                continue
             key = (
                 "value"
                 if tag(cell) == "mxCell"
@@ -114,13 +127,22 @@ def svg_labels(root):
             tag(element) in excluded
             or element.get("display") == "none"
             or element.get("visibility") == "hidden"
+            or re.search(
+                r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:;|$)",
+                element.get("style", ""),
+                re.I,
+            )
+            is not None
         )
 
     def parts(element):
         if hidden(element):
             return ""
-        return (element.text or "") + "".join(
+        result = (element.text or "") + "".join(
             parts(child) + (child.tail or "") for child in element
+        )
+        return (
+            " " + result + " " if tag(element) in {"div", "p", "br", "li"} else result
         )
 
     def visit(element, path):
