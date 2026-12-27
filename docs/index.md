@@ -8,12 +8,13 @@ The name reflects the purpose of engineering traceability: follow the relationsh
 
 **DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support artifact authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
-Status: active implementation and verification, not yet release accepted. The current baseline includes 53 requirements, 41 test scenarios, and 19 architectural decisions; the Release 1 scope and G1 are approved, with detailed new-feature requirements refined in the scheduled work packages. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
+Status: active implementation and verification, not yet release accepted. The current baseline includes 60 requirements, 48 test scenarios, and 19 architectural decisions; the Release 1 scope and G1 are approved, with detailed new-feature requirements refined in the scheduled work packages. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
 
 ## Documentation
 
 - [Development methodology](00-development-methodology.md): the incremental engineering workflow, feasibility experiments, feedback paths and Definition of Done.
-- [User guide](01-user-guide.md): authoring patterns, syntax, workflows and diagnostics.
+- [User guide](01-user-guide.md): tutorials, authoring patterns and engineering workflows.
+- [User reference](12-user-reference.md): structural syntax examples, CLI, configuration, directives, relationship vocabulary and diagnostics.
 - [Software requirements](02-software-requirements.md): normative behavior, decision tables and acceptance conditions.
 - [Software design](03-software-design.md): architecture, design decisions, risks, infrastructure and release procedure.
 - [Software test specification](04-software-test-specification.md): verification scenarios and explicit traces.
@@ -37,6 +38,7 @@ The project follows the documentation organization of [sphinx-filetree](https://
 
 00-development-methodology
 01-user-guide
+12-user-reference
 02-software-requirements
 03-software-design
 04-software-test-specification

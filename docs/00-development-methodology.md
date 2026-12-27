@@ -8,7 +8,6 @@ The preferred progression applies to each coherent development increment, not to
 
 ```{figure} _figures/development-workflow.drawio.svg
 :alt: Development workflow showing seven stages, an optional feasibility experiment during design, and eight dashed feedback paths.
-:width: 95%
 
 Development workflow and feedback paths.
 ```
@@ -127,6 +126,12 @@ For every new or materially changed Tracey directive, use the directive for a me
 
 Independent positive, negative, boundary and regression fixtures remain mandatory. Dogfooding supplements them, exercises the real documentation workflow and catches integration and presentation failures; it must not create artificial authored traces from generated output. Make the actual documentation invocation and verification evidence part of the same reviewed increment before merging.
 
+## Executable user-documentation examples
+
+Keep tutorials, how-to tasks and the structural reference grounded in the actual user interface. Extract copyable examples directly from the maintained guide/reference into disposable Sphinx projects and verify their observable results, including generated hyperlinks, artifacts, scope, occurrence ownership, relationships, diagnostics and allocation edits where relevant. Check the vocabulary and diagnostic reference against the implementation instead of relying on manually synchronized lists. Keep negative examples and limitations explicit; do not make a documented command appear to work by weakening a test or silently changing the example semantics.
+
+These executable examples complement rather than replace independent behavioral tests and live binder dogfooding. The reference catalog records the expected structural kind, extent and owned references for each positive scope-conformance witness. Keep those documented inputs and their independent oracles synchronized when refining the conformance suite. Planned capabilities are labeled and linked to the continuation ledger rather than demonstrated as implemented.
+
 ## Engineering review and corrective actions
 
 Record independent engineering review findings in the [review register](99-review-findings.md). Each finding has a unique, permanent identifier, reviewed revision, severity, status, affected work package and artifact references, reproducible evidence, corrective action, and objective closure criteria. Use ordinary Tracey references to requirements, design decisions and scenarios; a finding is not itself a new normative requirement.
@@ -143,7 +148,7 @@ For each development increment, assess and update the impacted artifacts before 
 - [ ] Affected documentation follows the technical writing conventions; editorial revisions preserve meaning and traces, with review and verification evidence.
 - [ ] Software design and relevant ADRs are current; significant technical uncertainties affecting this increment are resolved.
 - [ ] Test specification includes applicable positive, negative, boundary and regression scenarios.
-- [ ] User guide reflects the intended and implemented user-facing behavior.
+- [ ] User guide and reference reflect intended and implemented user-facing behavior; applicable copyable examples are verified in disposable projects.
 - [ ] Each new or materially changed Tracey directive has a meaningful live invocation in the project documentation, with its expected behavior verified in supported and other builders as applicable.
 - [ ] Production code and test code conform to the design and satisfy the applicable test scenarios.
 - [ ] Requirement-to-test traceability is current and passing evidence is recorded.
@@ -172,7 +177,7 @@ The design also makes the official association with the HermesBaby ecosystem exp
 
 ### What
 
-- The A4 cover uses the approved left-aligned A3.1 arrangement: official sphinx-tracey artwork, project name, the exact slogan `"Sphinx, trace why!"`, document title, subtitle, version and configured author, followed by source and build provenance in a two-column grid.
+- The A4 cover uses the approved left-aligned A3.1 arrangement: official sphinx-tracey artwork, project name, the exact slogan `"Sphinx, trace why!"`, document title, a three-line subtitle naming the user guide and reference, requirements, architecture and detailed design, test specification, technical feasibility and development plan, version and configured author, followed by source and build provenance in a two-column grid.
 - Show a clickable canonical project repository URL, Git describe, full commit SHA, branch, nearest reachable release tag, commits since that tag, working-tree state, commit and build timestamps in UTC, documentation source directory and organization.
 - End the cover with the detailed, official HermesBaby typewriter artwork, the wording "Part of the HermesBaby ecosystem" and a clickable organization URL.
 - Use the H3 information hierarchy with H1's unshaded design on all numbered interior pages: small project artwork, project and document titles on the left; version and current top-level section on the right; thin orange header separator. Use a thin Metal footer separator, Git describe and clickable repository on the left; branch, working-tree state and current page of total on the right. Use monospaced Git identifiers and consistent odd/even alignment. The cover is unnumbered; the table of contents and all following pages are numbered starting at one.
@@ -188,9 +193,17 @@ Derive metadata from the actual checked-out Git repository, using the existing C
 
 Verify the metadata derivation against disposable Git repositories and the actual PDF, including the complete cover, running pages, page totals, hyperlinks and existing Tracey destinations. The documentation CI must fail on an incomplete or unreadable PDF. Review the rendered cover and representative interior pages when changing layout. The [software design](03-software-design.md) remains authoritative for build infrastructure and release gates.
 
+(figure-placement)=
+
 ### Figure placement
 
-Use Sphinx's `latex_elements["figure_align"] = "!htb"` for the specification PDF, aligned with the HermesBaby product decision ([product#1](https://github.com/hermesbaby/product/issues/1)). Prefer figures near their authored position without normally requesting dedicated float pages. LaTeX retains flexibility to place figures here, at the top or at the bottom of a page and to relax float-placement constraints; this is not a guarantee of strict source order. The setting is local to the documentation PDF and does not change HTML or Tracey's semantics. Verify native figure placement options in the generated LaTeX and review the compiled PDF for page layout and destinations.
+The PDF build adapts ordinary, centered, single-image figures with a caption. Authors normally omit the width, height and scale options; explicitly authored dimensions remain supported as preferred sizes subject to safe fitting. Vector illustrations without an explicit size use the available line width; raster images are not enlarged by default. Preserve proportions and keep the caption at the normal text size. Measure the actual graphic and typeset caption in LaTeX, where the effective line width, page height, font and vertical spacing are known. The figure must fit the body of a page including its caption and spacing, without hardcoded paper dimensions or per-figure percentages.
+
+For ordinary adaptive floats, prefer placement near their source, but permit a dedicated page (`htbp`) and retain LaTeX's normal float constraints so neighboring content can break safely. If the remaining page space can accommodate the figure with no more than a ten-percent additional reduction of the fitted graphic, the builder may reduce it to fit; otherwise retain the fitted size and let LaTeX place it. The threshold is a conservative layout heuristic, not a guarantee of diagram text readability or exact float placement. Extremely dense or tall diagrams may need editorial redesign. Keep figure numbers, captions and native destinations intact.
+
+Other figure forms (including wrap figures, table cells, and complex or nested nonfloating structures) retain Sphinx's native layout and its existing `!htb` preference where applicable, following [HermesBaby product#1](https://github.com/hermesbaby/product/issues/1). HTML, source artwork, Tracey semantics and ordinary inline images remain unchanged. The adaptive policy is repository-local presentation infrastructure, a candidate for extraction into a reusable figure-layout extension after verification.
+
+Verify compiled figures with wide and tall artwork, long captions, explicitly sized and small raster artwork, alternate page geometry, near-page-end placement and a following table. Check numbering and destinations as well as overfull boxes. Review the rendered binder, particularly the workflow illustration and neighboring activity table.
 
 ### Table layout
 

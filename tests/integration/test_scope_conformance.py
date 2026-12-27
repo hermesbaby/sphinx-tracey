@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from textwrap import dedent
 
 import pytest
@@ -389,6 +390,20 @@ def observed(site, source, extra=""):
 )
 def test_scope_content(site, body, kind, members, owned):
     """TST-01, TST-03, TST-04, TST-05, TST-06, TST-07, TST-32, TST-33 (REQ-003, REQ-015): exact witness membership and ownership."""
+    catalog = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
+        encoding="utf-8"
+    )
+    assert f"~~~markdown\n{body}\n~~~" in catalog, (
+        "scope fixture missing from user reference"
+    )
+
+    def fmt(numbers):
+        return ", ".join(f"`{r}`" for r in refs(numbers)) or "none"
+
+    assert (
+        f"Expected scope: `{kind}`. Scope contains {fmt(members)}; owned references: {fmt(owned)}."
+        in catalog
+    )
     result, membership = observed(
         site, f"# Title\n\nBefore REF-101.\n\n{body}\n\nAfter REF-108.\n"
     )

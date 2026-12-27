@@ -1,0 +1,66 @@
+% Native float sizing: box the image and the real caption separately.
+% Caption numbering, labels and writes are executed once and shipped normally.
+\newsavebox{\AdaptiveGraphicBox}
+\newsavebox{\AdaptiveCaptionBox}
+\newdimen\AdaptiveRoom
+\newdimen\AdaptiveBudget
+\newdimen\AdaptiveTarget
+\newdimen\AdaptiveGraphicHeight
+\newdimen\AdaptiveCaptionHeight
+
+% Sample the page builder *before* entering the float. This is only a
+% conservative hint: LaTeX may place a float on a different page.
+\newcommand{\AdaptiveFigureRoom}{%
+  \par
+  \AdaptiveRoom=\dimexpr\pagegoal-\pagetotal\relax
+  \ifdim\AdaptiveRoom>\textheight\AdaptiveRoom=\textheight\fi
+}
+% Sphinx honors two explicit dimensions literally by default. In adaptive
+% figures, treat them as bounds rather than stretching the artwork.
+\newcommand{\AdaptiveIncludeGraphics}[2][]{%
+  \AdaptiveNativeIncludeGraphics[keepaspectratio,#1]{#2}%
+}
+\newenvironment{AdaptiveFigureGraphic}{%
+  \global\setbox\AdaptiveGraphicBox=\vbox\bgroup
+    \hsize=\linewidth\centering
+    \let\AdaptiveNativeIncludeGraphics\sphinxincludegraphics
+    \let\sphinxincludegraphics\AdaptiveIncludeGraphics
+}{\par\egroup}
+\newenvironment{AdaptiveFigureCaption}{%
+  \global\setbox\AdaptiveCaptionBox=\vbox\bgroup
+    \hsize=\linewidth
+}{%
+  \par\egroup
+  \AdaptiveGraphicHeight=\dimexpr\ht\AdaptiveGraphicBox+\dp\AdaptiveGraphicBox\relax
+  \AdaptiveCaptionHeight=\dimexpr\ht\AdaptiveCaptionBox+\dp\AdaptiveCaptionBox\relax
+  % Reserve both in-text float gaps and one baseline for surrounding material.
+  \AdaptiveBudget=\dimexpr\textheight-2\intextsep-\baselineskip\relax
+  \AdaptiveTarget=\dimexpr\AdaptiveBudget-\AdaptiveCaptionHeight\relax
+  \ifdim\AdaptiveTarget>\AdaptiveGraphicHeight
+    \AdaptiveTarget=\AdaptiveGraphicHeight
+  \fi
+  \ifdim\AdaptiveTarget<1pt
+    \PackageError{adaptive-figures}{Caption leaves no usable space for figure}
+      {Shorten the caption or split the illustration.}%
+    \AdaptiveTarget=1pt
+  \fi
+  % Only shrink further for the current page if at least 90% of the
+  % already-fitted height remains. Otherwise retain size and let TeX float.
+  \dimen0=\dimexpr\AdaptiveRoom-2\intextsep-\baselineskip-\AdaptiveCaptionHeight\relax
+  \ifdim\dimen0<\AdaptiveTarget
+    \ifdim\dimen0>.9\AdaptiveTarget
+      \AdaptiveTarget=\dimen0
+    \fi
+  \fi
+  \typeout{AUTOFIGURE: image=\the\AdaptiveGraphicHeight, fitted=\the\AdaptiveTarget, caption=\the\AdaptiveCaptionHeight, budget=\the\AdaptiveBudget}%
+  \nointerlineskip
+  \hbox to\linewidth{\hfil
+    \ifdim\AdaptiveGraphicHeight>\AdaptiveTarget
+      \resizebox*{!}{\AdaptiveTarget}{\usebox\AdaptiveGraphicBox}%
+    \else
+      \usebox\AdaptiveGraphicBox
+    \fi
+  \hfil}%
+  \nointerlineskip
+  \box\AdaptiveCaptionBox
+}

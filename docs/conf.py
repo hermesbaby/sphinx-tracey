@@ -11,6 +11,7 @@ from sphinx.errors import ExtensionError
 from sphinx.transforms.post_transforms.images import ImageConverter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _pdf.figures import AdaptiveFigureTranslator
 from _pdf.layout import paginate_pdf_tables, prepare_pdf
 
 project = "sphinx-tracey"
@@ -55,7 +56,7 @@ latex_documents = [
         "howto",
     ),
 ]
-latex_additional_files = ["_pdf/tracey-layout.sty"]
+latex_additional_files = ["_pdf/tracey-layout.sty", "_pdf/adaptive-figures.sty"]
 latex_elements = {
     "figure_align": "!htb",
     "papersize": "a4paper",
@@ -63,7 +64,7 @@ latex_elements = {
     "geometry": r"\usepackage[left=20mm,right=20mm,top=39mm,bottom=34mm,headheight=33pt,headsep=40pt,footskip=31pt]{geometry}",
     # Give long framed listings slightly more vertical room at page breaks.
     "sphinxsetup": "pre_padding-top=2pt,pre_padding-bottom=2pt",
-    "preamble": r"\input{tracey-layout.sty}",
+    "preamble": r"\input{tracey-layout.sty}\input{adaptive-figures.sty}",
     "maketitle": r"\TraceyCover",
 }
 
@@ -98,6 +99,7 @@ class SvgToPdfConverter(ImageConverter):
 
 
 def setup(app):
+    app.set_translator("latex", AdaptiveFigureTranslator)
     app.add_post_transform(SvgToPdfConverter)
     app.connect("builder-inited", prepare_pdf)
     app.connect("doctree-resolved", paginate_pdf_tables)

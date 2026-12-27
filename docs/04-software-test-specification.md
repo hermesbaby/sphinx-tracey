@@ -150,7 +150,7 @@ Verifies REQ-060. From raw JSON files without Sphinx or source retrieval, check 
 
 ### Authoring-guide conformance for TST-14–TST-20
 
-Extract the complete configuration and Markdown example directly from the user guide and build it in a disposable project. Check generic and typed edges, containment without semantic edges, active/inverse evidence deduplication, neutral family orientation, the direct index/matrix output and the strict coverage-negative case. Verify that every supported built-in phrase and conjunction appears in the vocabulary tables. This is separate from the actual binder dogfood and from independent parser/registry tests.
+Extract the complete configuration and Markdown example directly from the user guide and build it in a disposable project. Check generic and typed edges, containment without semantic edges, active/inverse evidence deduplication, neutral family orientation, the direct index/matrix output and the strict coverage-negative case. Verify that every supported built-in phrase and conjunction appears in the vocabulary tables in the user reference. Extract and run the first-project and engineering-workflow tutorials, the distributed two-project example using disposable repositories, and applicable allocation and source-adapter examples. Compare the reference catalog with the positive structural scope witness fixtures, including expected extent and exclusive ownership; compare documented diagnostic codes and severities with the implementation. This is separate from the actual binder dogfood and from independent parser/registry tests.
 
 ### Additional dogfood acceptance for TST-29
 
