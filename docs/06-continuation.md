@@ -304,8 +304,8 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | Work package                      | Status                  | Deliverable / acceptance                                                                                                                                                                                                                                  |
 | --------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WP-08 TIF specification           | Specified               | Normative wire contract, independent schema fixtures, coordinate framing, compatibility and migration specified; runtime verification in WP-09–WP-11                                                                                                      |
-| WP-09 Source and scope provenance | Corrective verification | Native byte witnesses and ordered fragments; independent fixtures and dogfood; RF-001–006 corrective work and closure evidence in review register                                                                                                         |
-| WP-10 TIF implementation          | Implemented; CI pending | Reference/content profiles, offline semantic reader, explicit byte verification, execution and revision metadata; localized and inventory integration in WP-11/12                                                                                         |
+| WP-09 Source and scope provenance | Implemented; verified   | Native byte witnesses and ordered fragments; independent fixtures and dogfood; RF-001–006 corrected and verified; closure evidence in review register                                                                                                     |
+| WP-10 TIF implementation          | Implemented; verified   | Reference/content profiles, offline semantic reader, explicit byte verification, execution and revision metadata; localized and inventory integration in WP-11/12                                                                                         |
 | WP-11 Unified Git inventory       | Planned                 | Compatible migration, branch precedence, publication projection, distributed evidence and backlinks, no imported facts republished, offline/concurrent/stale failure tests; depends on WP-10                                                              |
 | WP-12 Internationalization        | Partial                 | REQ-051 and TST-39: real HermesBaby dependency compatibility, identifier diagnostics, per-language destinations and concurrent publication, unchanged graph, actual HTML/PDF; coordinate with WP-11 or retain compatible current contract if TIF deferred |
 | WP-13 CLI migration and queries   | Planned                 | ADR-012 Typer migration with preserved allocation, independent validation/queries, reachability and quality outputs, exit semantics and subprocess tests; shared model contract                                                                           |
@@ -389,4 +389,27 @@ dogfood verifier checked 1638 physical ranges. The integration revision
 preserves the subsequent main-branch specification-language refactoring
 and flexible PDF listing reservation without modifying the WP-09 runtime.
 
-Independent WP-09 review (2026-12-27): the [review register](99-review-findings.md) records RF-001 through RF-006 against the reviewed baseline, including two blocking findings concerning cross-file scope boundaries and generated content provenance. Implementation and previously passing CI evidence remain recorded above; acceptance is open pending corrective action and verification. Use the register for individual closure evidence.
+Independent WP-09 review (2026-12-27): the [review register](99-review-findings.md) records RF-001 through RF-006 against the reviewed baseline, including two blocking findings concerning cross-file scope boundaries and generated content provenance. Implementation and previously passing CI evidence remain recorded above; the corrective increment below closes these findings. Use the register for individual closure evidence.
+
+WP-10 runtime TIF and corrective provenance acceptance (REQ-054–REQ-058,
+REQ-060; TST-42–TST-46 and TST-48): the reference-only default and opt-in
+content-inclusive exporter preserve the observed source bytes and ordered
+fragments, authored relationship occurrence evidence and explicit validity
+and completeness. The independent offline reader validates the bundled
+schema and semantic invariants; explicit byte checking never retrieves
+sources implicitly. RF-001–RF-006 were corrected and independently verified
+in the same increment. Nested include boundaries, native generated
+dependencies, protected inline text, reversible CSV encodings and the
+44-case exact scope membership matrix were verified. The integrated
+[revision a0f1baa](https://github.com/hermesbaby/sphinx-tracey/commit/a0f1baa276eec0cdaa12b83622dbede439d52687)
+passed all checks: [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671128)
+on Windows and Ubuntu, native-adapter and independent TIF schema checks;
+[documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671203)
+including HTML, compiled PDF and TIF dogfood;
+[Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671285)
+and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671150).
+The locked local Linux run passed 823 tests, with one unavailable native
+PlantUML dependency and two expected failures for outstanding inventory and
+localized acceptance. The independent strict binder check validated 202
+artifacts and 24 source files. WP-11 and WP-12 own distributed and localized
+integration; WP-16/17 remain full release acceptance gates.

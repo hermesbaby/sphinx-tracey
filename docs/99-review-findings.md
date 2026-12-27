@@ -25,7 +25,7 @@ Review disposition: WP-09 is implemented but not fully accepted. The two high-se
 ### ^RF-001 — Structural scope across file boundaries
 
 - Severity: High (blocking).
-- Status: Corrected; CI pending.
+- Status: Closed.
 - Work package: WP-09.
 - Affected requirement and scenario: REQ-056; TST-44.
 
@@ -61,7 +61,7 @@ A strict model build succeeds. The native hierarchy places the following require
 ### ^RF-002 — Generated content without inline nodes loses provenance
 
 - Severity: High (blocking).
-- Status: Corrected; CI pending.
+- Status: Closed.
 - Work package: WP-09.
 - Affected requirements and scenarios: REQ-055, REQ-056; TST-43, TST-44.
 
@@ -85,7 +85,7 @@ With a local data file containing `{"x":"hello"}`, a strict model build succeeds
 ### ^RF-003 — Occurrence ranges near protected inline content
 
 - Severity: Medium.
-- Status: Corrected; CI pending.
+- Status: Closed.
 - Work package: WP-09.
 - Affected requirement and scenario: REQ-055; TST-43.
 
@@ -106,7 +106,7 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 ### ^RF-004 — CSV encoding and BOM limitations
 
 - Severity: Medium.
-- Status: Corrected; CI pending.
+- Status: Closed.
 - Work package: WP-09.
 - Affected requirement and scenarios: REQ-055; TST-43, TST-44.
 
@@ -119,7 +119,7 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 ### ^RF-005 — Verification of completeness and ownership
 
 - Severity: Medium.
-- Status: Corrected; CI pending.
+- Status: Closed.
 - Work package: WP-09.
 - Affected requirements and scenarios: REQ-055, REQ-056; TST-43, TST-44.
 
@@ -132,7 +132,7 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 ### ^RF-006 — Inconsistent current implementation description
 
 - Severity: Low.
-- Status: Corrected; CI pending.
+- Status: Closed.
 - Work package: WP-09.
 - Affected design and documentation: ADR-015, ADR-016; [software design](03-software-design.md), [continuation](06-continuation.md) and [user guide](01-user-guide.md).
 
@@ -140,4 +140,15 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 
 **Corrective action and closure criteria.** Align the design, user guide and continuation ledger with demonstrated runtime behavior and limitations. Distinguish legacy diagnostic fields, WP-09 source collection, planned TIF serialization and final release acceptance. Verify strict documentation builds and preserve the normative contract.
 
-**Closure evidence.** Software design and user guide distinguish the legacy model's physical provenance from the TIF writer and independent reader. The continuation ledger reflects corrective verification and remaining acceptance. Strict HTML and PDF builds and an independent TIF binder check passed; final CI pending.
+**Closure evidence.** Software design and user guide distinguish the legacy model's physical provenance from the TIF writer and independent reader. The continuation ledger reflects corrective verification and remaining acceptance. Strict HTML and PDF builds and an independent TIF binder check passed; final CI passed.
+
+All six corrections were verified in [revision a0f1baa](https://github.com/hermesbaby/sphinx-tracey/commit/a0f1baa276eec0cdaa12b83622dbede439d52687).
+The locked local suite passed 823 tests (one native PlantUML dependency
+unavailable, two expected failures for separate open work packages).
+The 44-case scope matrix passed with exact range and membership checks.
+The [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671128),
+[documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671203),
+[Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671285)
+and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671150)
+workflows passed. The wider release adapter/version matrix still belongs to
+WP-16/17, not to this corrective increment.
