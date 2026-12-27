@@ -974,7 +974,7 @@ sphinx-build -b html -W docs _build/html
 
 Save all editor buffers first. Review the dry-run assignments, execute allocation, then inspect `git diff` and reload changed files in the editor. For a live-save workflow, run the explicit allocation command before rebuilding on saved changes, with a separate cache if desired. Ensure the watcher converges after its own edits (the allocator is idempotent). It is not an implicit Sphinx build action. Do not run allocation against this specification binder.
 
-If the inventory is enabled, even a dry run can read Git/cache state but the allocator never publishes snapshots. Unsafe, conflicting or stale observations prevent allocation; fix the diagnostics before retrying. Detailed standalone queries, a TIF validation CLI and CLI quality gates are planned, not current commands; the independent Python reader is available.
+If the inventory is enabled, even a dry run can read Git/cache state but the allocator never publishes snapshots. Unsafe, conflicting or stale observations prevent allocation; fix the diagnostics before retrying. The independent analysis commands are described below.
 
 (built-in-relationship-vocabulary)=
 
@@ -1242,6 +1242,44 @@ These options apply to the index and list; the matrix has the same row filters e
 
 Filters combine conjunctively; a comma-separated filter permits any of its listed values. Empty selections render a message rather than inventing artifacts. A matrix always represents direct links, not implicit containment, reachability or transitive satisfaction.
 
+### Multi-hop analysis and coverage report
+
+The independent CLI accepts a local TIF export; it never rebuilds or retrieves an inventory. Run `sphinx-tracey --help` or the individual subcommand help for all arguments.
+
+| Command                 | Purpose                                           |
+| ----------------------- | ------------------------------------------------- |
+| `validate MODEL`        | Validate wire structure and model validity.       |
+| `query MODEL`           | Inspect direct or indirect paths and coverage.    |
+| `check MODEL`           | Evaluate the required `--min-coverage` threshold. |
+
+All three commands accept `--format text` (default) or `--format json`. Validation also accepts `--source-root ROOT` for explicit local source-byte verification. Query and check accept the following options; the corresponding `trace-report` directive uses colon-delimited option names, with multiple values separated by commas rather than repeated flags.
+
+| CLI option                             | Meaning                                                       |
+| -------------------------------------- | ------------------------------------------------------------- |
+| `--source`, `--target`                 | Select source and target by inferred family.                  |
+| `--source-id`, `--target-id`           | Select exact, case-sensitive completed identifiers.           |
+| `--source-project`, `--target-project` | Select endpoint projects by exact project identity.           |
+| `--project`                            | Restrict all vertices, including intermediate path vertices.  |
+| `--relationship`                       | Select canonical relationship keys.                           |
+| `--direction`                          | `forward` (default), `backward` or `both`.                    |
+| `--max-depth`                          | Maximum hops (default 1; 0 means unbounded).                  |
+| `--min-coverage`                       | Exact threshold from 0 to 100 (check only).                   |
+
+Repeated options are alternatives within one filter; different filters intersect. Omitted filters impose no restriction. Quality gates compare exact ratios before rounding; 0 denotes pass, 1 an evaluated failure and 2 invalid or indeterminate input. Query returns known observations even for incomplete valid input, labeled unknown; it does not certify coverage. Invalid arguments are reported on stderr. Empty source or target sets cannot pass a gate.
+
+~~~markdown
+```{trace-report}
+:source: REQ
+:target: TST
+:relationship: verifies
+:direction: backward
+:max-depth: 2
+:uncovered:
+```
+~~~
+
+The optional `:uncovered:` flag hides successful paths but retains coverage totals and uncovered sources. The optional `:min-coverage:` emits a native warning on failure or indeterminate evidence. Generated links do not add authored occurrences. See the live report in the [test specification](04-software-test-specification.md).
+
 ## Diagnostics and troubleshooting
 
 Tracey uses stable diagnostic codes, normally displayed by Sphinx as `[tracey.code]`. Use the source location and related locations, correct source rather than suppressing findings, and rebuild. Strict builds (`-W`) fail on warnings too. Errors indicate invalid or unsafe semantics; the diagnostic export may still contain the unaffected portions. A valid local model is not a guarantee of complete external evidence.
@@ -1277,6 +1315,7 @@ Tracey uses stable diagnostic codes, normally displayed by Sphinx as `[tracey.co
 | `missing_destination`       | Warning          | Publish valid HTML with the correct HTTP(S) `html_baseurl`.                   |
 | `inventory_conflict`        | Error            | Resolve project identity or effective-snapshot conflicts.                     |
 | `invalid_configuration`     | Error            | Check type, values, vocabulary and configuration format.                      |
+| `report_coverage`           | Warning          | Correct the criterion or supply complete evidence for the selected paths.     |
 | `constraint_violation`      | Warning          | Check unique direct links against the configured min/max and type.            |
 
 Constraint severity can be configured as `error`. Allocation can report errors directly on the command line; correct the source and retry rather than bypassing safety checks. If an external ID resolves but cannot link, inspect its published destination. A generic edge instead of the expected typed edge usually means a declaration is not a complete supported sentence/cell (or it is in a protected context). A caret not disappearing can indicate a literal/escaped context, an invalid placement or a parser configuration conflict. Do not edit generated output as a remedy.
@@ -1285,4 +1324,4 @@ Constraint severity can be configured as `error`. Allocation can report errors d
 
 The `tracey` Sphinx builder writes `tracey.json` in its output directory. In the current schema, inspect the `artifacts`, `pending`, `occurrences`, `relationships`, `diagnostics` and source-provenance information. A definition marker range is distinct from the ordered scope fragments and occurrence source range. Native graph labels and generated data use their own locator/provenance information; partial or unavailable locations are explicit. The legacy Git inventory remains readable with missing provenance and edge evidence. New publication uses reference-only TIF, including the locally authored artifact identities, source revision, destinations and direct edge evidence, without body text, titles or imported facts.
 
-The `tracey` builder also writes the versioned TIF file `project.tracey.json`. Its independent reader is available as `sphinx_tracey.tif.load(path)` (a pathlib path), which validates the schema and semantic invariants without fetching anything. Use `verify_source_bytes(model, root)` to check a local checkout against witnessed byte identities. The default export is reference-only and complete for the effective local project; enabling content or selecting documents is explicit. Document selection produces an incomplete model with required endpoint descriptors, not proof of complete coverage. New inventory publications use TIF; migrate legacy readers before the writer switch. The standalone CLI remains planned. See the [TIF specification](11-tracey-interchange-format.md) and the [user guide](01-user-guide.md) for exact commands and limitations.
+The `tracey` builder also writes the versioned TIF file `project.tracey.json`. Its independent reader is available as `sphinx_tracey.tif.load(path)` (a pathlib path), which validates the schema and semantic invariants without fetching anything. Use `verify_source_bytes(model, root)` to check a local checkout against witnessed byte identities. The default export is reference-only and complete for the effective local project; enabling content or selecting documents is explicit. Document selection produces an incomplete model with required endpoint descriptors, not proof of complete coverage. New inventory publications use TIF; migrate legacy readers before the writer switch. The standalone CLI accepts this versioned export. See the [TIF specification](11-tracey-interchange-format.md) and the [user guide](01-user-guide.md) for exact commands and limitations.

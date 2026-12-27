@@ -425,7 +425,7 @@ A traceable design begins with the engineering claims you need to make, not with
 
 The named artifacts and controlled sentences express direct engineering claims. A test definition does not show that the test was run; a risk control declaration does not prove that the control is effective. Use separate evidence artifacts or your existing test and risk records to substantiate those claims. These patterns support traceability in systems and software engineering and risk management; they do not certify compliance with a process assessment or regulatory standard.
 
-Use incoming and outgoing views to inspect links before a change. If a changed requirement has no directly linked verification artifact, add or correct the authored relationship only if it reflects a real verification plan. Follow further direct relationships manually in the current implementation; automatic multi-hop reports remain planned.
+Use incoming and outgoing views to inspect links before a change. If a changed requirement has no directly linked verification artifact, add or correct the authored relationship only if it reflects a real verification plan. Use a multi-hop report or CLI query to follow further direct relationships.
 
 ### A complete verification and review example
 
@@ -526,7 +526,7 @@ The currently implemented directives work with direct relationships in the effec
 
 For index and list views, filter by `:family:`, `:id:` (glob patterns), `:document:` (Sphinx document names or glob patterns without file extensions), `:scope:`, `:within:` or `:exclude-within:`. The latter two select descendants of an identified artifact, not the artifact itself. Use `:sort: id` (default natural identifier order) or `:sort: document` and `:external:` to include external inventory artifacts. For an index, `:columns:` accepts `id`, `title`, `document`, `family`, `scope`, `outgoing`, `incoming` and `provenance`; the last column exposes graphical occurrence locations. The optional `:type:` filter selects relationship keys for incoming/outgoing links, not artifacts.
 
-For a matrix, specify `:rows:` and `:columns:` as comma-separated family names. Row filters (except `:family:`) follow the index/list options; column selection uses the column families and external-visibility flag. `:direction: outgoing` (default) counts row-to-column edges; incoming counts column-to-row edges. `:type:` limits matching edges. An intersection mark means at least one selected direct relationship exists, with totals counting marked cells. No matrix cell or generated link constitutes new authored evidence. The interactive explorer, on-demand multi-hop reports and standalone CLI quality gates are planned, not current interfaces.
+For a matrix, specify `:rows:` and `:columns:` as comma-separated family names. Row filters (except `:family:`) follow the index/list options; column selection uses the column families and external-visibility flag. `:direction: outgoing` (default) counts row-to-column edges; incoming counts column-to-row edges. `:type:` limits matching edges. An intersection mark means at least one selected direct relationship exists, with totals counting marked cells. No matrix cell or generated link constitutes new authored evidence. The multi-hop reports and standalone CLI quality gates use the same direct-edge evidence. The interactive explorer remains planned.
 
 For more examples with real project artifacts, inspect the generated views in the [continuation](06-continuation.md) under Live binder navigation.
 
@@ -566,7 +566,7 @@ Tracey supports a bounded native [sphinxcontrib.datatemplates](https://pypi.org/
 
 ## Distributed traceability
 
-Use a dedicated Git repository as the shared inventory when requirements, design and test documentation live in separate projects. Each project retains authority over its own definitions. The inventory stores snapshot metadata and definitions, not the current planned unified TIF relationship/evidence model.
+Use a dedicated Git repository as the shared inventory when requirements, design and test documentation live in separate projects. Each project retains authority over its own definitions. The inventory stores reference-only TIF snapshots with definitions and direct relationship evidence; legacy snapshots remain readable.
 
 ### Set up two projects
 
@@ -639,7 +639,7 @@ sphinx-build -b tracey -D tracey_tif_content=1 docs _build/content
 sphinx-build -b tracey -D tracey_tif_documents=index docs _build/selection
 ~~~
 
-The optional document selection uses comma-separated Sphinx document names. It includes the necessary endpoint descriptors without claiming completeness. Content inclusion is explicit; do not use it to publish private source material. The independent Python reader `sphinx_tracey.tif.load` validates the bundled schema and semantic invariants without fetching anything. `verify_source_bytes` optionally verifies a supplied local checkout against the witnessed byte identities. The [complete wire contract](11-tracey-interchange-format.md) explains the fields. Inventory migration and the Typer CLI remain separate increments.
+The optional document selection uses comma-separated Sphinx document names. It includes the necessary endpoint descriptors without claiming completeness. Content inclusion is explicit; do not use it to publish private source material. The independent Python reader `sphinx_tracey.tif.load` validates the bundled schema and semantic invariants without fetching anything. `verify_source_bytes` optionally verifies a supplied local checkout against the witnessed byte identities. The [complete wire contract](11-tracey-interchange-format.md) explains the fields. The standalone Typer CLI consumes the versioned export directly.
 
 ### Physical provenance in the diagnostic export ^GUIDE-001
 
@@ -658,13 +658,37 @@ Generated indexes, lists, next-number views, matrices, backlinks and machine-rea
 
 Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
 
-The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification remains open. The TIF local writer and independent reader are implemented; the CLI and the interactive explorer remain pending; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification remains open. The TIF local writer and independent reader are implemented; the standalone CLI is implemented and the interactive explorer remains pending; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
 
-### Planned: on-demand multi-hop traceability analysis
+### On-demand multi-hop traceability analysis
 
 Follow existing direct relationships to find indirect connections without asserting a new relationship. For example, in a disposable model, a software test verifies a software requirement, which satisfies a system requirement. A backward traversal from the system requirement can find the test two hops away; this does not assert that the test verifies the system requirement directly or that it passed.
 
-The planned shared analysis engine supports forward, backward and bidirectional traversal, selected relationship types and artifact families, maximum depth, and selected local/external projects. The CLI, Sphinx report directives and interactive HTML explorer will show direct and indirect connections with explanatory paths, terminate cycles and identify incomplete evidence. No analysis edits authored sources or adds edges to the inventory. See the [evolution strategy](09-evolution-strategy.md) and [explorer design](10-traceability-explorer.md). Command and directive syntax remain to be specified in WP-13.
+Build a TIF export and inspect it independently of Sphinx:
+
+~~~bash
+sphinx-build -b tracey docs _build/tracey
+sphinx-tracey validate _build/tracey/project.tracey.json
+sphinx-tracey query _build/tracey/project.tracey.json --source SYS --target TC --relationship satisfies --relationship verifies --direction backward --max-depth 2 --format json
+sphinx-tracey check _build/tracey/project.tracey.json --source SYS --target TC --relationship satisfies --relationship verifies --direction backward --max-depth 2 --min-coverage 100
+~~~
+
+The query reports covered and uncovered source artifacts, orphan sources and one deterministic shortest path per reachable target. The check returns 0 for a satisfied criterion, 1 for an evaluated failure and 2 for invalid or indeterminate evidence. An empty selection or partial export cannot pass the quality gate. The optional JSON format provides structured output for CI consumers.
+
+The same query is available in a Sphinx report:
+
+~~~markdown
+```{trace-report}
+:source: SYS
+:target: TC
+:relationship: satisfies, verifies
+:direction: backward
+:max-depth: 2
+:min-coverage: 100
+```
+~~~
+
+A strict build fails if the optional threshold is false or indeterminate. The report links to source, target and path artifacts in HTML and PDF. For complete syntax see the [user reference](12-user-reference.md). No analysis edits authored sources or creates edges; coverage indicates trace connectivity, not test execution or verification success. The interactive explorer remains planned.
 
 ### Current feature boundary
 
@@ -678,7 +702,7 @@ The planned shared analysis engine supports forward, backward and bidirectional 
 | Internationalized documents             | Partial; full integration remains open         |
 | TIF local writer and independent reader | Implemented; WP-10 accepted                    |
 | Unified TIF Git inventory               | Implemented; localization supported            |
-| Multi-hop analysis, CLI queries, gates  | Planned; current Sphinx constraints available  |
+| Multi-hop analysis, CLI queries, gates  | Implemented; acceptance pending                |
 | Automatic type discovery, HTML explorer | Planned                                        |
 
 See the [user reference](12-user-reference.md) for current interfaces and the [continuation](06-continuation.md) for authoritative evidence and remaining work. This status overview is not a new acceptance gate.

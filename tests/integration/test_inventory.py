@@ -1036,3 +1036,48 @@ def test_invalid_declared_default_is_not_an_absent_snapshot(project, hub):
     result = consumer.build("tracey")
     assert "inventory_unavailable" not in result.codes
     assert "REQ-002" in result.ids
+
+
+def test_distributed_independent_analysis(project, hub):
+    """TST-49 (REQ-062): real independent cross-project TIF, stale evidence."""
+    from decimal import Decimal
+
+    from sphinx_tracey.analysis import Analysis, Query, Selection, assess
+    from sphinx_tracey.tif import load
+
+    req = project("System", "# Root\n\n^SYS-001 Requirement.\n\n^SYS-002 Orphan.\n")
+    assert req.build(strict=True).statuscode == 0
+    software = project("Software", "# Root\n\n^SW-001 Satisfies SYS-001.\n")
+    assert software.build(strict=True).statuscode == 0
+    test = project("Test", "# Root\n\n^TC-001 Verifies SW-001.\n")
+    assert test.build(strict=True).statuscode == 0
+    query = Query(
+        Selection(families=("SYS",), projects=("System",)),
+        Selection(families=("TC",), projects=("Test",)),
+        types=("satisfies", "verifies"),
+        direction="backward",
+        max_depth=2,
+    )
+    exported = req.build("tracey", strict=True)
+    assert exported.statuscode == 0, exported.warnings
+    result = Analysis(load(exported.out / "project.tracey.json")).query(query)
+    assert result["status"] == "complete"
+    assert assess(result, Decimal(50)) == "pass"
+    assert result["orphans"] == [{"project": "System", "id": "SYS-002"}]
+    assert [s["source"]["project"] for s in result["paths"][0]["steps"]] == [
+        "Software",
+        "Test",
+    ]
+    assert [
+        s["evidence"][0]["declaringProject"] for s in result["paths"][0]["steps"]
+    ] == [
+        "Software",
+        "Test",
+    ]
+
+    req.commit("# Root\n\n^SYS-001 Changed requirement.\n\n^SYS-002 Orphan.\n")
+    exported = req.build("tracey", strict=True)
+    assert exported.statuscode == 0, exported.warnings
+    result = Analysis(load(exported.out / "project.tracey.json")).query(query)
+    assert result["status"] == "unknown"
+    assert assess(result, Decimal(0)) == "unknown"

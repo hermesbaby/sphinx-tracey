@@ -148,6 +148,24 @@ Verifies REQ-059. Use disposable Git repositories with representative legacy and
 
 Verifies REQ-060. From raw JSON files without Sphinx or source retrieval, check positive and adversarial examples: duplicate keys/IDs/edges/evidence/destination keys, invalid family and pending endpoints, malformed source reference or range order, mismatched source revisions, missing occurrence/declaring project, cyclic containment, forged resolution/orientation, asserted valid with errors, incomplete legacy/projection model, optional digest mismatch and privacy violations. Distinguish schema rejection, semantically invalid model, unavailable source verification and independent unsuccessful quality evaluation; no execution or network requests. Validate SARIF diagnostics separately if supplied, never validate native TIF as SARIF.
 
+### ^TST-49 — Standalone analysis and quality gates
+
+Verifies REQ-061 and REQ-062. Use a valid independent TIF fixture with a cross-project branching graph, converging paths, cycles, direct and indirect connections, disjoint types, orphans and same-family case variants. Verify qualified identity, exact filters, deterministic shortest paths and directions, one-hop/limited/unbounded traversal, distinct targets, no self-coverage, project limits, complete and incomplete evidence, empty selection, exact threshold comparisons and failed/indeterminate evaluations. Run the actual CLI in subprocesses; check validation, explicit byte verification, JSON schema/version, stdout/stderr and status 0/1/2, existing allocation regression, and no source, inventory or network activity.
+
+### ^TST-50 — Shared document analysis report
+
+Verifies REQ-063. Build the same multi-hop graph through native Sphinx with a live report, compare its source/targets, paths and coverage to an independent TIF query, verify linked HTML and compiled PDF, incomplete/empty reports and strict failed minimum-coverage diagnostic. Confirm directives never affect authored occurrence/edge counts. Verify the live binder report and preserve existing directive behavior.
+
+The following live coverage report exercises the acceptance trace for these three requirements and uses the same engine as the CLI:
+
+~~~{trace-report}
+:source-id: REQ-061, REQ-062, REQ-063
+:target: TST
+:relationship: verifies
+:direction: backward
+:min-coverage: 100
+~~~
+
 ### Authoring-guide conformance for TST-14–TST-20
 
 Extract the complete configuration and Markdown example directly from the user guide and build it in a disposable project. Check generic and typed edges, containment without semantic edges, active/inverse evidence deduplication, neutral family orientation, the direct index/matrix output and the strict coverage-negative case. Verify that every supported built-in phrase and conjunction appears in the vocabulary tables in the user reference. Extract and run the first-project and engineering-workflow tutorials, the distributed two-project example using disposable repositories, and applicable allocation and source-adapter examples. Compare the reference catalog with the positive structural scope witness fixtures, including expected extent and exclusive ownership; compare documented diagnostic codes and severities with the implementation. This is separate from the actual binder dogfood and from independent parser/registry tests.

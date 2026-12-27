@@ -124,11 +124,145 @@ class TraceMatrix(_View):
     }
 
 
+class TraceReport(_View):
+    """Show coverage and explainable direct or multi-hop paths (REQ-063)."""
+
+    kind = "report"
+    option_spec = {
+        "source": _list,
+        "target": _list,
+        "source-id": _list,
+        "target-id": _list,
+        "source-project": _list,
+        "target-project": _list,
+        "project": _list,
+        "relationship": _list,
+        "direction": lambda value: directives.choice(
+            value, ("forward", "backward", "both")
+        ),
+        "max-depth": directives.nonnegative_int,
+        "min-coverage": directives.unchanged_required,
+        "uncovered": directives.flag,
+    }
+
+
+def report_query(options):
+    from .analysis import Query, Selection
+
+    def selection(prefix):
+        return Selection(
+            tuple(options.get(prefix, ())),
+            tuple(options.get(prefix + "-id", ())),
+            tuple(options.get(prefix + "-project", ())),
+        )
+
+    return Query(
+        selection("source"),
+        selection("target"),
+        tuple(options.get("relationship", ())),
+        options.get("direction", "forward"),
+        options.get("max-depth", 1),
+        tuple(options.get("project", ())),
+    )
+
+
+def report_analysis(domain):
+    from .analysis import Analysis
+    from .tif_export import export_tif
+
+    engine = getattr(domain, "_report_analysis", None)
+    if engine is None:
+        engine = domain._report_analysis = Analysis(
+            export_tif(domain.app, domain.model)
+        )
+    return engine
+
+
+def check_report(domain, options, location):
+    from decimal import Decimal, InvalidOperation
+
+    from .analysis import AnalysisError, assess
+    from .diagnostics import Diagnostic
+    from .tif import TIFError
+
+    try:
+        result = report_analysis(domain).query(report_query(options))
+        outcome = assess(result, Decimal(options["min-coverage"]))
+        if outcome != "pass":
+            domain.log(
+                Diagnostic(
+                    "report_coverage",
+                    f"coverage gate {outcome}: {result['numerator']}/{result['denominator']} "
+                    f"against {options['min-coverage']}%",
+                    location,
+                )
+            )
+    except (AnalysisError, TIFError, InvalidOperation) as exc:
+        domain.log(Diagnostic("report_coverage", str(exc), location))
+
+
+def _render_report(model, options, domain, linker):
+    from .analysis import AnalysisError
+    from .tif import TIFError
+
+    try:
+        result = report_analysis(domain).query(report_query(options))
+    except (AnalysisError, TIFError) as exc:
+        return _empty(f"Analysis unavailable: {exc}")
+
+    def linked(item):
+        artifact = model.artifacts.get(item["id"])
+        project = (
+            artifact.external.project
+            if artifact and artifact.external
+            else domain.env.config.project
+        )
+        if artifact and project == item["project"]:
+            return linker.link(item["id"])
+        return nodes.Text(f"{item['project']}:{item['id']}")
+
+    coverage = result["coverage"]
+    summary = (
+        f"Coverage: {result['numerator']}/{result['denominator']} ({coverage:.2f}%)"
+        if coverage is not None
+        else "Coverage: no source artifacts"
+    )
+    if result["targetCount"] == 0:
+        summary += "; no target artifacts"
+    if result["status"] != "complete":
+        summary += "; incomplete or invalid evidence (unknown coverage)"
+    body = []
+    if "uncovered" not in options:
+        for path in result["paths"]:
+            steps = []
+            for step in path["steps"]:
+                if steps:
+                    steps.append(nodes.Text("; "))
+                steps.extend(
+                    [
+                        linked(step["source"]),
+                        nodes.Text(f" {step['type']} "),
+                        linked(step["target"]),
+                        nodes.Text(f" ({step['direction']})"),
+                    ]
+                )
+            body.append([[linked(path["source"])], [linked(path["target"])], steps])
+    for item in result["uncovered"]:
+        body.append([[linked(item)], [nodes.Text("Uncovered")], []])
+    output = [nodes.paragraph("", summary, classes=["tracey-view"])]
+    if body:
+        output.append(
+            _table(["Source", "Target", "Canonical path"], body, "tracey-report")
+        )
+    return output
+
+
 DIRECTIVES = {
     "trace-next-id": TraceNextId,
     "trace-index": TraceIndex,
     "trace-list": TraceList,
     "trace-matrix": TraceMatrix,
+    "trace-report": TraceReport,
 }
 
 
@@ -399,6 +533,7 @@ _RENDER = {
     "index": _render_index,
     "list": _render_list,
     "matrix": _render_matrix,
+    "report": _render_report,
 }
 
 

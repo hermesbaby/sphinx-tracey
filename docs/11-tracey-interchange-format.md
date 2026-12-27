@@ -131,7 +131,7 @@ The schema is the authoritative shape for fields and required properties. The fo
 
 The independent structural checker uses Draft 2020-12 against the bundled schema, then the runtime semantic validator checks the invariants above. The checker uses only local resources and never resolves remote schema references. Treat input strings as untrusted text, never executable code, and do not fetch arbitrary source URLs. Schema validation alone does not certify trace coverage, source equivalence, or model validity.
 
-Examples of future CLI capabilities (not current commands): export reference-only or explicitly content-inclusive, validate a file, inspect a versioned artifact, compare artifact revisions, and emit a SARIF diagnostic report. All use the shared semantic engine and follow ADR-012. The explorer should work with reference-only data and disclose unavailable text, rather than retrieve repositories implicitly. Content-inclusive exports enable standalone previews without access to the original source.
+The standalone CLI now validates a file and performs queries and quality gates. Future CLI capabilities include exporting reference-only or explicitly content-inclusive TIF, comparing artifact revisions and emitting SARIF diagnostics. All use the shared semantic engine and follow ADR-012. The explorer should work with reference-only data and disclose unavailable text, rather than retrieve repositories implicitly. Content-inclusive exports enable standalone previews without access to the original source.
 
 The requirements and test specification mandate the following acceptance obligations:
 

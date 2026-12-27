@@ -161,6 +161,7 @@ class DocumentData:
     views: bool = False
     placements: list[Placement] = field(default_factory=list)
     translation_changes: list[tuple[int, str, str, int]] = field(default_factory=list)
+    report_checks: list[tuple[dict, Location]] = field(default_factory=list)
 
     def mentions(self, word: str) -> list[Mention]:
         flat = self.words[word]

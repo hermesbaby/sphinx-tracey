@@ -215,9 +215,15 @@ def git(monkeypatch, tmp_path):
         monkeypatch.setenv(f"GIT_{role}_EMAIL", "test@example.org")
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
     monkeypatch.setenv("GIT_CONFIG_SYSTEM", os.devnull)
-    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    # Disposable repositories need no asynchronous maintenance. Its
+    # temporary metadata locks otherwise race source snapshot assertions.
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "3")
     monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.autocrlf")
     monkeypatch.setenv("GIT_CONFIG_VALUE_0", "false")
+    monkeypatch.setenv("GIT_CONFIG_KEY_1", "maintenance.auto")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_1", "false")
+    monkeypatch.setenv("GIT_CONFIG_KEY_2", "gc.auto")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_2", "0")
     monkeypatch.setenv("SPHINX_TRACEY_CACHE", str(tmp_path / "cache"))
 
     def run(cwd: Path, *args: str) -> str:
@@ -231,3 +237,11 @@ def git(monkeypatch, tmp_path):
         ).stdout.strip()
 
     return run
+
+
+@pytest.fixture
+def require_pdf():
+    if not (shutil.which("latexmk") and shutil.which("pdflatex")):
+        if os.environ.get("TRACEY_REQUIRE_PDF"):
+            pytest.fail("latexmk is required")
+        pytest.skip("needs latexmk and pdflatex")

@@ -741,16 +741,6 @@ def test_pdf(book, require_pdf):
     assert "undefined references" not in log
 
 
-@pytest.fixture
-def require_pdf():
-    import os
-
-    if not (shutil.which("latexmk") and shutil.which("pdflatex")):
-        if os.environ.get("TRACEY_REQUIRE_PDF"):
-            pytest.fail("latexmk is required")
-        pytest.skip("needs latexmk and pdflatex")
-
-
 def test_translation_identifier_diagnostics(site):
     """TST-39 (REQ-051): translation defects do not become semantic facts."""
     from babel.messages import Catalog, mofile, pofile

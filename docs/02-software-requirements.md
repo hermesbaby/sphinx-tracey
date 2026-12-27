@@ -190,6 +190,17 @@ Graphical text support for REQ-045 and REQ-048 is a bounded authored-label subse
 
 The [TIF wire contract](11-tracey-interchange-format.md) specifies the normative field, coordinate, content framing, migration and semantic details for these Release 1 requirements. Existing runtime interfaces remain in place until their scheduled implementation and migration are verified.
 
+## Independent analysis and quality gates
+
+^REQ-061
+: Tracey shall provide a Typer command-line interface retaining the existing allocation command, options, safety and exit behavior. The independent `validate`, `query` and `check` commands shall accept a local versioned TIF file without invoking Sphinx, rebuilding, writing sources, publishing or retrieving external data. Validation shall distinguish wire-contract failure and model validity, and allow explicit source-byte verification against a supplied checkout. Query and check shall expose versioned JSON on stdout and human-readable text by default; diagnostics about invalid inputs shall go to stderr. Exit status 0 denotes successful execution or a satisfied criterion, 1 an evaluated failed quality criterion, and 2 invalid input or indeterminate evaluation.
+
+^REQ-062
+: One independent engine shall select exact project-qualified artifacts by case-sensitive identifier or existing family grammar, intersecting source/target filters with optional project scope; repeated values within a filter are alternatives. It shall traverse resolved canonical direct relationships in forward, backward or both directions, filtered by canonical relationship keys, with maximum hop count (one by default, zero for unbounded). It shall count unique target identities and return a deterministic shortest nonempty path for each reachable distinct target, retaining direct edge keys, canonical orientation and traversal direction. Cycles shall terminate and shall not make a starting artifact cover itself. Paths are observations, never new authored edges. Intermediate nodes need not match source or target families but shall be in the selected traversal projects. Direct and indirect coverage count unique source artifacts having at least one qualifying target, report numerator, denominator and uncovered identities, and compare exact ratios before rounding. Orphans are selected artifacts with no incident eligible edge. Reports shall distinguish known results in an incomplete/unknown model from complete valid results. Empty source or target sets, invalid/partial/stale evidence, or invalid arguments shall not satisfy a quality gate.
+
+^REQ-063
+: The same analysis semantics shall be available in locally parameterized Sphinx-generated reports for coverage, uncovered artifacts and explainable paths. The reports shall render source and target links using native destinations in HTML and PDF, show completeness and empty selections, and shall not introduce authored references or inferred edges. An optional minimum-coverage criterion shall emit a native diagnostic when false or indeterminate. Existing direct index/list/matrix and allocation views retain compatible behavior. The live binder shall use the new report directive and its output shall be verified.
+
 ## Syntax and boundaries
 
 ~~~ebnf

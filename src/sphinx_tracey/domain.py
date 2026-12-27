@@ -39,7 +39,7 @@ class TraceyDomain(Domain):
     object_types = {"artifact": ObjType("artifact")}
     initial_data = {"documents": {}, "fingerprints": {}, "labels": {}}
     #: Increment when the stored data change.
-    data_version = 9
+    data_version = 10
 
     app: Sphinx
     model: Model | None = None
@@ -133,6 +133,12 @@ class TraceyDomain(Domain):
 
         for diagnostic in translation_diagnostics(self.documents, self.model, self.env):
             self.log(diagnostic)
+        from .views import check_report
+
+        self._report_analysis = None
+        for document in self.documents.values():
+            for options, location in document.report_checks:
+                check_report(self, options, location)
         return self.outdated()
 
     def log(self, diagnostic: Diagnostic) -> None:

@@ -223,6 +223,21 @@ class Collector(SphinxTransform):
             isinstance(node, nodes.Element) and node.tagname == "tracey_view"
             for node in document.findall()
         )
+        for node in document.findall(nodes.Element):
+            if (
+                node.tagname == "tracey_view"
+                and node.get("kind") == "report"
+                and "min-coverage" in node["options"]
+            ):
+                self.data.report_checks.append(
+                    (
+                        node["options"],
+                        Location(
+                            self.display(node.source or document["source"]),
+                            node.line or 1,
+                        ),
+                    )
+                )
         domain.documents[docname] = self.data
 
     def is_authored(self, path: Path) -> bool:
