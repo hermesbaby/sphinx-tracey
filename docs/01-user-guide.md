@@ -199,6 +199,12 @@ Numbered family selection ignores the kind of delimiter, including the separator
 
 An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are completed IDs. A bare `^REQ` defines the singleton `REQ`; `^REQ-` is malformed. Allocate via the explicit authoring command or the live-save pre-build workflow. Ordinary preview and release builds never edit authored sources. In live mode the allocator changes only the pending anchor token in an eligible definition-bearing source (including safe CSV and embedded reStructuredText); any embedded/external graphical content is read-only. It chooses the next sequential number by default, respecting occupied slots, existing width, request width, and delimiter choice. Completed IDs never change automatically. Retire a definition by keeping it in an ordinary retirement chapter if its number must stay reserved.
 
+## Internationalized documents
+
+Author an identifier and its engineering relationship once in the authoritative Markdown source, then translate with Sphinx gettext (for example, HermesBaby's `hb i18n gettext` and `hb i18n update-po` commands). Keep the exact, case-sensitive identifiers and caret markers in the translated messages; text and marker placement may be localized.
+
+Tracey collects the authored semantics before translation. A translated phrase does not establish a second relationship, and changing the output language does not require configuring additional relationship vocabulary. Native Sphinx translation is already covered by an integration fixture. Full HermesBaby interoperability, translation-token diagnostics and multi-language external inventory destinations are being verified against the internationalization requirement; do not rely on multi-language inventory publication yet. See ADR-013 and REQ-051.
+
 ## Relationships
 
 An ordinary recognized identifier mention creates a generic authored reference. Explicit controlled declarations create typed edges. For example:

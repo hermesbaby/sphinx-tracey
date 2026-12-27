@@ -274,6 +274,47 @@ def test_translation(site):
     assert site.model().model == expected
 
 
+def test_gettext_catalog_roundtrip(site):
+    """TST-19 (REQ-019, REQ-023): native gettext retains authoritative claims."""
+    from babel.messages import mofile, pofile
+
+    site.index(
+        "# Book ^DOC-001\n\n"
+        "## Requirement ^REQ-001\n\n"
+        "The system logs.\n\n"
+        "## Test ^TC-001\n\n"
+        "REQ-001 is verified by TC-001.\n"
+    )
+    site.conf('locale_dirs = ["_locales"]\ngettext_compact = False\n')
+    original = site.model(strict=True)
+    assert original.statuscode == 0
+    extracted = site.build("gettext", strict=True)
+    assert extracted.statuscode == 0, extracted.warnings
+    with (extracted.out / "index.pot").open("rb") as stream:
+        catalog = pofile.read_po(stream, locale="fr")
+    translations = {
+        "Book ^DOC-001": "Livre ^DOC-001",
+        "Requirement ^REQ-001": "Exigence ^REQ-001",
+        "Test ^TC-001": "Essai ^TC-001",
+        "REQ-001 is verified by TC-001.": "REQ-001 est vérifiée par TC-001.",
+    }
+    for message, translated in translations.items():
+        assert catalog.get(message) is not None, message
+        catalog[message].string = translated
+    po = site.put("_locales/fr/LC_MESSAGES/index.po")
+    with po.open("wb") as stream:
+        pofile.write_po(stream, catalog)
+    with po.with_suffix(".mo").open("wb") as stream:
+        mofile.write_mo(stream, catalog)
+    site.conf('language = "fr"\nlocale_dirs = ["_locales"]\ngettext_compact = False\n')
+    localized = site.build(strict=True)
+    assert localized.statuscode == 0, localized.warnings
+    assert "Livre" in localized.body() and "est vérifiée par" in localized.body()
+    assert 'id="REQ-001"' in localized.body() and 'id="TC-001"' in localized.body()
+    assert ("TC-001", "verifies", "REQ-001") in original.edges
+    assert site.model(strict=True).model == original.model
+
+
 VIEWS = """\
 # Title
 

@@ -138,6 +138,16 @@ Accepted design direction, 2026-12-27. **Context:** Tracey already derives a bui
 
 **Consequences:** preserve the existing public allocation command, options, exit semantics, source-safety checks and dry-run behavior during the framework migration. Select and lock a mutually compatible Typer version when implementing; do not blindly copy HermesBaby's version range. Verify the migration using Typer's CLI testing facilities and actual installed-package subprocess tests on the supported platforms. Additional graph inspection, query and checking commands remain candidates requiring approved behavioral specifications and tests; this ADR does not add their concrete syntax or release commitments. See REQ-012, REQ-025, REQ-038 and OD-08.
 
+### ^ADR-013 — One engineering model, multiple localized presentations
+
+Accepted, 2026-12-27. **Context:** HermesBaby uses native Sphinx gettext catalogs and language-specific builds. Translating an engineering assertion must not create another artifact or change its identity, scope, direction, coverage or source provenance.
+
+**Decision:** collect semantics from the authoritative authored document before Sphinx localization; render and resolve destinations after localization. Treat catalogs as presentation-only, never as sources of definitions or allocation edits. Reuse Sphinx language and locale settings instead of adding mandatory Tracey configuration. Localized labels, descriptions and destination URIs may differ; canonical keys and graph remain unchanged. Preserve one inventory identity per project and source branch, with language-specific presentation metadata associated with the same source revision. Prefer the requested output-language destination, then the authoritative source-language destination; never change branch selection. Gettext extraction must not publish inventory changes. Diagnose altered/missing/introduced ID tokens in catalogs; do not silently infer claims from translated text.
+
+**Alternatives rejected:** extracting semantics independently from each localized doctree; making a separate inventory project per language; last-language-built wins for links. These permit inconsistent coverage and unstable navigation.
+
+**Consequences:** the existing Collector precedes the Sphinx Locale transform and Destinations follows it; the current single-URI inventory is insufficient for concurrent localized publications. Establish source-language provenance, compatible snapshot evolution and atomic language metadata merges, and validate translation token preservation. Native integration with HermesBaby needs mutually compatible dependency ranges, not a second semantic parser or a runtime dependency on HermesBaby. See REQ-051 and TST-39.
+
 ## 5. Public interfaces and candidate internal organization
 
 Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. Optional inventory setting proposed as tracey_inventory_url, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. Exact option names and directive API are detailed-design decisions.
