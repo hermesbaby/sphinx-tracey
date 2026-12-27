@@ -1,13 +1,19 @@
 """Build-local artwork and provenance for this repository's Sphinx PDF."""
 
 import os
+import re
 import subprocess
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from math import ceil, isqrt
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from docutils import nodes
 from sphinx.errors import ExtensionError
+from sphinx.util import logging
+
+logger = logging.getLogger(__name__)
 
 UNAVAILABLE = "Unavailable"
 REPOSITORY = "https://github.com/hermesbaby/sphinx-tracey"
@@ -160,7 +166,114 @@ def prepare_pdf(app):
             ) from exc
 
 
-def _automatic_column_weights(group, columns):
+@dataclass(frozen=True)
+class PageGeometry:
+    """Normal body dimensions in TeX points, separate from table policy."""
+
+    text_width: float
+    text_height: float
+    font_size: float
+    line_height: float
+    cell_padding: float
+
+    @property
+    def character_width(self):
+        return self.font_size * 0.5
+
+    @property
+    def pagination_lines(self):
+        # Reserve a quarter of the page for captions and surrounding content.
+        return max(1, int(0.75 * self.text_height / self.line_height))
+
+
+def measure_page_geometry(elements, engine):
+    """Ask TeX to resolve the configured geometry; no paper-size lookup table.
+
+    The isolated article probe models this project's normal howto body, not
+    the cover or arbitrary changes made by a document's custom preamble.
+    """
+    if not elements.get("geometry"):
+        return None
+    options = ",".join(
+        elements[key]
+        for key in ("papersize", "pointsize", "classoptions", "extraclassoptions")
+        if elements.get(key)
+    )
+    source = "\\documentclass[" + options + "]{article}\n"
+    source += elements["geometry"] + "\n"
+    source += r"""
+\begin{document}
+\makeatletter
+\typeout{TRACEY-WIDTH=\the\textwidth}
+\typeout{TRACEY-HEIGHT=\the\textheight}
+\typeout{TRACEY-FONT=\f@size pt}
+\typeout{TRACEY-LINE=\the\baselineskip}
+\typeout{TRACEY-PADDING=\the\tabcolsep}
+\makeatother
+\end{document}
+"""
+    try:
+        with TemporaryDirectory(prefix="tracey-geometry-") as directory:
+            Path(directory, "geometry-probe.tex").write_text(source, encoding="utf-8")
+            result = subprocess.run(
+                [
+                    engine,
+                    "-no-shell-escape",
+                    "-interaction=nonstopmode",
+                    "-halt-on-error",
+                    "geometry-probe.tex",
+                ],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=True,
+            )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    measurements = dict(
+        re.findall(r"^TRACEY-([A-Z]+)=([\d.]+)\s*pt", result.stdout, re.M)
+    )
+    try:
+        geometry = PageGeometry(
+            *(
+                float(measurements[key])
+                for key in ("WIDTH", "HEIGHT", "FONT", "LINE", "PADDING")
+            )
+        )
+    except (KeyError, ValueError):
+        return None
+    if (
+        min(
+            geometry.text_width,
+            geometry.text_height,
+            geometry.font_size,
+            geometry.line_height,
+        )
+        <= 0
+    ):
+        return None
+    return geometry
+
+
+def _page_geometry(app):
+    """Cache one measurement per Sphinx build, not one TeX run per table."""
+    if not hasattr(app, "_tracey_page_geometry"):
+        elements = dict(app.config.latex_elements)
+        for key in ("papersize", "pointsize"):
+            if key in app.config.latex_theme_options:
+                elements[key] = app.config.latex_theme_options[key]
+        app._tracey_page_geometry = measure_page_geometry(
+            elements, app.config.latex_engine
+        )
+        if app._tracey_page_geometry is None:
+            logger.info(
+                "PDF table geometry unavailable; preserving native column proportions"
+            )
+    return app._tracey_page_geometry
+
+
+def _automatic_column_weights(group, columns, geometry):
     """Estimate readable proportions from native cell text, not Markdown padding."""
     lengths = [1] * len(columns)
     words = [1] * len(columns)
@@ -183,23 +296,41 @@ def _automatic_column_weights(group, columns):
                 lengths[index] = max(lengths[index], length)
                 words[index] = max(words[index], max(map(len, text.split()), default=0))
     # Reserve room for short identifiers and unbreakable literal words first.
-    # These are heuristics in points for our 10pt, 170mm-wide design, not fixed
-    # LaTeX widths: Sphinx normalizes their proportions to the actual linewidth.
-    minimums = [min(200, max(36, 12 + 5 * word)) for word in words]
-    spare = max(0, 480 - sum(minimums))
+    # Relative font-size heuristics, not fixed column widths. Sphinx normalizes
+    # the weights to the actual local linewidth (including nested contexts).
+    minimums = [
+        min(
+            20 * geometry.font_size,
+            max(
+                3.6 * geometry.font_size,
+                2 * geometry.cell_padding + geometry.character_width * word,
+            ),
+        )
+        for word in words
+    ]
+    spare = max(0, geometry.text_width - sum(minimums))
     weights = [max(1, isqrt(length)) for length in lengths]
     total = sum(weights)
     return [
-        minimum + spare * weight // total
+        max(1, round(minimum + spare * weight / total))
         for minimum, weight in zip(minimums, weights, strict=True)
     ]
 
 
-def _estimated_table_lines(group, columns):
+def _estimated_table_lines(group, columns, geometry):
     """Estimate height sufficiently conservatively to page tall prose tables."""
     weights = [column["colwidth"] for column in columns]
     total = sum(weights)
-    capacities = [max(1, int((480 * weight / total - 12) / 5)) for weight in weights]
+    capacities = [
+        max(
+            1,
+            int(
+                (geometry.text_width * weight / total - 2 * geometry.cell_padding)
+                / geometry.character_width
+            ),
+        )
+        for weight in weights
+    ]
     lines = 0
     for section in group.children:
         if not isinstance(section, (nodes.thead, nodes.tbody)):
@@ -225,6 +356,7 @@ def paginate_pdf_tables(app, doctree, docname):
     """Fill the local line width and paginate substantial native PDF tables."""
     if app.builder.name != "latex":
         return
+    geometry = _page_geometry(app)
     for table in doctree.findall(nodes.table):
         classes = table["classes"]
         tall = False
@@ -236,8 +368,8 @@ def paginate_pdf_tables(app, doctree, docname):
             ]
             if not columns:
                 continue
-            if "colwidths-given" not in classes:
-                weights = _automatic_column_weights(group, columns)
+            if geometry is not None and "colwidths-given" not in classes:
+                weights = _automatic_column_weights(group, columns, geometry)
                 for column, weight in zip(columns, weights, strict=True):
                     column["colwidth"] = weight
             if "colwidths-auto" in classes:
@@ -246,7 +378,11 @@ def paginate_pdf_tables(app, doctree, docname):
                 classes.append("colwidths-given")
             # Sphinx normalizes the column weights against the local line width.
             table["width"] = "100%"
-            tall |= _estimated_table_lines(group, columns) >= 40
+            if geometry is not None:
+                tall |= (
+                    _estimated_table_lines(group, columns, geometry)
+                    >= geometry.pagination_lines
+                )
         if tall or len(list(table.findall(nodes.row))) >= 18:
             if "longtable" not in classes:
                 classes.append("longtable")
