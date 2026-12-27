@@ -2,7 +2,7 @@
 
 **DR;TL:** Use a format-independent semantic core with source-format adapters, an exact identity registry and directed relationship model, a deterministic allocator, and a Git snapshot adapter. Reuse Sphinx's native nodes, collectors and builders. Keep similarity strictly diagnostic.
 
-Status: accepted conceptual design, preliminary implementation mechanisms pending the feasibility gates. Normative behavior is in the [requirements](02-software-requirements.md). No production source code exists yet.
+Status: active design with implemented core mechanisms, accepted future architectural directions and remaining feasibility gates. Normative behavior is in the [requirements](02-software-requirements.md); implementation and test evidence are tracked in the [continuation](06-continuation.md).
 
 ## 1. Context and component model
 
@@ -26,7 +26,7 @@ flowchart TD
     X --> I
 ~~~
 
-This illustrates logical dependencies; exact Sphinx event integration is not yet fixed. The registry and relationship core must be builder-independent. Do not treat generated links or labels from Tracey's own views or other protected content as authored occurrences. REQ-050 explicitly admits eligible datatemplate-rendered document structures.
+This illustrates logical dependencies. The implemented Sphinx event integration is in extension.py; its compatibility and complete acceptance remain subject to the recorded gates. The registry and relationship core must be builder-independent. Do not treat generated links or labels from Tracey's own views or other protected content as authored occurrences. REQ-050 explicitly admits eligible datatemplate-rendered document structures.
 
 ## 2. Terminology and model
 
@@ -42,7 +42,7 @@ This illustrates logical dependencies; exact Sphinx event integration is not yet
 | Snapshot            | Validated committed source revision of one project/branch, containing artifact inventory and resolvable metadata.                                                            |
 | Effective inventory | Current local definitions plus exactly one selected external snapshot per project.                                                                                           |
 
-Store definitions with authored ID, family kind/key, numeric suffix/width, document instance, physical source path, exact anchor range, content scope range/structural node and native destination. Parent metadata is the closest strictly enclosing identified scope. Store direct generic/typed edges and their provenance separately. Use half-open internal offsets with one-based diagnostics; preserve physical UTF-8 bytes and line endings for edits. Never expose a structural parent as a semantic edge or infer transitive edges. Represent physical resource occurrence, inclusion/placement and owner independently: source identity (normalized path plus content version and format-native locator), authored occurrence, each document placement and resolved owner. CSV retains exact cell byte ranges; graphical locators may be XML element positions or diagram page/object IDs rather than editable byte ranges. Retain all placements even when canonical owner-target edges are deduplicated.
+The logical design stores definitions with authored ID, family kind/key, numeric suffix/width, document instance, physical source path, anchor range when available, structural scope and native destination. The current export includes scope kind and start line, not a complete physical scope range or content. ADR-015 and ADR-016 describe the future exact-range and optional-content contract; see OD-02 and OD-08. Parent metadata is the closest strictly enclosing identified scope. Store direct generic/typed edges and their provenance separately. Use half-open internal offsets with one-based diagnostics; preserve physical UTF-8 bytes and line endings for edits. Never expose a structural parent as a semantic edge or infer transitive edges. Represent physical resource occurrence, inclusion/placement and owner independently: source identity (normalized path plus content version and format-native locator), authored occurrence, each document placement and resolved owner. CSV retains exact cell byte ranges; graphical locators may be XML element positions or diagram page/object IDs rather than editable byte ranges. Retain all placements even when canonical owner-target edges are deduplicated.
 
 ## 3. Consolidated design decisions
 
@@ -178,38 +178,40 @@ Accepted architectural direction. **Context:** structural validity does not esta
 
 ## 5. Public interfaces and candidate internal organization
 
-Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. Optional inventory setting proposed as tracey_inventory_url, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. Exact option names and directive API are detailed-design decisions.
+Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. The implemented optional inventory setting is `tracey_inventory_url`, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. The implemented optional configuration keys also include `tracey_relationships`, `tracey_conjunctions`, `tracey_constraints` and `tracey_id_format`. Defaults are registered in extension.py; complete public interface freeze and compatibility remain open under OD-08.
 
-Proposed directives: trace-next-id, trace-index, trace-list, trace-matrix. Common filtering by family, qualifier/ID pattern, document path, scope, within/exclude-within and deterministic sorting. Matrix selects row/column families and direction; incoming means edge from column to row. Empty results readable, generated hyperlinks excluded from occurrence collection. External objects need provenance and a destination if available. Machine-readable model exports deterministic ordering and schema version; failure policy must not claim validity if errors affected semantics.
+Implemented directives: trace-next-id, trace-index, trace-list, trace-matrix. Common filtering by family, qualifier/ID pattern, document path, scope, within/exclude-within and deterministic sorting. Matrix selects row/column families and direction; incoming means edge from column to row. Empty results readable, generated hyperlinks excluded from occurrence collection. External objects need provenance and a destination if available. Machine-readable model exports deterministic ordering and schema version; failure policy must not claim validity if errors affected semantics.
 
 For the CLI adapter, follow ADR-012: use Typer in preference to argparse as the interface evolves, and keep graph consumption and allocation operations independent of the command framework. The recovered implementation currently uses argparse; migration is not yet implemented.
 
-Candidate modules (not yet implemented):
+Actual module organization at the reviewed baseline (not a commitment to future refactoring):
 
 ~~~text
 src/sphinx_tracey/
     __init__.py
-    syntax.py
-    scopes.py
-    adapters/
-        myst.py
-        rst.py
-        csv.py
-        plantuml.py
-        mermaid.py
-        svg.py
-        drawio.py
-    resource_graph.py
-    model.py
-    registry.py
-    relationships.py
-    diagnostics.py
+    adapters.py
     allocation.py
-    inventory.py
-    sphinx_adapter.py
-    views.py
-    export.py
     cli.py
+    collector.py
+    csv_source.py
+    diagnostics.py
+    domain.py
+    export.py
+    extension.py
+    git.py
+    inventory.py
+    links.py
+    locking.py
+    model.py
+    parser.py
+    registry.py
+    relationship_vocabulary.py
+    relationships.py
+    resources.py
+    similarity.py
+    sources.py
+    syntax.py
+    views.py
 ~~~
 
 Define adapter capability profiles (definition-bearing vs reference-only), discovery and extraction ports, immutable format-native source/placement locators, optional edit-plan validation/application for permitted formats, and a distinct rendering adapter. Read-only graphical adapters cannot expose an edit operation. Prefer native dependency resolution for local resources, track canonical physical locations and placement paths; reject unsafe paths, symlink escapes, XML external entities, unbounded decompression and network retrieval. Do not execute diagram scripts or expand unrestricted preprocessors. Detailed parser/library choices remain feasibility gates.

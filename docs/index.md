@@ -8,7 +8,7 @@ The name reflects the purpose of engineering traceability: follow the relationsh
 
 **DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support artifact authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
-Status: specification baseline, 2026-12-26; earlier production implementation recovered; current-baseline acceptance and expanded adapter support remain pending. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
+Status: active implementation and verification, not yet release accepted. The current baseline includes 52 requirements, 40 test scenarios, and 19 architectural decisions; future directions do not automatically become release requirements. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
 
 ## Documentation
 
@@ -18,7 +18,7 @@ Status: specification baseline, 2026-12-26; earlier production implementation re
 - [Software design](03-software-design.md): architecture, design decisions, risks, infrastructure and release procedure.
 - [Software test specification](04-software-test-specification.md): verification scenarios and explicit traces.
 - [Technical feasibility](05-feasibility/index.md): hypotheses, evidence status and experiment plans.
-- [Continuation](06-continuation.md): decision coverage, unresolved technical gates and provenance.
+- [Continuation](06-continuation.md): current evidence, requirement review, open decisions, phased work packages and release gates.
 - [Choosing a Sphinx traceability extension](07-extension-comparison.md): informative comparison, design philosophies and practical tool-selection guidance.
 - [Alignment with Foam and Obsidian](08-foam-obsidian-alignment.md): shared philosophy, syntax and scope differences, and using one Markdown repository with both knowledge management and Tracey.
 - [Evolution strategy](09-evolution-strategy.md): configuration-light discovery, portable analysis, quality gates and future enhancements.

@@ -14,8 +14,7 @@ on:
       - "docs/05-feasibility/_listings/wp2/**"
       - ".github/workflows/implementation.yml"
       - ".github/scripts/setup-tinytex.sh"
-      - "docs/02-software-requirements.md"
-      - "docs/04-software-test-specification.md"
+      - "docs/[0-9][0-9]-*.md"
       - "docs/05-feasibility/index.md"
   pull_request:
     paths:
@@ -30,8 +29,7 @@ on:
       - "docs/05-feasibility/_listings/wp2/**"
       - ".github/workflows/implementation.yml"
       - ".github/scripts/setup-tinytex.sh"
-      - "docs/02-software-requirements.md"
-      - "docs/04-software-test-specification.md"
+      - "docs/[0-9][0-9]-*.md"
       - "docs/05-feasibility/index.md"
   workflow_dispatch:
   workflow_call:

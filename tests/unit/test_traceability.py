@@ -23,7 +23,7 @@ def text(directory: str, pattern: str) -> str:
 
 def defined() -> set[str]:
     files = [
-        *sorted((ROOT / "docs").glob("0*.md")),
+        *sorted((ROOT / "docs").glob("[0-9][0-9]-*.md")),
         ROOT / "docs/05-feasibility/index.md",
     ]
     content = "\n".join(path.read_text(encoding="utf-8") for path in files)
@@ -32,6 +32,21 @@ def defined() -> set[str]:
     items = re.findall(rf"\^({ITEM})\b", content)
     assert len(items) == len(set(items)), "an item is defined more than once"
     return set(items)
+
+
+def test_numbered_binder_documents_are_discovered(tmp_path, monkeypatch):
+    """TST-29 (REQ-040): later numbered binder documents are not omitted."""
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "01-base.md").write_text("^REQ-001\n", encoding="utf-8")
+    (docs / "11-interchange.md").write_text("^ADR-001\n", encoding="utf-8")
+    (docs / "12-more.md").write_text("^REQ-002\n", encoding="utf-8")
+    feasibility = docs / "05-feasibility"
+    feasibility.mkdir()
+    (feasibility / "index.md").write_text("^EXP-01\n", encoding="utf-8")
+    (feasibility / "historical.md").write_text("^REQ-001\n", encoding="utf-8")
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    assert defined() == {"REQ-001", "REQ-002", "ADR-001", "EXP-01"}
 
 
 def cited_test_items() -> set[str]:

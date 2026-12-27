@@ -2,7 +2,7 @@
 
 **DR;TL:** Append or prepend a caret-prefixed identifier to an eligible structural element in MyST, embedded reStructuredText or CSV. Use its bare, case-sensitive identifier anywhere an authored reference is intended. No per-family configuration is necessary.
 
-Status: intended behavior, not an installed product. Examples are independent literal fixtures.
+Status: development version with implemented core behavior and explicitly identified planned capabilities. Examples are independent literal fixtures. See the [continuation](06-continuation.md) for known gaps; passing examples do not establish complete acceptance.
 
 ## Recovered implementation quick start
 
@@ -33,7 +33,7 @@ Enable the extension alongside MyST when available:
 extensions = ["myst_parser", "sphinx_tracey"]
 ~~~
 
-Most projects need no Tracey-specific configuration. To participate in distributed traceability, configure the Git inventory URL (proposed public name: tracey_inventory_url). Project identity is derived from standard Sphinx project metadata; no separately configured project or branch is required.
+Most projects need no Tracey-specific configuration. To participate in distributed traceability, configure the Git inventory URL (configuration key `tracey_inventory_url`). Project identity is derived from standard Sphinx project metadata; no separately configured project or branch is required.
 
 ## Definitions and references
 
@@ -197,7 +197,7 @@ Numbered family selection ignores the kind of delimiter, including the separator
 ^REQ:0000 New requirement with a wider preferred number.
 ~~~
 
-An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are completed IDs. A bare `^REQ` defines the singleton `REQ`; `^REQ-` is malformed. Allocate via the explicit authoring command or the live-save pre-build workflow. Ordinary preview and release builds never edit authored sources. In live mode the allocator changes only the pending anchor token in an eligible definition-bearing source (including safe CSV and embedded reStructuredText); any embedded/external graphical content is read-only. It chooses the next sequential number by default, respecting occupied slots, existing width, request width, and delimiter choice. Completed IDs never change automatically. Retire a definition by keeping it in an ordinary retirement chapter if its number must stay reserved.
+An all-zero numerical suffix requests allocation; `REQ-010` and `REQ-100` are completed IDs. A bare `^REQ` defines the singleton `REQ`; `^REQ-` is malformed. Allocate via the explicit authoring command or the live-save pre-build workflow. Ordinary preview and release builds never edit authored sources. In live mode the allocator changes only the pending anchor token in an eligible definition-bearing source (including safe CSV and embedded reStructuredText); any embedded/external graphical content is read-only. It chooses the next sequential number by default, respecting occupied slots, existing width, request width, and delimiter choice. One allocation command handles independent pending requests in multiple eligible blocks, files and numbered families, even when pending tokens have identical spelling. Two defining anchors in one structural element are invalid. The allocator reserves recognized unresolved slots, preserves padding and delimiters, and a no-op rerun does not change sources. Completed IDs never change automatically. Retire a definition by keeping it in an ordinary retirement chapter if its number must stay reserved.
 
 ## Internationalized documents
 
@@ -354,4 +354,4 @@ Generated indexes, lists, next-number views, matrices, backlinks and machine-rea
 
 Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
 
-The earlier production implementation is available for development, but the expanded adapter requirements and supported version matrix remain subject to the feasibility and verification gates. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+The core implementation, native adapters and current JSON/inventory contracts are available for development. Full graphical syntax coverage, localized inventory publication and prose-sentence relationships remain open. The new Tracey Interchange Format and interactive explorer are architectural directions, not current interfaces; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).

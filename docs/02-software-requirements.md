@@ -2,7 +2,7 @@
 
 **DR;TL:** Tracey shall derive a deterministic, case-sensitive engineering artifact and relationship model from authored documentation and incorporated source resources, support safe automatic allocation and distributed traceability, and expose actionable diagnostics and native Sphinx outputs.
 
-Status: normative specification baseline, 2026-12-26. Requirements marked provisional identify a specific outstanding design choice, not verified behavior. The requirements, tables and grammar below are normative; examples are independent fixtures rather than project artifacts. Test coverage is specified separately. No production implementation is claimed.
+Status: active normative specification baseline, reconciled 2026-12-27. Requirements marked provisional identify an outstanding design choice. The requirements, tables and grammar below are normative; examples are independent fixtures. Implementation and acceptance status are tracked separately in the [continuation](06-continuation.md). Architectural evolution does not change these requirements until explicitly approved.
 
 ## Requirements
 
@@ -37,7 +37,7 @@ Status: normative specification baseline, 2026-12-26. Requirements marked provis
 : Allocate the highest occupied slot plus one by default, starting at one; a first-free policy may be offered as a non-mandatory option only if explicitly specified. Compute width as the maximum of existing completed family member width, request width, and required digits; preserve authored delimiters and capitalization.
 
 ^REQ-011
-: Allocate batches deterministically by normalized project-relative physical path and source offset, reserve planned assignments, update only pending token spans, preserve all other bytes/encoding/line endings, and never automatically rename or renumber completed IDs.
+: Allocate batches deterministically by normalized project-relative physical path and source offset, reserve planned assignments, update only pending token spans, preserve all other bytes/encoding/line endings, and never automatically rename or renumber completed IDs. Multiple eligible blocks, files and numbered families may contain simultaneous requests; repeated identical pending tokens are independent requests, not completed duplicate identities. The one-anchor-per-element rule remains applicable.
 
 ^REQ-012
 : Support an explicit allocation CLI, dry-run, and live-save pre-build workflow using the same recognition/allocator contract; ordinary preview, CI and release builds shall not edit authored sources. Pending requests in ordinary builds warn and are not reference targets.
