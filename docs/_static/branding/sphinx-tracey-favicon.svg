@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title description">
+  <!-- SPDX-FileCopyrightText: 2026 Alexander Mann-Wahrenberg -->
+  <!-- SPDX-License-Identifier: LicenseRef-Sphinx-Tracey-Brand-2026-12-27-1 -->
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/">
+      <rdf:Description rdf:about="">
+        <dc:rights>Copyright © 2026 Alexander Mann-Wahrenberg; rights reserved except as granted by the sphinx-tracey Brand Asset License.</dc:rights>
+        <dcterms:license rdf:resource="https://github.com/hermesbaby/sphinx-tracey/blob/main/docs/_static/branding/LICENSE.md"/>
+        <dc:identifier>LicenseRef-Sphinx-Tracey-Brand-2026-12-27-1</dc:identifier>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+  <title id="title">sphinx-tracey favicon</title>
+  <desc id="description">Simplified two-document traceability motif for small icons.</desc>
+  <g stroke="#382C29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 7H23L30 14V40H2Z M34 24H55L62 31V57H34Z" fill="#F3EEE1"/>
+    <path d="M23 7V14H30Z M55 24V31H62Z" fill="#C6CCCA"/>
+    <path d="M6 12H18 M6 25H20 M38 29H50 M38 36H53 M38 51H55" fill="none" stroke-width="1.8"/>
+    <path d="M27 18H32V30H27 M32 30V42H37" fill="none" stroke-width="5"/>
+    <rect x="5" y="15" width="22" height="7" rx="1.2" fill="#CF6B3B"/>
+    <rect x="5" y="27" width="22" height="7" rx="1.2" fill="#CF6B3B"/>
+    <rect x="37" y="39" width="22" height="7" rx="1.2" fill="#CF6B3B"/>
+    <path d="M27 18H32V30H27 M32 30V42H37" fill="none" stroke-width="4"/>
+    <path d="M27 18H32V30H27 M32 30V42H37" fill="none" stroke="#CF6B3B" stroke-width="2"/>
+    <path d="M8 20l2-3 2 3 M8 32l2-3 2 3 M40 44l2-3 2 3" fill="none" stroke="#F3EEE1" stroke-width="1.5"/>
+    <path d="M15 18H23 M15 30H23 M47 42H55" fill="none" stroke-width="1.5"/>
+  </g>
+</svg>

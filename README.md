@@ -1,5 +1,7 @@
 # sphinx-tracey
 
+![sphinx-tracey logo](docs/_static/branding/sphinx-tracey-logo.svg)
+
 Pronounced *“Sphinx, trace why!”*
 
 **Trace what. Understand why.**
@@ -11,3 +13,5 @@ Highly conceptually aligned with [Foam](https://foambubble.github.io/) and [Obsi
 **Status:** earlier production implementation recovered and integrated for continued development; the expanded current specification is not yet fully implemented or accepted. See the continuation ledger for remaining requirements and release gates.
 
 See [engineering documentation](docs/index.md). See [contributing](CONTRIBUTING.md) for the development workflow. The project uses uv, pytest, Sphinx, MyST, RapidFuzz and GitHub Actions. Markdownlint and Ruff enforce shared source-quality rules; see the contributor guide for the locked local commands and optional VS Code integration. Release versions will be derived from immutable ChronVer Git tags.
+
+[Visual identity and asset license](docs/_static/branding/README.md). The software is licensed under [MIT](LICENSE); the visual assets have a separate license.

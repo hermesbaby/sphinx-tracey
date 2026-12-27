@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title description">
+  <!-- SPDX-FileCopyrightText: 2026 Alexander Mann-Wahrenberg -->
+  <!-- SPDX-License-Identifier: LicenseRef-Sphinx-Tracey-Brand-2026-12-27-1 -->
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/">
+      <rdf:Description rdf:about="">
+        <dc:rights>Copyright © 2026 Alexander Mann-Wahrenberg; rights reserved except as granted by the sphinx-tracey Brand Asset License.</dc:rights>
+        <dcterms:license rdf:resource="https://github.com/hermesbaby/sphinx-tracey/blob/main/docs/_static/branding/LICENSE.md"/>
+        <dc:identifier>LicenseRef-Sphinx-Tracey-Brand-2026-12-27-1</dc:identifier>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+  <title id="title">sphinx-tracey favicon-16</title>
+  <desc id="description">Pixel-aligned sixteen-pixel version; lettering and text lines are omitted for clarity.</desc>
+  <path d="M0 1H5L7 3V10H0Z M9 5H14L16 7V14H9Z" fill="#382C29"/>
+  <path d="M1 2H5V4H6V9H1Z M10 6H14V8H15V13H10Z" fill="#F3EEE1"/>
+  <path d="M5 2L6 3H5Z M14 6L15 7H14Z" fill="#C6CCCA"/>
+  <path d="M1 4H6V6H1Z M1 7H6V9H1Z M10 10H15V12H10Z" fill="#CF6B3B"/>
+  <path d="M6 4H9V10H10V12H8V8H6V7H8V6H6Z" fill="#382C29"/>
+  <path d="M6 5H8V11H10V10H9V5H8 M6 8H8V9H6Z" fill="#CF6B3B"/>
+
+</svg>

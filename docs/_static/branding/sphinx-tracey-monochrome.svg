@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title description">
+  <!-- SPDX-FileCopyrightText: 2026 Alexander Mann-Wahrenberg -->
+  <!-- SPDX-License-Identifier: LicenseRef-Sphinx-Tracey-Brand-2026-12-27-1 -->
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/">
+      <rdf:Description rdf:about="">
+        <dc:rights>Copyright © 2026 Alexander Mann-Wahrenberg; rights reserved except as granted by the sphinx-tracey Brand Asset License.</dc:rights>
+        <dcterms:license rdf:resource="https://github.com/hermesbaby/sphinx-tracey/blob/main/docs/_static/branding/LICENSE.md"/>
+        <dc:identifier>LicenseRef-Sphinx-Tracey-Brand-2026-12-27-1</dc:identifier>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+  <title id="title">sphinx-tracey monochrome</title>
+  <desc id="description">Single-ink charcoal outlines and solid artifacts with transparent caret and text cutouts.</desc>
+  <defs>
+    <mask id="cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect width="200" height="200" fill="white"/>
+      <g fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 61l5 -8l5 8 M42 57h30"/><path d="M24 101l5 -8l5 8 M42 97h30"/><path d="M124 135l5 -8l5 8 M142 131h30"/>
+      </g>
+    </mask>
+  </defs>
+  <g fill="none" stroke="#382C29" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 22 H74 L94 42 V126 H6Z M106 74 H174 L194 94 V178 H106Z"/>
+    <path d="M74 22 V42 H94Z M174 74 V94 H194Z"/>
+    <path d="M18 37 H61 M18 77 H70 M18 115 H62 M118 89 H163 M118 104 H171 M118 151 H177 M118 163 H159" stroke-width="3.5"/>
+  </g>
+  <g fill="#382C29" mask="url(#cutouts)">
+    <rect x="14" y="46" width="72" height="23" rx="5"/><rect x="14" y="86" width="72" height="23" rx="5"/><rect x="114" y="120" width="72" height="23" rx="5"/>
+    <path d="M84 57 H100 V97 H84 M100 97 V131 H116" fill="none" stroke="#382C29" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

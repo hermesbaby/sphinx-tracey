@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title description">
+  <!-- SPDX-FileCopyrightText: 2026 Alexander Mann-Wahrenberg -->
+  <!-- SPDX-License-Identifier: LicenseRef-Sphinx-Tracey-Brand-2026-12-27-1 -->
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/">
+      <rdf:Description rdf:about="">
+        <dc:rights>Copyright © 2026 Alexander Mann-Wahrenberg; rights reserved except as granted by the sphinx-tracey Brand Asset License.</dc:rights>
+        <dcterms:license rdf:resource="https://github.com/hermesbaby/sphinx-tracey/blob/main/docs/_static/branding/LICENSE.md"/>
+        <dc:identifier>LicenseRef-Sphinx-Tracey-Brand-2026-12-27-1</dc:identifier>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+  <title id="title">sphinx-tracey logo</title>
+  <desc id="description">Two equally sized, nearly square documents with three orange caret-marked artifacts connected by intra-document and inter-document traces.</desc>
+  <g stroke="#382C29" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 22 H74 L94 42 V126 H6Z M106 74 H174 L194 94 V178 H106Z" fill="#F3EEE1"/>
+    <path d="M74 22 V42 H94Z M174 74 V94 H194Z" fill="#C6CCCA"/>
+    <path d="M18 37 H61 M18 77 H70 M18 115 H62 M118 89 H163 M118 104 H171 M118 151 H177 M118 163 H159" fill="none" stroke-width="3.5"/>
+    <rect x="16" y="48" width="68" height="19" rx="3" fill="#CF6B3B"/>
+    <path d="M24 61l5 -8l5 8" fill="none" stroke="#F3EEE1" stroke-width="3"/>
+    <path d="M42 57h30" fill="none" stroke-width="3"/>
+    <rect x="16" y="88" width="68" height="19" rx="3" fill="#CF6B3B"/>
+    <path d="M24 101l5 -8l5 8" fill="none" stroke="#F3EEE1" stroke-width="3"/>
+    <path d="M42 97h30" fill="none" stroke-width="3"/>
+    <rect x="116" y="122" width="68" height="19" rx="3" fill="#CF6B3B"/>
+    <path d="M124 135l5 -8l5 8" fill="none" stroke="#F3EEE1" stroke-width="3"/>
+    <path d="M142 131h30" fill="none" stroke-width="3"/>
+    <path d="M84 57 H100 V97 H84 M100 97 V131 H116" fill="none" stroke-width="9"/>
+    <path d="M84 57 H100 V97 H84 M100 97 V131 H116" fill="none" stroke="#CF6B3B" stroke-width="4.5"/>
+  </g>
+</svg>

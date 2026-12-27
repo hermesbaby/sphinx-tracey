@@ -24,8 +24,17 @@ if (
 extensions.append("sphinx_tracey")
 tracey_constraints = [{"family": "REQ", "type": "verifies"}]
 root_doc = "index"
-exclude_patterns = ["_build", "**/_listings/**", "**/_attachments/**", "**/_figures/**"]
+exclude_patterns = [
+    "_build",
+    "**/_listings/**",
+    "**/_attachments/**",
+    "**/_figures/**",
+    "_static/**",
+]
 html_theme = "alabaster"
+html_static_path = ["_static"]
+html_logo = "_static/branding/sphinx-tracey-logo.svg"
+html_favicon = "_static/branding/sphinx-tracey-favicon.ico"
 myst_enable_extensions = ["deflist"]
 
 # Dogfood PDF: one compact Sphinx howto document including the complete documentation tree.
