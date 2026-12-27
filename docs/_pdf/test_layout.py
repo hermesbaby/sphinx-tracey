@@ -347,3 +347,155 @@ def test_geometry_probe_failure_preserves_native_widths_and_row_policy(monkeypat
     assert [c["colwidth"] for c in table.findall(nodes.colspec)] == [50, 50]
     assert table["width"] == "100%"
     assert "longtable" in table["classes"]
+
+
+@pytest.mark.parametrize(
+    ("papersize", "geometry"),
+    [
+        ("a4paper", "left=20mm,right=20mm,top=39mm,bottom=34mm"),
+        ("letterpaper", "landscape,left=1in,right=2in,top=1in,bottom=1in"),
+    ],
+)
+def test_adaptive_figures_compiled(tmp_path, papersize, geometry):
+    """Compile real native figures and verify fitted sizes and labels."""
+    import re
+    import shutil
+    import struct
+    import sys
+    import zlib
+    from pathlib import Path
+
+    from pypdf import PdfReader, PdfWriter
+
+    if not shutil.which("latexmk") or not shutil.which("pdflatex"):
+        pytest.skip("PDF fixture requires the documentation TeX toolchain")
+    source = tmp_path / "source"
+    source.mkdir()
+    output = tmp_path / "latex"
+    pdf_support = Path(__file__).resolve().parent
+    for name, width, height in (("wide", 180, 90), ("tall", 300, 1200)):
+        writer = PdfWriter()
+        writer.add_blank_page(width=width, height=height)
+        writer.write(source / f"{name}.pdf")
+
+    # A tiny raster must retain its natural size rather than fill the page.
+    def chunk(kind, data):
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data))
+        )
+
+    raster = b"\x89PNG\r\n\x1a\n"
+    raster += chunk(b"IHDR", struct.pack(">IIBBBBB", 24, 12, 8, 0, 0, 0, 0))
+    raster += chunk(b"IDAT", zlib.compress((b"\0" + b"\x80" * 24) * 12))
+    raster += chunk(b"IEND", b"")
+    (source / "small.png").write_bytes(raster)
+    (source / "conf.py").write_text(
+        f"import sys\nsys.path.insert(0, {str(pdf_support.parent)!r})\n"
+        "from _pdf.figures import AdaptiveFigureTranslator\n"
+        "project = 'Figure fixture'\nextensions = ['myst_parser']\n"
+        f"latex_additional_files = [{str(pdf_support / 'adaptive-figures.sty')!r}]\n"
+        "latex_documents = [('index', 'fixture.tex', 'Fixture', 'Test', 'howto')]\n"
+        "numfig = True\n"
+        f"latex_elements = {{'papersize': {papersize!r}, 'geometry': "
+        f"r'\\usepackage[{geometry}]{{geometry}}', "
+        "'figure_align': '!htb', 'preamble': r'\\input{adaptive-figures.sty}'}\n"
+        "def setup(app):\n    app.set_translator('latex', AdaptiveFigureTranslator)\n",
+        encoding="utf-8",
+    )
+    caption = "A deliberately long caption that must wrap without scaling. " * 18
+    (source / "index.md").write_text(
+        "# Figure fixture\n\n"
+        "See {numref}`wide` and {numref}`tall`.\n\n"
+        "```{figure} wide.pdf\n:name: wide\n\nWide caption.\n```\n\n"
+        "```{figure} tall.pdf\n:name: tall\n\n" + caption + "\n```\n\n"
+        "A table follows.\n\n| ID | Text |\n|---|---|\n| A | B |\n\n"
+        "```{figure} wide.pdf\n:width: 40%\n:name: explicit\n\nExplicit caption.\n```\n\n"
+        "```{figure} small.png\n:name: raster\n\nSmall raster.\n```\n\n"
+        "```{figure} wide.pdf\n:width: 40%\n:height: 200pt\n\nBounded caption.\n```\n\n"
+        # Independently exercise both remaining-space policy branches.
+        # Set the sampled room to a controlled value after normal sampling,
+        # without depending on class-specific paragraph spacing.
+        "```{raw} latex\n"
+        r"\let\OriginalFigureRoom\AdaptiveFigureRoom"
+        "\n"
+        r"\renewcommand{\AdaptiveFigureRoom}{\OriginalFigureRoom"
+        r"\AdaptiveRoom=\dimexpr.47\linewidth+2\intextsep+\baselineskip+19pt\relax}"
+        "\n```\n\n"
+        "```{figure} wide.pdf\n\nModerate reduction.\n```\n\n"
+        "```{raw} latex\n"
+        r"\renewcommand{\AdaptiveFigureRoom}{\OriginalFigureRoom"
+        r"\AdaptiveRoom=\dimexpr.1\linewidth+2\intextsep+\baselineskip+19pt\relax}"
+        "\n```\n\n"
+        "```{figure} wide.pdf\n\nKeep readable size.\n```\n\n"
+        "```{figure} small.png\n\nNative caption.\n\nNative legend.\n```\n\n"
+        "```{image} small.png\n```\n",
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        [sys.executable, "-m", "sphinx", "-W", "-b", "latex", str(source), str(output)],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    tex = (output / "fixture.tex").read_text()
+    assert tex.count(r"\begin{figure}[htbp]") == 7
+    assert tex.count(r"\begin{AdaptiveFigureGraphic}") == 7
+    assert tex.count(r"\begin{figure}[!htb]") == 1
+    assert r"\begin{sphinxlegend}" in tex
+    result = subprocess.run(
+        [
+            "latexmk",
+            "-pdf",
+            "-interaction=nonstopmode",
+            "-halt-on-error",
+            "fixture.tex",
+        ],
+        cwd=output,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    log = (output / "fixture.log").read_text(errors="replace")
+    assert r"Overfull \vbox" not in log
+    sizes = [
+        tuple(map(float, match))
+        for match in re.findall(
+            r"AUTOFIGURE: image=([\d.]+)pt, fitted=([\d.]+)pt,\s*caption=([\d.]+)pt, budget=([\d.]+)pt",
+            log,
+        )
+    ]
+    assert len(sizes) == 7, log
+    assert all(fitted + caption <= budget + 0.1 for _, fitted, caption, budget in sizes)
+    assert sizes[1][1] < sizes[1][0]  # Caption reduces the tall graphic.
+    assert sizes[1][2] > sizes[0][2]
+    assert sizes[2][0] == pytest.approx(sizes[0][0] * 0.4, abs=1)
+    assert sizes[3][0] < 30  # No automatic raster enlargement.
+    assert sizes[4][0] == pytest.approx(sizes[2][0], abs=1)  # Keep aspect ratio.
+    assert 0.9 * sizes[5][0] < sizes[5][1] < sizes[5][0]
+    assert sizes[6][1] == sizes[6][0]  # Let LaTeX move rather than over-shrink.
+
+    pdf = PdfReader(output / "fixture.pdf")
+    contents = " ".join(page.extract_text() for page in pdf.pages)
+    assert "Wide caption." in contents and "Explicit caption." in contents
+    assert "Fig. 1" in contents and "Fig. 2" in contents
+    assert "Native caption." in contents and "Native legend." in contents
+    # Native numref links target hyperref figure counters, not the source labels.
+    for number, caption_text in (
+        (1, "Wide caption."),
+        (2, "A deliberately long caption"),
+    ):
+        target = next(
+            name
+            for name in pdf.named_destinations
+            if re.fullmatch(rf"figure\..*{number}", name)
+        )
+        page_index = pdf.get_destination_page_number(pdf.named_destinations[target])
+        assert caption_text in pdf.pages[page_index].extract_text()
+        assert any(
+            annotation.get_object().get("/A", {}).get("/D") == target
+            for page in pdf.pages
+            for annotation in page.get("/Annots", [])
+        )

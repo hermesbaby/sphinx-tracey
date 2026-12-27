@@ -12,7 +12,6 @@ The Tracey Interchange Format (TIF) is application-independent. A tool should be
 
 ~~~{figure} _figures/interchange-architecture.svg
 :alt: Authored Git documents feed the semantic model, which produces one Tracey interchange format; local consumers and the shared Git inventory use that same format, while diagnostics can be exported as SARIF.
-:width: 100%
 
 One derived semantic model and interchange format, multiple consumers and an independent diagnostics adapter.
 ~~~
@@ -53,7 +52,6 @@ Persistent identity answers which artifact this is; a revision-specific source r
 
 ~~~{figure} _figures/interchange-versioned-scope.svg
 :alt: A persistent artifact points to two Git revisions in which its text occupies different paths and half-open ranges; build executions independently reference a selected revision.
-:width: 100%
 
 Persistent artifact identity, revision-specific source location and execution identity are separate.
 ~~~
@@ -74,7 +72,6 @@ Generated content (including data templates) has invocation and dependency prove
 
 ~~~{figure} _figures/interchange-content-profiles.svg
 :alt: Both export profiles carry identity, source revision, exact ranges and relationships. Only the explicitly selected content-inclusive profile adds source fragments; both refer to the authoritative authored source.
-:width: 100%
 
 Same schema and semantics; optional content is a derived representation, not a second source of truth.
 ~~~
@@ -91,7 +88,6 @@ Inter-document traces within one Sphinx project are resolved from its own model.
 
 ~~~{figure} _figures/interchange-distributed-inventory.svg
 :alt: Two independently built projects synchronize reference-only project and branch snapshots in a shared Git repository. The reader selects the same-name branch if present, otherwise the external project's default branch, and resolves both incoming and outgoing relationships from selected snapshots.
-:width: 100%
 
 Distributed reference-only interchange snapshots replace the separate inventory format; branch directories and exclusive fallback remain.
 ~~~

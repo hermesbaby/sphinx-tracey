@@ -8,7 +8,6 @@ The preferred progression applies to each coherent development increment, not to
 
 ```{figure} _figures/development-workflow.drawio.svg
 :alt: Development workflow showing seven stages, an optional feasibility experiment during design, and eight dashed feedback paths.
-:width: 80%
 
 Development workflow and feedback paths.
 ```
@@ -187,7 +186,13 @@ Verify the metadata derivation against disposable Git repositories and the actua
 
 ### Figure placement
 
-Use Sphinx's `latex_elements["figure_align"] = "!htb"` for the specification PDF, aligned with the HermesBaby product decision ([product#1](https://github.com/hermesbaby/product/issues/1)). Prefer figures near their authored position without normally requesting dedicated float pages. LaTeX retains flexibility to place figures here, at the top or at the bottom of a page and to relax float-placement constraints; this is not a guarantee of strict source order. The setting is local to the documentation PDF and does not change HTML or Tracey's semantics. Verify native figure placement options in the generated LaTeX and review the compiled PDF for page layout and destinations.
+The PDF build adapts ordinary, centered, single-image figures with a caption. Authors normally omit the width, height and scale options; explicitly authored dimensions remain supported as preferred sizes subject to safe fitting. Vector illustrations without an explicit size use the available line width; raster images are not enlarged by default. Preserve proportions and keep the caption at the normal text size. Measure the actual graphic and typeset caption in LaTeX, where the effective line width, page height, font and vertical spacing are known. The figure must fit the body of a page including its caption and spacing, without hardcoded paper dimensions or per-figure percentages.
+
+For ordinary adaptive floats, prefer placement near their source, but permit a dedicated page (`htbp`) and retain LaTeX's normal float constraints so neighboring content can break safely. If the remaining page space can accommodate the figure with no more than a ten-percent additional reduction of the fitted graphic, the builder may reduce it to fit; otherwise retain the fitted size and let LaTeX place it. The threshold is a conservative layout heuristic, not a guarantee of diagram text readability or exact float placement. Extremely dense or tall diagrams may need editorial redesign. Keep figure numbers, captions and native destinations intact.
+
+Other figure forms (including wrap figures, table cells, and complex or nested nonfloating structures) retain Sphinx's native layout and its existing `!htb` preference where applicable, following [HermesBaby product#1](https://github.com/hermesbaby/product/issues/1). HTML, source artwork, Tracey semantics and ordinary inline images remain unchanged. The adaptive policy is repository-local presentation infrastructure, a candidate for extraction into a reusable figure-layout extension after verification.
+
+Verify compiled figures with wide and tall artwork, long captions, explicitly sized and small raster artwork, alternate page geometry, near-page-end placement and a following table. Check numbering and destinations as well as overfull boxes. Review the rendered binder, particularly the workflow illustration and neighboring activity table.
 
 ### Table layout
 

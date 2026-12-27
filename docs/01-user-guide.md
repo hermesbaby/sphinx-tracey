@@ -57,7 +57,6 @@ Open `_build/html/index.html` in a browser. The definition caret is replaced by 
 
 ~~~{figure} _figures/guide-source-output.drawio.svg
 :alt: Markdown source with a caret definition and bare reference, and corresponding rendered linked identifiers and matrix.
-:width: 95%
 
 Illustrative source and rendered result. The exact typography depends on the Sphinx theme.
 ~~~
@@ -98,7 +97,6 @@ An identifier labels the entire native structural element, not just the line con
 
 ~~~{figure} _figures/guide-scope.drawio.svg
 :alt: A section contains two independently identified paragraphs, each owning its own reference; structural containment creates no semantic edge.
-:width: 80%
 
 Nested scopes and exclusive reference ownership.
 ~~~
@@ -299,7 +297,6 @@ REQ-001 is verified by TC-001.
 
 ~~~{figure} _figures/guide-direction.drawio.svg
 :alt: Active and passive declarations produce the same canonical edge from test to requirement, preserving two authored declarations.
-:width: 85%
 
 One canonical relationship, multiple authored declarations.
 ~~~
