@@ -610,11 +610,19 @@ A configured inventory URL identifies a Git repository. The extension discovers 
 
 ## Views, diagnostics and compatibility
 
-### Tracey Interchange Format (specified for Release 1)
+### Tracey Interchange Format
 
-The independent format uses the suffix `.tracey.json` and a bundled version-specific [JSON Schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json). Its format discriminator distinguishes it from the existing `tracey.json` export. It will describe identity, direct relationships, evidence, scope fragments and exact source revision information. Coordinates are one-based Unicode-code-point line/column ranges with an exclusive end; byte coordinates count the original physical file bytes. A detached definition marker remains distinct from the artifact's scope. Generated, dirty, native-locator and unavailable sources are labeled rather than given fictitious positions. Reference-only export is the default; scoped text is included only by explicit request. An automatic Git inventory snapshot is an even stricter content-free projection. A filtered or incomplete model cannot establish complete project coverage.
+The independent format uses the suffix `.tracey.json` and a bundled version-specific [JSON Schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json). Its format discriminator distinguishes it from the existing `tracey.json` export. It describes identity, direct relationships, evidence, scope fragments and exact source revision information. Coordinates are one-based Unicode-code-point line/column ranges with an exclusive end; byte coordinates count the original physical file bytes. A detached definition marker remains distinct from the artifact's scope. Generated, dirty, native-locator and unavailable sources are labeled rather than given fictitious positions. Reference-only export is the default; scoped text is included only by explicit request. An automatic Git inventory snapshot is an even stricter content-free projection. A filtered or incomplete model cannot establish complete project coverage.
 
-The schema and independent fixtures are specified now. The existing diagnostic export contains the physical ranges and ordered scope provenance from WP-09; the TIF exporter/validator and inventory migration remain open. Do not use the example TIF files as evidence that the existing runtime produces this format. See the [complete wire contract](11-tracey-interchange-format.md) for field and validation details; current commands and output remain unchanged.
+The `tracey` builder writes `project.tracey.json` alongside the compatible diagnostic `tracey.json`. For example:
+
+~~~bash
+sphinx-build -b tracey docs _build/tracey
+sphinx-build -b tracey -D tracey_tif_content=1 docs _build/content
+sphinx-build -b tracey -D tracey_tif_documents=index docs _build/selection
+~~~
+
+The optional document selection uses comma-separated Sphinx document names. It includes the necessary endpoint descriptors without claiming completeness. Content inclusion is explicit; do not use it to publish private source material. The independent Python reader `sphinx_tracey.tif.load` validates the bundled schema and semantic invariants without fetching anything. `verify_source_bytes` optionally verifies a supplied local checkout against the witnessed byte identities. The [complete wire contract](11-tracey-interchange-format.md) explains the fields. Inventory migration and the Typer CLI remain separate increments.
 
 ### Physical provenance in the diagnostic export ^GUIDE-001
 
@@ -627,10 +635,10 @@ is itself a live provenance example in this guide.
 
 A scope with unwitnessed content reports `partial` or `unavailable`. Generated
 content and native graphical locators remain distinct from authored physical
-ranges. These development-export fields precede the versioned TIF runtime.
+ranges. The versioned TIF carries the same witnessed facts, including ordered placement chains.
 
 Generated indexes, lists, next-number views, matrices, backlinks and machine-readable data are derived from the semantic model; generated links are not authored occurrences. Native Sphinx targets and rendering should be preserved. HTML and PDF must expose visible definition identifiers and working destinations where supported.
 
 Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
 
-The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification and localized inventory publication remain open. TIF has a specified wire schema but its runtime interfaces and the interactive explorer remain pending; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification and localized inventory publication remain open. The TIF local writer and independent reader are implemented; inventory unification, the CLI and the interactive explorer remain pending; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).

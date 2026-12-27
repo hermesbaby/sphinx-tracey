@@ -1,4 +1,4 @@
-"""Native CSV field provenance (EXP-09). Strict UTF-8 and native dialect parity."""
+"""Native CSV field provenance (EXP-09). Reversible encoding and dialect parity."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 from docutils.parsers.rst.directives.tables import CSVTable
 
+from .sources import source_codec
+
 
 @dataclass
 class Field:
@@ -14,21 +16,25 @@ class Field:
     spans: list[tuple[int, int] | None]
 
 
-def normalized(raw):
-    text = raw.decode("utf-8", errors="strict")
+def normalized(raw, encoding="utf-8-sig"):
+    encoding, bom = source_codec(raw, encoding)
+    text = raw[bom:].decode(encoding, errors="strict")
+    if b"".join(c.encode(encoding) for c in text) != raw[bom:]:
+        raise ValueError("CSV encoding does not preserve independent byte slices")
     if any(c in text for c in "\v\f\x1c\x1d\x1e\x85\u2028\u2029\ufeff"):
         raise ValueError("unsupported physical normalization")
     chars = []
     spans = []
     i = 0
-    pos = 0
+    pos = bom
     while i < len(text):
         c = text[i]
-        b = len(c.encode())
+        b = len(c.encode(encoding))
         if c == "\r" and i + 1 < len(text) and text[i + 1] == "\n":
             chars.append("\n")
-            spans.append((pos, pos + 2))
-            pos += 2
+            width = len("\r\n".encode(encoding))
+            spans.append((pos, pos + width))
+            pos += width
             i += 2
         else:
             chars.append("\n" if c == "\r" else c)
@@ -41,16 +47,20 @@ def normalized(raw):
     return "".join(chars), spans
 
 
-def fields(raw, options):
+def fields(raw, options, encoding="utf-8-sig"):
     dialect = CSVTable.DocutilsDialect(options)
-    text, mapping = normalized(raw)
+    text, mapping = normalized(raw, encoding)
+    codec, bom = source_codec(raw, encoding)
     expected = list(
-        csv.reader((line + "\n" for line in raw.decode().splitlines()), dialect=dialect)
+        csv.reader(
+            (line + "\n" for line in raw[bom:].decode(codec).splitlines()),
+            dialect=dialect,
+        )
     )
     rows = []
     row = []
     bounds = []
-    row_start = 0
+    row_start = bom
     values = []
     coords = []
     state = "start"
@@ -133,11 +143,11 @@ def fields(raw, options):
     return list(zip(rows, bounds, strict=True))
 
 
-def exact_span(raw, field, start, end):
+def exact_span(raw, field, start, end, encoding="utf-8"):
     coords = field.spans[start:end]
     if not coords or None in coords:
         return None
     if any(a[1] != b[0] for a, b in zip(coords, coords[1:], strict=False)):
         return None
     a, b = coords[0][0], coords[-1][1]
-    return (a, b) if raw[a:b] == field.text[start:end].encode() else None
+    return (a, b) if raw[a:b] == field.text[start:end].encode(encoding) else None

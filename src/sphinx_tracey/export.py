@@ -203,7 +203,9 @@ class ModelBuilder(Builder):
 
     name = "tracey"
     format = ""
-    epilog = "The traceability model is in %(outdir)s/tracey.json."
+    epilog = (
+        "The traceability models are in %(outdir)s/project.tracey.json and tracey.json."
+    )
     allow_parallel = True
 
     def get_outdated_docs(self) -> Iterator[str]:
@@ -228,4 +230,16 @@ class ModelBuilder(Builder):
             dumps(export_model(model, self.config.project)),
             encoding="utf-8",
             newline="\n",
+        )
+
+        from .tif import dumps as tif_dumps
+        from .tif_export import export_tif
+
+        options = self.config.tracey_tif_documents
+        documents = [name.strip() for name in options.split(",") if name.strip()]
+        result = export_tif(
+            self.app, model, content=self.config.tracey_tif_content, documents=documents
+        )
+        Path(self.outdir, "project.tracey.json").write_text(
+            tif_dumps(result), encoding="utf-8", newline="\n"
         )

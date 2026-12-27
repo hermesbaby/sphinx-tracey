@@ -208,6 +208,8 @@ class Evidence:
     subject_location: Location | None = None
     header_location: Location | None = None
     physical_range: PhysicalRange | None = None
+    docname: str = ""
+    subject: str | None = None
 
 
 class Edge(NamedTuple):

@@ -450,6 +450,9 @@ def test_stale_missing_unsafe_source_observations(tmp_path):
     digest = hashlib.sha256(raw).hexdigest()
     (root / "stable.md").write_bytes(raw)
     (root / "changed.md").write_bytes(b"changed")
+    outside = tmp_path / "private.md"
+    outside.write_bytes(raw)
+    (root / "escape.md").symlink_to(outside)
     records = {
         r.get("path"): r
         for r in source_versions(
@@ -459,6 +462,7 @@ def test_stale_missing_unsafe_source_observations(tmp_path):
                 ("changed.md", digest),
                 ("missing.md", digest),
                 ("../private.md", digest),
+                ("escape.md", digest),
                 ("stable.md", digest),
             ],
         )
@@ -470,6 +474,8 @@ def test_stale_missing_unsafe_source_observations(tmp_path):
         == "unavailable"
     )
     assert "../private.md" not in records
+    assert records["escape.md"]["state"] == "unavailable"
+    assert "sha256" not in records["escape.md"]
     assert any(
         r["state"] == "unavailable" and r.get("reason") == "unsafe-path"
         for r in records.values()
@@ -504,3 +510,203 @@ def test_parallel_provenance_with_includes(site):
     parallel = site.build("tracey", strict=True, name="parallel", jobs=2)
     assert serial.statuscode == parallel.statuscode == 0
     assert serial.model == parallel.model
+
+
+def test_scope_follows_include_introduced_sibling_heading(site):
+    """TST-44 (REQ-056): RF-001 section closes in include and resumes in parent file."""
+    site.index(
+        "# Document ^DOC-001\n\n## First section ^SEC-001\n\nFirst paragraph.\n\n```{include} part.inc\n```\n\n^REQ-002 Following requirement.\n"
+    )
+    site.put("part.inc", "## Second section ^SEC-002\n\n^REQ-001 Second paragraph.\n")
+    site.put("other.md", "---\norphan: true\n---\n# Independent ^DOC-002\n")
+
+    def checked(result):
+        assert result.statuscode == 0, result.warnings
+        artifacts = {a["id"]: a for a in result.model["artifacts"]}
+
+        def fragments(id_):
+            scope = artifacts[id_]["scope"]
+            assert scope["status"] == "exact", scope
+            return [
+                (
+                    f["path"],
+                    site.read(f["path"])[
+                        f["region"]["byteOffset"] : f["region"]["byteOffset"]
+                        + f["region"]["byteLength"]
+                    ],
+                )
+                for f in scope["fragments"]
+            ]
+
+        assert fragments("SEC-001") == [
+            (
+                "index.md",
+                b"## First section ^SEC-001\n\nFirst paragraph.\n\n```{include} part.inc\n```",
+            )
+        ]
+        assert fragments("SEC-002") == [
+            ("part.inc", b"## Second section ^SEC-002\n\n^REQ-001 Second paragraph."),
+            ("index.md", b"\n\n^REQ-002 Following requirement."),
+        ]
+        assert artifacts["REQ-002"]["parent"] == "SEC-002"
+        return result.model
+
+    first = checked(site.build("tracey", name="stable", strict=True))
+    assert checked(site.build("tracey", name="stable", strict=True)) == first
+    assert (
+        checked(site.build("tracey", name="parallel", strict=True, fresh=True, jobs=2))
+        == first
+    )
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "    {{ data.x }}",
+        "{{ data.x }}",
+        "{% if false %}{{ data.x }}{% endif %}",
+        "{{ data.x }}\n\n    code",
+    ],
+)
+def test_template_dependency_without_inline_nodes(site, body):
+    """TST-43, TST-44 (REQ-055, REQ-056): RF-002 native template invocation independent of inline output."""
+    site.conf('extensions += ["sphinxcontrib.datatemplates"]')
+    site.put("data.json", '{"x":"hello"}')
+    site.index(
+        "# Document ^DOC-001\n\n```{datatemplate:json} data.json\n\n" + body + "\n```\n"
+    )
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    artifact = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    assert artifact["scope"]["status"] == "partial"
+    generated = artifact["scope"]["unavailableFragments"]
+    assert len(generated) == 1 and generated[0]["data"] == "data.json"
+    source = next(
+        s for s in result.model["sourceProvenance"] if s["path"] == "data.json"
+    )
+    assert source["sha256"] == hashlib.sha256(site.read("data.json")).hexdigest()
+
+
+@pytest.mark.parametrize(
+    "protected",
+    [
+        "[REQ-001](https://example.com/REQ-001)",
+        '<span title="REQ-001">text</span>',
+        "`REQ-001`",
+        "\\REQ-001",
+    ],
+)
+def test_exact_occurrence_after_native_protected_inline(site, protected):
+    """TST-43 (REQ-055): RF-003 native protected syntax does not hide a later witness."""
+    site.index(
+        "# Root\n\n^REQ-001 Requirement.\n\n^TC-001 Uses "
+        + protected
+        + " and REQ-001.\n"
+    )
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    occurrences = [o for o in result.model["occurrences"] if o["target"] == "REQ-001"]
+    assert len(occurrences) == 1
+    region = occurrences[0]["sourceRange"]["region"]
+    assert region["byteOffset"] == site.read().rindex(b"REQ-001")
+
+
+@pytest.mark.parametrize(
+    ("encoding", "codec", "prefix"),
+    [("utf-8-sig", "utf-8", b"\xef\xbb\xbf"), ("iso-8859-1", "iso8859-1", b"")],
+)
+def test_csv_reversible_nondefault_encoding(site, encoding, codec, prefix):
+    """TST-43, TST-44 (REQ-055): RF-004 BOM and declared reversible CSV encoding."""
+    row = '"^TC-001","Café, first\r\nVerifies REQ-001."'
+    raw = prefix + ("ID,Description\r\n" + row + "\r\n").encode(codec)
+    site.put("table.csv", raw)
+    site.index(
+        "# Root\n\n^REQ-001 Requirement.\n\n```{csv-table}\n:file: table.csv\n:encoding: "
+        + encoding
+        + "\n:header-rows: 1\n```\n"
+    )
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    artifact = next(a for a in result.model["artifacts"] if a["id"] == "TC-001")
+    (fragment,) = artifact["scope"]["fragments"]
+    for r, text in [
+        (fragment, row),
+        (artifact["markerRange"], "^TC-001"),
+        (
+            next(
+                o["sourceRange"]
+                for o in result.model["occurrences"]
+                if o["target"] == "REQ-001"
+            ),
+            "REQ-001",
+        ),
+    ]:
+        start, length = r["region"]["byteOffset"], r["region"]["byteLength"]
+        assert r["encoding"] == codec
+        assert raw[start : start + length] == text.encode(codec)
+
+
+def test_rst_generated_literal_dependency(site):
+    """TST-44: native rST template with no inline observations retains dependency."""
+    site.conf('extensions += ["sphinxcontrib.datatemplates"]')
+    site.put("data.json", '{"x":"hello"}')
+    site.index(
+        "# Document ^DOC-001\n\n```{eval-rst}\n.. datatemplate:json:: data.json\n\n   ::\n\n       {{ data.x }}\n```\n"
+    )
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    assert doc["scope"]["status"] == "partial"
+    assert [f["data"] for f in doc["scope"]["unavailableFragments"]] == ["data.json"]
+
+
+def test_repeated_native_cells_with_unique_context(site):
+    """TST-43/44: separately witnessed repeated reference tokens in native table."""
+    raw = (
+        b"# Title ^DOC-001\n\n^REQ-001 Requirement.\n\n"
+        b"```{eval-rst}\n+----------------------+----------------------+\n"
+        b"| Left                 | Right                |\n"
+        b"+======================+======================+\n"
+        b"| ^TC-001 Uses REQ-001 | Also REQ-001 here.   |\n"
+        b"+----------------------+----------------------+\n```\n"
+    )
+    site.put("index.md", raw)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    occurrences = [o for o in result.model["occurrences"] if o["target"] == "REQ-001"]
+    assert len(occurrences) == 2
+    assert [o["owner"] for o in occurrences] == ["TC-001", "TC-001"]
+    assert [o["sourceRange"]["region"]["byteOffset"] for o in occurrences] == [
+        raw.index(b"REQ-001", raw.index(b"^TC-001")),
+        raw.rindex(b"REQ-001"),
+    ]
+
+
+def test_nested_template_dependency_refresh(site):
+    """TST-44: generation within an include tracks actual changed dependency bytes."""
+    site.conf('extensions += ["sphinxcontrib.datatemplates"]')
+    site.index("# Document ^DOC-001\n\n```{include} part.inc\n```\n")
+    site.put("part.inc", "```{datatemplate:json} data.json\n\n    {{ data.x }}\n```\n")
+    site.put("other.md", "---\norphan: true\n---\n# Independent ^DOC-002\n")
+    site.put("data.json", '{"x":"hello"}')
+
+    def check(result):
+        assert result.statuscode == 0, result.warnings
+        doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+        assert doc["scope"]["status"] == "partial"
+        assert [f["data"] for f in doc["scope"]["unavailableFragments"]] == [
+            "data.json"
+        ]
+        source = next(
+            s for s in result.model["sourceProvenance"] if s["path"] == "data.json"
+        )
+        assert source["sha256"] == hashlib.sha256(site.read("data.json")).hexdigest()
+        return result.model
+
+    check(site.build("tracey", name="stable", strict=True))
+    site.put("data.json", '{"x":"changed"}')
+    changed = check(site.build("tracey", name="stable", strict=True))
+    assert (
+        check(site.build("tracey", name="fresh", strict=True, fresh=True, jobs=2))
+        == changed
+    )

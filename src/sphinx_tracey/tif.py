@@ -1,0 +1,575 @@
+"""Independent, offline TIF-1 reader and semantic checks (REQ-054, REQ-060)."""
+
+from __future__ import annotations
+
+import codecs
+import hashlib
+import json
+from collections.abc import Mapping
+from copy import deepcopy
+from functools import lru_cache
+from importlib.resources import files
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from jsonschema import Draft202012Validator
+from referencing import Registry
+
+from .diagnostics import UNSAFE
+from .sources import source_codec
+from .syntax import parse_identifier
+
+
+class TIFError(ValueError):
+    """The interchange file violates its structural or semantic contract."""
+
+
+@lru_cache(maxsize=1)
+def schema():
+    data = json.loads(
+        files("sphinx_tracey")
+        .joinpath("schemas/tif-1.schema.json")
+        .read_text(encoding="utf-8")
+    )
+    Draft202012Validator.check_schema(data)
+    return data
+
+
+def _pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise TIFError(f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
+def _constant(value):
+    raise TIFError(f"nonfinite JSON value {value}")
+
+
+def loads(text: str) -> dict:
+    try:
+        model = json.loads(text, object_pairs_hook=_pairs, parse_constant=_constant)
+    except (ValueError, RecursionError) as exc:
+        raise TIFError(str(exc)) from exc
+    validate(model)
+    return model
+
+
+def load(path: Path) -> dict:
+    """Load a local file; never follow schema, source or destination URLs."""
+    try:
+        return loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError) as exc:
+        raise TIFError(str(exc)) from exc
+
+
+def dumps(model: dict) -> str:
+    return (
+        json.dumps(model, ensure_ascii=False, allow_nan=False, sort_keys=True, indent=2)
+        + "\n"
+    )
+
+
+def _require(condition, message: str):
+    if not condition:
+        raise TIFError(message)
+
+
+def identity(ref):
+    return ref["project"], ref["id"]
+
+
+def unique(items, key, label):
+    indexed = {}
+    for item in items:
+        name = key(item)
+        _require(name not in indexed, f"duplicate {label}: {name!r}")
+        indexed[name] = item
+    return indexed
+
+
+def safe_relative(value):
+    return bool(value) and not (
+        value.startswith("/")
+        or "\\" in value
+        or ":" in value.split("/")[0]
+        or any(p in {"", ".", ".."} for p in value.split("/"))
+        or any(ord(c) < 32 for c in value)
+    )
+
+
+def safe_uri(uri, repository=False):
+    try:
+        parts = urlsplit(uri)
+        if (
+            any(ord(c) < 32 for c in uri)
+            or "\\" in uri
+            or parts.username is not None
+            or parts.password is not None
+            or parts.query
+        ):
+            return False
+        if parts.scheme:
+            if (
+                parts.scheme
+                not in (
+                    {"https", "http", "ssh", "git"} if repository else {"https", "http"}
+                )
+                or not parts.hostname
+            ):
+                return False
+            if repository and parts.fragment:
+                return False
+            return True
+        return (
+            not repository and not parts.netloc and safe_relative(unquote(parts.path))
+        )
+    except ValueError:
+        return False
+
+
+def _coordinates(region, record):
+    start = region["startLine"], region["startColumn"]
+    end = region["endLine"], region["endColumn"]
+    _require(start < end, "range is empty or reversed")
+    if "byteOffset" in region:
+        _require(
+            record["state"] != "unavailable"
+            and "byteLength" in record
+            and bool(record.get("encoding")),
+            "byte range has no source byte witness",
+        )
+        _require(
+            region["byteOffset"] + region["byteLength"] <= record["byteLength"]
+            and region["byteLength"] > 0,
+            "range outside source byte bounds",
+        )
+
+
+def _locations(value, sources):
+    if isinstance(value, dict):
+        if "source" in value and isinstance(value["source"], str):
+            record = sources.get(value["source"])
+            _require(record is not None, "unknown location source")
+            if "region" in value:
+                _coordinates(value["region"], record)
+        if value.get("kind") == "generated":
+            _require(
+                all(d in sources for d in value["dependencies"]),
+                "unknown generated dependency",
+            )
+        for child in value.values():
+            _locations(child, sources)
+    elif isinstance(value, list):
+        for child in value:
+            _locations(child, sources)
+
+
+def scope_hash(pieces):
+    digest = hashlib.sha256(b"tracey-scope-v1\0")
+    for piece in pieces:
+        digest.update(len(piece).to_bytes(8, "big"))
+        digest.update(piece)
+    return digest.hexdigest()
+
+
+def _fragment_bytes(fragment, sources):
+    location = fragment["location"]
+    if location["kind"] != "range" or "text" not in fragment:
+        return None
+    record = sources[location["source"]]
+    try:
+        encoding = record["encoding"]
+        _require(
+            codecs.lookup(encoding).name != "utf-8-sig",
+            "fragment encoding must not insert BOM",
+        )
+        raw = fragment["text"].encode(encoding)
+    except (LookupError, UnicodeError, KeyError) as exc:
+        raise TIFError("invalid embedded fragment encoding") from exc
+    _require(
+        len(raw) == location["region"].get("byteLength"),
+        "embedded fragment byte length mismatch",
+    )
+    return raw
+
+
+def _scope(scope, sources):
+    pieces = [_fragment_bytes(f, sources) for f in scope["fragments"]]
+    if "contentSha256" in scope:
+        _require(
+            scope["status"] == "exact"
+            and all(
+                "byteOffset" in f["location"]["region"] for f in scope["fragments"]
+            ),
+            "digest needs exact authored bytes",
+        )
+        if all(p is not None for p in pieces):
+            _require(
+                scope_hash(pieces) == scope["contentSha256"], "scope digest mismatch"
+            )
+
+
+def validate(model: dict) -> None:
+    """Reject malformed or internally contradictory records, not honest invalid models."""
+    # No retrieval callback: even a malicious reference cannot initiate network access.
+    error = next(
+        Draft202012Validator(schema(), registry=Registry()).iter_errors(model), None
+    )
+    if error is not None:
+        raise TIFError(f"schema at {error.json_path}: {error.message}")
+    project = model["project"]["id"]
+    selected = unique(
+        model["selection"]["externalProjects"], lambda x: x["id"], "selected project"
+    )
+    _require(project not in selected, "self selection")
+    repos = unique(model["versionControlProvenance"], lambda x: x["id"], "repository")
+    for repo in repos.values():
+        _require(
+            "repositoryUri" not in repo
+            or safe_uri(repo["repositoryUri"], repository=True),
+            "unsafe repository URI",
+        )
+    own_repo = model["project"].get("sourceRepository")
+    _require(own_repo is None or own_repo in repos, "unknown project source repository")
+    if (
+        own_repo is not None
+        and "branch" in model["project"]
+        and "branch" in repos[own_repo]
+    ):
+        _require(
+            model["project"]["branch"] == repos[own_repo]["branch"],
+            "project branch mismatch",
+        )
+    for record in selected.values():
+        if "repository" in record:
+            _require(record["repository"] in repos, "unknown selected repository")
+            if "revisionId" in record:
+                _require(
+                    record["revisionId"] == repos[record["repository"]]["revisionId"],
+                    "selected revision mismatch",
+                )
+    sources = unique(model["sources"], lambda x: x["id"], "source")
+    for source in sources.values():
+        _require(safe_relative(source["uri"]), "unsafe source URI")
+        _require(
+            "repository" not in source or source["repository"] in repos,
+            "unknown source repository",
+        )
+        if "encoding" in source:
+            try:
+                codecs.lookup(source["encoding"])
+            except LookupError as exc:
+                raise TIFError("unsupported source encoding") from exc
+    _locations(model, sources)
+    artifacts = unique(
+        model["artifacts"], lambda a: identity(a["identity"]), "artifact identity"
+    )
+    id_names, slots = set(), set()
+    for key, artifact in artifacts.items():
+        owner, id_ = key
+        identifier = parse_identifier(id_)
+        _require(
+            identifier is not None and not identifier.pending,
+            "invalid artifact identifier",
+        )
+        _require(
+            owner == project or owner in selected, "artifact project is not selected"
+        )
+        _require(
+            owner != project or "document" in artifact, "local artifact lacks document"
+        )
+        if "document" in artifact:
+            _require(safe_relative(artifact["document"]), "unsafe artifact document")
+        if model["validity"] == "valid":
+            _require(id_ not in id_names, "globally ambiguous artifact ID")
+            if identifier.number is not None:
+                slot = identifier.family, identifier.number
+                _require(slot not in slots, "duplicate numeric slot")
+                slots.add(slot)
+        id_names.add(id_)
+        _scope(artifact["scope"], sources)
+        if model["purpose"] == "inventory":
+            _require(owner == project, "imported artifact in inventory")
+        chain = {key}
+        parent = artifact.get("parent")
+        while parent:
+            p = identity(parent)
+            _require(
+                p in artifacts and p not in chain and p[0] == owner,
+                "invalid or cyclic containment",
+            )
+            _require(
+                artifacts[p].get("document") == artifact.get("document"),
+                "parent in different document",
+            )
+            chain.add(p)
+            parent = artifacts[p].get("parent")
+    for pending in model["pending"]:
+        identifier = parse_identifier(pending["id"])
+        _require(
+            identifier is not None and identifier.pending, "invalid pending identifier"
+        )
+        _require(safe_relative(pending["document"]), "unsafe pending document")
+        _scope(pending["scope"], sources)
+    types = unique(model["relationshipTypes"], lambda x: x["key"], "relationship type")
+    occurrences = unique(model["occurrences"], lambda x: x["id"], "occurrence")
+
+    def endpoint(ref):
+        key = identity(ref)
+        _require(
+            key in artifacts
+            or (
+                model["purpose"] == "inventory"
+                and key[0] in selected
+                and key[0] != project
+            ),
+            "unknown artifact endpoint",
+        )
+        return key
+
+    for occurrence in occurrences.values():
+        declaring = occurrence["declaringProject"]
+        _require(
+            declaring == project or declaring in selected, "unknown declaring project"
+        )
+        _require(
+            model["purpose"] != "inventory" or declaring == project,
+            "imported occurrence in inventory",
+        )
+        _require(
+            safe_relative(occurrence["document"])
+            and parse_identifier(occurrence["target"]) is not None,
+            "invalid occurrence",
+        )
+        if "resolved" in occurrence:
+            resolved = endpoint(occurrence["resolved"])
+            _require(resolved[1] == occurrence["target"], "forged resolved target")
+        if "owner" in occurrence:
+            own = endpoint(occurrence["owner"])
+            _require(own[0] == declaring, "occurrence owner is external")
+        _require(
+            "relationship" not in occurrence or occurrence["relationship"] in types,
+            "unknown occurrence relationship",
+        )
+    edges = unique(
+        model["relationships"],
+        lambda e: (identity(e["source"]), e["type"], identity(e["target"])),
+        "edge",
+    )
+    for edge in edges.values():
+        left, right = endpoint(edge["source"]), endpoint(edge["target"])
+        _require(edge["type"] in types, "unknown edge relationship type")
+        evidence = unique(
+            edge["evidence"],
+            lambda e: (e["declaringProject"], e["occurrence"], e["direction"]),
+            "evidence",
+        )
+        for item in evidence.values():
+            occurrence = occurrences.get(item["occurrence"])
+            _require(
+                occurrence is not None
+                and occurrence["declaringProject"] == item["declaringProject"],
+                "unknown or foreign evidence occurrence",
+            )
+            _require("resolved" in occurrence, "unresolved edge evidence")
+            target = endpoint(occurrence["resolved"])
+            subject = item.get("subject", occurrence.get("owner"))
+            _require(subject is not None, "missing authored subject")
+            subject = endpoint(subject)
+            if "subjectOccurrence" in item:
+                observed = occurrences.get(item["subjectOccurrence"])
+                _require(
+                    observed is not None
+                    and observed.get("resolved") is not None
+                    and identity(observed["resolved"]) == subject
+                    and observed["document"] == occurrence["document"]
+                    and observed["declaringProject"] == occurrence["declaringProject"],
+                    "forged explicit subject occurrence",
+                )
+                if "subjectLocation" in item:
+                    _require(
+                        item["subjectLocation"] == observed["location"],
+                        "subject location mismatch",
+                    )
+            direct = (
+                (subject, target)
+                if item["direction"] == "forward"
+                else (target, subject)
+            )
+            _require(
+                item["direction"] != "neutral" and (left, right) == direct,
+                "forged edge evidence orientation",
+            )
+            _require(
+                edge["type"] == (occurrence.get("relationship") or "references"),
+                "edge evidence type mismatch",
+            )
+    destinations = unique(
+        model["destinations"],
+        lambda d: (identity(d["artifact"]), d["language"], d["builder"]),
+        "destination",
+    )
+    for destination in destinations.values():
+        endpoint(destination["artifact"])
+        _require(safe_uri(destination["uri"]), "unsafe destination URI")
+    if model["validity"] == "valid":
+        _require(
+            not any(
+                d["severity"] == "error" or d["code"].removeprefix("tracey.") in UNSAFE
+                for d in model["diagnostics"]
+            ),
+            "asserted valid with semantic errors",
+        )
+    if model["selection"]["complete"] and model["purpose"] != "inventory":
+        _require(
+            all(
+                s["status"] == "selected" and s.get("format") == "tif"
+                for s in selected.values()
+            ),
+            "legacy or unavailable external data marked complete",
+        )
+        _require(
+            all(s["state"] != "unavailable" for s in sources.values()),
+            "unavailable source marked complete",
+        )
+    build = model.get("build", {})
+    _require("runUrl" not in build or safe_uri(build["runUrl"]), "unsafe build URL")
+
+
+def semantic_projection(model: Mapping) -> dict:
+    """Presentation- and execution-independent comparison; retain ordered scopes."""
+    output = deepcopy(dict(model))
+    for key in ("build", "destinations", "contentProfile"):
+        output.pop(key, None)
+    for artifact in [*output["artifacts"], *output["pending"]]:
+        artifact.pop("title", None)
+        artifact["scope"].pop("contentSha256", None)
+        for fragment in artifact["scope"]["fragments"]:
+            fragment.pop("text", None)
+            fragment.pop("textKind", None)
+    for item in output["relationshipTypes"]:
+        for key in ("forward", "inverse", "neutral"):
+            item.pop(key, None)
+    for edge in output["relationships"]:
+        for evidence in edge["evidence"]:
+            evidence.pop("phrase", None)
+    for diagnostic in output["diagnostics"]:
+        diagnostic.pop("message", None)
+    # Record arrays are sets by contract; scope fragments and placements are ordered.
+    output["versionControlProvenance"].sort(key=lambda r: r["id"])
+    output["sources"].sort(key=lambda r: r["id"])
+    output["artifacts"].sort(key=lambda a: identity(a["identity"]))
+    output["pending"].sort(key=lambda p: (p["id"], p["document"], dumps(p["marker"])))
+    output["occurrences"].sort(key=lambda o: o["id"])
+    output["relationshipTypes"].sort(key=lambda t: t["key"])
+    output["relationships"].sort(
+        key=lambda e: (identity(e["source"]), e["type"], identity(e["target"]))
+    )
+    for edge in output["relationships"]:
+        edge["evidence"].sort(
+            key=lambda e: (e["declaringProject"], e["occurrence"], e["direction"])
+        )
+    output["diagnostics"].sort(key=dumps)
+    output["selection"]["externalProjects"].sort(key=lambda s: s["id"])
+    if "documents" in output["selection"]:
+        output["selection"]["documents"].sort()
+    return output
+
+
+def verify_source_bytes(model: dict, root: Path) -> dict[str, str]:
+    """Explicitly check local source bytes; unavailable sources stay unverified.
+
+    ``root`` is the checkout root for repository-relative source URIs, or the
+    Sphinx source directory for unversioned ones. No Git/network lookup occurs.
+    A mismatched digest or byte witness is an error, not a reconstruction.
+    """
+    validate(model)
+    root = root.resolve()
+    sources = {s["id"]: s for s in model["sources"]}
+    raw = {}
+    result = {}
+    for key, source in sources.items():
+        path = root / source["uri"]
+        if source["state"] == "unavailable" or not path.is_file():
+            result[key] = "unavailable"
+            continue
+        try:
+            _require(
+                path.resolve() == path and path.is_relative_to(root),
+                "unsafe source retrieval",
+            )
+            data = path.read_bytes()
+        except OSError:
+            result[key] = "unavailable"
+            continue
+        _require(
+            len(data) == source["byteLength"]
+            and hashlib.sha256(data).hexdigest() == source["sha256"],
+            "source byte identity mismatch",
+        )
+        raw[key] = data
+        result[key] = "verified"
+
+    def inspect(value):
+        if isinstance(value, dict):
+            if isinstance(value.get("source"), str) and "region" in value:
+                region, key = value["region"], value["source"]
+                if key in raw and "byteOffset" in region:
+                    encoding = sources[key]["encoding"]
+                    for offset, prefix in (
+                        (region["byteOffset"], "start"),
+                        (region["byteOffset"] + region["byteLength"], "end"),
+                    ):
+                        data = raw[key]
+                        try:
+                            codec, bom = source_codec(data, encoding)
+                            _require(offset >= bom, "range starts inside BOM")
+                            text = data[bom:offset].decode(codec)
+                            cr, lf = "\r".encode(codec), "\n".encode(codec)
+                        except (UnicodeError, LookupError) as exc:
+                            raise TIFError("invalid byte boundary") from exc
+                        _require(
+                            data[offset - len(cr) : offset + len(lf)] != cr + lf,
+                            "range splits CRLF",
+                        )
+                        text = text.replace("\r\n", "\n").replace("\r", "\n")
+                        _require(
+                            (text.count("\n") + 1, len(text.rsplit("\n", 1)[-1]) + 1)
+                            == (region[prefix + "Line"], region[prefix + "Column"]),
+                            "source coordinate mismatch",
+                        )
+            for child in value.values():
+                inspect(child)
+        elif isinstance(value, list):
+            for child in value:
+                inspect(child)
+
+    inspect(model)
+    for artifact in [*model["artifacts"], *model["pending"]]:
+        scope = artifact["scope"]
+        pieces = []
+        for fragment in scope["fragments"]:
+            loc = fragment["location"]
+            if (
+                loc["kind"] != "range"
+                or loc["source"] not in raw
+                or "byteOffset" not in loc["region"]
+            ):
+                continue
+            start, length = loc["region"]["byteOffset"], loc["region"]["byteLength"]
+            piece = raw[loc["source"]][start : start + length]
+            if "text" in fragment:
+                _require(
+                    _fragment_bytes(fragment, sources) == piece,
+                    "embedded text differs from source bytes",
+                )
+            pieces.append(piece)
+        if "contentSha256" in scope and len(pieces) == len(scope["fragments"]):
+            _require(
+                scope_hash(pieces) == scope["contentSha256"],
+                "scope digest differs from source bytes",
+            )
+    return result

@@ -25,7 +25,7 @@ Review disposition: WP-09 is implemented but not fully accepted. The two high-se
 ### ^RF-001 — Structural scope across file boundaries
 
 - Severity: High (blocking).
-- Status: Open.
+- Status: Corrected; CI pending.
 - Work package: WP-09.
 - Affected requirement and scenario: REQ-056; TST-44.
 
@@ -56,12 +56,12 @@ A strict model build succeeds. The native hierarchy places the following require
 
 **Corrective action and closure criteria.** Derive ordered physical fragments from native structural membership across source and placement boundaries. Add independent byte-slice fixtures for sibling and ancestor headings introduced by includes, return to the including file, and nested/repeated placements. Verify that every required descendant is included, no unrelated sibling bytes are included, and exactness is never asserted for incomplete scopes. Compare clean, incremental and parallel exports.
 
-**Closure evidence.** Pending.
+**Closure evidence.** Corrective implementation: native heading ownership slices the expanded physical stream at the next non-descendant heading. The sibling-heading regression asserts both exact fragment lists and the following requirement's owner; clean, incremental and parallel builds with a second document agree. Additional release matrix checks remain in WP-16.
 
 ### ^RF-002 — Generated content without inline nodes loses provenance
 
 - Severity: High (blocking).
-- Status: Open.
+- Status: Corrected; CI pending.
 - Work package: WP-09.
 - Affected requirements and scenarios: REQ-055, REQ-056; TST-43, TST-44.
 
@@ -80,12 +80,12 @@ With a local data file containing `{"x":"hello"}`, a strict model build succeeds
 
 **Corrective action and closure criteria.** Capture invocation and effective dependencies at the native directive boundary independently of output node types. Verify literal-only, ordinary text, empty and mixed output, nested placement and dependency changes. Preserve generated and partial states without manufacturing authored output positions or re-rendering templates. Verify input-byte identities and clean/incremental/parallel equivalence.
 
-**Closure evidence.** Pending.
+**Closure evidence.** Corrective implementation: dependency events are captured at the native MyST and embedded rST directive boundaries, including literal-only, empty, mixed and ordinary output. Tests assert dependency SHA-256, partial scope, nested include placement and dependency-refresh equivalence across clean, incremental and parallel builds.
 
 ### ^RF-003 — Occurrence ranges near protected inline content
 
 - Severity: Medium.
-- Status: Open.
+- Status: Corrected; CI pending.
 - Work package: WP-09.
 - Affected requirement and scenario: REQ-055; TST-43.
 
@@ -101,12 +101,12 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 
 **Corrective action and closure criteria.** Align physical candidate positions with native inline decisions. Verify exact byte offsets of eligible occurrences beside explicit links, URLs, HTML attributes, escaped text, code spans and repeated identifiers. Preserve exclusion semantics and mark genuinely ambiguous mappings unavailable.
 
-**Closure evidence.** Pending.
+**Closure evidence.** Corrective implementation: native inline rule observations mask protected syntax in physical candidate matching. Regression fixtures assert exact eligible byte offsets beside explicit links, HTML attributes, backticks and escaped tokens. Ambiguous range tests remain negative controls.
 
 ### ^RF-004 — CSV encoding and BOM limitations
 
 - Severity: Medium.
-- Status: Open.
+- Status: Corrected; CI pending.
 - Work package: WP-09.
 - Affected requirement and scenarios: REQ-055; TST-43, TST-44.
 
@@ -114,12 +114,12 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 
 **Corrective action and closure criteria.** Reconcile supported CSV encodings with the approved source policy. Verify byte-accurate marker, occurrence and row ranges with a BOM and supported reversible encodings, including multiline quoted fields. Unsupported or nonreversible inputs must not claim exact provenance. Any restriction of approved behavior requires product-owner agreement, not merely a test adjustment.
 
-**Closure evidence.** Pending.
+**Closure evidence.** Corrective implementation: CSV ranges use the actual reversible physical codec and exclude the leading BOM from authored coordinates. Regression fixtures independently verify multiline CRLF row, marker and reference bytes in UTF-8 BOM and ISO-8859-1 encodings.
 
 ### ^RF-005 — Verification of completeness and ownership
 
 - Severity: Medium.
-- Status: Open.
+- Status: In progress.
 - Work package: WP-09.
 - Affected requirements and scenarios: REQ-055, REQ-056; TST-43, TST-44.
 
@@ -127,12 +127,12 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 
 **Corrective action and closure criteria.** Retain negative controls and add complementary positive tests with independently enumerated expected markers, occurrences, byte slices, fragment order, scope membership and ownership. Cover repeated native cell text, all supported structural variants, unavailable source cases (including an actual escaping symlink), generated-only output and include-induced boundary changes. A missing required witness, unintended extra fragment, falsely exact scope or incorrect owner must fail the relevant test.
 
-**Closure evidence.** Pending.
+**Closure evidence.** Complementary positive tests now enumerate exact sibling-section fragments and owner, native repeated grid-cell references, generated-only output, and rejection of an escaping symlink as a verified source. Full supported-variant completeness matrix remains to be verified before closing this finding.
 
 ### ^RF-006 — Inconsistent current implementation description
 
 - Severity: Low.
-- Status: Open.
+- Status: Corrected; CI pending.
 - Work package: WP-09.
 - Affected design and documentation: ADR-015, ADR-016; [software design](03-software-design.md), [continuation](06-continuation.md) and [user guide](01-user-guide.md).
 
@@ -140,4 +140,4 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 
 **Corrective action and closure criteria.** Align the design, user guide and continuation ledger with demonstrated runtime behavior and limitations. Distinguish legacy diagnostic fields, WP-09 source collection, planned TIF serialization and final release acceptance. Verify strict documentation builds and preserve the normative contract.
 
-**Closure evidence.** Pending.
+**Closure evidence.** Software design and user guide distinguish the legacy model's physical provenance from the TIF writer and independent reader. The continuation ledger reflects corrective verification and remaining acceptance. Strict binder verification pending.

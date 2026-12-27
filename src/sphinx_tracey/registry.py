@@ -405,6 +405,8 @@ class _Builder:
                         block.resource,
                         block.generated,
                         physical_range=document.mention_ranges.get(mention),
+                        docname=name,
+                        subject=owner,
                     ),
                 )
 
@@ -533,6 +535,9 @@ class _Builder:
         predicate = predicate or header
         if statement.subject:
             subject = statement.subject.word
+            subject_location = Location(
+                block.path, statement.subject.line, statement.subject.column
+            )
         elif row_subject is not None:
             subject = row_subject
         elif block.owner is not None:
@@ -594,6 +599,8 @@ class _Builder:
                     subject_location=subject_location,
                     header_location=statement.header_location if row_subject else None,
                     physical_range=document.mention_ranges.get(mention),
+                    docname=name,
+                    subject=subject,
                 ),
             )
 

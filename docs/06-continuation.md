@@ -149,10 +149,10 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-054     | TIF wire schema                  | TST-42                                         | Traced | Independent schema and packaging checks                            |
 | REQ-055     | Physical source provenance       | TST-43                                         | Traced | WP-09 byte witnesses and source state verified                     |
 | REQ-056     | Exact scope fragments            | TST-44                                         | Traced | WP-09 native extents and ordered placements verified               |
-| REQ-057     | TIF export profiles              | TST-45                                         | Open   | WP-10 serialization and content                                    |
-| REQ-058     | Build provenance                 | TST-46                                         | Open   | WP-09/10 source and execution metadata                             |
+| REQ-057     | TIF export profiles              | TST-45                                         | Traced | Local reference/content and document projection fixtures           |
+| REQ-058     | Build provenance                 | TST-46                                         | Traced | Git/CI and lifecycle fixtures; localized publication in WP-12      |
 | REQ-059     | Unified inventory                | TST-47                                         | Open   | WP-11 migration and publication                                    |
-| REQ-060     | Independent validation           | TST-48                                         | Open   | WP-10 semantic and structural reader                               |
+| REQ-060     | Independent validation           | TST-48                                         | Traced | Independent structural and semantic reader fixtures                |
 
 ### Scenario and evidence review
 
@@ -176,9 +176,9 @@ The scenario groups below account for all 48 scenarios. Existing executable test
 | TST-41        | `test_relationship_rows.py`, inventory integration suite                   | Traced; native tables and PDF links verified                  |
 | TST-42        | Independent schema checker, packaging tests                                | Traced; schema profile fixtures passed locally                |
 | TST-43–TST-44 | Independent exact provenance fixtures and binder export checker            | Traced; WP-09 byte and placement witnesses                    |
-| TST-45–TST-46 | Planned profile and provenance acceptance                                  | Open; WP-10                                                   |
+| TST-45–TST-46 | `test_tif_runtime.py`, binder TIF verifier                                 | Traced; localized verification in WP-12                       |
 | TST-47        | Planned Git migration and publication fixtures                             | Open; WP-11                                                   |
-| TST-48        | Planned independent semantic validation                                    | Open; WP-10                                                   |
+| TST-48        | `test_tif_runtime.py`, independent schema and byte verification            | Traced; runtime positive and negative controls                |
 
 ### Feasibility and risk review
 
@@ -217,7 +217,7 @@ Risk dispositions: all 16 risks remain monitored; the controls and evidence exis
 
 ADR-001 through ADR-007 remain the current accepted core design (structural scope, identity/families, inventory, explicit relationships, native processing, adapter boundary and graphical reference-only policy). ADR-008 through ADR-011 and DD-23 through DD-26 are approved Release 1 directions; detailed query/discovery interfaces remain to be specified. ADR-012 sets the CLI-first/Typer direction; argparse is still implemented. ADR-013 is an existing requirement through REQ-051, partially implemented. ADR-014 through ADR-019 are refined by the WP-08 wire contract and schema; runtime acceptance and migration remain open. DD-01 through DD-22 remain the core design. The detailed implementation organization differs from the original candidate module names and is recorded in the software design.
 
-The current local export is tracey.json (schema version 1), with scope kind/start line and no complete scoped content. Inventory uses reduced snapshot.json files with one URI per artifact. TIF, exact revision-specific scope ranges, content inclusion, independent validation, distributed edge evidence, CLI queries and the interactive explorer are not yet production contracts. Do not publish extra source content by default or republish imported facts as local evidence. Preserve current branch-selection semantics during migration.
+The local builder writes the versioned TIF alongside the legacy diagnostic export. Both carry witnessed exact scope information; TIF optionally embeds scoped content and has an independent validator. Inventory still uses reduced snapshot.json files with one URI per artifact. Distributed evidence, inventory unification, CLI queries and the interactive explorer remain open. Do not publish extra source content by default or republish imported facts as local evidence. Preserve current branch-selection semantics during migration.
 
 ## Open technical decisions
 
@@ -304,8 +304,8 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | Work package                      | Status                  | Deliverable / acceptance                                                                                                                                                                                                                                  |
 | --------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WP-08 TIF specification           | Specified               | Normative wire contract, independent schema fixtures, coordinate framing, compatibility and migration specified; runtime verification in WP-09–WP-11                                                                                                      |
-| WP-09 Source and scope provenance | Acceptance open         | Native byte witnesses and ordered fragments; independent fixtures and dogfood; blocking review findings RF-001 and RF-002 require correction before authoritative TIF input                                                                               |
-| WP-10 TIF implementation          | Planned                 | Reference-only default and opt-in content, offline schema, semantic validation, explicit validity/completeness and privacy, independent tool tests; depends on WP-08/09                                                                                   |
+| WP-09 Source and scope provenance | Corrective verification | Native byte witnesses and ordered fragments; independent fixtures and dogfood; RF-001–006 corrective work and closure evidence in review register |
+| WP-10 TIF implementation | Implemented; CI pending | Reference/content profiles, offline semantic reader, explicit byte verification, execution and revision metadata; localized and inventory integration in WP-11/12 |
 | WP-11 Unified Git inventory       | Planned                 | Compatible migration, branch precedence, publication projection, distributed evidence and backlinks, no imported facts republished, offline/concurrent/stale failure tests; depends on WP-10                                                              |
 | WP-12 Internationalization        | Partial                 | REQ-051 and TST-39: real HermesBaby dependency compatibility, identifier diagnostics, per-language destinations and concurrent publication, unchanged graph, actual HTML/PDF; coordinate with WP-11 or retain compatible current contract if TIF deferred |
 | WP-13 CLI migration and queries   | Planned                 | ADR-012 Typer migration with preserved allocation, independent validation/queries, reachability and quality outputs, exit semantics and subprocess tests; shared model contract                                                                           |
