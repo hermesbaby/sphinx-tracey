@@ -42,12 +42,12 @@ Authored documents and incorporated resources
      Portable model report   In-document views
                 |                  |
        Independent CLI      Sphinx directives
-       quality evaluation   tables, graphs, charts
+       quality evaluation   tables, matrices, charts
 ```
 
 The same query and analysis engine serves both consumers. The report is derived, not a second source of truth. Rendered views and generated artifacts must never reenter discovery as authored evidence.
 
-Architecture decisions ADR-008 through ADR-011 establish this direction. DD-23 through DD-26 describe initial design consequences. Exact public interfaces, data schemas, relation discovery grammar and release scope remain to be elicited and verified.
+Architecture decisions ADR-008 through ADR-012 establish this direction. DD-23 through DD-26 describe initial design consequences. Exact public interfaces, data schemas, relation discovery grammar and release scope remain to be elicited and verified.
 
 ## Discover the engineering information model
 
@@ -134,16 +134,15 @@ Illustrative matrix and list syntax, not the current guaranteed interface:
 :uncovered:
 ```
 
-```{trace-graph} System decomposition
-:source: SYSC
-:relationship: contains
-:depth: 3
+```{trace-explorer}
+:family: SWR, TC
+:view: matrix
 ```
 ````
 
 Use the same selection vocabulary and semantics in CLI options and directive arguments. Shared concepts include source and target selection, relationship type/direction, traversal depth/path, uncovered artifacts, sorting and minimum coverage. A presentation directive may have view-specific options, while the independent reader may have machine-output and exit-status options. Reuse current directives and their semantics where possible; review compatibility before changing public names. Do not introduce a proprietary query language until actual use cases justify it.
 
-An optional document-local coverage check could use the common evaluator and report a Sphinx diagnostic; CI thresholds can instead be defined entirely by command-line arguments without modifying the engineering documents.
+An optional document-local coverage check could use the common evaluator and report a Sphinx diagnostic; CI thresholds can instead be defined entirely by command-line arguments without modifying the engineering documents. The interactive HTML explorer is elaborated in the [traceability explorer concept](10-traceability-explorer.md). It should use tables, cards, trees and matrices rather than 2D node-edge diagrams; the example directive is only a candidate.
 
 ## Candidate capabilities
 
@@ -155,7 +154,7 @@ The following opportunities should be evaluated for value, feasibility and philo
 | Independent coverage thresholds / quality gates | Melexis               | Strong                 | High               |
 | Multi-hop coverage and traceability matrices    | Melexis               | Strong                 | High               |
 | Common filtering and traversal                  | Sphinx-Needs          | Strong                 | High               |
-| Generated relationship graphs                   | Sphinx-Needs / Foam   | Strong                 | High               |
+| Interactive traceability explorer and backlinks | Foam                  | Strong                 | High               |
 | Semantic diff between revisions                 | Git / both extensions | Strong                 | High               |
 | Change impact analysis                          | Both extensions       | Strong                 | High               |
 | Charts and visual reports                       | Both extensions       | Strong                 | Medium             |
@@ -165,7 +164,7 @@ The following opportunities should be evaluated for value, feasibility and philo
 | External information connectors                 | Sphinx-Needs          | Conditional            | Low                |
 | Dynamic attribute computation / rich layouts    | Sphinx-Needs          | Conditional            | Low                |
 
-Multi-hop analysis should find explicable paths through existing direct edges, not create new authored relationships or claim transitive satisfaction. Generated diagrams (for example PlantUML, Mermaid, Graphviz or SVG) complement existing read-only extraction from architect-authored drawings. Their outputs must be excluded from input discovery.
+Multi-hop analysis should find explicable paths through existing direct edges, not create new authored relationships or claim transitive satisfaction. The proposed interactive explorer provides direct and multi-hop navigation through tables, cards, trees and matrices, not generated 2D node-edge diagrams. Derived displays remain outside input discovery. Existing read-only extraction from authored drawings is unaffected.
 
 Semantic diff should compare compatible model snapshots: added, changed or retired artifacts; changed direct relationships; newly uncovered artifacts; and potentially impacted downstream artifacts. Distinguish changed content from mere source movement or formatting, and an impact candidate from a proven defect. Preserve revision and branch provenance. Do not silently compare incomplete or incompatible snapshots.
 
@@ -179,6 +178,7 @@ Optional attributes and constraints must preserve natural document authoring. Ex
 - Independent, inconsistent implementations of the same filter or coverage rule in views and the CLI.
 - Including generated views in the semantic input, causing self-reinforcing or duplicate traces.
 - Large collections of built-in external connectors or general project management features unrelated to Tracey's purpose.
+- Placeholder artifacts for unresolved references, artifact transclusion and an AI-specific MCP server; see the [Foam-inspired evolution decisions](10-traceability-explorer.md).
 
 ## Adoption process
 

@@ -170,6 +170,8 @@ A Foam/VS Code adapter could derive navigation, completions and backlinks from t
 
 This is an opportunity, not an approved implementation commitment. A shared-reference representation or an editor adapter would require explicit design, feasibility and interoperability tests; do not silently change the protected wikilink rule or infer typed relationships from arbitrary links.
 
+The product-owner discussion of Foam-inspired features is developed further in the [traceability explorer concept and evolution decisions](10-traceability-explorer.md). This proposes interactive tabular and hierarchical exploration with backlinks and orphan findings, plus CLI-based agent access, without copying Foam's note graph visualization or adopting placeholders and transclusion.
+
 ## Evidence and limitations
 
 Tracey's [user guide](01-user-guide.md), [requirements](02-software-requirements.md) and [design](03-software-design.md) specify these boundaries. The [test specification](04-software-test-specification.md) covers structural scopes, ownership and protected contexts. The [scope integration tests](https://github.com/hermesbaby/sphinx-tracey/blob/main/tests/integration/test_scopes.py) exercise leading/trailing paragraphs, headings, lists, tables, structured elements and protection of wikilinks in real Sphinx fixtures.

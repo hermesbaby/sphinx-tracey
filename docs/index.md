@@ -22,6 +22,7 @@ Status: specification baseline, 2026-12-26; earlier production implementation re
 - [Choosing a Sphinx traceability extension](07-extension-comparison.md): informative comparison, design philosophies and practical tool-selection guidance.
 - [Alignment with Foam and Obsidian](08-foam-obsidian-alignment.md): shared philosophy, syntax and scope differences, and using one Markdown repository with both knowledge management and Tracey.
 - [Evolution strategy](09-evolution-strategy.md): configuration-light discovery, portable analysis, quality gates and future enhancements.
+- [Traceability explorer](10-traceability-explorer.md): proposed HTML exploration, backlinks, orphan findings, CLI access and explicitly deferred or rejected Foam-inspired features.
 
 ## Document conventions
 
@@ -42,4 +43,5 @@ The project follows the documentation organization of [sphinx-filetree](https://
 07-extension-comparison
 08-foam-obsidian-alignment
 09-evolution-strategy
+10-traceability-explorer
 ~~~
