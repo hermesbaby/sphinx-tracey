@@ -57,6 +57,7 @@ latex_documents = [
 ]
 latex_additional_files = ["_pdf/tracey-layout.sty"]
 latex_elements = {
+    "figure_align": "!htb",
     "papersize": "a4paper",
     "pointsize": "10pt",
     "geometry": r"\usepackage[left=20mm,right=20mm,top=39mm,bottom=34mm,headheight=33pt,headsep=40pt,footskip=31pt]{geometry}",

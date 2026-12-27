@@ -32,6 +32,10 @@ The full prior evidence ledger is preserved verbatim in [the reviewed revision](
 
 Local checks on the reviewed runtime and reconciliation changes (Python 3.12.16 and the locked stack): the new numbered-binder discovery test failed before the test-infrastructure correction and passed afterward; focused traceability/layout tests report eight passes and two expected failures, and focused Filetree coexistence/traceability tests report eight passes and two expected failures. Ruff lint/format and Markdownlint pass. Strict HTML and compiled TinyTeX howto PDF with the pinned Filetree revision passed; the independent checker reported 108 pages, 1022 internal links, 865 destinations and zero problems, with no overfull vertical boxes. These checks cover the documentation and regression infrastructure, not new runtime functionality. Actual feature-branch CI remains the integration gate.
 
+### PDF figure placement
+
+The documentation-only configuration now requests `!htb`, following [HermesBaby product#1](https://github.com/hermesbaby/product/issues/1). The PDF workflow checks for the native placement option and compiles and validates the complete PDF. Validation of this change is pending the branch CI and rendered layout review; prior PDF evidence does not establish that it has passed.
+
 ### PDF table presentation verification
 
 The documentation-only full-width policy is described in the [development methodology](00-development-methodology.md). The focused regression initially failed on the missing full-width class, then passed all eight layout tests, including an independently compiled short/explicit/pageable table fixture. Using Sphinx 9.1.1 and TinyTeX/pdfTeX 1.40.29 with both extensions, the complete PDF rendered at 170 mm table width; representative short and multi-page tables were inspected and every measured native heavy table rule matched the text width. The build had no overfull horizontal or vertical boxes and passed the independent PDF link and layout checker. HTML remains native. This is presentation verification, not new runtime requirement acceptance.

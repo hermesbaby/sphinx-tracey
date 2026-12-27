@@ -109,6 +109,10 @@ Derive metadata from the actual checked-out Git repository, using the existing C
 
 Verify the metadata derivation against disposable Git repositories and the actual PDF, including the complete cover, running pages, page totals, hyperlinks and existing Tracey destinations. The documentation CI must fail on an incomplete or unreadable PDF. Review the rendered cover and representative interior pages when changing layout. The [software design](03-software-design.md) remains authoritative for build infrastructure and release gates.
 
+### Figure placement
+
+Use Sphinx's `latex_elements["figure_align"] = "!htb"` for the specification PDF, aligned with the HermesBaby product decision ([product#1](https://github.com/hermesbaby/product/issues/1)). Prefer figures near their authored position without normally requesting dedicated float pages. LaTeX retains flexibility to place figures here, at the top or at the bottom of a page and to relax float-placement constraints; this is not a guarantee of strict source order. The setting is local to the documentation PDF and does not change HTML or Tracey's semantics. Verify native figure placement options in the generated LaTeX and review the compiled PDF for page layout and destinations.
+
 ### Table layout
 
 Use the full locally available text width for native PDF tables, even when their contents would fit in a narrower table. This aligns table edges with the surrounding document and gives text more room to wrap. Size automatically authored columns in proportion to their content rather than splitting the page equally; retain explicitly authored column-width proportions. Keep substantial tables pageable, with repeated headers, and retain the existing 18-row pagination threshold and also paginate smaller tables whose wrapped content is likely to exceed one page. Leave enough room before framed code listings to prevent cramped starts near a page boundary. Nested tables use their enclosing text width. The policy belongs to the LaTeX build hook, requires no additional Markdown annotations, and does not change HTML or Tracey's semantics.

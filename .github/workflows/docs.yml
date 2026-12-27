@@ -109,6 +109,7 @@ jobs:
           .venv/bin/python -m pytest docs/_pdf/test_layout.py -q
           .venv/bin/python -m sphinx -M latexpdf docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/pdf.log
           grep -F '{sphinxhowto}' docs/_build/latex/sphinx-tracey.tex
+          grep -Fq '\begin{figure}[!htb]' docs/_build/latex/sphinx-tracey.tex
           test -s docs/_build/latex/sphinx-tracey.pdf
           if grep -F 'Overfull \vbox' docs/_build/latex/sphinx-tracey.log; then
             echo "PDF content exceeds the available vertical page area" >&2
