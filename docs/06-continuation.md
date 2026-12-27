@@ -75,7 +75,7 @@ Local dogfood evidence for these four existing directives before reconciliation 
 
 ### Requirement review
 
-Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps after the graphical increment are REQ-051 and REQ-053; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
+Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gap after the relationship-only row increment is REQ-051; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
 
 | Requirement | Subject                          | Specified scenarios                            | Trace  | Review / remaining qualification                                   |
 | ----------- | -------------------------------- | ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
@@ -131,7 +131,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-050     | Datatemplates                    | TST-38                                         | Traced | Native loader fixtures; version matrix open                        |
 | REQ-051     | Internationalization             | TST-39                                         | Open   | Native gettext partial; language destinations and HermesBaby open  |
 | REQ-052     | Prose sentences                  | TST-40                                         | Traced | Sentence and line fixtures; final acceptance pending               |
-| REQ-053     | Relationship-only rows           | TST-41                                         | Open   | Approved; implementation and verification pending                  |
+| REQ-053     | Relationship-only rows           | TST-41                                         | Traced | Native table and external registry fixtures; acceptance pending    |
 
 ### Scenario and evidence review
 
@@ -152,7 +152,7 @@ The scenario groups below account for all 41 scenarios. Existing executable test
 | TST-38        | adapter acceptance, source adapters and generated scope fixtures           | Traced; datatemplates version matrix open                     |
 | TST-39        | native translation fixtures in rendering; planned end-to-end specification | Open; native Sphinx evidence is partial                       |
 | TST-40        | `test_prose.py`, line/cell/adapter regression suites                       | Traced; prose fixtures pass; final acceptance pending         |
-| TST-41        | No executable fixture yet                                                  | Planned; relationship-only rows                               |
+| TST-41        | `test_relationship_rows.py`, inventory integration suite                   | Traced; native tables and PDF links verified                  |
 
 ### Feasibility and risk review
 
@@ -269,7 +269,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | WP-05 Typed prose relationships    | Implemented | REQ-052 and TST-40: exact sentence boundaries, multilingual predicates, line/cell parity, wrapped text, provenance and negative controls; no duplicate evidence or free-form NLP                                                   |
 | WP-06 Relationship authoring guide | Implemented | All five built-in phrase/conjunction tables; runnable verified authoring, direction, configuration and coverage example; view options and diagnostics documented                                                                   |
 | WP-07 Graphical compatibility      | Implemented | Bounded visible label grammar and unsupported-variant diagnostics, hidden text/layer exclusion, safe resources/placement and read-only generic references; final matrix and exact ranges in WP-16/09                               |
-| WP-07a Relationship-only rows      | Planned     | REQ-053 and TST-41: existing row subjects, native typed columns, no new definitions, canonical validation and provenance; implement before Release 1                                                                               |
+| WP-07a Relationship-only rows      | Implemented | REQ-053 and TST-41: existing row subjects, native typed columns, no new definitions, canonical validation and provenance; independently verified; final release acceptance pending                                                 |
 
 **G2 — Existing functionality:** complete existing core requirements and their actual tests except explicitly scheduled i18n and graph-query commitments; preserve REQ-017. No release authorization at this gate.
 
@@ -305,7 +305,7 @@ The explorer and automatic relationship-type discovery are approved for Release 
 
 ### Integration and next step
 
-Relationship-only table requirement (REQ-053, DD-06/DD-07, TST-41): approved for Release 1. User guide and specification updated; runtime implementation and executable verification remain pending in WP-07a.
+Relationship-only table increment (REQ-053, DD-06/DD-07, TST-41): the initial ten integration fixtures reproduced missing or misattributed typed edges. The implemented collector observes the first cell independently of structural ownership and the registry resolves its subject; unresolved numbered or ambiguous candidates and conflicting explicit subjects do not fall back. The model export preserves subject and header locations in addition to target evidence. All 15 focused fixtures passed, covering native tables, multiple columns, inverse and neutral vocabulary, singleton subjects, external registry, generic ownership, invalid endpoints, clean/incremental/parallel builds and compiled PDF links. The guide contains a live relationship-only row linking the existing scenario and requirement. Strict HTML and compiled PDF with the pinned Filetree revision passed; the independent PDF link and layout checker reported 118 pages, 1098 internal links, 983 destinations and zero problems. Full locked Linux suite with TinyTeX and Filetree: 755 passed, one native PlantUML skip and two existing i18n expected failures; the separately rerun final focused set included two additional cases (directive table and compiled relationship-row PDF). Ruff and Markdown lint passed. CI and full release acceptance remain separate gates.
 
 WP-07 completion increment: the existing XML and native diagram-resource discovery/placement adapters now use a bounded lexical PlantUML and Mermaid reader for visible labels, escaped and multiline text, reverse arrow captions, notes, legends and sequence control labels. Unsupported recognized variants fail with diagnostics rather than implying completeness. The reader excludes HTML label attributes, hidden inline SVG/HTML text and Draw.io logical hidden layers, validates page/cell identities and handles visible fallback text. Ten new integration cases cover positive/negative grammar, read-only byte preservation and hidden content. Exact revision-specific ranges, full renderer-language/stylesheet evaluation (outside the supported reader subset), and final cross-platform acceptance are not implied. No directive behavior changed.
 
@@ -325,4 +325,4 @@ G1 was integrated at [987eb24](https://github.com/hermesbaby/sphinx-tracey/commi
 
 WP-04 identifier-boundary increment: focused tests first reproduced the incorrect acceptance of digit-leading candidates and 19-digit assignments (11 failures), then passed after enforcing the initial-letter rule and checking the numerical bound before returning any allocation plan. The tests cover the last valid slot, occupied definitions and unresolved references, same-family batch exhaustion, unrelated requests, byte and mtime preservation, explicit CLI, dry-run, cached live-save, malformed source candidates and invalid imported identities. The grid-item defect was addressed in the subsequent increment. Full scope and physical provenance acceptance stays open in the explicitly scheduled later work packages.
 
-G1 approved scope without a runtime acceptance waiver. Phase 2 WP-04 closes the identified core defect regressions: identifier bounds, exhaustion, detached grid-item normalization, next-ID exhaustion, physical path ordering and preflight of observed source snapshots in both allocation modes. WP-05 implements controlled prose sentences. WP-06 supplies a tested guide and WP-07 defines and implements a bounded graphical label subset. Implement WP-07a before closing G2; exact provenance and full acceptance stay open. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.
+G1 approved scope without a runtime acceptance waiver. Phase 2 WP-04 closes the identified core defect regressions: identifier bounds, exhaustion, detached grid-item normalization, next-ID exhaustion, physical path ordering and preflight of observed source snapshots in both allocation modes. WP-05 implements controlled prose sentences. WP-06 supplies a tested guide and WP-07 defines and implements a bounded graphical label subset. WP-07a implements relationship-only table rows; exact revision-specific provenance and full acceptance stay open. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.

@@ -27,6 +27,7 @@ from .model import (
     DocumentData,
     Generated,
     Mention,
+    RowSubject,
     Statement,
 )
 from .parser import ANCHOR, CONTENT, GENERATED, MARKUP, marker
@@ -190,6 +191,8 @@ class Collector(SphinxTransform):
             ]
             self.check_anchors(block, anchors, conditional)
         self.finish_definitions()
+        self.block_sources = {id(block): sources[0] for block, sources in blocks}
+        self.row_subjects: dict[int, RowSubject] = {}
         for block, sources in blocks:
             if block[ELIGIBLE]:
                 self.collect_text(block, sources[0])
@@ -757,9 +760,13 @@ class Collector(SphinxTransform):
                 rows[-1] = (text + OPAQUE, mentions)
         for word, flat in words.items():
             self.data.words[word] = self.data.words.get(word, ()) + tuple(flat)
+        self.collect_row_subject(block, rows)
         header, in_row = self.column_header(block)
         if header:
-            self.cell_statement(index, source, header, in_row, rows)
+            row_subject, header_location = self.cell_context(block, in_row)
+            self.cell_statement(
+                index, source, header, in_row, rows, row_subject, header_location
+            )
         elif isinstance(block, nodes.paragraph):
             text = ""
             mentions = {}
@@ -779,7 +786,17 @@ class Collector(SphinxTransform):
                     line = next(iter(matched.values())).line
                     self.add_statement(index, line, None, declaration, matched, in_row)
 
-    def add_statement(self, index, line, header, declaration, mentions, in_row) -> None:
+    def add_statement(
+        self,
+        index,
+        line,
+        header,
+        declaration,
+        mentions,
+        in_row,
+        row_subject=None,
+        header_location=None,
+    ) -> None:
         subject = declaration.subject and mentions[declaration.subject[0]]
         targets = tuple(mentions[position] for position, _ in declaration.targets)
         first = min(filter(None, [subject, *targets]), key=lambda m: (m.line, m.column))
@@ -794,8 +811,55 @@ class Collector(SphinxTransform):
                 targets,
                 None,
                 in_row,
+                row_subject,
+                header_location,
             )
         )
+
+    def collect_row_subject(self, block, rows) -> None:
+        """Observe the first cell before processing later typed cells (REQ-053)."""
+        entry = block.parent
+        if not isinstance(entry, nodes.entry) or not isinstance(
+            entry.parent, nodes.row
+        ):
+            return
+        row = entry.parent
+        if (
+            not isinstance(row.parent, nodes.tbody)
+            or row.index(entry) != 0
+            or id(row) in self.scopes
+        ):
+            return
+        mentions = tuple(m for _, found in rows for m in found.values())
+        text = " ".join(part for part, _ in rows).strip()
+        exact = (
+            len(entry.children) == 1
+            and len(mentions) == 1
+            and text == mentions[0].word
+            and parse_identifier(text) is not None
+        )
+        previous = self.row_subjects.get(id(row))
+        if previous:
+            self.row_subjects[id(row)] = RowSubject(previous.mentions + mentions, False)
+        else:
+            self.row_subjects[id(row)] = RowSubject(mentions, exact)
+
+    def cell_context(self, block, in_row):
+        """Get the first-cell candidate and native header provenance."""
+        entry = block.parent
+        row = entry.parent
+        column = row.index(entry)
+        candidate = None if in_row or not column else self.row_subjects.get(id(row))
+        header = self.header_entry(row, column)
+        if header is not None:
+            for child in header.findall(nodes.Element):
+                source = self.block_sources.get(id(child))
+                if source is not None:
+                    line, base = self.locate(source, 0)
+                    return candidate, Location(
+                        self.display(source.path), line, 0 if base is None else base + 1
+                    )
+        return candidate, None
 
     def column_header(self, block: nodes.Element) -> tuple[Predicate | None, bool]:
         """Return the predicate of the column and whether the row is an artifact."""
@@ -807,15 +871,22 @@ class Collector(SphinxTransform):
         row = entry.parent
         return self.predicate(row, row.index(entry)), id(row) in self.scopes
 
-    def predicate(self, row: nodes.row, column: int) -> Predicate | None:
-        """Return the relationship that the header of a column declares."""
+    def header_entry(self, row: nodes.row, column: int) -> nodes.entry | None:
+        """Return the native header entry for a column."""
         group = row.parent.parent
         head = next((c for c in group.children if isinstance(c, nodes.thead)), None)
         if head is None or not head.children or column >= len(head.children[-1]):
             return None
-        return self.vocabulary.find(self.plain(head.children[-1][column]))
+        return head.children[-1][column]
 
-    def cell_statement(self, index, source, header, in_row, rows) -> None:
+    def predicate(self, row: nodes.row, column: int) -> Predicate | None:
+        """Return the relationship that the header of a column declares."""
+        entry = self.header_entry(row, column)
+        return self.vocabulary.find(self.plain(entry)) if entry is not None else None
+
+    def cell_statement(
+        self, index, source, header, in_row, rows, row_subject, header_location
+    ) -> None:
         """Interpret a cell below a relationship header (REQ-018)."""
         text = ""
         mentions: dict[int, Mention] = {}
@@ -828,7 +899,16 @@ class Collector(SphinxTransform):
         declaration = self.vocabulary.parse(text)
         if declaration:
             line = declaration.targets and mentions[declaration.targets[0][0]].line
-            self.add_statement(index, line, header, declaration, mentions, in_row)
+            self.add_statement(
+                index,
+                line,
+                header,
+                declaration,
+                mentions,
+                in_row,
+                row_subject,
+                header_location,
+            )
         else:
             line, _ = self.locate(source, 0)
             self.data.statements.append(
@@ -842,6 +922,8 @@ class Collector(SphinxTransform):
                     (),
                     _shorten(text.replace(OPAQUE, "\N{HORIZONTAL ELLIPSIS}").strip()),
                     in_row,
+                    row_subject,
+                    header_location,
                 )
             )
 

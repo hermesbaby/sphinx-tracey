@@ -125,6 +125,16 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
                         "location": _location(e.location),
                         "phrase": e.phrase or None,
                         "direction": e.direction,
+                        **(
+                            {"subject_location": _location(e.subject_location)}
+                            if e.subject_location is not None
+                            else {}
+                        ),
+                        **(
+                            {"header_location": _location(e.header_location)}
+                            if e.header_location is not None
+                            else {}
+                        ),
                         **_resource(e.resource, e.location.column),
                         **_generated(e.generated),
                     }

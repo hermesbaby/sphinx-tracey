@@ -434,9 +434,9 @@ A complete declaration may appear in a cell. Alternatively, a recognized column 
 
 Use multiple predicate columns for different relationship types. Empty relationship cells add no edge; conflicting header/cell predicates and invalid nonempty typed cells are diagnosed. The direction is canonicalized exactly as for declarations in text.
 
-#### Relationship-only tables (planned for Release 1)
+#### Relationship-only tables
 
-When the artifacts are already defined elsewhere, REQ-053 will allow a bare identifier in the first cell to supply the subject of recognized relationship columns:
+When the artifacts are already defined elsewhere, REQ-053 allows a bare identifier in the first cell to supply the subject of recognized relationship columns:
 
 ~~~markdown
 | ID     | Verifies         |
@@ -447,7 +447,13 @@ When the artifacts are already defined elsewhere, REQ-053 will allow a bare iden
 
 This declares three direct verification relationships without creating new artifact definitions. Multiple recognized predicate columns and inverse headers work the same way. The first cell must contain exactly one bare identifier; its heading need not be ID. The subject and targets must resolve to existing artifacts. Ordinary non-relationship columns keep their normal reference semantics. No additional configuration is needed.
 
-This behavior is specified but not yet implemented. Until then, use complete explicit declarations naming the existing subject and targets, or typed columns in rows that define artifacts.
+The first cell is an ordinary reference, not a new structural scope. A numbered subject that cannot be resolved is diagnosed; a single unnumbered word is a subject only if the registry recognizes it as an artifact, so ordinary labels retain their existing behavior.
+
+This document uses the same syntax to refer to existing verification scenarios and requirements:
+
+| Scenario | Verifies |
+| -------- | -------- |
+| TST-41   | REQ-053  |
 
 ### Adding languages and project terminology
 

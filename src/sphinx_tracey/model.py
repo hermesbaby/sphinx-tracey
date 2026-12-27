@@ -98,6 +98,13 @@ class Mention(NamedTuple):
     column: int
 
 
+class RowSubject(NamedTuple):
+    """Eligible first-cell mentions, independent of structural ownership."""
+
+    mentions: tuple[Mention, ...]
+    exact: bool
+
+
 class Statement(NamedTuple):
     """A possible relationship declaration in a line or a table cell."""
 
@@ -113,6 +120,8 @@ class Statement(NamedTuple):
     invalid: str | None
     #: The cell belongs to a row that is an artifact.
     in_row: bool
+    row_subject: RowSubject | None = None
+    header_location: Location | None = None
 
 
 @dataclass(slots=True)
@@ -175,6 +184,8 @@ class Evidence:
     direction: str
     resource: Resource | None = None
     generated: Generated | None = None
+    subject_location: Location | None = None
+    header_location: Location | None = None
 
 
 class Edge(NamedTuple):

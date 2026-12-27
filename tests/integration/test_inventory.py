@@ -501,3 +501,19 @@ def test_import_rejects_invalid_identifier_bounds(identifier):
     }
     with pytest.raises(SnapshotError, match="invalid identifier"):
         Snapshot.parse(json.dumps(content).encode(), snapshot_path("P", "main"))
+
+
+def test_relationship_rows_external_subject_and_target(project):
+    """TST-41 (REQ-053): resolve a relationship-only row through the inventory."""
+    producer = project("Remote", "# T\n\n^TC-001 Test.\n\n^REQ-001 Requirement.\n")
+    assert producer.build(strict=True).statuscode == 0
+    consumer = project(
+        "Relationships",
+        "# Table\n\n| ID | Verifies |\n| --- | --- |\n| TC-001 | REQ-001 |\n",
+    )
+    html = consumer.build(strict=True)
+    assert html.statuscode == 0, html.warnings
+    assert "https://docs.example.org/Remote/index.html#TC-001" in html.body()
+    result = consumer.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert result.edges == {("TC-001", "verifies", "REQ-001")}

@@ -440,11 +440,55 @@ class _Builder:
         block = document.blocks[statement.block]
         location = Location(block.path, statement.line, statement.column)
         header, predicate = statement.header, statement.predicate
+        row_subject = None
+        subject_location = None
+        if statement.row_subject is not None:
+            candidate = statement.row_subject
+            # A numbered identifier is an intentional candidate even when its
+            # family is unknown. Unnumbered words require registry recognition:
+            # ordinary labels such as "row" are not artifact identifiers.
+            possible = [
+                m
+                for m in candidate.mentions
+                if m.word in status
+                or (
+                    (identifier := parse_identifier(m.word)) is not None
+                    and identifier.number is not None
+                )
+            ]
+            if possible:
+                first = possible[0]
+                subject_location = Location(
+                    document.blocks[first.block].path, first.line, first.column
+                )
+                if not candidate.exact or len(possible) != 1:
+                    self.report(
+                        "invalid_relationship_cell",
+                        "the first cell must contain exactly one bare relationship subject",
+                        subject_location,
+                    )
+                    return
+                row_subject = first.word
+                if status.get(row_subject) != "resolved":
+                    self.report(
+                        "invalid_relationship_cell",
+                        f"relationship row subject {row_subject} does not resolve",
+                        subject_location,
+                    )
+                    return
+                if statement.subject and statement.subject.word != row_subject:
+                    self.report(
+                        "relationship_conflict",
+                        f"explicit subject {statement.subject.word} contradicts row subject "
+                        f"{row_subject}",
+                        location,
+                    )
+                    return
         if statement.invalid is not None:
             mentioned = any(
                 m.block == statement.block for w in status for m in document.mentions(w)
             )
-            if statement.in_row or mentioned:
+            if statement.in_row or row_subject or mentioned:
                 self.report(
                     "invalid_relationship_cell",
                     f"cell {statement.invalid!r} below {header.phrase!r} is neither "
@@ -455,7 +499,9 @@ class _Builder:
         words = [*statement.targets, *filter(None, [statement.subject])]
         if not all(m.word in status for m in words):
             # Ordinary prose such as "See chapter 3." or "Depends on weather."
-            if header and (statement.in_row or any(m.word in status for m in words)):
+            if header and (
+                statement.in_row or row_subject or any(m.word in status for m in words)
+            ):
                 unknown = ", ".join(m.word for m in words if m.word not in status)
                 self.report(
                     "invalid_relationship_cell",
@@ -479,6 +525,8 @@ class _Builder:
         predicate = predicate or header
         if statement.subject:
             subject = statement.subject.word
+        elif row_subject is not None:
+            subject = row_subject
         elif block.owner is not None:
             subject = self.owner(name, block.owner)
             if subject is None:
@@ -535,6 +583,8 @@ class _Builder:
                     predicate.phrase,
                     direction,
                     generated=document.blocks[statement.block].generated,
+                    subject_location=subject_location,
+                    header_location=statement.header_location if row_subject else None,
                 ),
             )
 
