@@ -40,6 +40,37 @@ The documentation-only configuration now requests `!htb`, following [HermesBaby 
 
 The documentation-only full-width policy is described in the [development methodology](00-development-methodology.md). The focused regression initially failed on the missing full-width class, then passed all eight layout tests, including an independently compiled short/explicit/pageable table fixture. Using Sphinx 9.1.1 and TinyTeX/pdfTeX 1.40.29 with both extensions, the complete PDF rendered at 170 mm table width; representative short and multi-page tables were inspected and every measured native heavy table rule matched the text width. The build had no overfull horizontal or vertical boxes and passed the independent PDF link and layout checker. HTML remains native. This is presentation verification, not new runtime requirement acceptance.
 
+### Live binder navigation
+
+The following generated views use the current binder model rather than manually maintained copies of the artifacts. The next-number table is a guide for contributors when extending the specifications; it does not allocate identifiers.
+
+```{trace-next-id}
+:family: REQ, TST, ADR, RSK, EXP
+```
+
+The published architectural decision titles are listed directly from their definitions.
+
+```{trace-list}
+:family: ADR
+```
+
+The risk index provides direct outbound links to the recorded evidence and mitigations.
+
+```{trace-index}
+:family: RSK
+:columns: id, title, outgoing
+```
+
+The following matrix shows direct references from the first two parser and scope risks to the feasibility experiments. A mark denotes an authored relationship, not acceptance of an experiment or mitigation of a risk.
+
+```{trace-matrix}
+:rows: RSK
+:columns: EXP
+:id: RSK-001, RSK-002
+```
+
+Local dogfood evidence for these four existing directives before reconciliation with the full-width PDF tables (the original branch passed all applicable CI): strict HTML and TinyTeX PDF with Filetree succeeded; HTML displays five numbered families, all 19 decisions, 16 risks with outbound links, and four risk-to-experiment matrix marks. The compiled PDF contains the same views (long identifiers can wrap in narrow columns); the independent checker reported 114 pages, 1133 internal links, 875 destinations and zero problems. The generated view links are not additional authored evidence. CI is the integration gate.
+
 ### Requirement review
 
 Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps after the prose increment are REQ-045, REQ-048 and REQ-051; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
@@ -61,7 +92,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-013     | Source safety                    | TST-12, TST-13, TST-33, TST-38                 | Traced | Exhaustion rejects whole batch; safety matrix open                 |
 | REQ-014     | Bare references                  | TST-08, TST-10, TST-14, TST-16, TST-34         | Traced | Regression evidence; final acceptance pending                      |
 | REQ-015     | Exclusive ownership              | TST-03, TST-04, TST-14, TST-36                 | Traced | Regression evidence; final acceptance pending                      |
-| REQ-016     | Typed declarations               | TST-14, TST-15, TST-16, TST-17, TST-34         | Traced | Prose extension open                                               |
+| REQ-016     | Typed declarations               | TST-14, TST-15, TST-16, TST-17, TST-34         | Traced | Controlled prose implemented; final acceptance pending             |
 | REQ-017     | Canonical edges and reachability | TST-15, TST-16, TST-17                         | Traced | Approved multi-hop; implementation open                            |
 | REQ-018     | Typed table columns              | TST-17                                         | Traced | Regression evidence; final acceptance pending                      |
 | REQ-019     | Multilingual vocabulary          | TST-15, TST-16                                 | Traced | Regression evidence; final acceptance pending                      |
@@ -211,6 +242,8 @@ The current local export is tracey.json (schema version 1), with scope kind/star
 - Detailed schema/coordinate semantics, compatibility, migration, privacy/publication requirements, declaration grammar and query/interface contracts are refined and verified within their work packages before implementation. Preserve existing explicit additive vocabulary and conjunction configuration; no extra arbitrary conjunction feature is approved here. These engineering refinements are not G1 blockers; new product decisions are escalated when needed.
 
 ## Development plan
+
+Every new or materially changed Tracey directive must be used meaningfully as a live invocation in the binder in its own implementation increment, with actual supported-builder output and specified other-builder behavior verified. This includes report directives in WP-13 and the HTML explorer directive in WP-15. Keep independent fixtures; do not treat fenced examples as dogfooding. This is a mandatory per-increment gate in the development methodology, REQ-040 and TST-29.
 
 Follow the agreed incremental methodology, including risk-driven feasibility, executable red/green/refactor, review and CI before direct integration into main. Do not mark an acceptance gate closed on trace annotations or partial evidence alone. When updating this ledger, record the commit, actual test results, platform and retained artifacts; preserve historical evidence by immutable links rather than keeping stale unchecked setup tasks. WP labels identify this execution plan, not the historical feasibility probe names.
 

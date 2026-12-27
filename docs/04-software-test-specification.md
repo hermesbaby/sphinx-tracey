@@ -95,6 +95,10 @@ Given a resolved test case, use this definition-list example:
 - Test sentence punctuation adjacent to identifiers with dot or colon separators, decimals, abbreviations, and protected inline content. Require negative results for arbitrary substrings, negation, conditional or qualified wording, disjunction, quoted statements and questions. Mere recognized identifier mentions remain generic references; unresolved endpoints and missing implicit subjects retain existing diagnostics.
 - Repeat in eligible definition-list bodies, paragraphs within nested scopes, supported parsed table cells and generated text, retaining typed-header conflicts and graphical/reference-only exclusions. Confirm builder-independent model, native link rendering and clean/incremental/parallel equivalence.
 
+### Additional dogfood acceptance for TST-29
+
+For each new or materially changed directive, identify its live invocation in the binder, review the actual generated result against the intended selection and presentation, and verify supported options, native links/destinations and the expected behavior in other builders. Require strict HTML and compiled PDF with both extensions, including intentional omission of an HTML-only directive from PDF. Verify that generated views do not contribute authored occurrences or change the semantic model. A literal syntax example or a passing isolated test alone does not satisfy this gate. Retain the independent tests and record the dogfood invocation and CI evidence in the continuation.
+
 ## Scope conformance subfixtures
 
 TST-01 through TST-07, TST-14, TST-27, TST-32, TST-33 and TST-38 require more than detection of a definition and classification of its kind. Verify the selected structural subtree independently of the resolved occurrence and relationship model. These cases refine the existing scenarios; they introduce no new authoring rules.
