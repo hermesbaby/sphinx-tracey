@@ -639,7 +639,10 @@ class Renderer(native.SphinxRenderer):
                     content,
                     position,
                     additional_options,
-                    block_text=block_text,
+                    # MyST 4 does not accept block_text; MyST 5 supplies it
+                    # for native source fences. Preserve the observed value
+                    # when available without inventing provenance otherwise.
+                    **({"block_text": block_text} if block_text is not None else {}),
                 )
         finally:
             self._list_table = previous_list

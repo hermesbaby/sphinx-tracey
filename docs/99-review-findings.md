@@ -160,7 +160,7 @@ Reviewed baseline: [ca91447](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-007 — Conflicting default-branch declarations
 
 - Severity: Medium.
-- Status: Corrected; CI pending.
+- Status: Closed.
 - Work package: WP-11.
 - Affected requirement and scenario: REQ-059; TST-47.
 
@@ -168,4 +168,4 @@ Reviewed baseline: [ca91447](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action and closure criteria.** Evaluate all validated branch declarations when fallback is needed. A single consistent declaration selects that exact branch, including a present invalid snapshot; conflicting declarations prevent fallback. An explicit matching branch retains precedence. Independent disposable Git fixtures must cover both consistent and conflicting mixed-format declarations, invalid selected defaults and matching branches.
 
-**Closure evidence.** The conflicting mixed-format fixture failed before the correction. All three focused cases passed after the correction, including the invalid-default selection record and matching-branch control. No normative behavior or wire format changed. The complete local inventory regression passed all 53 tests, including compiled PDF links, using the pinned TinyTeX distribution. Ruff and Markdown lint passed. CI acceptance remains pending.
+**Closure evidence.** The conflicting mixed-format fixture failed before the correction. All three focused cases passed after the correction, including the invalid-default selection record and matching-branch control. No normative behavior or wire format changed. The complete local inventory regression passed all 53 tests, including compiled PDF links, using the pinned TinyTeX distribution. Ruff and Markdown lint passed. All four CI workflows passed on [revision f2bc278](https://github.com/hermesbaby/sphinx-tracey/commit/f2bc2784f4926b1113472b8cf972c1720a7358bc), now integrated into main.

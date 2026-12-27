@@ -130,8 +130,12 @@ jobs:
       - name: Install mutually compatible pinned Tracey and HermesBaby stack
         run: |
           uv venv
-          uv pip install -e . "hermesbaby @ git+https://github.com/hermesbaby/hermesbaby.git@d6d91ba47c9b86c67e837c4afb396669748cf353" "sphinx==8.2.3" "myst-parser==4.0.1"
+          uv pip install -e . "hermesbaby @ git+https://github.com/hermesbaby/hermesbaby.git@d6d91ba47c9b86c67e837c4afb396669748cf353" "sphinx==8.2.3" "myst-parser==4.0.1" "pytest==9.2.0" "pypdf==6.21.4"
           uv pip check
           uv pip freeze
+      - name: Verify native directives and translation semantics on the HermesBaby stack
+        run: |
+          uv run --no-sync pytest -q tests/integration/test_source_adapters.py -k "directive_list_table or glossary_entry"
+          uv run --no-sync pytest -q tests/integration/test_rendering.py -k "translation_identifier or localized_catalog_refresh"
       - name: Real native gettext and localized rendering
         run: uv run --no-sync python tools/check_hermesbaby_i18n.py

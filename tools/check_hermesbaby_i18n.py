@@ -10,10 +10,13 @@ from babel.messages import pofile
 
 
 def run(root, *args):
+    tracebacks = set(Path(tempfile.gettempdir()).glob("sphinx-err-*.log"))
     result = subprocess.run([sys.executable, "-m", "hermesbaby", *args], cwd=root)
     if result.returncode:
-        # Native Sphinx persists its full traceback outside the console log.
-        for traceback in Path(tempfile.gettempdir()).glob("sphinx-err-*.log"):
+        # Only report tracebacks created by this invocation.
+        for traceback in sorted(
+            set(Path(tempfile.gettempdir()).glob("sphinx-err-*.log")) - tracebacks
+        ):
             print(traceback.read_text(encoding="utf-8", errors="replace"), flush=True)
         result.check_returncode()
 
@@ -33,7 +36,15 @@ def main():
         docs = root / "docs"
         docs.mkdir()
         (docs / "conf.py").write_text(
-            'extensions.append("sphinx_tracey")\n', encoding="utf-8"
+            'extensions.append("sphinx_tracey")\n'
+            # This text-only localization fixture never invokes Draw.io. On
+            # systems without Xvfb, skip only the unrelated display startup.
+            "import shutil\n"
+            'if shutil.which("Xvfb") is None:\n'
+            "    def text_only(app, config):\n"
+            "        config.drawio_headless = False\n"
+            '    app.connect("config-inited", text_only, priority=0)\n',
+            encoding="utf-8",
         )
         (docs / "index.md").write_text(
             "# Trace book ^DOC-001\n\n"
