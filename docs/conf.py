@@ -61,6 +61,8 @@ latex_elements = {
     "papersize": "a4paper",
     "pointsize": "10pt",
     "geometry": r"\usepackage[left=20mm,right=20mm,top=39mm,bottom=34mm,headheight=33pt,headsep=40pt,footskip=31pt]{geometry}",
+    # Give long framed listings slightly more vertical room at page breaks.
+    "sphinxsetup": "pre_padding-top=2pt,pre_padding-bottom=2pt",
     "preamble": r"\input{tracey-layout.sty}",
     "maketitle": r"\TraceyCover",
 }
