@@ -358,7 +358,16 @@ class _Builder:
         location = Location(block.path, mention.line, mention.column)
         owner = self.owner(name, block.owner)
         self.model.occurrences.append(
-            Occurrence(mention.word, name, location, owner, state, relationship)
+            Occurrence(
+                mention.word,
+                name,
+                location,
+                owner,
+                state,
+                relationship,
+                block.resource,
+                block.generated,
+            )
         )
         if state == "undefined":
             identifier = parse_identifier(mention.word)
@@ -381,7 +390,8 @@ class _Builder:
                 )
             if relationship is None and owner:
                 self.edge(
-                    Edge(owner, GENERIC, mention.word), Evidence(location, "", FORWARD)
+                    Edge(owner, GENERIC, mention.word),
+                    Evidence(location, "", FORWARD, block.resource, block.generated),
                 )
 
     def owner(self, name: str, index: int | None) -> str | None:
@@ -512,7 +522,12 @@ class _Builder:
             typed[mention] = predicate.type
             self.edge(
                 Edge(source, predicate.type, sink),
-                Evidence(place, predicate.phrase, direction),
+                Evidence(
+                    place,
+                    predicate.phrase,
+                    direction,
+                    generated=document.blocks[statement.block].generated,
+                ),
             )
 
     # Constraints (REQ-027)

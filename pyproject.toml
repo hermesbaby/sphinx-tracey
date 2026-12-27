@@ -26,6 +26,9 @@ dev = [
     "markdown-it-py==4.4.0",
     "sphinx-design==0.8.0",
     "ruff>=0.17.8",
+    "sphinxcontrib-datatemplates==0.11.0",
+    "sphinxcontrib-plantuml==0.31",
+    "sphinxcontrib-mermaid==2.1.1",
 ]
 
 [tool.setuptools.packages.find]

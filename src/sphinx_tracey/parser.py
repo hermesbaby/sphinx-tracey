@@ -221,6 +221,90 @@ class Renderer(native.SphinxRenderer):
         else:
             super().render_text(token)
 
+    def render_fence(self, token: SyntaxTreeNode) -> None:
+        from myst_parser.mdit_to_docutils.base import token_line
+
+        from .resources import DIAGRAM, diagram_format
+
+        parent = self.current_node
+        start = len(parent.children)
+        super().render_fence(token)
+        name = token.info.strip().split(maxsplit=1)
+        if name and diagram_format(name[0]):
+            for node in parent.children[start:]:
+                if isinstance(node, nodes.literal_block):
+                    node[DIAGRAM] = (
+                        diagram_format(name[0]),
+                        None,
+                        token.content,
+                        token_line(token) + 1,
+                        str(self.document["source"]),
+                        token_line(token),
+                    )
+
+    def render_restructuredtext(self, token: SyntaxTreeNode) -> None:
+        from .adapters import render_rst
+
+        render_rst(self, token)
+
+    def run_directive(
+        self,
+        name,
+        first_line,
+        content,
+        position,
+        additional_options=None,
+        *,
+        block_text=None,
+    ):
+        result = super().run_directive(
+            name,
+            first_line,
+            content,
+            position,
+            additional_options,
+            block_text=block_text,
+        )
+        if name == "csv-table":
+            from .adapters import map_csv
+
+            map_csv(
+                self,
+                result,
+                first_line,
+                content,
+                position,
+                additional_options,
+                block_text,
+            )
+        if name in {"uml", "plantuml", "mermaid"}:
+            from .resources import annotate_diagram
+
+            annotate_diagram(
+                self,
+                result,
+                name,
+                first_line,
+                content,
+                position,
+                additional_options,
+                block_text,
+            )
+        if name == "datatemplate" or name.startswith("datatemplate:"):
+            from .adapters import map_generated
+
+            map_generated(
+                self,
+                result,
+                name,
+                first_line,
+                content,
+                position,
+                additional_options,
+                block_text,
+            )
+        return result
+
     def render_em(self, token: SyntaxTreeNode) -> None:
         super().render_em(token)
         self.current_node[-1][MARKUP] = True

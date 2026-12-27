@@ -1,0 +1,3 @@
+# Filetree has no registry distribution yet. Deliberately pin the Git revision;
+# install after uv sync --locked, without changing the locked runtime dependencies.
+sphinx-filetree @ git+https://github.com/hermesbaby/sphinx-filetree.git@4d689911b813f294bb9197109faeaca68000cb23

@@ -19,7 +19,15 @@ from sphinx import addnodes
 from sphinx.transforms import SphinxTransform
 
 from .diagnostics import Diagnostic, Location
-from .model import NO_OWNER, Block, Definition, DocumentData, Mention, Statement
+from .model import (
+    NO_OWNER,
+    Block,
+    Definition,
+    DocumentData,
+    Generated,
+    Mention,
+    Statement,
+)
 from .parser import ANCHOR, CONTENT, GENERATED, MARKUP, marker
 from .relationships import EMPTY_CELLS, Predicate, Vocabulary
 from .sources import LineFinder, SourceFile
@@ -108,6 +116,8 @@ class _Source(NamedTuple):
     line: int
     content: str
     cell: int | None
+    coordinates: tuple[tuple[int, int] | None, ...] | None = None
+    generated: Generated | None = None
 
 
 class _Anchor(NamedTuple):
@@ -153,6 +163,15 @@ class Collector(SphinxTransform):
         self.docname = docname
         self.vocabulary: Vocabulary = domain.vocabulary
         self.check_generated()
+        from .adapters import PROBLEM
+
+        for node in document.findall(nodes.Element):
+            if PROBLEM in node:
+                message, path, line = node[PROBLEM]
+                self.report(
+                    "unsupported_context", message, Location(self.display(path), line)
+                )
+
         for block, sources in blocks:
             conditional = self.condition(block)
             block[ELIGIBLE] = not conditional
@@ -166,6 +185,9 @@ class Collector(SphinxTransform):
         for block, sources in blocks:
             if block[ELIGIBLE]:
                 self.collect_text(block, sources[0])
+        from .resources import collect_placements
+
+        collect_placements(self)
         self.data.views = any(
             isinstance(node, nodes.Element) and node.tagname == "tracey_view"
             for node in document.findall()
@@ -215,8 +237,31 @@ class Collector(SphinxTransform):
             self.paths[path] = Path(relative).as_posix()
         return self.paths[path]
 
+    def byte_position(self, source: _Source, row: int, column: int = 0):
+        """Map one decoded character to its physical one-based line and zero-based column."""
+        offset = (
+            sum(len(part) + 1 for part in source.content.split("\n")[:row]) + column
+        )
+        if (
+            source.coordinates is None
+            or column < 0
+            or offset >= len(source.coordinates)
+        ):
+            return None
+        coordinate = source.coordinates[offset]
+        file = self.file(source.path)
+        if coordinate is None or file is None:
+            return None
+        prefix = file.data[: coordinate[0]].decode(file.encoding)
+        lines = re.split(r"\r\n|\r|\n", prefix)
+        return len(lines), len(lines[-1])
+
     def locate(self, source: _Source, row: int) -> tuple[int, int | None]:
         """Return the physical line and column where a content line starts."""
+        if source.generated is not None:
+            return source.line, None
+        if source.coordinates is not None:
+            return self.byte_position(source, row) or (source.line, None)
         lines = source.content.split("\n")
         file = self.file(source.path)
         if file is not None and row < len(lines):
@@ -240,6 +285,20 @@ class Collector(SphinxTransform):
 
     def anchor_location(self, anchor: _Anchor) -> tuple[Location, int, int | None]:
         _, row, column = anchor.node[ANCHOR]
+        if anchor.source.coordinates is not None:
+            physical = self.byte_position(anchor.source, row, column)
+            if physical is not None:
+                line, column = physical
+                return (
+                    Location(self.display(anchor.source.path), line, column + 1),
+                    line,
+                    column,
+                )
+            return (
+                Location(self.display(anchor.source.path), anchor.source.line),
+                anchor.source.line,
+                None,
+            )
         line, base = self.locate(anchor.source, row)
         if base is None:
             return Location(self.display(anchor.source.path), line), line, None
@@ -267,6 +326,14 @@ class Collector(SphinxTransform):
                     location,
                 )
                 continue
+            if anchor.source.generated is not None and identifier.pending:
+                self.reject(
+                    anchor,
+                    "unsupported_context",
+                    "generated data-template definitions cannot request allocation",
+                    location,
+                )
+                continue
             if conditional:
                 self.reject(
                     anchor,
@@ -285,7 +352,38 @@ class Collector(SphinxTransform):
             span = (
                 file.span(line, column, text) if file and column is not None else None
             )
-            if file:
+            if anchor.source.coordinates is not None:
+                from .csv_source import Field, exact_span
+                from .model import Span
+
+                _, row, col = anchor.node[ANCHOR]
+                start = (
+                    sum(
+                        len(part) + 1
+                        for part in anchor.source.content.split("\n")[:row]
+                    )
+                    + col
+                )
+                physical = (
+                    exact_span(
+                        file.data,
+                        Field(anchor.source.content, anchor.source.coordinates),
+                        start,
+                        start + len(text),
+                    )
+                    if file
+                    else None
+                )
+                span = Span(*physical) if physical else None
+                if span is None:
+                    self.reject(
+                        anchor,
+                        "unsupported_context",
+                        "CSV anchor does not have exact physical spelling",
+                        location,
+                    )
+                    continue
+            if file and anchor.source.generated is None:
                 self.data.sources[self.display(anchor.source.path)] = file.digest
             definition = Definition(
                 identifier.text,
@@ -297,6 +395,7 @@ class Collector(SphinxTransform):
                 "",
                 scope.line or line,
                 None,
+                generated=anchor.source.generated,
             )
             self.found.append((scope, definition, anchor))
 
@@ -355,6 +454,19 @@ class Collector(SphinxTransform):
             parent, nodes.definition_list_item
         ):
             return _Scope(parent, "definition", placement)
+        if isinstance(block, nodes.rubric) and isinstance(parent, nodes.container):
+            component = parent.get("design_component")
+            if component in {"dropdown", "tab-item"}:
+                return _Scope(parent, component, placement)
+        if (
+            isinstance(parent, nodes.container)
+            and parent.get("design_component") == "card-title"
+        ):
+            component = parent.parent
+            while isinstance(component, nodes.container):
+                if component.get("design_component") == "card":
+                    return _Scope(component, "card", placement)
+                component = component.parent
         if not isinstance(block, nodes.paragraph):
             raise self.unsupported(text, block)
         first = parent.index(block) == 0
@@ -433,6 +545,19 @@ class Collector(SphinxTransform):
         siblings = block.parent.children
         index = siblings.index(block)
         previous = siblings[index - 1] if index else None
+        if isinstance(previous, nodes.container):
+            kind = previous.get("design_component")
+            if kind in {
+                "card",
+                "dropdown",
+                "tab-set",
+                "tab-item",
+                "grid-container",
+                "grid-item",
+            }:
+                return _Scope(
+                    previous, "grid" if kind == "grid-container" else kind, "detached"
+                )
         for type_, kind in _STRUCTURED:
             if isinstance(previous, type_):
                 return _Scope(previous, kind, "detached")
@@ -443,10 +568,11 @@ class Collector(SphinxTransform):
                     f"{text} is separated from the preceding element by a comment or a target"
                 ),
             )
-        if isinstance(previous, nodes.General) and not isinstance(
-            previous, nodes.paragraph | nodes.raw | nodes.TextElement | nodes.Invisible
-        ):
-            return _Scope(previous, previous.tagname, "detached")  # such as a diagram
+        if isinstance(previous, nodes.Element) and previous.tagname in {
+            "plantuml",
+            "mermaid",
+        }:
+            return _Scope(previous, "figure", "detached")
         raise _Rejected(
             "stray_identifier",
             (
@@ -542,7 +668,9 @@ class Collector(SphinxTransform):
     def collect_text(self, block: nodes.Element, source: _Source) -> None:
         owner = self.owner(block)
         index = len(self.data.blocks)
-        self.data.blocks.append(Block(self.display(source.path), owner))
+        self.data.blocks.append(
+            Block(self.display(source.path), owner, generated=source.generated)
+        )
         rows: list[tuple[str, dict[int, Mention]]] = [("", {})]
         finders: dict[int, tuple[LineFinder, int, int | None]] = {}
         contents = source.content.split("\n")
@@ -560,7 +688,15 @@ class Collector(SphinxTransform):
                         finders[row] = LineFinder(content), line, base
                     finder, line, base = finders[row]
                     column = finder.find(word)
-                    column = 0 if base is None else base + column + 1
+                    if source.coordinates is not None:
+                        physical = self.byte_position(source, row, column)
+                        if physical is not None:
+                            line, column = physical
+                            column += 1
+                        else:
+                            column = 0
+                    else:
+                        column = 0 if base is None else base + column + 1
                     words.setdefault(word, []).extend((index, line, column))
                     mentions[len(text) + position] = Mention(word, index, line, column)
                 rows[-1] = (text + atom.text, mentions)

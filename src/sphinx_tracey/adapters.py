@@ -1,0 +1,311 @@
+"""Native directive source adapters (EXP-09).
+
+Only attach physical coordinates after matching native semantic cells/inline
+nodes to the exact source. A failed mapping is not an editable span.
+"""
+
+from __future__ import annotations
+
+import csv
+import re
+from pathlib import Path
+
+from docutils import nodes
+from docutils.parsers.rst import states
+from docutils.parsers.rst.directives.tables import CSVTable
+from myst_parser.mdit_to_docutils.base import (
+    MockRSTParser,
+    make_document,
+    parse_directive_text,
+    token_line,
+)
+
+from .csv_source import fields
+from .syntax import CANDIDATE
+
+CONTENT = "tracey_content"
+ANCHOR = "tracey_anchor"
+MARKUP = "tracey_markup"
+LITERAL = "tracey_literal"
+PROBLEM = "tracey_adapter_problem"
+
+_ANCHOR = re.compile(r"(?<![\w)\]}#^\\])" + CANDIDATE.pattern)
+
+
+def _disable(node):
+    """Preserve native rendering while denying Tracey semantics in this subtree."""
+    for child in node.findall(nodes.inline):
+        child.attributes.pop(CONTENT, None)
+        child.attributes.pop(ANCHOR, None)
+
+
+def _problem(node, message, source, line):
+    node[PROBLEM] = (message, str(source), line)
+
+
+def _marked(text, offset=0, full=None):
+    """Return ordinary inline text, with native unescaped carets annotated."""
+    full = text if full is None else full
+    result = []
+    pos = 0
+    for hit in _ANCHOR.finditer(text):
+        if hit.start() > pos:
+            result.append(nodes.Text(text[pos : hit.start()]))
+        candidate = hit.group()
+        start = offset + hit.start()
+        before = full[:start]
+        anchor = nodes.inline("", candidate)
+        anchor[ANCHOR] = (
+            candidate,
+            before.count("\n"),
+            len(before.rsplit("\n", 1)[-1]),
+        )
+        result.append(anchor)
+        pos = hit.end()
+    if pos < len(text):
+        result.append(nodes.Text(text[pos:]))
+    return result
+
+
+def render_rst(renderer, token):
+    """Observe the instance-local Docutils inliner, preserving native output."""
+    newdoc = make_document()
+    newdoc["source"] = renderer.document["source"]
+    newdoc.settings = renderer.document.settings
+    newdoc.reporter = renderer.reporter
+    inliner = states.Inliner()
+    native = inliner.parse
+    observations = []
+
+    def observe(text, lineno, memo, parent):
+        output, messages = native(text, lineno, memo, parent)
+        observations.append((text, lineno, output.copy()))
+        return output, messages
+
+    inliner.parse = observe
+    MockRSTParser(inliner=inliner).parse(
+        "\n" * token_line(token) + token.content, newdoc
+    )
+
+    for text, line, output in observations:
+        if not output:
+            continue
+        parent = output[0].parent
+        if not isinstance(parent, nodes.TextElement) or any(
+            node.parent is not parent for node in output
+        ):
+            continue
+        ancestor = parent
+        protected = False
+        while ancestor is not None:
+            if isinstance(
+                ancestor,
+                (nodes.substitution_definition, nodes.literal_block, nodes.raw),
+            ):
+                protected = True
+                break
+            ancestor = ancestor.parent
+        if protected:
+            continue
+        source = parent.source or newdoc["source"]
+        physical_line = line if source == newdoc["source"] else parent.line
+        if not physical_line:
+            continue
+        cursor = 0
+        replacements = []
+        for child in output:
+            if isinstance(child, nodes.Text):
+                spelling = str(child)
+                if text.startswith(spelling, cursor):
+                    replacements.extend(_marked(spelling, cursor, text))
+                else:
+                    # An escaped or otherwise transformed spelling cannot be
+                    # treated as editable authored anchor/reference.
+                    break
+            else:
+                spelling = child.rawsource
+                if (
+                    isinstance(child, nodes.target)
+                    and not child.astext()
+                    and spelling in text[:cursor]
+                ):
+                    replacements.append(child)
+                    continue
+                if not spelling or not text.startswith(spelling, cursor):
+                    break
+                if isinstance(child, (nodes.emphasis, nodes.strong)):
+                    delimiter = 2 if isinstance(child, nodes.strong) else 1
+                    if spelling[delimiter:-delimiter] == child.astext():
+                        child[MARKUP] = True
+                        child[:] = _marked(child.astext(), cursor + delimiter, text)
+                replacements.append(child)
+            cursor += len(spelling)
+        else:
+            if cursor == len(text):
+                wrapper = nodes.inline("", "")
+                wrapper[CONTENT] = (str(source), physical_line, text, None)
+                wrapper.extend(replacements)
+                start = parent.index(output[0])
+                parent[start : start + len(output)] = [wrapper]
+    for node in newdoc:
+        if node["names"]:
+            renderer.document.note_explicit_target(node, node)
+    renderer.current_node.extend(newdoc.children)
+
+
+def _physical_body(raw, body, start):
+    """Match one exact body inside its invocation; reject ambiguous mappings."""
+    lines = raw.splitlines(keepends=True)
+    offsets = [0]
+    for line in lines:
+        offsets.append(offsets[-1] + len(line))
+    encoded = [line.encode() for line in body]
+    if (
+        start < 0
+        or start + len(body) > len(lines)
+        or [line.rstrip(b"\r\n") for line in lines[start : start + len(body)]]
+        != encoded
+    ):
+        raise ValueError("CSV inline body differs from its physical source")
+    return offsets[start], offsets[start + len(body)]
+
+
+def map_csv(
+    renderer, result, first_line, content, position, additional_options, block_text
+):
+    """Bind native table cell observations to dialect-mapped physical bytes."""
+    tables = [table for root in result for table in root.findall(nodes.table)]
+    if not tables:
+        return
+    table = tables[0]
+    source = Path(str(renderer.document["source"]))
+    try:
+        parsed = parse_directive_text(
+            CSVTable,
+            first_line,
+            content,
+            line=position if block_text is not None else None,
+            additional_options=additional_options,
+        )
+        opts = parsed.options
+        if "url" in opts:
+            _disable(table)
+            return
+        if opts.get("encoding", "utf-8").lower().replace("_", "-") not in {
+            "utf-8",
+            "utf8",
+        }:
+            raise ValueError("unsupported CSV encoding")
+        if "file" in opts:
+            root = Path(renderer.sphinx_env.srcdir).resolve()
+            filename = opts["file"]
+            if Path(filename).suffix.lower() != ".csv":
+                _disable(table)
+                return
+            source = (
+                root / filename.lstrip("/")
+                if filename.startswith("/")
+                else source.parent / filename
+            )
+            if source.is_symlink() or not source.resolve().is_relative_to(root):
+                raise ValueError("CSV file escapes source tree")
+            source = source.resolve()
+            raw = source.read_bytes()
+            offset = 0
+        else:
+            raw = source.read_bytes()
+            start, end = _physical_body(raw, parsed.body, position + parsed.body_offset)
+            offset = start
+            raw = raw[start:end]
+        mapped = fields(raw, opts)
+        rows = list(table.findall(nodes.row))
+        header = table.findall(nodes.thead)
+        extra = sum(len(h.children) for h in header) - opts.get("header-rows", 0)
+        if extra < 0 or len(rows) - extra != len(mapped):
+            raise ValueError("CSV native row count differs from source fields")
+        assignments = []
+        for row, source_row in zip(rows[extra:], mapped, strict=True):
+            for entry, field in zip(row.children, source_row, strict=True):
+                for wrapper in entry.findall(nodes.inline):
+                    if CONTENT not in wrapper:
+                        continue
+                    _, _, text, _ = wrapper[CONTENT]
+                    start = field.text.find(text)
+                    if start < 0 or field.text.find(text, start + 1) >= 0:
+                        raise ValueError("CSV cell observation does not map uniquely")
+                    coordinates = tuple(
+                        (a + offset, b + offset) if pair is not None else None
+                        for pair in field.spans[start : start + len(text)]
+                        for a, b in [pair or (0, 0)]
+                    )
+                    assignments.append(
+                        (wrapper, (str(source), 1, text, None, coordinates))
+                    )
+        for wrapper, value in assignments:
+            wrapper[CONTENT] = value
+        # Header option data is not a physical CSV body field. Prevent false provenance.
+        for row in rows[:extra]:
+            _disable(row)
+    except (ValueError, OSError, UnicodeError, csv.Error) as exc:
+        _disable(table)
+        _problem(table, f"CSV source mapping unavailable: {exc}", source, position)
+
+
+def map_generated(
+    renderer,
+    result,
+    name,
+    first_line,
+    content,
+    position,
+    additional_options,
+    block_text,
+):
+    """Use native generated semantic nodes, but never map them to authored bytes."""
+    from sphinxcontrib.datatemplates.directive import DataTemplateLegacy
+    from sphinxcontrib.datatemplates.domain import DataTemplateDomain
+
+    from .diagnostics import Location
+    from .model import Generated
+
+    directive = (
+        DataTemplateLegacy
+        if name == "datatemplate"
+        else DataTemplateDomain.directives[name.split(":", 1)[1]]
+    )
+    parsed = parse_directive_text(
+        directive,
+        first_line,
+        content,
+        line=position if block_text is not None else None,
+        additional_options=additional_options,
+    )
+    env = renderer.sphinx_env
+    source = Path(str(renderer.document["source"]))
+    root = Path(env.srcdir).resolve()
+    data = parsed.options.get("source") or (
+        parsed.arguments[0] if parsed.arguments else None
+    )
+    if data:
+        data, _ = env.relfn2path(data)
+        data = Path(data).as_posix()
+    template = parsed.options.get("template")
+    if template:
+        # Named source templates are dependencies independent of the containing document.
+        for directory in env.config.templates_path:
+            path = Path(env.confdir) / directory / template
+            if path.is_file() and path.resolve().is_relative_to(root):
+                env.note_dependency(path.resolve())
+                template = path.resolve().relative_to(root).as_posix()
+                break
+    generated = Generated(
+        name,
+        Location(source.resolve().relative_to(root).as_posix(), position),
+        data,
+        template,
+    )
+    for node in result:
+        for wrapper in node.findall(nodes.inline):
+            if CONTENT in wrapper:
+                _, _, text, cell, *_ = wrapper[CONTENT]
+                wrapper[CONTENT] = (str(source), position, text, cell, None, generated)

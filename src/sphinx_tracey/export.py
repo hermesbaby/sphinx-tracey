@@ -10,7 +10,7 @@ from typing import Any
 from sphinx.builders import Builder
 
 from .diagnostics import ERROR, Location
-from .model import Definition, Model
+from .model import Definition, Generated, Model, Resource
 
 #: Increment when a consumer has to adapt.
 SCHEMA_VERSION = 1
@@ -26,6 +26,34 @@ def _location(location: Location | None) -> dict[str, Any] | None:
     }
 
 
+def _resource(resource: Resource | None) -> dict[str, Any]:
+    if resource is None:
+        return {}
+    return {
+        "resource": {
+            "path": resource.path,
+            "sha256": resource.digest,
+            "locator": resource.locator,
+            "placement": _location(resource.placement),
+            "ordinal": resource.ordinal,
+            "document": resource.document,
+        }
+    }
+
+
+def _generated(generated: Generated | None) -> dict[str, Any]:
+    if generated is None:
+        return {}
+    return {
+        "generated": {
+            "directive": generated.directive,
+            "invocation": _location(generated.invocation),
+            "data": generated.data,
+            "template": generated.template,
+        }
+    }
+
+
 def _definition(item: Definition) -> dict[str, Any]:
     return {
         "document": item.docname,
@@ -33,6 +61,7 @@ def _definition(item: Definition) -> dict[str, Any]:
         "location": _location(item.location),
         "placement": item.placement,
         "scope": {"kind": item.kind, "line": item.scope_line},
+        **_generated(item.generated),
     }
 
 
@@ -79,6 +108,8 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
                 "relationship": item.relationship,
                 "document": item.docname,
                 "location": _location(item.location),
+                **_resource(item.resource),
+                **_generated(item.generated),
             }
             for item in model.occurrences
         ],
@@ -92,6 +123,8 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
                         "location": _location(e.location),
                         "phrase": e.phrase or None,
                         "direction": e.direction,
+                        **_resource(e.resource),
+                        **_generated(e.generated),
                     }
                     for e in evidence
                 ],

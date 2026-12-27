@@ -10,6 +10,7 @@ on:
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
       - "uv.lock"
+      - "requirements-dogfood.txt"
   pull_request:
     paths:
       - "docs/**"
@@ -19,6 +20,7 @@ on:
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
       - "uv.lock"
+      - "requirements-dogfood.txt"
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -39,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      TRACEY_DOCS_DOGFOOD: ${{ inputs.release && '1' || '' }}
+      TRACEY_DOCS_DOGFOOD: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -64,6 +66,7 @@ jobs:
           set -euo pipefail
           mkdir -p docs/_build/ci
           uv sync --locked
+          uv pip install --no-deps -r requirements-dogfood.txt
           {
             .venv/bin/python --version
             .venv/bin/python -m sphinx --version

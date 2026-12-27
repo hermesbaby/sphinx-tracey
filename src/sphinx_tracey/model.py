@@ -43,6 +43,39 @@ class Definition:
     parent: int | None
     #: The destination in the rendered document.
     anchor: str = ""
+    generated: Generated | None = None
+
+
+class Generated(NamedTuple):
+    """Provenance of native data-template output; not an editable span."""
+
+    directive: str
+    invocation: Location
+    data: str | None
+    template: str | None
+
+
+class Placement(NamedTuple):
+    """An effective native image placement in an authored document."""
+
+    path: str
+    location: Location
+    ordinal: int
+    owner: int | None
+    format: str | None = None
+    content: str | None = None
+    first_line: int = 1
+
+
+class Resource(NamedTuple):
+    """Physical label and its effective document placement."""
+
+    path: str
+    digest: str
+    locator: str
+    placement: Location
+    ordinal: int
+    document: str
 
 
 class Block(NamedTuple):
@@ -51,6 +84,8 @@ class Block(NamedTuple):
     path: str
     #: Index of the innermost definition or ``None``.
     owner: int | None
+    resource: Resource | None = None
+    generated: Generated | None = None
 
 
 class Mention(NamedTuple):
@@ -94,6 +129,7 @@ class DocumentData:
     sources: dict[str, str] = field(default_factory=dict)
     #: The document contains generated views.
     views: bool = False
+    placements: list[Placement] = field(default_factory=list)
 
     def mentions(self, word: str) -> list[Mention]:
         flat = self.words[word]
@@ -125,6 +161,8 @@ class Occurrence:
     status: str
     #: The declared relationship type, or ``None`` for an ordinary mention.
     relationship: str | None = None
+    resource: Resource | None = None
+    generated: Generated | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +172,8 @@ class Evidence:
     location: Location
     phrase: str
     direction: str
+    resource: Resource | None = None
+    generated: Generated | None = None
 
 
 class Edge(NamedTuple):

@@ -45,7 +45,7 @@ uv run --locked sphinx-build -M html docs docs/_build -W --keep-going
 uv run --locked sphinx-build -M latexpdf docs docs/_build -W --keep-going
 ```
 
-The documentation CI uses the locked environment and the recovered Tracey extension. Native toctree navigation is the interim fallback until Filetree is available. The final dogfood gate requires both extensions and fails if Filetree is absent.
+The documentation CI uses the locked environment and both Tracey and Filetree. Since Filetree is not yet available from the package registry, install the exact revision in requirements-dogfood.txt after `uv sync --locked` with `uv pip install --no-deps -r requirements-dogfood.txt`. Run the full tests using `uv run --no-sync pytest` and documentation builds with `TRACEY_DOCS_DOGFOOD=1` (set the equivalent environment variable in PowerShell). An intermediate local native toctree fallback is not full dogfood acceptance.
 CI checks are non-mutating, path-filtered, and must pass for the affected change.
 
 ## Markdown source conventions

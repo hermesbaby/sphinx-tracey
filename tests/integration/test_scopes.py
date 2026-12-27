@@ -472,7 +472,7 @@ def test_included_sources(site):
 
 
 def test_restructuredtext_is_native(site):
-    """TST-07 (REQ-023): embedded reStructuredText and rST documents are not interpreted."""
+    """TST-07 (REQ-023): embedded reStructuredText is eligible, standalone rST stays native."""
     site.put("page.rst", "Page\n====\n\n^REQ-002 text REQ-001\n")
     result = site.model("""\
         # Title
@@ -487,5 +487,5 @@ def test_restructuredtext_is_native(site):
 
         ^REQ-001 text
         """)
-    assert list(result.ids) == ["REQ-001"]
-    assert result.model["occurrences"] == []
+    assert set(result.ids) == {"REQ-001", "REQ-003"}
+    assert result.owners == [("REQ-001", "REQ-003")]

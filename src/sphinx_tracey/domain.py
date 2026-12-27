@@ -6,6 +6,7 @@ import hashlib
 import os
 from collections.abc import Iterable, Iterator, Sequence
 from functools import cached_property
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from sphinx.domains import Domain, ObjType
@@ -38,7 +39,7 @@ class TraceyDomain(Domain):
     object_types = {"artifact": ObjType("artifact")}
     initial_data = {"documents": {}, "fingerprints": {}, "labels": {}}
     #: Increment when the stored data change.
-    data_version = 1
+    data_version = 3
 
     app: Sphinx
     model: Model | None = None
@@ -97,8 +98,13 @@ class TraceyDomain(Domain):
 
         *diagnostics* are findings that do not come from the documents.
         """
+        from .resources import incorporate
+
         self.model = build_model(
-            self.documents, self.vocabulary, self.external, self.constraints
+            incorporate(self.documents, Path(self.env.srcdir)),
+            self.vocabulary,
+            self.external,
+            self.constraints,
         )
         self.model.diagnostics += diagnostics
         self.register_labels()

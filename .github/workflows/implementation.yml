@@ -8,6 +8,7 @@ on:
       - "tools/**"
       - "pyproject.toml"
       - "uv.lock"
+      - "requirements-dogfood.txt"
       - "README.md"
       - "LICENSE"
       - "docs/05-feasibility/_listings/wp2/**"
@@ -23,6 +24,7 @@ on:
       - "tools/**"
       - "pyproject.toml"
       - "uv.lock"
+      - "requirements-dogfood.txt"
       - "README.md"
       - "LICENSE"
       - "docs/05-feasibility/_listings/wp2/**"
@@ -60,6 +62,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
+      - run: uv pip install --no-deps -r requirements-dogfood.txt
       - name: Install TinyTeX for actual PDF integration tests
         if: runner.os == 'Linux'
         shell: bash
@@ -68,10 +71,10 @@ jobs:
         if: ${{ !inputs.release }}
         env:
           TRACEY_REQUIRE_PDF: ${{ runner.os == 'Linux' && '1' || '' }}
-        run: uv run --locked pytest
+        run: uv run --no-sync pytest
       - name: Require complete acceptance for release
         if: inputs.release
         env:
           TRACEY_REQUIRE_PDF: ${{ runner.os == 'Linux' && '1' || '' }}
-        run: uv run --locked pytest --runxfail
+        run: uv run --no-sync pytest --runxfail
       - run: uv build
