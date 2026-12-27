@@ -6,6 +6,7 @@ Status: specification baseline, 2026-12-26; production implementation and verifi
 
 ## Documentation
 
+- [Development methodology](00-development-methodology.md): the incremental engineering workflow, feasibility experiments, feedback paths and Definition of Done.
 - [User guide](01-user-guide.md): authoring patterns, syntax, workflows and diagnostics.
 - [Software requirements](02-software-requirements.md): normative behavior, decision tables and acceptance conditions.
 - [Software design](03-software-design.md): architecture, design decisions, risks, infrastructure and release procedure.
@@ -22,6 +23,7 @@ The project follows the documentation organization of [sphinx-filetree](https://
 ~~~{toctree}
 :hidden:
 
+00-development-methodology
 01-user-guide
 02-software-requirements
 03-software-design

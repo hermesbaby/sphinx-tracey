@@ -238,7 +238,7 @@ Use uv sync --locked, uv run pytest, uv run sphinx-build, uv build and uv publis
 
 ### Development and maintenance workflow
 
-During development of the first production-grade version, make incremental commits for minor steps and use feature branches for major steps. Integrate completed feature branches directly into the default branch (main) after successful applicable tests; no pull requests during this phase. Keep commits coherent and reviewable, preserve the history of incremental work and keep the default branch buildable. The implementation and release acceptance gates remain mandatory.
+Follow the [development methodology](00-development-methodology.md) for all development increments, including the conditional feasibility activity and feedback paths. During development of the first production-grade version, make incremental commits for minor steps and use feature branches for major steps. Integrate completed feature branches directly into the default branch (main) after successful applicable tests; no pull requests during this phase. Keep commits coherent and reviewable, preserve the history of incremental work and keep the default branch buildable. The implementation and release acceptance gates remain mandatory.
 
 Once the first production-grade version has been accepted and the maintenance phase begins, switch to a pull-request workflow: changes are developed on branches, reviewed and checked by CI before merging into the default branch. Configure repository protections to support this workflow at the transition. The release tag and publication procedure remains unchanged.
 

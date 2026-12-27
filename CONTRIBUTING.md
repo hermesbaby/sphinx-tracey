@@ -1,6 +1,9 @@
 # Contributing to sphinx-tracey
 
-Start with the specification binder in `docs/` and its continuation checklist.
+Start with the [development methodology](docs/00-development-methodology.md),
+which is the common workflow and Definition of Done for all human and AI
+contributors, then read the specification binder in `docs/` and its continuation
+checklist.
 During initial implementation use small commits and feature branches for major
 increments; fast-forward or merge to main only when required checks pass.
 The maintenance phase will use pull requests instead.
