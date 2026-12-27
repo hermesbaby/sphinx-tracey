@@ -66,3 +66,30 @@ def test_shallow_history_and_reproducible_date(tmp_path, monkeypatch):
     assert result["Tag"] == "Unavailable"
     assert result["Distance"] == "Unavailable"
     assert result["BuildDate"] == "1970-01-01 00:00:00"
+
+
+def test_long_native_tables_are_paginated_for_pdf_only():
+    from types import SimpleNamespace
+
+    from docutils import nodes
+
+    from docs._pdf.layout import paginate_pdf_tables
+
+    document = nodes.document("", "")
+    short_table = nodes.table()
+    long_table = nodes.table()
+    for _ in range(10):
+        short_table += nodes.row()
+    for _ in range(22):
+        long_table += nodes.row()
+    document += short_table
+    document += long_table
+    paginate_pdf_tables(
+        SimpleNamespace(builder=SimpleNamespace(name="html")), document, "test"
+    )
+    assert "longtable" not in long_table["classes"]
+    paginate_pdf_tables(
+        SimpleNamespace(builder=SimpleNamespace(name="latex")), document, "test"
+    )
+    assert "longtable" in long_table["classes"]
+    assert "longtable" not in short_table["classes"]

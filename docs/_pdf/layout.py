@@ -5,6 +5,7 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
+from docutils import nodes
 from sphinx.errors import ExtensionError
 
 UNAVAILABLE = "Unavailable"
@@ -156,3 +157,13 @@ def prepare_pdf(app):
             raise ExtensionError(
                 f"PDF artwork conversion failed: {asset.name}"
             ) from exc
+
+
+def paginate_pdf_tables(app, doctree, docname):
+    """Allow substantial native tables to span pages within the running margins."""
+    if app.builder.name != "latex":
+        return
+    for table in doctree.findall(nodes.table):
+        if len(list(table.findall(nodes.row))) >= 18:
+            if "longtable" not in table["classes"]:
+                table["classes"].append("longtable")

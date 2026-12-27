@@ -11,7 +11,7 @@ from sphinx.errors import ExtensionError
 from sphinx.transforms.post_transforms.images import ImageConverter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _pdf.layout import prepare_pdf
+from _pdf.layout import paginate_pdf_tables, prepare_pdf
 
 project = "sphinx-tracey"
 author = "sphinx-tracey contributors"
@@ -97,3 +97,4 @@ class SvgToPdfConverter(ImageConverter):
 def setup(app):
     app.add_post_transform(SvgToPdfConverter)
     app.connect("builder-inited", prepare_pdf)
+    app.connect("doctree-resolved", paginate_pdf_tables)
