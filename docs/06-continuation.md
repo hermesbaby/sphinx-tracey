@@ -81,6 +81,13 @@ The current HermesBaby revision d6d91ba47c9b86c67e837c4afb396669748cf353 declare
 
 Local verification (Linux, Python 3.12.16; pinned Sphinx 9.1.1 and MyST 5.2.0): the new native gettext round-trip test extracts the POT via the real Sphinx builder, creates French PO/MO catalogs under the HermesBaby-style locale directory, renders an inverse relationship in French and compares the entire model to the original. The two native translation tests passed. The non-PDF regression run passed 441 tests, with five skips (PlantUML and Filetree unavailable), three PDF tests deselected and three strict expected failures (existing graphical and grid-item gaps, and the newly specified i18n scenario). The exact-gap regression retains the new requirement and scenario as outstanding; release runs with --runxfail. Markdown lint, Ruff lint/format and strict native HTML documentation build passed. PDF compilation was attempted but the available TeX installation lacks the pdflatex format; full dogfood verification is not claimed. A joint dependency resolution using uv pip compile on both project manifests fails because the MyST version ranges do not overlap.
 
+## Tracey Interchange Format evolution
+
+The [interchange concept](11-tracey-interchange-format.md) and ADR-014 through ADR-019 establish the accepted architectural direction for one independent .tracey.json format, exact revision-specific scope references, optional scoped content, separated provenance and unified reference-only distributed inventory. Current exports and snapshot readers/writers stay unchanged until a reviewed migration is implemented. No new production behavior or passing acceptance evidence is claimed.
+
+- [ ] Specify and approve the new schema, source-coordinate and fragment rules, semantic/provenance separation, content/publication projections and compatibility policy; resolve physical-source mapping and generated-content feasibility before implementing.
+- [ ] Refine the requirements and test specification, create positive/negative fixture-based acceptance tests, implement schema validation and reader/writer migration, verify cross-project and i18n compatibility, and update the user guide and release gates with actual evidence.
+
 ## Open technical decisions
 
 ^OD-01

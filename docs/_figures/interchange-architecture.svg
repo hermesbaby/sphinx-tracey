@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="478" viewBox="0 0 1000 478" role="img"><title>One interchange, multiple consumers</title><desc>Git-authored documents are analyzed into a semantic model and serialized as Tracey interchange. SARIF diagnostics are a separate adapter.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="#426B6E"/></marker></defs><rect width="1000" height="478" rx="14" fill="#faf8f3"/>
+<text x="35" y="42" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="start">Authoritative source</text>
+<rect x="35" y="78" width="240" height="116" rx="12" fill="#F3EEE1" stroke="#426B6E" stroke-width="2"/>
+<text x="155.0" y="110" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">Git documents</text>
+<text x="155.0" y="140" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Markdown / MyST</text>
+<text x="155.0" y="167" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">exact source revisions</text>
+<rect x="380" y="78" width="240" height="116" rx="12" fill="#FFFFFF" stroke="#426B6E" stroke-width="2"/>
+<text x="500.0" y="110" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">Semantic model</text>
+<text x="500.0" y="140" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Artifacts • scopes</text>
+<text x="500.0" y="167" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Relationships • evidence</text>
+<rect x="725" y="78" width="240" height="116" rx="12" fill="#CF6B3B" stroke="#CF6B3B" stroke-width="2"/>
+<text x="845.0" y="110" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#FFFFFF" font-weight="700" text-anchor="middle">.tracey.json</text>
+<text x="845.0" y="140" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#FFFFFF" font-weight="400" text-anchor="middle">Versioned JSON schema</text>
+<text x="845.0" y="167" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#FFFFFF" font-weight="400" text-anchor="middle">Common read contract</text>
+<path d="M275 136 H374" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M620 136 H719" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M845 194 V236 H220 V280" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M845 236 H505 V280" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M845 194 V280" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="75" y="286" width="290" height="95" rx="12" fill="#FFFFFF" stroke="#426B6E" stroke-width="2"/>
+<text x="220.0" y="318" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">Local tooling</text>
+<text x="220.0" y="348" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">CLI • explorer • CI</text>
+<rect x="390" y="286" width="230" height="95" rx="12" fill="#FFFFFF" stroke="#426B6E" stroke-width="2"/>
+<text x="505.0" y="318" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">External tools</text>
+<text x="505.0" y="348" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Independent readers</text>
+<rect x="685" y="286" width="280" height="95" rx="12" fill="#F3EEE1" stroke="#426B6E" stroke-width="2"/>
+<text x="825.0" y="318" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">Shared Git inventory</text>
+<text x="825.0" y="348" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Reference-only snapshots</text>
+<path d="M500 194 V217 H35 V423 H73" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="6 6"/>
+<rect x="80" y="401" width="380" height="58" rx="12" fill="#C6CCCA" stroke="#426B6E" stroke-width="2"/>
+<text x="270.0" y="433" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">SARIF diagnostics adapter</text>
+<text x="745" y="437" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#426B6E" font-weight="400" text-anchor="middle">One native model; separate diagnostics format.</text>
+</svg>

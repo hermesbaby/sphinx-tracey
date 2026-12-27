@@ -152,6 +152,30 @@ Accepted, 2026-12-27. **Context:** HermesBaby uses native Sphinx gettext catalog
 
 **Consequences:** the existing Collector precedes the Sphinx Locale transform and Destinations follows it; the current single-URI inventory is insufficient for concurrent localized publications. Establish source-language provenance, compatible snapshot evolution and atomic language metadata merges, and validate translation token preservation. Native integration with HermesBaby needs mutually compatible dependency ranges, not a second semantic parser or a runtime dependency on HermesBaby. See REQ-051 and TST-39.
 
+### ^ADR-014 — Independent Tracey Interchange Format
+
+Accepted architectural direction, 2026-12-27. **Context:** local reports and distributed snapshots need a stable, tool-independent contract. **Decision:** specify the proposed Tracey Interchange Format as UTF-8 JSON using the .tracey.json suffix, version-specific public immutable JSON Schema Draft 2020-12 and an offline schema copy. Schema version is independent of package version. Reuse relevant SARIF location/provenance semantics, OSLC engineering concepts and SLSA build concepts; do not subclass SARIF or claim standards conformance. Offer actual SARIF diagnostics separately; ReqIF/ATX adapters remain candidates. **Consequences:** independent schema and semantic validation, explicit compatibility and no application-specific database. See ADR-010 and the [interchange concept](11-tracey-interchange-format.md).
+
+### ^ADR-015 — Revision-specific source scope references
+
+Accepted architectural direction. **Context:** scope kind and start line alone cannot recover the information chunk. **Decision:** keep persistent artifact identity separate from physical source and build identity. Use immutable source revision, repository-relative path, one-based exact half-open line/column ranges, and byte offsets/length when determinable; permit ordered fragments and explicit generated/dirty/unavailable provenance. Distinguish marker from scope extent. Reuse Git/SARIF metadata without making up coordinates. **Consequences:** clarify column encoding, multiple sources, range extraction and physical-byte verification before implementation; uncommitted sources cannot be reported as committed. See ADR-001 and ADR-006.
+
+### ^ADR-016 — Reference content by default; embed only by request
+
+Accepted architectural direction. **Context:** offline consumers may need actual text; distributing every scope replicates information and creates confidentiality risks. **Decision:** one schema with reference-only default and explicit content-inclusive export, preserving original format and text as native JSON strings, not Base64; retain source references and semantic equivalence. Generated content is explicitly marked. **Consequences:** define lossless extraction, availability and a privacy-conscious automatic publication projection; optional content digests require a defined byte/framing contract. The authored source remains authoritative.
+
+### ^ADR-017 — Separate build provenance from semantic identity
+
+Accepted architectural direction. **Context:** a source revision can have multiple builds; execution metadata must not destabilize semantics. **Decision:** discover project/source, CI invocation, toolchain and timestamps automatically where available; separate execution metadata from semantic equivalence and never fabricate missing fields or leak secrets. Align with SLSA and in-toto where appropriate without implying an attestation. **Consequences:** test reproducibility independently of run-specific data; an optional semantic digest requires canonicalization.
+
+### ^ADR-018 — Unify local export and shared Git inventory
+
+Accepted architectural direction extending ADR-003. **Context:** the current tracey.json export and snapshot.json inventory duplicate serialization contracts and lack distributed relationship information. **Decision:** use the independent interchange format for local exports and reference-only project/branch inventory snapshots, preserve exclusive matching-branch/default-branch fallback, committed validated publication, offline and concurrency safeguards and one project identity across localized presentations. Preserve authoritative local facts and edge evidence; derive distributed backlinks rather than republish imported definitions. **Consequences:** specify migration, legacy compatibility, publication projection, incomplete-model semantics and language metadata merge before changing current behavior; no new content publication by default.
+
+### ^ADR-019 — Independent structural and semantic interchange validation
+
+Accepted architectural direction. **Context:** structural validity does not establish graph, provenance or scope consistency. **Decision:** validate TIF using its versioned JSON Schema plus a standalone semantic validator on the same core model; expose meaningful diagnostics through the CLI and an optional SARIF export. Treat input as untrusted data and keep resource retrieval explicit. **Consequences:** define compatibility, completeness and failed-validation status; require independent schema and cross-project semantic acceptance fixtures. See ADR-011 and ADR-012.
+
 ## 5. Public interfaces and candidate internal organization
 
 Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. Optional inventory setting proposed as tracey_inventory_url, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. Exact option names and directive API are detailed-design decisions.

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" role="img"><title>Two export profiles</title><desc>Both profiles retain the same artifact identity, source locations and relationships; content is optional.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="#426B6E"/></marker></defs><rect width="1000" height="470" rx="14" fill="#faf8f3"/>
+<rect x="275" y="28" width="450" height="86" rx="12" fill="#F3EEE1" stroke="#426B6E" stroke-width="2"/>
+<text x="500.0" y="60" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">Authoritative authored source</text>
+<text x="500.0" y="90" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Git revision + exact source ranges</text>
+<path d="M500 114 V145 H250 V170" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M500 145 H750 V170" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="35" y="176" width="430" height="256" rx="12" fill="#FFFFFF" stroke="#426B6E" stroke-width="2"/>
+<rect x="45" y="186" width="410" height="47" rx="8" fill="#426B6E" stroke="#426B6E" stroke-width="0"/>
+<text x="250" y="217" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#FFFFFF" font-weight="700" text-anchor="middle">Reference-only (default)</text>
+<rect x="60" y="249" width="380" height="97" rx="12" fill="#F3EEE1" stroke="#C6CCCA" stroke-width="1"/>
+<text x="79" y="278" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#382C29" font-weight="700" text-anchor="start">Identity + revision + range</text>
+<text x="79" y="312" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#382C29" font-weight="400" text-anchor="start">Relationships and provenance</text>
+<text x="250" y="383" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#426B6E" font-weight="700" text-anchor="middle">No embedded source content</text>
+<text x="250" y="412" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#382C29" font-weight="400" text-anchor="middle">Routine inventory publication</text>
+<rect x="535" y="176" width="430" height="256" rx="12" fill="#FFFFFF" stroke="#CF6B3B" stroke-width="2"/>
+<rect x="545" y="186" width="410" height="47" rx="8" fill="#CF6B3B" stroke="#CF6B3B" stroke-width="0"/>
+<text x="750" y="217" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#FFFFFF" font-weight="700" text-anchor="middle">Content-inclusive (opt-in)</text>
+<rect x="560" y="249" width="380" height="97" rx="12" fill="#F3EEE1" stroke="#C6CCCA" stroke-width="1"/>
+<text x="579" y="278" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#382C29" font-weight="700" text-anchor="start">Identity + revision + range</text>
+<text x="579" y="312" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#382C29" font-weight="400" text-anchor="start">Relationships and provenance</text>
+<rect x="560" y="360" width="380" height="57" rx="12" fill="#f8e6d9" stroke="#CF6B3B" stroke-width="1"/>
+<text x="750" y="385" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#382C29" font-weight="700" text-anchor="middle">Optional original source fragments</text>
+<text x="750" y="407" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#382C29" font-weight="400" text-anchor="middle">Native JSON strings · UTF-8</text>
+</svg>

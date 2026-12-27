@@ -4,6 +4,8 @@
 
 This document complements the [extension comparison](07-extension-comparison.md) and [Foam and Obsidian alignment](08-foam-obsidian-alignment.md). It records the agreed architectural direction and candidate enhancements inspired by Melexis and Sphinx-Needs. It does not redefine the current release baseline or authorize implementation of every candidate. Architecture decisions are recorded in the [software design](03-software-design.md); proposed behavior must pass the normal requirements, design and verification process before entering a release.
 
+The [Tracey Interchange Format](11-tracey-interchange-format.md) further elaborates the portable report contract, source and build provenance, optional content, unified Git inventory and conformance boundaries.
+
 ## Philosophical compatibility
 
 Traceability should serve engineering. Engineering should not have to serve the traceability tool.

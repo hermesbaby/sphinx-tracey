@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480" role="img"><title>Stable artifact, changing source ranges</title><desc>One artifact identity points to version-specific physical ranges; separate builds record the selected source revision.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="#426B6E"/></marker></defs><rect width="1000" height="480" rx="14" fill="#faf8f3"/>
+<rect x="280" y="25" width="440" height="66" rx="12" fill="#CF6B3B" stroke="#CF6B3B" stroke-width="2"/>
+<text x="500.0" y="57" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#FFFFFF" font-weight="700" text-anchor="middle">Persistent artifact identity</text>
+<path d="M500 91 V119 H250 V142" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M500 119 H750 V142" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="35" y="148" width="430" height="168" rx="12" fill="#FFFFFF" stroke="#426B6E" stroke-width="2"/>
+<text x="55" y="181" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#426B6E" font-weight="700" text-anchor="start">Git commit A</text>
+<text x="55" y="216" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#382C29" font-weight="400" text-anchor="start">docs/spec.md</text>
+<text x="55" y="251" font-family="DejaVu Sans, sans-serif" font-size="25" fill="#382C29" font-weight="700" text-anchor="start">12:5 → 18:1</text>
+<text x="55" y="284" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#382C29" font-weight="400" text-anchor="start">Start inclusive · end exclusive</text>
+<rect x="535" y="148" width="430" height="168" rx="12" fill="#FFFFFF" stroke="#426B6E" stroke-width="2"/>
+<text x="555" y="181" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#426B6E" font-weight="700" text-anchor="start">Git commit B</text>
+<text x="555" y="216" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#382C29" font-weight="400" text-anchor="start">requirements/spec.md</text>
+<text x="555" y="251" font-family="DejaVu Sans, sans-serif" font-size="25" fill="#382C29" font-weight="700" text-anchor="start">28:3 → 34:1</text>
+<text x="555" y="284" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#382C29" font-weight="400" text-anchor="start">Start inclusive · end exclusive</text>
+<rect x="35" y="368" width="430" height="83" rx="12" fill="#F3EEE1" stroke="#426B6E" stroke-width="2"/>
+<text x="250.0" y="400" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">Build execution 42</text>
+<text x="250.0" y="430" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Selected source: commit A</text>
+<rect x="535" y="368" width="430" height="83" rx="12" fill="#F3EEE1" stroke="#426B6E" stroke-width="2"/>
+<text x="750.0" y="400" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">Build execution 43</text>
+<text x="750.0" y="430" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Selected source: commit B</text>
+<path d="M250 368 V322" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M750 368 V322" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+</svg>

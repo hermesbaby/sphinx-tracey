@@ -46,6 +46,8 @@ Representative use cases:
 
 Use automatically discovered families, types and other available metadata to populate filters. No global explorer configuration or author annotations should be needed for a useful default view. Presentation options may be supplied locally if desired. Define empty selections, sorting, selected project/branch and incomplete-model behavior explicitly. User interface state is transient; it never edits the documents or inventory.
 
+The [Tracey Interchange Format direction](11-tracey-interchange-format.md) extends the eventual consumer contract with exact revision-specific source references and optional embedded content; its unified inventory is intended to enable distributed edges. Until that migration has passed verification, the current model restrictions remain authoritative.
+
 ### Backlinks
 
 Use the canonical directed edges to index both incoming and outgoing adjacency. For the selected artifact, a relationship authored in either active or inverse form appears once in its canonical direction with all recorded evidence. Incoming relationships are the reverse view of the same edges, not independently authored or stored semantic claims. Where an inverse display label is known, it may aid readability; otherwise use the canonical relationship label and explicit direction. Do not invent inverse types.

@@ -23,6 +23,7 @@ Status: specification baseline, 2026-12-26; earlier production implementation re
 - [Alignment with Foam and Obsidian](08-foam-obsidian-alignment.md): shared philosophy, syntax and scope differences, and using one Markdown repository with both knowledge management and Tracey.
 - [Evolution strategy](09-evolution-strategy.md): configuration-light discovery, portable analysis, quality gates and future enhancements.
 - [Traceability explorer](10-traceability-explorer.md): proposed HTML exploration, backlinks, orphan findings, CLI access and explicitly deferred or rejected Foam-inspired features.
+- [Tracey Interchange Format](11-tracey-interchange-format.md): independent JSON schema, source and build provenance, optional scoped content, unified distributed inventory and engineering standards.
 
 ## Document conventions
 
@@ -44,4 +45,5 @@ The project follows the documentation organization of [sphinx-filetree](https://
 08-foam-obsidian-alignment
 09-evolution-strategy
 10-traceability-explorer
+11-tracey-interchange-format
 ~~~
