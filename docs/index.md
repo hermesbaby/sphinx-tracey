@@ -21,6 +21,7 @@ Status: specification baseline, 2026-12-26; earlier production implementation re
 - [Continuation](06-continuation.md): decision coverage, unresolved technical gates and provenance.
 - [Choosing a Sphinx traceability extension](07-extension-comparison.md): informative comparison, design philosophies and practical tool-selection guidance.
 - [Alignment with Foam and Obsidian](08-foam-obsidian-alignment.md): shared philosophy, syntax and scope differences, and using one Markdown repository with both knowledge management and Tracey.
+- [Evolution strategy](09-evolution-strategy.md): configuration-light discovery, portable analysis, quality gates and future enhancements.
 
 ## Document conventions
 
@@ -40,4 +41,5 @@ The project follows the documentation organization of [sphinx-filetree](https://
 06-continuation
 07-extension-comparison
 08-foam-obsidian-alignment
+09-evolution-strategy
 ~~~

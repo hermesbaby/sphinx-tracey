@@ -279,6 +279,8 @@ A semantic diff could identify added and retired artifacts, modified contents, c
 
 Any adoption must be worked through the [development methodology](00-development-methodology.md), approved requirements and design decisions, and objective verification. It should preserve the document-centric design philosophy unless the product owner explicitly decides otherwise.
 
+For the architectural direction, compatibility criteria and candidate-feature design, see the [evolution strategy](09-evolution-strategy.md).
+
 ## Sources and limitations
 
 - [sphinx-tracey repository](https://github.com/hermesbaby/sphinx-tracey), especially the [user guide](01-user-guide.md), [software requirements](02-software-requirements.md), [software design](03-software-design.md) and [continuation ledger](06-continuation.md).

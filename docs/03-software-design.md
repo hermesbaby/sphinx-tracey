@@ -71,6 +71,17 @@ Store definitions with authored ID, family kind/key, numeric suffix/width, docum
 | ^DD-21 | Discover supported local resources through effective documentation inclusion and track physical occurrence plus placement; parse once and preserve all owners, cache invalidation and provenance. Prefer embedded Draw.io model to rendered SVG.                   | REQ-045, REQ-047, REQ-048          |
 | ^DD-22 | Treat native datatemplate-rendered document structures as read-only semantic inputs, with invocation and dependency provenance distinct from editable byte spans; keep Tracey-generated views excluded.                                                            | REQ-050                            |
 
+### Evolution design decisions
+
+The following decisions describe the agreed future architectural direction. They do not supersede the current release requirements or freeze candidate interfaces. See the [evolution strategy](09-evolution-strategy.md).
+
+| ID     | Decision and rationale                                                                                                            | Architecture decision |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| ^DD-23 | Register discovered relationship types in the effective model on their first valid explicit occurrence; retain claim provenance.  | ADR-008, ADR-009      |
+| ^DD-24 | Reuse the versioned model export for standalone evaluation; distinguish model validity from the result of an evaluation.          | ADR-010               |
+| ^DD-25 | Parameterize selection and evaluation at the point of use via directives and CLI arguments, with shared vocabulary and semantics. | ADR-008, ADR-011      |
+| ^DD-26 | Keep derived reports and generated views outside authored semantic inputs; provide explicit trace coverage and failure outcomes.  | ADR-010, ADR-011      |
+
 ## 4. Architecture decision records
 
 ### ^ADR-001 — Structural scope rather than lexical fragments
@@ -100,6 +111,22 @@ Accepted. Equivalent native document structures should not require multiple dist
 ### ^ADR-007 — Graphical sources are read-only and reference-only
 
 Accepted. **Context:** architectural drawings are essential consumers of engineering artifact IDs. An SVG or diagram source can contain structured labels, an editable model and generated rendering; editing or defining artifacts within these resources would introduce format-specific artifact scopes, allocation, synchronization and preservation hazards (notably compressed Draw.io and editable SVG containing duplicate representations). **Decision:** recognize eligible bare references in incorporated embedded/external PlantUML, Mermaid, SVG, Draw.io and Draw.io SVG; never define artifacts, infer typed edges, allocate or modify graphical source, including embedded diagram bodies. Ordinary listing/math/raw contexts remain protected. The authored figure caption or eligible detached trailing anchor may still define the enclosing figure; each graphical reference belongs to that figure or the nearest identified enclosing document scope. **Alternatives rejected:** full graphical authoring and write-back; ignoring graphical content; inferring relationships from diagram topology. **Consequences:** diagrams consume existing IDs, preserve native rendering and original bytes, support generic traceability with source and placement provenance, and can be reused without duplicating definitions. Embedded Draw.io models are authoritative over duplicate SVG text; no element-level hyperlink or graphical source regeneration is required. Existing rendered document/figure destinations and generated views remain available. See DD-20, DD-21, REQ-045–REQ-049.
+
+### ^ADR-008 — Discovery and local parameterization over global configuration
+
+Accepted as architectural direction for evolution. **Context:** requiring teams to pre-register artifact families, relationship types or every report duplicates knowledge and burdens ordinary authors. **Decision:** prefer deterministic discovery from explicit authored information, then reuse Sphinx/Git/environment information, then local directive or CLI parameters; introduce global configuration only when these cannot supply the needed information. **Alternatives:** mandatory project schemas and centralized report definitions, or uncontrolled inference. **Consequences:** ordinary documents remain portable; optional advanced reports can be requested without changing unrelated documents. Interfaces need clear defaults, discovery rules and diagnostics. See DD-23 and DD-25.
+
+### ^ADR-009 — Discover relationship types while preserving explicit semantic claims
+
+Accepted as architectural direction for evolution, extending rather than overturning ADR-004. **Context:** the existing controlled vocabulary is reliable but pre-registration of every additional type creates unnecessary configuration. **Decision:** discover and register a relationship type on its first valid explicitly declared occurrence, without a separate global type list. An eligible declaration must make the intended type and direction unambiguous; ordinary prose, bare references, unqualified table headings and graphical topology cannot establish typed claims. **Alternatives:** require all types in configuration; interpret arbitrary text using heuristics or AI. **Consequences:** an emergent model can grow with the documents, while the declaration grammar, canonical identity, inverse mapping, ambiguity diagnostics, external conflicts and incremental/parallel convergence require explicit design and verification. The existing vocabulary remains governed by the current baseline until the extension is specified and approved. See DD-23.
+
+### ^ADR-010 — Portable semantic model independent of presentation
+
+Accepted as architectural direction for evolution. **Context:** coverage and other quality gates should not require rebuilding HTML or PDF or reextracting the source for every threshold. **Decision:** retain one authoritative derived model, expose it through the versioned machine-readable export (JSON), and allow an independent reader to evaluate that report without invoking Sphinx or accessing a new inventory. Use explicit validity, completeness and provenance; do not treat the export as an editable engineering database. **Alternatives:** couple evaluation to a document builder or maintain separate semantic extraction/report databases. **Consequences:** one snapshot can serve multiple evaluations and integrations; version compatibility and partial-data policies require design, and access to exported scoped content needs appropriate handling. Keep generated views outside semantic discovery. SARIF diagnostics, evaluation-result encodings and CLI status codes are candidate interfaces. See DD-24 and DD-26.
+
+### ^ADR-011 — One analysis engine with multiple presentation and evaluation ports
+
+Accepted as architectural direction for evolution. **Context:** independently implementing queries in a report reader, each Sphinx directive and future visualization would risk inconsistent trace and coverage results. **Decision:** put artifact selection, direct and multi-hop graph analysis, coverage calculations and quality criteria in a shared builder-independent analysis layer; expose these through locally parameterized CLI and Sphinx directive ports. Presentation-specific options remain in their ports. **Alternatives:** independent analyses per view or mandatory global configuration for all reports and limits. **Consequences:** common vocabulary and results across machines and documents; query semantics, direction, empty selections, error/exit outcomes and backward compatibility must be specified and tested. Trace coverage is not verification execution success; paths and generated displays never create authored edges. See DD-25 and DD-26.
 
 ## 5. Public interfaces and candidate internal organization
 
