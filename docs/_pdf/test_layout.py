@@ -3,6 +3,8 @@
 import subprocess
 from datetime import UTC, datetime
 
+import pytest
+
 from docs._pdf.layout import collect_metadata, latex_value
 
 
@@ -68,6 +70,17 @@ def test_shallow_history_and_reproducible_date(tmp_path, monkeypatch):
     assert result["BuildDate"] == "1970-01-01 00:00:00"
 
 
+def latex_app():
+    from types import SimpleNamespace
+
+    from docs._pdf.layout import PageGeometry
+
+    return SimpleNamespace(
+        builder=SimpleNamespace(name="latex"),
+        _tracey_page_geometry=PageGeometry(483.7, 637.3, 10, 12, 6),
+    )
+
+
 def test_long_native_tables_are_paginated_for_pdf_only():
     from types import SimpleNamespace
 
@@ -88,9 +101,7 @@ def test_long_native_tables_are_paginated_for_pdf_only():
         SimpleNamespace(builder=SimpleNamespace(name="html")), document, "test"
     )
     assert "longtable" not in long_table["classes"]
-    paginate_pdf_tables(
-        SimpleNamespace(builder=SimpleNamespace(name="latex")), document, "test"
-    )
+    paginate_pdf_tables(latex_app(), document, "test")
     assert "longtable" in long_table["classes"]
     assert "longtable" not in short_table["classes"]
 
@@ -133,9 +144,7 @@ def test_pdf_full_width_tables_use_content_proportions_and_keep_pagination():
     )
     assert short["classes"] == ["colwidths-auto"]
     assert [c["colwidth"] for c in short.findall(nodes.colspec)] == [50, 50]
-    paginate_pdf_tables(
-        SimpleNamespace(builder=SimpleNamespace(name="latex")), document, "test"
-    )
+    paginate_pdf_tables(latex_app(), document, "test")
     for table in (short, long, explicit):
         assert "colwidths-given" in table["classes"]
         assert "colwidths-auto" not in table["classes"]
@@ -147,8 +156,6 @@ def test_pdf_full_width_tables_use_content_proportions_and_keep_pagination():
 
 
 def test_tall_prose_table_paginated_even_below_row_threshold():
-    from types import SimpleNamespace
-
     from docutils import nodes
 
     from docs._pdf.layout import paginate_pdf_tables
@@ -156,19 +163,25 @@ def test_tall_prose_table_paginated_even_below_row_threshold():
     table = native_table([("ID", "A lengthy explanation " * 24)] * 12)
     document = nodes.document("", "")
     document += table
-    paginate_pdf_tables(
-        SimpleNamespace(builder=SimpleNamespace(name="latex")), document, "test"
-    )
+    paginate_pdf_tables(latex_app(), document, "test")
     assert "longtable" in table["classes"]
 
 
-def test_compiled_short_and_pageable_tables_fill_text_width(tmp_path):
+@pytest.mark.parametrize(
+    ("papersize", "geometry", "width_mm"),
+    [
+        ("a4paper", "left=20mm,right=20mm,top=39mm,bottom=34mm", 170),
+        ("letterpaper", "landscape,left=1in,right=2in,top=1in,bottom=1in", 203.2),
+    ],
+)
+def test_compiled_short_and_pageable_tables_fill_text_width(
+    tmp_path, papersize, geometry, width_mm
+):
     """Verify actual booktabs rules, not merely the generated column specifications."""
     import shutil
     import sys
     from pathlib import Path
 
-    import pytest
     from pypdf import PdfReader
 
     if not shutil.which("latexmk") or not shutil.which("pdflatex"):
@@ -183,8 +196,8 @@ def test_compiled_short_and_pageable_tables_fill_text_width(tmp_path):
         "project = 'Table width fixture'\n"
         "extensions = ['myst_parser']\n"
         "latex_documents = [('index', 'fixture.tex', 'Fixture', 'Test', 'howto')]\n"
-        "latex_elements = {'papersize': 'a4paper', 'geometry': "
-        "r'\\usepackage[left=20mm,right=20mm,top=39mm,bottom=34mm]{geometry}'}\n"
+        f"latex_elements = {{'papersize': {papersize!r}, 'geometry': "
+        f"r'\\usepackage[{geometry}]{{geometry}}'}}\n"
         "def setup(app):\n    app.connect('doctree-resolved', paginate_pdf_tables)\n",
         encoding="utf-8",
     )
@@ -235,4 +248,102 @@ def test_compiled_short_and_pageable_tables_fill_text_width(tmp_path):
             if abs(float(weight[0]) - 0.797) < 0.02 and start[1] == end[1]:
                 widths.append(abs(float(end[0]) - float(start[0])))
     assert len(widths) >= 6, "expected short, explicitly sized and pageable table rules"
-    assert all(abs(width - 170 * 72 / 25.4) < 0.5 for width in widths), widths
+    assert all(abs(width - width_mm * 72 / 25.4) < 0.5 for width in widths), widths
+
+
+def test_geometry_probe_uses_configured_paper_margins_and_font():
+    import shutil
+
+    from docs._pdf.layout import measure_page_geometry
+
+    if not shutil.which("pdflatex"):
+        pytest.skip("geometry measurement requires pdfLaTeX")
+
+    a4 = measure_page_geometry(
+        {
+            "papersize": "a4paper",
+            "pointsize": "10pt",
+            "geometry": r"\usepackage[left=20mm,right=20mm,top=39mm,bottom=34mm]{geometry}",
+        },
+        "pdflatex",
+    )
+    letter = measure_page_geometry(
+        {
+            "papersize": "letterpaper",
+            "pointsize": "12pt",
+            "geometry": r"\usepackage[landscape,left=1in,right=2in,top=1in,bottom=1in]{geometry}",
+        },
+        "pdflatex",
+    )
+    assert a4.text_width == pytest.approx(170 * 72.27 / 25.4, abs=0.1)
+    assert a4.text_height == pytest.approx(224 * 72.27 / 25.4, abs=0.1)
+    assert letter.text_width == pytest.approx(8 * 72.27, abs=0.1)
+    assert letter.text_height == pytest.approx(6.5 * 72.27, abs=0.1)
+    custom = measure_page_geometry(
+        {
+            "geometry": r"\usepackage[paperwidth=180mm,paperheight=250mm,left=12mm,right=18mm,top=20mm,bottom=30mm]{geometry}"
+        },
+        "pdflatex",
+    )
+    assert custom.text_width == pytest.approx(150 * 72.27 / 25.4, abs=0.1)
+    assert custom.text_height == pytest.approx(200 * 72.27 / 25.4, abs=0.1)
+    assert letter.font_size > a4.font_size
+    assert letter.line_height > a4.line_height
+
+
+def test_geometry_changes_weights_and_pagination():
+    from types import SimpleNamespace
+
+    from docutils import nodes
+
+    from docs._pdf.layout import PageGeometry, paginate_pdf_tables
+
+    def optimize(width, height):
+        table = native_table([("ID", "A descriptive sentence " * 8)] * 8)
+        document = nodes.document("", "")
+        document += table
+        app = SimpleNamespace(
+            builder=SimpleNamespace(name="latex"),
+            _tracey_page_geometry=PageGeometry(width, height, 10, 12, 6),
+        )
+        paginate_pdf_tables(app, document, "test")
+        return [c["colwidth"] for c in table.findall(nodes.colspec)], table["classes"]
+
+    narrow, narrow_classes = optimize(240, 300)
+    wide, wide_classes = optimize(600, 800)
+    assert narrow[0] / sum(narrow) != wide[0] / sum(wide)
+    assert "longtable" in narrow_classes
+    assert "longtable" not in wide_classes
+
+
+def test_geometry_probe_failure_preserves_native_widths_and_row_policy(monkeypatch):
+    from types import SimpleNamespace
+
+    from docutils import nodes
+
+    from docs._pdf import layout
+
+    calls = []
+
+    def unavailable(elements, engine):
+        calls.append((elements, engine))
+        return None
+
+    monkeypatch.setattr(layout, "measure_page_geometry", unavailable)
+    app = SimpleNamespace(
+        builder=SimpleNamespace(name="latex"),
+        config=SimpleNamespace(
+            latex_elements={"papersize": "a5paper"},
+            latex_theme_options={},
+            latex_engine="pdflatex",
+        ),
+    )
+    table = native_table([("ID", "Description")] * 18)
+    document = nodes.document("", "")
+    document += table
+    layout.paginate_pdf_tables(app, document, "first")
+    layout.paginate_pdf_tables(app, document, "second")
+    assert len(calls) == 1
+    assert [c["colwidth"] for c in table.findall(nodes.colspec)] == [50, 50]
+    assert table["width"] == "100%"
+    assert "longtable" in table["classes"]
