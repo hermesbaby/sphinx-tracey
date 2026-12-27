@@ -332,6 +332,11 @@ sphinx-tracey/
     tests/integration/
     tools/chronver.py
     docs/
+~~~
+
+Continuous integration and publication tooling:
+
+~~~text
     .github/workflows/docs.yml
     .github/scripts/setup-tinytex.sh
     .github/workflows/implementation.yml
