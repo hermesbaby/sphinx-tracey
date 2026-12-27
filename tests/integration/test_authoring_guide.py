@@ -52,3 +52,50 @@ def test_verification_and_review_example(site):
     assert negative.statuscode != 0
     assert "REQ-002 has 0 incoming 'verifies' relationships" in negative.warnings
     assert ("TC-001", "references", "REQ-002") in negative.edges
+
+
+def test_getting_started_tutorial(site):
+    """TST-19, TST-20 (REQ-024, REQ-026): run the documented first project."""
+    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
+        encoding="utf-8"
+    )
+    section = guide.split("## Getting started", 1)[1].split(
+        "## Purpose and workflow", 1
+    )[0]
+    conf = re.search(r"^~~~python\n(.*?)\n~~~", section, re.M | re.S)[1]
+    source = re.search(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)[1]
+    site.put("conf.py", conf)
+    site.index(source)
+    model = site.model(strict=True)
+    assert model.statuscode == 0, model.warnings
+    assert model.ids == {"REQ-001": "section", "TC-001": "section"}
+    assert model.edges == {("TC-001", "verifies", "REQ-001")}
+    html = site.build(strict=True)
+    assert html.statuscode == 0, html.warnings
+    assert 'href="#REQ-001"' in html.html()
+    matrix = re.search(r"<table[^>]*tracey-matrix[^>]*>.*?</table>", html.html(), re.S)[
+        0
+    ]
+    assert matrix.count("×") == 1
+
+
+def test_engineering_workflow_example(site):
+    """TST-14–TST-16 (REQ-014–REQ-019): exercise the example engineering claims."""
+    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
+        encoding="utf-8"
+    )
+    section = guide.split("## Engineering workflows", 1)[1].split(
+        "### A complete verification and review example", 1
+    )[0]
+    source = re.search(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)[1]
+    model = site.model(source, strict=True)
+    assert model.statuscode == 0, model.warnings
+    assert model.edges == {
+        ("SYS-001", "satisfies", "NEED-001"),
+        ("SW-001", "derives-from", "SYS-001"),
+        ("DES-001", "satisfies", "SW-001"),
+        ("IMPL-001", "implements", "DES-001"),
+        ("TEST-001", "verifies", "SW-001"),
+        ("CTRL-001", "mitigates", "RISK-001"),
+        ("CHG-001", "fixes", "BUG-001"),
+    }

@@ -2,32 +2,75 @@
 
 **DR;TL:** Append or prepend a caret-prefixed identifier to an eligible structural element in MyST, embedded reStructuredText or CSV. Use its bare, case-sensitive identifier anywhere an authored reference is intended. No per-family configuration is necessary.
 
-Status: development version with implemented core behavior and explicitly identified planned capabilities. Examples are independent literal fixtures. See the [continuation](06-continuation.md) for known gaps; passing examples do not establish complete acceptance.
+This guide describes current user-facing functionality unless explicitly marked partial or planned. Implementation is not final release acceptance. Examples are independent literal fixtures unless marked as live views. See the [user reference](12-user-reference.md) for comprehensive syntax, configuration, commands and diagnostics, and the [continuation](06-continuation.md) for acceptance evidence.
 
-## Recovered implementation quick start
+## Getting started
 
-For development and evaluation, install the package using the locked repository setup. Enable it in an independent Sphinx project:
+This tutorial takes an existing Python installation to a small, navigable documentation project. Tracey requires Python 3.12 or newer; the development baseline uses Sphinx 9.1 and MyST 5.2. The first production release is still pending. For evaluation of the current source, clone the repository and install it in a dedicated virtual environment.
+
+~~~bash
+git clone https://github.com/hermesbaby/sphinx-tracey.git
+python -m venv .venv
+# POSIX shells:
+source .venv/bin/activate
+# Windows PowerShell (instead of source): .venv\Scripts\Activate.ps1
+python -m pip install ./sphinx-tracey
+mkdir my-project
+cd my-project
+~~~
+
+Create `conf.py`:
 
 ~~~python
+project = "My first Tracey project"
 extensions = ["sphinx_tracey"]
 ~~~
 
-The recovered extension activates MyST. Use a disposable project when testing allocation; ordinary builds do not write to sources.
+Create `index.md`:
 
-~~~bash
-sphinx-tracey allocate docs --dry-run
-sphinx-build -b tracey docs _build/tracey
+~~~markdown
+# My system
+
+## Authentication ^REQ-001
+
+The system shall authenticate its users.
+
+## Authentication test ^TC-001
+
+Verifies REQ-001.
+
+```{trace-matrix}
+:rows: REQ
+:columns: TC
+:type: verifies
+:direction: incoming
+```
 ~~~
 
-The implementation provides the directives `trace-index`, `trace-list`, `trace-matrix` and `trace-next-id`, plus the configuration keys `tracey_inventory_url`, `tracey_relationships`, `tracey_conjunctions`, `tracey_constraints` and `tracey_id_format`. The current integration does not claim that all directive and generated-source compatibility requirements below are implemented; consult the continuation ledger.
+Build the project:
 
-For graphical references, include the optional `provenance` column in a `trace-index` view (for example, `:columns: id,incoming,provenance`). It displays the read-only asset path, native label locator and position within the label, and links to the identified figure or enclosing artifact (or the containing document if unowned). It does not create links within the graphical file itself.
+~~~bash
+sphinx-build -b html -W . _build/html
+~~~
+
+Open `_build/html/index.html` in a browser. The definition caret is replaced by the visible identifier (by default in square brackets). Follow the link in the test to the requirement. The matrix contains one marked intersection and a total of one. No Tracey-specific configuration was needed.
+
+```{figure} _figures/guide-source-output.drawio.svg
+:alt: Markdown source with a caret definition and bare reference, and corresponding rendered linked identifiers and matrix.
+:width: 95%
+
+Illustrative source and rendered result. The exact typography depends on the Sphinx theme.
+```
+
+To inspect the underlying model, run `sphinx-build -b tracey -W . _build/tracey` and open `_build/tracey/tracey.json`. It records the two artifacts, the verification relationship, its authored evidence and any diagnostics. The matrix and hyperlinks are generated output, not additional evidence.
+
+This tutorial uses implemented functionality. For reproducible development of Tracey itself, follow the locked setup in [CONTRIBUTING.md](https://github.com/hermesbaby/sphinx-tracey/blob/main/CONTRIBUTING.md). The [continuation](06-continuation.md) records acceptance evidence and outstanding release gates.
 
 ## Purpose and workflow
 
 Tracey supports requirements, decisions, risks, test cases, work orders and arbitrary engineering artifacts. It does not interpret prose as engineering evidence or certify regulatory compliance. Authors continue to use Markdown, Git, Sphinx and their usual editors. Foam and Obsidian share the trailing-anchor convention for some blocks; Tracey's leading anchors, section scope, table rows, wider grammar and bare references deliberately extend that convention. No full wikilink interoperability is promised.
 
-Enable the extension alongside MyST when available:
+Tracey enables MyST itself. If your project already explicitly enables MyST, keep it before Tracey:
 
 ~~~python
 extensions = ["myst_parser", "sphinx_tracey"]
@@ -50,6 +93,16 @@ Verifies REQ-001.
 Case matters. `REQ-001` is different from `req-001`. A misspelling produces an actionable warning when detected, never an automatically corrected reference. Identity is independent of files and headings.
 
 ### Structural scopes
+
+An identifier labels the entire native structural element, not just the line containing the marker. In nested elements, the nearest identified artifact owns the eligible references.
+
+```{figure} _figures/guide-scope.drawio.svg
+:alt: A section contains two independently identified paragraphs, each owning its own reference; structural containment creates no semantic edge.
+:width: 80%
+
+Nested scopes and exclusive reference ownership.
+```
+
 
 ~~~markdown
 ^REQ-001 The system shall authenticate
@@ -243,15 +296,16 @@ TC-001 verifies REQ-001.
 REQ-001 is verified by TC-001.
 ~~~
 
+```{figure} _figures/guide-direction.drawio.svg
+:alt: Active and passive declarations produce the same canonical edge from test to requirement, preserving two authored declarations.
+:width: 85%
+
+One canonical relationship, multiple authored declarations.
+```
+
 An inverse phrase reverses the written endpoints. Tracey stores only the canonical direction and retains each authored declaration as evidence, not three separate canonical edges. Predicate phrases are case-insensitive; identifiers are case-sensitive.
 
 When a configured neutral phrase does not establish a direction, an allowed source/target family pair must determine exactly one orientation. Otherwise Tracey reports ambiguity. Family names are inferred from artifact definitions; neither test nor requirement semantics follow from the ID prefix alone.
-
-### On-demand multi-hop traceability analysis (Release 1, planned)
-
-Follow existing direct relationships to find indirect connections without asserting a new relationship. For example, in a disposable model, a software test verifies a software requirement, which satisfies a system requirement. A backward traversal from the system requirement can find the test two hops away; this does not assert that the test verifies the system requirement directly or that it passed.
-
-The planned shared analysis engine supports forward, backward and bidirectional traversal, selected relationship types and artifact families, maximum depth, and selected local/external projects. The CLI, Sphinx report directives and interactive HTML explorer will show direct and indirect connections with explanatory paths, terminate cycles and identify incomplete evidence. No analysis edits authored sources or adds edges to the inventory. See the [evolution strategy](09-evolution-strategy.md) and [explorer design](10-traceability-explorer.md). Command and directive syntax remain to be specified in WP-13.
 
 ### Built-in relationship vocabulary
 
@@ -482,6 +536,38 @@ tracey_conjunctions = ["en"]
 
 This adds Dutch phrases and the additive conjunction without changing built-in aliases. Additional types and optional `families` pairs can also be configured. Conflicting assignments of the same phrase are rejected. Only explicitly listed forms are recognized; arbitrary inflection, disjunction, negation and free-form language inference are not supported. Adding a trace is not proof of verification success or conformity.
 
+## Engineering workflows
+
+A traceable design begins with the engineering claims you need to make, not with a centrally configured artifact metamodel. Start with a need, refine it into requirements, document realization and decisions, and describe how the requirements are verified. The following independent example uses ordinary heading and paragraph scopes; every identifier is defined exactly once.
+
+~~~markdown
+# Access control design
+
+^NEED-001 Prevent unauthorized access.
+
+^SYS-001 Authenticate the operator. Satisfies NEED-001.
+
+^SW-001 Check the operator credential before use. Derives from SYS-001.
+
+^DES-001 Credential check design. Satisfies SW-001.
+
+^IMPL-001 Credential-check module. Implements DES-001.
+
+^TEST-001 Check rejection of an invalid credential. Verifies SW-001.
+
+^RISK-001 Unauthorized measurement.
+
+^CTRL-001 Refuse unauthorized requests. Mitigates RISK-001.
+
+^BUG-001 Rejected request was logged incorrectly.
+
+^CHG-001 Correct logging on rejection. Fixes BUG-001.
+~~~
+
+The named artifacts and controlled sentences express direct engineering claims. A test definition does not show that the test was run; a risk control declaration does not prove that the control is effective. Use separate evidence artifacts or your existing test and risk records to substantiate those claims. These patterns support traceability in systems and software engineering and risk management; they do not certify compliance with a process assessment or regulatory standard.
+
+Use incoming and outgoing views to inspect links before a change. If a changed requirement has no directly linked verification artifact, add or correct the authored relationship only if it reflects a real verification plan. Follow further direct relationships manually in the current implementation; automatic multi-hop reports remain planned.
+
 ### A complete verification and review example
 
 The following two files form a runnable, independent documentation project. Install sphinx-tracey in the Python environment first. The example uses explicit authored claims, a custom neutral review heading, direct verification coverage and generated views. Neither the family names nor the coverage constraint imply that any test was executed or passed.
@@ -606,11 +692,66 @@ Release 1 shall support [sphinxcontrib.datatemplates](https://pypi.org/project/s
 
 ## Distributed traceability
 
+Use a dedicated Git repository as the shared inventory when requirements, design and test documentation live in separate projects. Each project retains authority over its own definitions. The inventory stores snapshot metadata and definitions, not the current planned unified TIF relationship/evidence model.
+
+### Set up two projects
+
+Use disposable repositories for this tutorial. Create an empty bare inventory with Git (or use a dedicated hosted Git repository):
+
+~~~bash
+git init --bare -b main inventory.git
+~~~
+
+Create two independent Sphinx source repositories, each with a configured `origin` and a known default branch (`git remote set-head origin main` if appropriate). Start both on the branch `main`. Use a unique standard Sphinx project name in each. Configure the absolute path to the same disposable inventory in each `conf.py` (replace the example path with your local path; use a Git URL for a hosted inventory):
+
+~~~python
+extensions = ["sphinx_tracey"]
+project = "System"
+tracey_inventory_url = "/absolute/path/to/inventory.git"
+html_baseurl = "https://docs.example.org/system/"
+~~~
+
+In the System project's `index.md`:
+
+~~~markdown
+# System requirements
+
+## Operator authentication ^SYS-001
+
+Only authenticated operators may initiate measurements.
+~~~
+
+Commit the source and configuration, then run `sphinx-build -b html -W . _build/html`. The eligible HTML build publishes the System snapshot automatically. Set `html_baseurl` to the real deployed documentation URL before publishing a real project; the example domain is illustrative, and building does not deploy HTML.
+
+In the Software project's `conf.py` use the same inventory URL, set `project = "Software"` and its own `html_baseurl`. In its `index.md`:
+
+~~~markdown
+# Software requirements
+
+## Credential check ^SW-001
+
+Satisfies SYS-001.
+
+```{trace-index}
+:family: SYS, SW
+:columns: id,title,outgoing
+:external:
+```
+~~~
+
+Commit the Software sources and build HTML in the same way. The System identifier resolves from the inventory and links to the System documentation's published destination. The Software snapshot includes its own local artifacts. A project with only read access can consume snapshots but cannot publish them; Tracey reports publication failures.
+
+### Synchronization and publication
+
 A configured inventory URL identifies a Git repository. The extension discovers the current project's branch and selects one snapshot per external project: matching branch if present, otherwise the external project's default branch. Missing artifacts do not fall back within another snapshot. A committed, successfully validated source revision can publish its snapshot; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs. Offline builds may use cache with a warning or proceed with local data. No force-push or implicit renumbering occurs.
 
-## Views, diagnostics and compatibility
+The current publisher runs after successful `html` and `dirhtml` builds, with a known source branch and default branch of `origin`. It refuses publication for errors, pending definitions, relevant uncommitted sources or warnings in a strict build. The `tracey` builder and allocation command do not publish snapshots. Git read/write permissions and ordinary Git authentication apply; use a credential helper or SSH credentials, not secrets embedded in configuration. Give the inventory the same access classification as the shared metadata: project, branch, revision, identifiers, scope kinds, selected titles and documentation URLs may be visible to inventory readers. Body text is not published by the current snapshot implementation. Use a disposable inventory when experimenting.
 
-### Tracey Interchange Format (specified for Release 1)
+Offline use may warn about stale or missing snapshots; do not treat a partial model as proof of coverage. A duplicate exact ID across contributing projects is ambiguous. Use globally distinct families or identifiers, or resolve collisions with the responsible authors. The [reference](12-user-reference.md#configuration) describes settings and the [continuation](06-continuation.md) records planned unified inventory and localization changes.
+
+## Export, diagnostics and feature status
+
+### Planned: Tracey Interchange Format (specified for Release 1)
 
 The independent format uses the suffix `.tracey.json` and a bundled version-specific [JSON Schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json). Its format discriminator distinguishes it from the existing `tracey.json` export. It will describe identity, direct relationships, evidence, scope fragments and exact source revision information. Coordinates are one-based Unicode-code-point line/column ranges with an exclusive end; byte coordinates count the original physical file bytes. A detached definition marker remains distinct from the artifact's scope. Generated, dirty, native-locator and unavailable sources are labeled rather than given fictitious positions. Reference-only export is the default; scoped text is included only by explicit request. An automatic Git inventory snapshot is an even stricter content-free projection. A filtered or incomplete model cannot establish complete project coverage.
 
@@ -633,4 +774,27 @@ Generated indexes, lists, next-number views, matrices, backlinks and machine-rea
 
 Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
 
-The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification and localized inventory publication remain open. TIF has a specified wire schema but its runtime interfaces and the interactive explorer remain pending; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+The core implementation, native adapters and current JSON/inventory contracts are available for use in development projects. The graphical reader implements its bounded subset; full release verification and localized inventory publication remain open. TIF has a specified wire schema but its runtime interfaces and the interactive explorer remain pending; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](02-software-requirements.md), [design](03-software-design.md) and [tests](04-software-test-specification.md).
+
+### Planned: on-demand multi-hop traceability analysis
+
+Follow existing direct relationships to find indirect connections without asserting a new relationship. For example, in a disposable model, a software test verifies a software requirement, which satisfies a system requirement. A backward traversal from the system requirement can find the test two hops away; this does not assert that the test verifies the system requirement directly or that it passed.
+
+The planned shared analysis engine supports forward, backward and bidirectional traversal, selected relationship types and artifact families, maximum depth, and selected local/external projects. The CLI, Sphinx report directives and interactive HTML explorer will show direct and indirect connections with explanatory paths, terminate cycles and identify incomplete evidence. No analysis edits authored sources or adds edges to the inventory. See the [evolution strategy](09-evolution-strategy.md) and [explorer design](10-traceability-explorer.md). Command and directive syntax remain to be specified in WP-13.
+
+
+### Current feature boundary
+
+| Capability                              | Status                                        |
+| --------------------------------------- | --------------------------------------------- |
+| Definitions, scopes, references         | Implemented; final acceptance pending         |
+| Allocation, direct typed relationships  | Implemented; final acceptance pending         |
+| Native views and diagnostic JSON export | Implemented; final acceptance pending         |
+| Git snapshot inventory                  | Implemented; current format only              |
+| Graphical sources and datatemplates     | Implemented within documented bounded profiles |
+| Internationalized documents             | Partial; full integration remains open        |
+| TIF exporter and unified inventory      | Planned                                       |
+| Multi-hop analysis, CLI queries, gates  | Planned; current Sphinx constraints available |
+| Automatic type discovery, HTML explorer | Planned                                       |
+
+See the [user reference](12-user-reference.md) for current interfaces and the [continuation](06-continuation.md) for authoritative evidence and remaining work. This status overview is not a new acceptance gate.

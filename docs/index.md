@@ -13,7 +13,8 @@ Status: active implementation and verification, not yet release accepted. The cu
 ## Documentation
 
 - [Development methodology](00-development-methodology.md): the incremental engineering workflow, feasibility experiments, feedback paths and Definition of Done.
-- [User guide](01-user-guide.md): authoring patterns, syntax, workflows and diagnostics.
+- [User guide](01-user-guide.md): tutorials, authoring patterns and engineering workflows.
+- [User reference](12-user-reference.md): structural syntax examples, CLI, configuration, directives, relationship vocabulary and diagnostics.
 - [Software requirements](02-software-requirements.md): normative behavior, decision tables and acceptance conditions.
 - [Software design](03-software-design.md): architecture, design decisions, risks, infrastructure and release procedure.
 - [Software test specification](04-software-test-specification.md): verification scenarios and explicit traces.
@@ -36,6 +37,7 @@ The project follows the documentation organization of [sphinx-filetree](https://
 
 00-development-methodology
 01-user-guide
+12-user-reference
 02-software-requirements
 03-software-design
 04-software-test-specification
