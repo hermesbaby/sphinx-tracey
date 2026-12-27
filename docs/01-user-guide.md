@@ -249,9 +249,15 @@ Follow existing direct relationships to find indirect connections without assert
 
 The planned shared analysis engine supports forward, backward and bidirectional traversal, selected relationship types and artifact families, maximum depth, and selected local/external projects. The CLI, Sphinx report directives and interactive HTML explorer will show direct and indirect connections with explanatory paths, terminate cycles and identify incomplete evidence. No analysis edits authored sources or adds edges to the inventory. See the [evolution strategy](09-evolution-strategy.md) and [explorer design](10-traceability-explorer.md). Command and directive syntax remain to be specified in WP-13.
 
-### Built-in English relationship vocabulary
+### Built-in relationship vocabulary
 
-These are the canonical keys and currently implemented English phrases, grouped by the direction of their claim. The other built-in languages provide equivalents. Use the canonical key when filtering model exports, views or relationship-count constraints.
+All five built-in authoring languages are enabled together. The following tables list every accepted built-in forward and inverse phrase, including aliases and supported singular gender variants. Use the canonical key when filtering model exports, views or relationship-count constraints. An em dash means there is no built-in inverse phrase.
+
+The engineering meanings apply across languages. The tables describe engineering intent, not imposed artifact families or a standard-specific metamodel. Without optional family restrictions, any resolved artifact IDs may be endpoints. Inverse phrases reverse the written endpoints; they do not create a second canonical type.
+
+`addresses` expresses that an artifact addresses a problem or finding without necessarily solving it. Use `fixes` for correcting a defect, `solves` for providing a solution to a problem, and `resolves` for settling an issue or conflict. These are separate authored claims, not evidence that a defect has been verified as corrected or that an issue tracker has been closed. No one relationship implies another. Some natural-language translations overlap; the controlled vocabulary uses different phrases to preserve the intended canonical type.
+
+#### English (en)
 
 | Canonical type | Forward phrases               | Inverse phrases                   | Engineering meaning                                             |
 | -------------- | ----------------------------- | --------------------------------- | --------------------------------------------------------------- |
@@ -270,8 +276,121 @@ These are the canonical keys and currently implemented English phrases, grouped 
 | `justifies`    | justifies                     | is justified by, justified by     | A rationale supports a decision or claim.                       |
 | `affects`      | affects                       | is affected by, affected by       | A change or artifact has an impact on another.                  |
 | `addresses`    | addresses                     | is addressed by, addressed by     | An artifact addresses a problem or finding.                     |
+| `fixes`        | fixes                         | is fixed by, fixed by             | An artifact corrects a defect, fault or nonconformity.          |
+| `solves`       | solves                        | is solved by, solved by           | An artifact provides a solution to a problem or challenge.      |
+| `resolves`     | resolves                      | is resolved by, resolved by       | An artifact settles an open issue or conflict.                  |
 
-The table describes engineering intent, not imposed artifact families or a standard-specific metamodel. Without optional family restrictions, any resolved artifact IDs may be endpoints. The inverse phrases do not create a second canonical type.
+Additive conjunctions: `and`.
+
+#### German (de)
+
+| Canonical type | Forward phrases                                             | Inverse phrases                                                              |
+| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `see`          | siehe, siehe auch                                           | —                                                                            |
+| `satisfies`    | erfüllt                                                     | wird erfüllt durch, wird erfüllt von, ist erfüllt durch, erfüllt durch       |
+| `verifies`     | verifiziert, prüft                                          | wird verifiziert durch, verifiziert durch, wird geprüft durch, geprüft durch |
+| `implements`   | implementiert                                               | wird implementiert durch, implementiert durch                                |
+| `depends-on`   | hängt ab von                                                | wird benötigt von, wird benötigt durch, benötigt von                         |
+| `supersedes`   | ersetzt                                                     | wird ersetzt durch, ersetzt durch                                            |
+| `derives-from` | leitet sich ab von, ist abgeleitet von, wird abgeleitet aus | ist Grundlage für, dient als Grundlage für                                   |
+| `validates`    | validiert                                                   | wird validiert durch, validiert durch                                        |
+| `mitigates`    | mindert, reduziert                                          | wird gemindert durch, wird reduziert durch                                   |
+| `evaluates`    | bewertet, evaluiert                                         | wird bewertet durch, wird evaluiert durch                                    |
+| `evidences`    | belegt                                                      | wird belegt durch, ist belegt durch                                          |
+| `results-from` | resultiert aus, ergibt sich aus                             | führt zu                                                                     |
+| `justifies`    | begründet, rechtfertigt                                     | wird begründet durch, wird gerechtfertigt durch                              |
+| `affects`      | betrifft, beeinflusst                                       | ist betroffen von, wird beeinflusst durch                                    |
+| `addresses`    | adressiert                                                  | wird adressiert durch                                                        |
+| `fixes`        | behebt                                                      | wird behoben durch, behoben durch                                            |
+| `solves`       | löst                                                        | wird gelöst durch, gelöst durch                                              |
+| `resolves`     | klärt                                                       | wird geklärt durch, geklärt durch                                            |
+
+Additive conjunctions: `und`.
+
+#### French (fr)
+
+| Canonical type | Forward phrases       | Inverse phrases                         |
+| -------------- | --------------------- | --------------------------------------- |
+| `see`          | voir, voir aussi      | —                                       |
+| `satisfies`    | satisfait             | est satisfait par, est satisfaite par   |
+| `verifies`     | vérifie               | est vérifié par, est vérifiée par       |
+| `implements`   | implémente            | est implémenté par, est implémentée par |
+| `depends-on`   | dépend de             | est requis par, est requise par         |
+| `supersedes`   | remplace              | est remplacé par, est remplacée par     |
+| `derives-from` | découle de, dérive de | sert de base à                          |
+| `validates`    | valide                | est validé par, est validée par         |
+| `mitigates`    | atténue               | est atténué par, est atténuée par       |
+| `evaluates`    | évalue                | est évalué par, est évaluée par         |
+| `evidences`    | atteste               | est attesté par, est attestée par       |
+| `results-from` | résulte de            | donne lieu à                            |
+| `justifies`    | justifie              | est justifié par, est justifiée par     |
+| `affects`      | affecte               | est affecté par, est affectée par       |
+| `addresses`    | traite                | est traité par, est traitée par         |
+| `fixes`        | corrige               | est corrigé par, est corrigée par       |
+| `solves`       | résout                | est résolu par, est résolue par         |
+| `resolves`     | règle                 | est réglé par, est réglée par           |
+
+Additive conjunctions: `et`.
+
+#### Spanish (es)
+
+| Canonical type | Forward phrases                        | Inverse phrases                                                              |
+| -------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
+| `see`          | véase, véase también, ver, ver también | —                                                                            |
+| `satisfies`    | satisface                              | es satisfecho por, es satisfecha por                                         |
+| `verifies`     | verifica                               | es verificado por, es verificada por                                         |
+| `implements`   | implementa                             | es implementado por, es implementada por                                     |
+| `depends-on`   | depende de                             | es requerido por, es requerida por                                           |
+| `supersedes`   | reemplaza, sustituye                   | es reemplazado por, es reemplazada por, es sustituido por, es sustituida por |
+| `derives-from` | se deriva de                           | sirve de base para                                                           |
+| `validates`    | valida                                 | es validado por, es validada por                                             |
+| `mitigates`    | mitiga                                 | es mitigado por, es mitigada por                                             |
+| `evaluates`    | evalúa                                 | es evaluado por, es evaluada por                                             |
+| `evidences`    | aporta evidencia de                    | está respaldado por, está respaldada por                                     |
+| `results-from` | resulta de                             | da lugar a                                                                   |
+| `justifies`    | justifica                              | es justificado por, es justificada por                                       |
+| `affects`      | afecta                                 | es afectado por, es afectada por                                             |
+| `addresses`    | aborda                                 | es abordado por, es abordada por                                             |
+| `fixes`        | corrige                                | es corregido por, es corregida por                                           |
+| `solves`       | soluciona                              | es solucionado por, es solucionada por                                       |
+| `resolves`     | resuelve                               | es resuelto por, es resuelta por                                             |
+
+Additive conjunctions: `y`.
+
+#### Italian (it)
+
+| Canonical type | Forward phrases          | Inverse phrases                      |
+| -------------- | ------------------------ | ------------------------------------ |
+| `see`          | vedi, vedi anche         | —                                    |
+| `satisfies`    | soddisfa                 | è soddisfatto da, è soddisfatta da   |
+| `verifies`     | verifica                 | è verificato da, è verificata da     |
+| `implements`   | implementa               | è implementato da, è implementata da |
+| `depends-on`   | dipende da               | è richiesto da, è richiesta da       |
+| `supersedes`   | sostituisce              | è sostituito da, è sostituita da     |
+| `derives-from` | deriva da                | è alla base di                       |
+| `validates`    | valida                   | è validato da, è validata da         |
+| `mitigates`    | mitiga                   | è mitigato da, è mitigata da         |
+| `evaluates`    | valuta                   | è valutato da, è valutata da         |
+| `evidences`    | attesta                  | è attestato da, è attestata da       |
+| `results-from` | risulta da               | dà luogo a                           |
+| `justifies`    | giustifica               | è giustificato da, è giustificata da |
+| `affects`      | influisce su             | è influenzato da, è influenzata da   |
+| `addresses`    | affronta                 | è affrontato da, è affrontata da     |
+| `fixes`        | corregge                 | è corretto da, è corretta da         |
+| `solves`       | fornisce una soluzione a | trova soluzione in                   |
+| `resolves`     | risolve                  | è risolto da, è risolta da           |
+
+Additive conjunctions: `e`, `ed`.
+
+For example, the following declarations can be used in a project with the corresponding artifact definitions:
+
+~~~markdown
+CHG-001 fixes BUG-001.
+PRB-001 is solved by ADR-001.
+ISS-001 wird geklärt durch ADR-002.
+~~~
+
+The canonical edges point from the change to the defect, from the first decision to the problem, and from the second decision to the issue.
 
 ### Declaring multiple targets
 
@@ -322,7 +441,7 @@ TC-001 verifica REQ-001.
 REQ-001 è verificata da TC-001.
 ~~~
 
-All four declarations describe the same canonical edge, with separate authored evidence. The built-in type keys are `see`, `satisfies`, `verifies`, `implements`, `depends-on`, `supersedes`, `derives-from`, `validates`, `mitigates`, `evaluates`, `evidences`, `results-from`, `justifies`, `affects` and `addresses`. See has forward vocabulary only. Generic bare references and structural containment remain separate. Use the same keys in views, constraints and exports.
+All four declarations describe the same canonical edge, with separate authored evidence. The complete built-in type and phrase reference is listed above. See has forward vocabulary only. Generic bare references and structural containment remain separate. Use the same keys in views, constraints and exports.
 
 For other languages or organization-specific terms, extend the vocabulary in Sphinx configuration:
 

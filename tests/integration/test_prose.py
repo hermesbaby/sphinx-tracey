@@ -247,3 +247,59 @@ def test_prose_embedded_rst(site):
     )
     assert result.statuscode == 0, result.warnings
     assert result.edges == {("TST-1", "verifies", "REQ-1")}
+
+
+def test_problem_resolution_prose_and_table(site):
+    """TST-15, TST-17, TST-40: distinct multilingual edges and evidence."""
+    result = site.model(
+        """\
+        # Title
+
+        ^BUG-1 Defect. Est corrigée par CHG-1.
+
+        ^PRB-1 Problem. Wird gelöst durch CHG-1.
+
+        ^ISS-1 Issue. È risolta da CHG-1.
+
+        ^CHG-1 Change. Fixes BUG-1. Soluciona PRB-1. Règle ISS-1. Addresses ISS-1.
+
+        | ID | Fixes | Fornisce una soluzione a | Resuelve |
+        |---|---|---|---|
+        | ^CHG-2 | BUG-1 | PRB-1 | ISS-1 |
+        """,
+        strict=True,
+    )
+    assert result.statuscode == 0, result.warnings
+    assert result.edges == {
+        (change, type_, target)
+        for change in ("CHG-1", "CHG-2")
+        for type_, target in (
+            ("fixes", "BUG-1"),
+            ("solves", "PRB-1"),
+            ("resolves", "ISS-1"),
+        )
+    } | {("CHG-1", "addresses", "ISS-1")}
+    for edge in result.model["relationships"]:
+        if edge["source"] == "CHG-1" and edge["type"] != "addresses":
+            assert {e["direction"] for e in edge["evidence"]} == {"forward", "inverse"}
+            assert len(edge["evidence"]) == 2
+
+
+def test_problem_resolution_inverse_table_headers(site):
+    """TST-17 (REQ-018, REQ-019): inverse headers orient against the row."""
+    result = site.model(
+        """\
+        # Title
+
+        ^CHG-1 Change.
+
+        | ID | Wird behoben durch | Est résolue par | Es resuelto por |
+        |---|---|---|---|
+        | ^ISS-1 | CHG-1 | CHG-1 | CHG-1 |
+        """,
+        strict=True,
+    )
+    assert result.statuscode == 0, result.warnings
+    assert result.edges == {
+        ("CHG-1", type_, "ISS-1") for type_ in ("fixes", "solves", "resolves")
+    }

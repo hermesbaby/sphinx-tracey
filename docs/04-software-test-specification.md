@@ -53,6 +53,8 @@ TST-11, TST-12 and TST-13 include independent requests across multiple blocks, f
 
 Refine TST-15, TST-16 and TST-17: for every built-in type and each supported authoring language, check exact active/inverse phrase recognition (forward only for see), canonical direction, deduplication and retained evidence. Exercise mixed-language authoring, common singular gender variants, localized additive conjunctions, comma/plus/ampersand, table header directions, and configured additional languages without setting the Sphinx output language. Confirm that negation, disjunction and ordinary prose without complete controlled declarations do not create typed edges. Existing keys, aliases, optional family constraints and custom same-type aliases remain compatible; colliding type/direction aliases fail configuration. Verify actual model exports; links do not imply successful verification or regulatory compliance.
 
+For `fixes`, `solves` and `resolves`, independently exercise both directions in all five languages, including same-type configured aliases and rejection of conflicting aliases. Verify mixed-language prose and typed table headers in an actual exported model: the three keys remain distinct from each other and from `addresses`, inverse declarations deduplicate with forward declarations while preserving evidence, and no family constraint or implied edge is introduced. Include negative qualified or negated claims. Verify that every supported built-in phrase and additive conjunction is listed in the user guide.
+
 ## Internationalization conformance
 
 ### ^TST-39 — Authoritative semantics and localized presentation

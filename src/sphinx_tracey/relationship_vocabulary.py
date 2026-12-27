@@ -26,6 +26,9 @@ LANGUAGE_PACKS: dict[str, dict[str, Aliases]] = {
         "justifies": (("justifies",), ("is justified by", "justified by")),
         "affects": (("affects",), ("is affected by", "affected by")),
         "addresses": (("addresses",), ("is addressed by", "addressed by")),
+        "fixes": (("fixes",), ("is fixed by", "fixed by")),
+        "solves": (("solves",), ("is solved by", "solved by")),
+        "resolves": (("resolves",), ("is resolved by", "resolved by")),
     },
     "de": {
         "see": (("siehe", "siehe auch"), ()),
@@ -80,6 +83,9 @@ LANGUAGE_PACKS: dict[str, dict[str, Aliases]] = {
             ("ist betroffen von", "wird beeinflusst durch"),
         ),
         "addresses": (("adressiert",), ("wird adressiert durch",)),
+        "fixes": (("behebt",), ("wird behoben durch", "behoben durch")),
+        "solves": (("löst",), ("wird gelöst durch", "gelöst durch")),
+        "resolves": (("klärt",), ("wird geklärt durch", "geklärt durch")),
     },
     "fr": {
         "see": (("voir", "voir aussi"), ()),
@@ -97,6 +103,9 @@ LANGUAGE_PACKS: dict[str, dict[str, Aliases]] = {
         "justifies": (("justifie",), ("est justifié par", "est justifiée par")),
         "affects": (("affecte",), ("est affecté par", "est affectée par")),
         "addresses": (("traite",), ("est traité par", "est traitée par")),
+        "fixes": (("corrige",), ("est corrigé par", "est corrigée par")),
+        "solves": (("résout",), ("est résolu par", "est résolue par")),
+        "resolves": (("règle",), ("est réglé par", "est réglée par")),
     },
     "es": {
         "see": (("véase", "véase también", "ver", "ver también"), ()),
@@ -125,6 +134,9 @@ LANGUAGE_PACKS: dict[str, dict[str, Aliases]] = {
         "justifies": (("justifica",), ("es justificado por", "es justificada por")),
         "affects": (("afecta",), ("es afectado por", "es afectada por")),
         "addresses": (("aborda",), ("es abordado por", "es abordada por")),
+        "fixes": (("corrige",), ("es corregido por", "es corregida por")),
+        "solves": (("soluciona",), ("es solucionado por", "es solucionada por")),
+        "resolves": (("resuelve",), ("es resuelto por", "es resuelta por")),
     },
     "it": {
         "see": (("vedi", "vedi anche"), ()),
@@ -142,6 +154,9 @@ LANGUAGE_PACKS: dict[str, dict[str, Aliases]] = {
         "justifies": (("giustifica",), ("è giustificato da", "è giustificata da")),
         "affects": (("influisce su",), ("è influenzato da", "è influenzata da")),
         "addresses": (("affronta",), ("è affrontato da", "è affrontata da")),
+        "fixes": (("corregge",), ("è corretto da", "è corretta da")),
+        "solves": (("fornisce una soluzione a",), ("trova soluzione in",)),
+        "resolves": (("risolve",), ("è risolto da", "è risolta da")),
     },
 }
 

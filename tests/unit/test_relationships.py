@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
+from sphinx_tracey.relationship_vocabulary import CONJUNCTIONS, LANGUAGE_PACKS
 from sphinx_tracey.relationships import (
     BUILTIN,
     ConfigurationError,
@@ -314,6 +317,45 @@ LANGUAGE_CASES = [
         "affronta",
         "è affrontata da",
     ),
+    (
+        "fixes",
+        "fixes",
+        "is fixed by",
+        "behebt",
+        "wird behoben durch",
+        "corrige",
+        "est corrigée par",
+        "corrige",
+        "es corregida por",
+        "corregge",
+        "è corretta da",
+    ),
+    (
+        "solves",
+        "solves",
+        "is solved by",
+        "löst",
+        "wird gelöst durch",
+        "résout",
+        "est résolue par",
+        "soluciona",
+        "es solucionada por",
+        "fornisce una soluzione a",
+        "trova soluzione in",
+    ),
+    (
+        "resolves",
+        "resolves",
+        "is resolved by",
+        "klärt",
+        "wird geklärt durch",
+        "règle",
+        "est réglée par",
+        "resuelve",
+        "es resuelta por",
+        "risolve",
+        "è risolta da",
+    ),
 ]
 
 
@@ -384,3 +426,73 @@ def test_additional_language_via_configuration():
         ["B-2"],
     )
     assert parse("vérifie A-1", vocabulary) == (None, "verifies", "forward", ["A-1"])
+
+
+@pytest.mark.parametrize("type_", ["fixes", "solves", "resolves"])
+def test_problem_resolution_configuration(type_):
+    """TST-15 (REQ-019): same-type additions but no ambiguous alias."""
+    vocabulary = Vocabulary.create({type_: {"forward": [type_, "handles"]}})
+    assert parse("handles A-1", vocabulary) == (None, type_, "forward", ["A-1"])
+    with pytest.raises(ConfigurationError):
+        Vocabulary.create({"different": {"forward": [type_]}})
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "A-1 does not fix B-2",
+        "A-1 solves B-2 or B-3",
+        "A-1 might resolve B-2",
+        "A-1 no resuelve B-2",
+        "A-1 ne corrige pas B-2",
+        "A-1 non risolve B-2",
+    ],
+)
+def test_problem_resolution_not_inferred(text):
+    """TST-16 (REQ-016, REQ-019): no qualified or alternative positive claims."""
+    assert parse(text) is None
+
+
+def test_user_guide_documents_complete_builtin_vocabulary():
+    """TST-15 (REQ-019): exhaustive reference stays synchronized with the packs."""
+    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
+        encoding="utf-8"
+    )
+    section = guide.split("### Built-in relationship vocabulary", 1)[1].split(
+        "### Declaring multiple targets", 1
+    )[0]
+    documented = {}
+    conjunctions = set()
+    for lang in LANGUAGE_PACKS:
+        start = next(
+            line
+            for line in section.splitlines()
+            if line.startswith("#### ") and line.endswith(f"({lang})")
+        )
+        table = section.split(start, 1)[1].split("#### ", 1)[0]
+        rows = {}
+        for line in table.splitlines():
+            if line.startswith("| `"):
+                type_, forward, inverse, *_ = (
+                    cell.strip() for cell in line.strip("|").split("|")
+                )
+                rows[type_.strip("`")] = (
+                    tuple(forward.split(", ")),
+                    () if inverse == "—" else tuple(inverse.split(", ")),
+                )
+            elif line.startswith("Additive conjunctions: "):
+                conjunctions.update(line.split("`")[1::2])
+        documented[lang] = rows
+    assert documented == LANGUAGE_PACKS
+    assert conjunctions == set(CONJUNCTIONS)
+    assert set(BUILTIN) == {row[0] for row in LANGUAGE_CASES}
+    for pack in documented.values():
+        for type_, (forward, inverse) in pack.items():
+            for direction, phrases in (("forward", forward), ("inverse", inverse)):
+                for phrase in phrases:
+                    assert parse(f"A-1 {phrase} B-2.") == (
+                        "A-1",
+                        type_,
+                        direction,
+                        ["B-2"],
+                    )
