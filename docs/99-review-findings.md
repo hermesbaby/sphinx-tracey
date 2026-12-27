@@ -169,3 +169,18 @@ Reviewed baseline: [ca91447](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Corrective action and closure criteria.** Evaluate all validated branch declarations when fallback is needed. A single consistent declaration selects that exact branch, including a present invalid snapshot; conflicting declarations prevent fallback. An explicit matching branch retains precedence. Independent disposable Git fixtures must cover both consistent and conflicting mixed-format declarations, invalid selected defaults and matching branches.
 
 **Closure evidence.** The conflicting mixed-format fixture failed before the correction. All three focused cases passed after the correction, including the invalid-default selection record and matching-branch control. No normative behavior or wire format changed. The complete local inventory regression passed all 53 tests, including compiled PDF links, using the pinned TinyTeX distribution. Ruff and Markdown lint passed. All four CI workflows passed on [revision f2bc278](https://github.com/hermesbaby/sphinx-tracey/commit/f2bc2784f4926b1113472b8cf972c1720a7358bc), now integrated into main.
+
+## Independent WP-13 cache upgrade review — 2026-12-27
+
+### ^RF-008 — Persisted report data schema version
+
+- Severity: Medium.
+- Status: Corrected; CI pending.
+- Work package: WP-13.
+- Affected requirement and scenario: REQ-037, REQ-063; TST-50.
+
+**Finding.** The recovered report implementation added a slot to persisted document data without changing the domain or extension environment version. Restoring a pre-WP-13 cache without that slot raised an exception before rendering.
+
+**Corrective action and closure criteria.** Increment the persisted data versions. Exercise a real Sphinx cache with the earlier version and absent slot; verify that an unchanged source tree builds without manual cache removal. Preserve existing incremental behavior.
+
+**Closure evidence.** The local regression reproduced the missing-slot failure before the correction and passed after the environment/domain version increase. Full CI verification remains pending.

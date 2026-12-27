@@ -121,3 +121,24 @@ def test_report_incremental_and_empty_sources(site):
     )
     empty = site.build(strict=True)
     assert empty.statuscode == 0 and "Coverage: no source artifacts" in empty.body()
+
+
+def test_report_upgrade_discards_older_domain_cache(site, monkeypatch):
+    """TST-50 (REQ-063): upgrade an old cache rather than reading new slots."""
+    import pickle
+
+    from sphinx_tracey.domain import TraceyDomain
+
+    site.index(GRAPH)
+    with monkeypatch.context() as old:
+        old.setattr(TraceyDomain, "data_version", 10)
+        assert site.build(strict=True).statuscode == 0
+        path = site.base / "cache" / "html" / "environment.pickle"
+        env = pickle.loads(path.read_bytes())
+        for data in env.domaindata["tracey"]["documents"].values():
+            del data.report_checks
+        path.write_bytes(pickle.dumps(env))
+
+    # Unchanged sources: the old cache must not expose missing fields at update.
+    result = site.build(strict=True)
+    assert result.statuscode == 0, result.warnings
