@@ -198,11 +198,25 @@ def test_reference_extra_scopes(site):
     section = ref.split("### Other native containers and admonitions", 1)[1].split(
         "### External CSV", 1
     )[0]
-    source = re.search(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)[1]
+    source, variants = re.findall(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)
     result = site.model("# Example\n\n" + source, strict=True)
     assert result.statuscode == 0, result.warnings
     assert result.ids["SC-001"] == "admonition"
     assert result.ids["SC-002"] == result.ids["SC-003"] == "paragraph"
+    result = site.model("# Example\n\n" + variants, strict=True)
+    assert result.statuscode == 0, result.warnings
+    expected = [
+        "paragraph",
+        "admonition",
+        "paragraph",
+        "blockquote",
+        "blockquote",
+        "blockquote",
+        "paragraph",
+        "paragraph",
+        "paragraph",
+    ]
+    assert [result.ids[f"VAR-{i:03d}"] for i in range(1, 10)] == expected
 
 
 def test_reference_allocation_example(site, capsys):

@@ -693,6 +693,52 @@ Initial note.
 
 The topic is a titled `admonition` scope in the current adapter; internal paragraphs remain individually identified. The version number and unrelated options are not Tracey definitions. Native version-change directives can produce an inline introductory node rather than an eligible paragraph; place the identifier in a separate parsed paragraph, not the initial inline text. The supported directive profile in the requirements gives the exact compatibility obligations; equivalent native constructs and version combinations still require final release acceptance.
 
+The following additional examples show the native variants together. They are intentionally independently identified rather than silently granting arbitrary directive wrappers semantic scopes.
+
+~~~markdown
+```{container} box
+^VAR-001 Internal paragraph.
+```
+
+```{sidebar} Side note ^VAR-002
+Body text.
+```
+
+```{compound}
+^VAR-003 Internal paragraph.
+```
+
+```{epigraph}
+^VAR-004 Quoted text.
+```
+
+```{pull-quote}
+^VAR-005 Quoted text.
+```
+
+```{highlights}
+^VAR-006 Quoted text.
+```
+
+```{tip}
+^VAR-007 Internal paragraph.
+```
+
+```{versionchanged} 1.0
+Initial note.
+
+^VAR-008 Internal paragraph.
+```
+
+```{deprecated} 1.0
+Initial note.
+
+^VAR-009 Internal paragraph.
+```
+~~~
+
+Expected scope kinds in order: paragraph, admonition, paragraph, blockquote, blockquote, blockquote, paragraph, paragraph, paragraph. The version-change examples deliberately place the definition after a separate introductory paragraph.
+
 ### External CSV table
 
 `measurements.csv`:
@@ -720,6 +766,13 @@ The first body row defines an independent row. Allocation, if requested, operate
 
 ~~~markdown
 ^SC-001 Included paragraph.
+~~~
+
+`sample.py`:
+
+~~~python
+# A literal example containing REF-102, not a Tracey occurrence.
+print("example")
 ~~~
 
 `index.md`:
@@ -758,7 +811,19 @@ flowchart LR
 ```
 ~~~
 
-Without an identified figure, the nearest identified enclosing artifact owns the eligible references, or they remain unowned. Use actual native rendering extensions as needed. Internal alias names and unsupported chart syntax do not supply authored references. SVG text, supported SVG HTML labels, Draw.io shape/connector/group/note labels, and editable Draw.io SVG embedded logical model text follow the same read-only profile. For a plain SVG:
+To use external local diagram files instead of embedded bodies, save the PlantUML text as `model.puml` and the Mermaid text as `model.mmd`, then incorporate them with eligible captions:
+
+~~~markdown
+```{uml} model.puml
+:caption: ^FIG-002 External PlantUML.
+```
+
+```{mermaid} model.mmd
+:caption: ^FIG-003 External Mermaid.
+```
+~~~
+
+Without an identified figure, the nearest identified enclosing artifact owns the eligible references, or they remain unowned. Use native `sphinxcontrib.plantuml` and `sphinxcontrib.mermaid` rendering extensions as needed. Internal alias names and unsupported chart syntax do not supply authored references. SVG text, supported SVG HTML labels, Draw.io shape/connector/group/note labels, and editable Draw.io SVG embedded logical model text follow the same read-only profile. For a plain SVG:
 
 ~~~xml
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="60">
@@ -1094,7 +1159,7 @@ All current views are native Sphinx structures derived from the effective semant
 ~~~markdown
 ```{trace-index}
 :id: REQ-055, REQ-056
-:columns: id,title,incoming
+:columns: id,scope,incoming
 :type: verifies
 ```
 ~~~
@@ -1103,7 +1168,7 @@ The following live invocation uses two actual requirements in this binder; it sh
 
 ~~~{trace-index}
 :id: REQ-055, REQ-056
-:columns: id,title,incoming
+:columns: id,scope,incoming
 :type: verifies
 ~~~
 
@@ -1113,15 +1178,15 @@ The following live invocation uses two actual requirements in this binder; it sh
 
 ~~~markdown
 ```{trace-list}
-:id: REQ-055, REQ-056
+:id: TST-43, TST-44
 ```
 ~~~
 
 ~~~{trace-list}
-:id: REQ-055, REQ-056
+:id: TST-43, TST-44
 ~~~
 
-This compact list links to the selected requirements. It shares artifact-selection options with the index but does not accept `:columns:` or `:type:`.
+This compact list links to the selected test scenarios and displays their titles. It shares artifact-selection options with the index but does not accept `:columns:` or `:type:`.
 
 ### Traceability matrix
 

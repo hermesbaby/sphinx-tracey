@@ -455,11 +455,11 @@ def test_problem_resolution_not_inferred(text):
 
 def test_user_guide_documents_complete_builtin_vocabulary():
     """TST-15 (REQ-019): exhaustive reference stays synchronized with the packs."""
-    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
+    guide = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
         encoding="utf-8"
     )
-    section = guide.split("### Built-in relationship vocabulary", 1)[1].split(
-        "### Declaring multiple targets", 1
+    section = guide.split("## Built-in relationship vocabulary", 1)[1].split(
+        "## Identifier allocation examples", 1
     )[0]
     documented = {}
     conjunctions = set()
@@ -467,9 +467,9 @@ def test_user_guide_documents_complete_builtin_vocabulary():
         start = next(
             line
             for line in section.splitlines()
-            if line.startswith("#### ") and line.endswith(f"({lang})")
+            if line.startswith("### ") and line.endswith(f"({lang})")
         )
-        table = section.split(start, 1)[1].split("#### ", 1)[0]
+        table = section.split(start, 1)[1].split("### ", 1)[0]
         rows = {}
         for line in table.splitlines():
             if line.startswith("| `"):

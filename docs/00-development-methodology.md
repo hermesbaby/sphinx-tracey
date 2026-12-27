@@ -8,7 +8,7 @@ The preferred progression applies to each coherent development increment, not to
 
 ```{figure} _figures/development-workflow.drawio.svg
 :alt: Development workflow showing seven stages, an optional feasibility experiment during design, and eight dashed feedback paths.
-:width: 95%
+:width: 80%
 
 Development workflow and feedback paths.
 ```
