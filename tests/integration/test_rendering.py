@@ -274,6 +274,47 @@ def test_translation(site):
     assert site.model().model == expected
 
 
+def test_gettext_catalog_roundtrip(site):
+    """TST-19 (REQ-019, REQ-023): native gettext retains authoritative claims."""
+    from babel.messages import mofile, pofile
+
+    site.index(
+        "# Book ^DOC-001\n\n"
+        "## Requirement ^REQ-001\n\n"
+        "The system logs.\n\n"
+        "## Test ^TC-001\n\n"
+        "REQ-001 is verified by TC-001.\n"
+    )
+    site.conf('locale_dirs = ["_locales"]\ngettext_compact = False\n')
+    original = site.model(strict=True)
+    assert original.statuscode == 0
+    extracted = site.build("gettext", strict=True)
+    assert extracted.statuscode == 0, extracted.warnings
+    with (extracted.out / "index.pot").open("rb") as stream:
+        catalog = pofile.read_po(stream, locale="fr")
+    translations = {
+        "Book ^DOC-001": "Livre ^DOC-001",
+        "Requirement ^REQ-001": "Exigence ^REQ-001",
+        "Test ^TC-001": "Essai ^TC-001",
+        "REQ-001 is verified by TC-001.": "REQ-001 est vérifiée par TC-001.",
+    }
+    for message, translated in translations.items():
+        assert catalog.get(message) is not None, message
+        catalog[message].string = translated
+    po = site.put("_locales/fr/LC_MESSAGES/index.po")
+    with po.open("wb") as stream:
+        pofile.write_po(stream, catalog)
+    with po.with_suffix(".mo").open("wb") as stream:
+        mofile.write_mo(stream, catalog)
+    site.conf('language = "fr"\nlocale_dirs = ["_locales"]\ngettext_compact = False\n')
+    localized = site.build(strict=True)
+    assert localized.statuscode == 0, localized.warnings
+    assert "Livre" in localized.body() and "est vérifiée par" in localized.body()
+    assert 'id="REQ-001"' in localized.body() and 'id="TC-001"' in localized.body()
+    assert ("TC-001", "verifies", "REQ-001") in original.edges
+    assert site.model(strict=True).model == original.model
+
+
 VIEWS = """\
 # Title
 
@@ -470,6 +511,57 @@ def test_configuration(site):
     site.conf('tracey_relationships = {"x": 1}\ntracey_id_format = "x"')
     result = site.model("# Title\n\n^REQ-001 x\n")
     assert result.codes == ["invalid_configuration"] * 2
+
+
+def test_mixed_language_relationship_model(site):
+    """TST-15, TST-17 (REQ-016, REQ-017, REQ-018, REQ-019): multilingual evidence."""
+    from sphinx_tracey.relationship_vocabulary import LANGUAGE_PACKS
+
+    declarations = []
+    expected = {}
+    for language in LANGUAGE_PACKS.values():
+        for key, (forward, inverse) in language.items():
+            for phrase in forward:
+                declarations.append(f"A-001 {phrase} B-001.")
+                expected.setdefault(key, []).append((phrase, "forward"))
+            for phrase in inverse:
+                declarations.append(f"B-001 {phrase} A-001.")
+                expected.setdefault(key, []).append((phrase, "inverse"))
+    result = site.model(
+        "# Book\n\n^A-001 Source\n\n^B-001 Target\n\n" + "\n".join(declarations) + "\n",
+        strict=True,
+    )
+    assert result.statuscode == 0, result.warnings
+    assert result.edges == {("A-001", key, "B-001") for key in expected}
+    for relationship in result.model["relationships"]:
+        evidence = [(e["phrase"], e["direction"]) for e in relationship["evidence"]]
+        assert evidence == expected[relationship["type"]]
+
+    table = site.model(
+        """\
+        # Book
+
+        | ID | Valide | Es mitigada por | È giustificata da |
+        |---|---|---|---|
+        | ^A-001 | B-001 et C-001 | D-001 | E-001 |
+
+        ^B-001 Requirement
+
+        ^C-001 Requirement
+
+        ^D-001 Control
+
+        ^E-001 Rationale
+        """,
+        strict=True,
+    )
+    assert table.statuscode == 0, table.warnings
+    assert table.edges == {
+        ("A-001", "validates", "B-001"),
+        ("A-001", "validates", "C-001"),
+        ("D-001", "mitigates", "A-001"),
+        ("E-001", "justifies", "A-001"),
+    }
 
 
 def test_relationship_tables(site):

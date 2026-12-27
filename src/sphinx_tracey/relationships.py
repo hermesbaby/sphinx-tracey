@@ -7,67 +7,12 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any, NamedTuple
 
+from .relationship_vocabulary import BUILTIN, CONJUNCTIONS
 from .syntax import IDENTIFIER, Family, parse_identifier, scan_references
 
 FORWARD, INVERSE, NEUTRAL = "forward", "inverse", "neutral"
 #: The type of edges from ordinary mentions, which make no engineering claim.
 GENERIC = "references"
-
-#: Reusable English and German vocabulary, independent of the output language.
-BUILTIN: dict[str, dict[str, tuple[str, ...]]] = {
-    "see": {FORWARD: ("see", "see also", "siehe", "siehe auch")},
-    "satisfies": {
-        FORWARD: ("satisfies", "erfüllt"),
-        INVERSE: (
-            "is satisfied by",
-            "satisfied by",
-            "wird erfüllt durch",
-            "wird erfüllt von",
-            "ist erfüllt durch",
-            "erfüllt durch",
-        ),
-    },
-    "verifies": {
-        FORWARD: ("verifies", "verifiziert", "prüft"),
-        INVERSE: (
-            "is verified by",
-            "verified by",
-            "wird verifiziert durch",
-            "verifiziert durch",
-            "wird geprüft durch",
-            "geprüft durch",
-        ),
-    },
-    "implements": {
-        FORWARD: ("implements", "implementiert"),
-        INVERSE: (
-            "is implemented by",
-            "implemented by",
-            "wird implementiert durch",
-            "implementiert durch",
-        ),
-    },
-    "depends-on": {
-        FORWARD: ("depends on", "hängt ab von"),
-        INVERSE: (
-            "is required by",
-            "required by",
-            "wird benötigt von",
-            "wird benötigt durch",
-            "benötigt von",
-        ),
-    },
-    "supersedes": {
-        FORWARD: ("supersedes", "ersetzt"),
-        INVERSE: (
-            "is superseded by",
-            "superseded by",
-            "wird ersetzt durch",
-            "ersetzt durch",
-        ),
-    },
-}
-CONJUNCTIONS = ("and", "und")
 
 #: Placeholders for "nothing" in table cells.
 EMPTY_CELLS = frozenset({"", "-", "\N{EN DASH}", "\N{EM DASH}"})

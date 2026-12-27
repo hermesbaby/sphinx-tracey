@@ -126,3 +126,261 @@ def test_phrases_are_unambiguous():
     assert len(VOCABULARY.phrases) == sum(
         len(phrases) for spec in BUILTIN.values() for phrases in spec.values()
     )
+
+
+# Independent examples of each canonical type, one active/passive pair per language.
+# TST-15: these are not generated from the production dictionary.
+LANGUAGE_CASES = [
+    ("see", "see", None, "siehe", None, "voir", None, "véase", None, "vedi", None),
+    (
+        "satisfies",
+        "satisfies",
+        "is satisfied by",
+        "erfüllt",
+        "wird erfüllt durch",
+        "satisfait",
+        "est satisfaite par",
+        "satisface",
+        "es satisfecho por",
+        "soddisfa",
+        "è soddisfatta da",
+    ),
+    (
+        "verifies",
+        "verifies",
+        "is verified by",
+        "prüft",
+        "wird geprüft durch",
+        "vérifie",
+        "est vérifiée par",
+        "verifica",
+        "es verificada por",
+        "verifica",
+        "è verificata da",
+    ),
+    (
+        "implements",
+        "implements",
+        "is implemented by",
+        "implementiert",
+        "wird implementiert durch",
+        "implémente",
+        "est implémentée par",
+        "implementa",
+        "es implementada por",
+        "implementa",
+        "è implementata da",
+    ),
+    (
+        "depends-on",
+        "depends on",
+        "is required by",
+        "hängt ab von",
+        "wird benötigt von",
+        "dépend de",
+        "est requis par",
+        "depende de",
+        "es requerido por",
+        "dipende da",
+        "è richiesto da",
+    ),
+    (
+        "supersedes",
+        "supersedes",
+        "is superseded by",
+        "ersetzt",
+        "wird ersetzt durch",
+        "remplace",
+        "est remplacée par",
+        "reemplaza",
+        "es reemplazada por",
+        "sostituisce",
+        "è sostituita da",
+    ),
+    (
+        "derives-from",
+        "derives from",
+        "is the basis for",
+        "leitet sich ab von",
+        "ist Grundlage für",
+        "découle de",
+        "sert de base à",
+        "se deriva de",
+        "sirve de base para",
+        "deriva da",
+        "è alla base di",
+    ),
+    (
+        "validates",
+        "validates",
+        "is validated by",
+        "validiert",
+        "wird validiert durch",
+        "valide",
+        "est validée par",
+        "valida",
+        "es validada por",
+        "valida",
+        "è validata da",
+    ),
+    (
+        "mitigates",
+        "mitigates",
+        "is mitigated by",
+        "mindert",
+        "wird gemindert durch",
+        "atténue",
+        "est atténuée par",
+        "mitiga",
+        "es mitigada por",
+        "mitiga",
+        "è mitigata da",
+    ),
+    (
+        "evaluates",
+        "evaluates",
+        "is evaluated by",
+        "bewertet",
+        "wird bewertet durch",
+        "évalue",
+        "est évaluée par",
+        "evalúa",
+        "es evaluada por",
+        "valuta",
+        "è valutata da",
+    ),
+    (
+        "evidences",
+        "evidences",
+        "is evidenced by",
+        "belegt",
+        "wird belegt durch",
+        "atteste",
+        "est attestée par",
+        "aporta evidencia de",
+        "está respaldada por",
+        "attesta",
+        "è attestata da",
+    ),
+    (
+        "results-from",
+        "results from",
+        "results in",
+        "resultiert aus",
+        "führt zu",
+        "résulte de",
+        "donne lieu à",
+        "resulta de",
+        "da lugar a",
+        "risulta da",
+        "dà luogo a",
+    ),
+    (
+        "justifies",
+        "justifies",
+        "is justified by",
+        "begründet",
+        "wird begründet durch",
+        "justifie",
+        "est justifiée par",
+        "justifica",
+        "es justificada por",
+        "giustifica",
+        "è giustificata da",
+    ),
+    (
+        "affects",
+        "affects",
+        "is affected by",
+        "betrifft",
+        "ist betroffen von",
+        "affecte",
+        "est affectée par",
+        "afecta",
+        "es afectada por",
+        "influisce su",
+        "è influenzata da",
+    ),
+    (
+        "addresses",
+        "addresses",
+        "is addressed by",
+        "adressiert",
+        "wird adressiert durch",
+        "traite",
+        "est traitée par",
+        "aborda",
+        "es abordada por",
+        "affronta",
+        "è affrontata da",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("type_", "phrase", "direction"),
+    [
+        (row[0], phrase, "forward" if i % 2 == 0 else "inverse")
+        for row in LANGUAGE_CASES
+        for i, phrase in enumerate(row[1:])
+        if phrase is not None
+    ],
+)
+def test_builtin_multilingual_relationships(type_, phrase, direction):
+    """TST-15 (REQ-016, REQ-019): all five languages and canonical directions."""
+    assert parse(f"A-1 {phrase} B-2.") == ("A-1", type_, direction, ["B-2"])
+    assert parse(f"{phrase.upper()} B-2") == (None, type_, direction, ["B-2"])
+    assert VOCABULARY.find(phrase)[:2] == (type_, direction)
+
+
+@pytest.mark.parametrize("conjunction", ["and", "und", "et", "y", "e", "ed"])
+def test_multilingual_additive_conjunctions(conjunction):
+    """TST-15 (REQ-019): mixed-language lists and additive separators."""
+    assert parse(f"vérifie A-1, B-2 {conjunction} C-3") == (
+        None,
+        "verifies",
+        "forward",
+        ["A-1", "B-2", "C-3"],
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "A-1 ne vérifie pas B-2",
+        "A-1 no verifica B-2",
+        "A-1 non verifica B-2",
+        "vérifie A-1 ou B-2",
+        "verifica A-1 o B-2",
+        "verifica A-1 oppure B-2",
+    ],
+)
+def test_multilingual_prose_and_disjunction(text):
+    """TST-16 (REQ-016, REQ-019): no negation or alternative assertion."""
+    assert parse(text) is None
+
+
+def test_additional_language_via_configuration():
+    """TST-15 (REQ-019): additional languages remain additive."""
+    vocabulary = Vocabulary.create(
+        {
+            "verifies": {
+                "forward": ["verifieert"],
+                "inverse": ["wordt geverifieerd door"],
+            }
+        },
+        ["en"],
+    )
+    assert parse("verifieert A-1 en B-2", vocabulary) == (
+        None,
+        "verifies",
+        "forward",
+        ["A-1", "B-2"],
+    )
+    assert parse("A-1 wordt geverifieerd door B-2", vocabulary) == (
+        "A-1",
+        "verifies",
+        "inverse",
+        ["B-2"],
+    )
+    assert parse("vérifie A-1", vocabulary) == (None, "verifies", "forward", ["A-1"])

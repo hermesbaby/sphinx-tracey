@@ -45,6 +45,24 @@ Status: specified, not executed against production implementation. Test cases re
 | ^TST-37 | Edit/remove/move resource or placement without editing its document, nested dependencies, dependency cycles, missing paths, unsafe XML entities/expanded data, symlink escape, clean/incremental/parallel outputs                                                                                                                                                                                         | Equivalent valid model, ownership, locations, diagnostics and views; no stale edges, unsafe resource reads, graph mutation or fabricated results; deterministic resource tracking and bounded failure                                                                                                                    | REQ-021, REQ-037, REQ-041, REQ-045, REQ-047, REQ-048, REQ-049          |
 | ^TST-38 | Both extensions installed; native datatemplate directives for CSV, JSON, YAML, XML, DBM, import-module and nodata with inline and file templates, embedded rST/MyST usage, rendered table/paragraph/heading, completed and pending IDs, typed and bare references, duplicate renders, unused data/hidden branches and generated Tracey views; change/remove data or template without editing the document | Normal semantic model, exact live HTML/PDF destinations, duplicate/pending diagnostics, no claims of editable physical ranges, original input bytes unchanged in preview and allocator, no hidden/generated occurrences; compare clean/incremental/parallel and dependency/version combinations; preserve native outputs | REQ-005, REQ-011, REQ-013, REQ-023, REQ-024, REQ-036, REQ-037, REQ-050 |
 
+## Multilingual relationship conformance
+
+Refine TST-15, TST-16 and TST-17: for every built-in type and each supported authoring language, check exact active/inverse phrase recognition (forward only for see), canonical direction, deduplication and retained evidence. Exercise mixed-language authoring, common singular gender variants, localized additive conjunctions, comma/plus/ampersand, table header directions, and configured additional languages without setting the Sphinx output language. Confirm that negation, disjunction and ordinary prose do not create typed edges. Existing keys, aliases, optional family constraints and custom same-type aliases remain compatible; colliding type/direction aliases fail configuration. Verify actual model exports; links do not imply successful verification or regulatory compliance.
+
+## Internationalization conformance
+
+### ^TST-39 — Authoritative semantics and localized presentation
+
+Verifies REQ-051.
+
+- In a disposable project, install mutually compatible pinned revisions of Tracey and HermesBaby; record their resolved dependencies. Run HermesBaby's actual gettext and update-po commands with two target languages; verify catalogs retain identifiers and existing translations on repeat extraction.
+- Build original, German and another language with translated headings, prose, active/inverse declarations and reordered identifier markers, partial translations and translated table cells. Compare canonical scope, relation, occurrence, allocation and coverage data; check localized text, exact HTML anchors, compiled PDF links and generated views.
+- In catalogs deliberately omit, introduce, change case or alter an ID; require actionable diagnostics and unchanged authoritative semantics. Catalog changes must never be treated as allocation requests or written by Tracey.
+- With disposable Git source and inventory repositories, verify gettext writes no inventory revision. Publish language-specific HTML destinations in both orders and concurrently; retain one project/branch/revision identity with all available localized destinations, correct language and source-language fallback, no stale overwrite, no language-dependent edge or slot changes.
+- Modify only a translation and compare clean, incremental and parallel output; verify source hashes and catalog hashes outside the translator-owned update command.
+
+Passing native Sphinx translation fixtures alone do not satisfy this end-to-end scenario. Record the compatibility matrix, executed commands and any limitations before marking it covered.
+
 ## Scope conformance subfixtures
 
 TST-01 through TST-07, TST-14, TST-27, TST-32, TST-33 and TST-38 require more than detection of a definition and classification of its kind. Verify the selected structural subtree independently of the resolved occurrence and relationship model. These cases refine the existing scenarios; they introduce no new authoring rules.
