@@ -184,6 +184,8 @@ Derive metadata from the actual checked-out Git repository, using the existing C
 
 Verify the metadata derivation against disposable Git repositories and the actual PDF, including the complete cover, running pages, page totals, hyperlinks and existing Tracey destinations. The documentation CI must fail on an incomplete or unreadable PDF. Review the rendered cover and representative interior pages when changing layout. The [software design](03-software-design.md) remains authoritative for build infrastructure and release gates.
 
+(figure-placement)=
+
 ### Figure placement
 
 The PDF build adapts ordinary, centered, single-image figures with a caption. Authors normally omit the width, height and scale options; explicitly authored dimensions remain supported as preferred sizes subject to safe fitting. Vector illustrations without an explicit size use the available line width; raster images are not enlarged by default. Preserve proportions and keep the caption at the normal text size. Measure the actual graphic and typeset caption in LaTeX, where the effective line width, page height, font and vertical spacing are known. The figure must fit the body of a page including its caption and spacing, without hardcoded paper dimensions or per-figure percentages.
