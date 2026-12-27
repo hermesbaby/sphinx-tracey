@@ -25,6 +25,20 @@ class Span(NamedTuple):
     end: int
 
 
+@dataclass(frozen=True, slots=True)
+class PhysicalRange:
+    """A byte-witnessed half-open range in an observed authored source."""
+
+    path: str
+    sha256: str
+    encoding: str
+    start_line: int
+    start_column: int
+    end_line: int
+    end_column: int
+    span: Span
+
+
 @dataclass(slots=True)
 class Definition:
     """A valid anchor with its structural scope (REQ-003)."""
@@ -44,6 +58,9 @@ class Definition:
     #: The destination in the rendered document.
     anchor: str = ""
     generated: Generated | None = None
+    marker_range: PhysicalRange | None = None
+    scope_ranges: tuple[PhysicalRange, ...] = ()
+    scope_status: str = "unavailable"
 
 
 class Generated(NamedTuple):
@@ -134,6 +151,7 @@ class DocumentData:
     #: because nearly every word is an identifier by its grammar.
     words: dict[str, tuple[int, ...]] = field(default_factory=dict)
     statements: list[Statement] = field(default_factory=list)
+    mention_ranges: dict[Mention, PhysicalRange] = field(default_factory=dict)
     diagnostics: list[Diagnostic] = field(default_factory=list)
     #: ``path -> SHA-256`` of observed authored/semantic source inputs (REQ-013).
     sources: dict[str, str] = field(default_factory=dict)
@@ -173,6 +191,7 @@ class Occurrence:
     relationship: str | None = None
     resource: Resource | None = None
     generated: Generated | None = None
+    physical_range: PhysicalRange | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -186,6 +205,7 @@ class Evidence:
     generated: Generated | None = None
     subject_location: Location | None = None
     header_location: Location | None = None
+    physical_range: PhysicalRange | None = None
 
 
 class Edge(NamedTuple):
@@ -229,6 +249,7 @@ class Model:
     slots: dict[object, set[int]] = field(default_factory=dict)
     #: Width of the widest completed member of each family (REQ-010).
     widths: dict[object, int] = field(default_factory=dict)
+    source_provenance: list[dict] = field(default_factory=list)
 
     @property
     def unsafe(self) -> list[Diagnostic]:

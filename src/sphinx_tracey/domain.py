@@ -39,7 +39,7 @@ class TraceyDomain(Domain):
     object_types = {"artifact": ObjType("artifact")}
     initial_data = {"documents": {}, "fingerprints": {}, "labels": {}}
     #: Increment when the stored data change.
-    data_version = 6
+    data_version = 7
 
     app: Sphinx
     model: Model | None = None
@@ -110,6 +110,11 @@ class TraceyDomain(Domain):
             self.vocabulary,
             self.external,
             self.constraints,
+        )
+        from .provenance import source_versions
+
+        self.model.source_provenance = source_versions(
+            Path(self.env.srcdir), self.source_snapshots
         )
         self.model.diagnostics += diagnostics
         self.register_labels()

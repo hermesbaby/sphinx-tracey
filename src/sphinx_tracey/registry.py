@@ -367,6 +367,7 @@ class _Builder:
                 relationship,
                 block.resource,
                 block.generated,
+                document.mention_ranges.get(mention),
             )
         )
         if state == "undefined":
@@ -397,7 +398,14 @@ class _Builder:
             if relationship is None and owner:
                 self.edge(
                     Edge(owner, GENERIC, mention.word),
-                    Evidence(location, "", FORWARD, block.resource, block.generated),
+                    Evidence(
+                        location,
+                        "",
+                        FORWARD,
+                        block.resource,
+                        block.generated,
+                        physical_range=document.mention_ranges.get(mention),
+                    ),
                 )
 
     def owner(self, name: str, index: int | None) -> str | None:
@@ -585,6 +593,7 @@ class _Builder:
                     generated=document.blocks[statement.block].generated,
                     subject_location=subject_location,
                     header_location=statement.header_location if row_subject else None,
+                    physical_range=document.mention_ranges.get(mention),
                 ),
             )
 

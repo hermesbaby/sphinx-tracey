@@ -9,6 +9,7 @@ is valid at its place, happens later in the document tree.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from types import FunctionType
 from typing import Any
 
@@ -24,6 +25,8 @@ from .syntax import CANDIDATE, IDENTIFIER, WIKILINK, parse_identifier
 
 #: Attribute of a transient inline node: (path, line, content, cell index).
 CONTENT = "tracey_content"
+SOURCE_LINES = "tracey_source_lines"
+SOURCE_INPUT = "tracey_source_input"
 #: Attribute of an anchor: (authored text, row in content, column in content).
 ANCHOR = "tracey_anchor"
 #: Attribute of an anchor that a substitution generated, with its line.
@@ -183,6 +186,85 @@ class Renderer(native.SphinxRenderer):
         """
         return str(self.document["source"]).endswith(":<translated>")
 
+    def _witness(self, text, first, *, nested=False):
+        """Check the rendered parser input against the original physical lines."""
+        from .sources import SourceFile
+
+        try:
+            path = str(self.document["source"])
+            file = SourceFile(Path(path), self.sphinx_env.config.source_encoding)
+            lines = re.split(r"\r\n|\r|\n", text.rstrip("\n"))
+            if not lines or first < 1:
+                return None
+            if len(file.lines) < first - 1 + len(lines):
+                return None
+            for index, line in enumerate(lines, first):
+                physical = file.line(index)
+                if physical != line and not (
+                    nested
+                    and physical.endswith(line)
+                    and not physical[: len(physical) - len(line)].strip(" \t")
+                ):
+                    return None
+            return path, file.digest, first, first + len(lines)
+        except (OSError, UnicodeError, LookupError):
+            return None
+
+    def setup_render(self, options, md_env):
+        super().setup_render(options, md_env)
+        self._source_witness = self._witness(self.document.get(SOURCE_INPUT, ""), 1)
+
+    def _tag_source_lines(self, node, token):
+        witness = self._source_witness
+        if not witness or not token.map:
+            return
+        path, digest, start, end = witness
+        first, stop = token.map
+        # The deflist plugin maps a single-line term with equal endpoints.
+        if token.type == "dt" and first == stop:
+            stop += 1
+        if start <= first < stop <= end + 1 and path == str(self.document["source"]):
+            node[SOURCE_LINES] = (path, digest, first, stop, start, end)
+
+    def add_line_and_source_path(self, node, token):
+        super().add_line_and_source_path(node, token)
+        if token.type in {
+            "paragraph",
+            "heading",
+            "bullet_list",
+            "ordered_list",
+            "list_item",
+            "blockquote",
+            "table",
+            "dl",
+            "dt",
+            "dd",
+            "fence",
+            "colon_fence",
+            "code_block",
+            "math_block",
+            "alert",
+        }:
+            self._tag_source_lines(node, token)
+
+    def render_table_row(self, token):
+        parent = self.current_node
+        super().render_table_row(token)
+        self._tag_source_lines(parent[-1], token)
+
+    def _tag_directive_root(self, parent, start, token):
+        roots = [
+            n
+            for n in parent.children[start:]
+            if isinstance(n, nodes.Element)
+            and not isinstance(n, (nodes.target, nodes.system_message))
+        ]
+        if token.info.strip().startswith("{include}"):
+            for root in roots:
+                root["tracey_included"] = True
+        elif len(roots) == 1 and SOURCE_LINES not in roots[0]:
+            self._tag_source_lines(roots[0], token)
+
     def render_inline(self, token: SyntaxTreeNode) -> None:
         eligible = any(
             child.type not in ("image", "softbreak") for child in token.children
@@ -227,7 +309,16 @@ class Renderer(native.SphinxRenderer):
         from .adapters import attach_grid_markers, markdown_grid_marker
 
         parent = self.current_node
-        super().nested_render_text(text, lineno, inline, temp_root_node, heading_offset)
+        previous = self._source_witness
+        self._source_witness = (
+            None if inline else self._witness(text, lineno + 1, nested=True)
+        )
+        try:
+            super().nested_render_text(
+                text, lineno, inline, temp_root_node, heading_offset
+            )
+        finally:
+            self._source_witness = previous
         if not inline:
             attach_grid_markers(parent, markdown_grid_marker)
 
@@ -239,6 +330,7 @@ class Renderer(native.SphinxRenderer):
         parent = self.current_node
         start = len(parent.children)
         super().render_fence(token)
+        self._tag_directive_root(parent, start, token)
         name = token.info.strip().split(maxsplit=1)
         if name and diagram_format(name[0]):
             for node in parent.children[start:]:
@@ -258,7 +350,10 @@ class Renderer(native.SphinxRenderer):
         if token.info.strip() == "{eval-rst}":
             self.render_restructuredtext(token)
         else:
+            parent = self.current_node
+            start = len(parent.children)
             super().render_colon_fence(token)
+            self._tag_directive_root(parent, start, token)
 
     def render_restructuredtext(self, token: SyntaxTreeNode) -> None:
         from .adapters import render_rst
@@ -414,4 +509,11 @@ def _rebind(function: FunctionType, **names: Any) -> FunctionType:
 class Parser(native.MystParser):
     """The native MyST parser with the caret syntax."""
 
-    parse = _rebind(native.MystParser.parse, create_md_parser=_create_md_parser)
+    _parse = _rebind(native.MystParser.parse, create_md_parser=_create_md_parser)
+
+    def parse(self, inputstring, document):
+        document[SOURCE_INPUT] = inputstring
+        try:
+            return self._parse(inputstring, document)
+        finally:
+            document.attributes.pop(SOURCE_INPUT, None)

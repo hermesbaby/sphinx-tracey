@@ -290,7 +290,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | Work package                      | Status                  | Deliverable / acceptance                                                                                                                                                                                                                                  |
 | --------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WP-08 TIF specification           | Specified               | Normative wire contract, independent schema fixtures, coordinate framing, compatibility and migration specified; runtime verification in WP-09–WP-11                                                                                                      |
-| WP-09 Source and scope provenance | Partial current mapping | Exact revision-specific half-open coordinates and ordered fragments; separate marker/scope, generated/dirty/unavailable states and byte witnesses; depends on WP-08                                                                                       |
+| WP-09 Source and scope provenance | Partial (byte witnesses) | Exact revision-specific ranges for witnessed native scopes; multi-source fragment ordering and complete native adapter coverage remain open; depends on WP-08 |
 | WP-10 TIF implementation          | Planned                 | Reference-only default and opt-in content, offline schema, semantic validation, explicit validity/completeness and privacy, independent tool tests; depends on WP-08/09                                                                                   |
 | WP-11 Unified Git inventory       | Planned                 | Compatible migration, branch precedence, publication projection, distributed evidence and backlinks, no imported facts republished, offline/concurrent/stale failure tests; depends on WP-10                                                              |
 | WP-12 Internationalization        | Partial                 | REQ-051 and TST-39: real HermesBaby dependency compatibility, identifier diagnostics, per-language destinations and concurrent publication, unchanged graph, actual HTML/PDF; coordinate with WP-11 or retain compatible current contract if TIF deferred |
@@ -340,3 +340,17 @@ G1 was integrated at [987eb24](https://github.com/hermesbaby/sphinx-tracey/commi
 WP-04 identifier-boundary increment: focused tests first reproduced the incorrect acceptance of digit-leading candidates and 19-digit assignments (11 failures), then passed after enforcing the initial-letter rule and checking the numerical bound before returning any allocation plan. The tests cover the last valid slot, occupied definitions and unresolved references, same-family batch exhaustion, unrelated requests, byte and mtime preservation, explicit CLI, dry-run, cached live-save, malformed source candidates and invalid imported identities. The grid-item defect was addressed in the subsequent increment. Full scope and physical provenance acceptance stays open in the explicitly scheduled later work packages.
 
 G1 approved scope without a runtime acceptance waiver. Phase 2 WP-04 closes the identified core defect regressions: identifier bounds, exhaustion, detached grid-item normalization, next-ID exhaustion, physical path ordering and preflight of observed source snapshots in both allocation modes. WP-05 implements controlled prose sentences. WP-06 supplies a tested guide and WP-07 defines and implements a bounded graphical label subset. WP-07a implements relationship-only table rows; exact revision-specific provenance and full acceptance stay open. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.
+
+WP-09 provenance increment (REQ-055, REQ-056, TST-43, TST-44): native parser
+witnesses provide original-byte ranges, Unicode-code-point coordinates and
+SHA-256 identities for supported Markdown paragraphs, sections, lists,
+definition lists, table rows, detached anchors and native CSV rows. Plain
+native rST paragraphs use matching physical lines. Git provenance compares
+the observed bytes with the selected immutable tree without applying Git
+filters. The existing diagnostic export gains optional provenance fields;
+this is not the TIF writer. Generated, unavailable and partially witnessed
+scopes must not be presented as complete. Exact ordered fragments spanning
+include invocations and remaining complex native adapter scopes are still
+open, as are full adapter-specific evidence and TIF semantic acceptance.
+Requirement and test citations do not establish full acceptance. WP-09 must
+be closed before the WP-10 release gate.

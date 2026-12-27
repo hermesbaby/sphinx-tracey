@@ -5,9 +5,10 @@ from __future__ import annotations
 import codecs
 import hashlib
 import re
+from bisect import bisect_right
 from pathlib import Path
 
-from .model import Span
+from .model import PhysicalRange, Span
 
 _NEWLINE = re.compile(r"\r\n|\r|\n")
 _CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
@@ -85,6 +86,48 @@ class SourceFile:
             if self.data[span.start : span.end] == text.encode(self.encoding)
             else None
         )
+
+    def physical_range(self, path: str, span: Span | None) -> PhysicalRange | None:
+        """Map exact original byte boundaries; never convert a guessed range."""
+        if span is None or not self._bom <= span.start < span.end <= len(self.data):
+            return None
+        try:
+            if self.text.encode(self.encoding) != self.data[self._bom :]:
+                return None
+            positions = []
+            for offset in span:
+                prefix = self.data[self._bom : offset].decode(
+                    self.encoding, errors="strict"
+                )
+                if prefix.encode(self.encoding) != self.data[self._bom : offset]:
+                    return None
+                char = len(prefix)
+                if self.text[char - 1 : char + 1] == "\r\n":
+                    return None
+                line = bisect_right(self.starts, char)
+                positions.extend((line, char - self.starts[line - 1] + 1))
+            return PhysicalRange(path, self.digest, self.encoding, *positions, span)
+        except (UnicodeError, LookupError):
+            return None
+
+    def line_range(self, path: str, first: int, end: int) -> PhysicalRange | None:
+        """Full physical lines of a witnessed native block, excluding trailing blanks."""
+        if not 1 <= first < end <= len(self.lines) + 1:
+            return None
+        while end > first and not self.line(end - 1).strip():
+            end -= 1
+        if end == first:
+            return None
+        try:
+            a = self.starts[first - 1]
+            b = self.starts[end - 2] + len(self.line(end - 1))
+            span = Span(
+                self._bom + len(self.text[:a].encode(self.encoding)),
+                self._bom + len(self.text[:b].encode(self.encoding)),
+            )
+            return self.physical_range(path, span)
+        except (UnicodeError, LookupError):
+            return None
 
 
 def _cell_start(line: str, index: int) -> int | None:

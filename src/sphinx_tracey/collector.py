@@ -28,9 +28,10 @@ from .model import (
     Generated,
     Mention,
     RowSubject,
+    Span,
     Statement,
 )
-from .parser import ANCHOR, CONTENT, GENERATED, MARKUP, marker
+from .parser import ANCHOR, CONTENT, GENERATED, MARKUP, SOURCE_LINES, marker
 from .relationships import EMPTY_CELLS, Predicate, Vocabulary
 from .sources import LineFinder, SourceFile
 from .syntax import explain_malformed, parse_identifier, scan_references
@@ -400,7 +401,6 @@ class Collector(SphinxTransform):
             )
             if anchor.source.coordinates is not None:
                 from .csv_source import Field, exact_span
-                from .model import Span
 
                 _, row, col = anchor.node[ANCHOR]
                 start = (
@@ -440,6 +440,7 @@ class Collector(SphinxTransform):
                 scope.line or line,
                 None,
                 generated=anchor.source.generated,
+                marker_range=self.marker_range(anchor, file, span),
             )
             self.found.append((scope, definition, anchor))
 
@@ -643,6 +644,102 @@ class Collector(SphinxTransform):
             "unsupported_context", f"{text} cannot identify a {node.tagname} element"
         )
 
+    def marker_range(self, anchor, file, span):
+        if file is None or anchor.source.generated is not None:
+            return None
+        if anchor.source.coordinates is not None or self.source_witness(
+            anchor.block, anchor.source.path
+        ):
+            return file.physical_range(self.display(anchor.source.path), span)
+        return None
+
+    def source_witness(self, node, path):
+        while node is not None:
+            witness = (
+                node.get(SOURCE_LINES) if isinstance(node, nodes.Element) else None
+            )
+            if witness and witness[0] == path:
+                file = self.file(path)
+                if file is not None and file.digest == witness[1]:
+                    return witness
+            node = node.parent
+        return None
+
+    def scope_provenance(self, scope, definition):
+        """REQ-056: Native structural token map, never a reconstructed doctree."""
+        if definition.generated is not None:
+            definition.scope_status = "generated"
+            return
+        byte_witness = scope.get("tracey_source_bytes")
+        if byte_witness:
+            path, digest, start, end = byte_witness
+            file = self.file(path)
+            if file is not None and file.digest == digest:
+                region = file.physical_range(self.display(path), Span(start, end))
+                if region:
+                    definition.scope_ranges = (region,)
+                    definition.scope_status = "exact"
+            return
+        witness = scope.get(SOURCE_LINES)
+        if not witness:
+            return
+        path, digest, first, stop, context_start, context_end = witness
+        file = self.file(path)
+        if file is None or file.digest != digest:
+            return
+        if isinstance(scope, nodes.section):
+            # A native heading map contains its heading only. Its section ends
+            # at the next non-descendant heading in the same parser context.
+            descendants = {id(child) for child in scope.findall(nodes.section)}
+            stop = min(context_end, len(file.lines) + 1)
+            for other in self.document.findall(nodes.section):
+                if id(other) in descendants or other is scope:
+                    continue
+                candidate = other.get(SOURCE_LINES)
+                if (
+                    candidate
+                    and candidate[:2] == witness[:2]
+                    and candidate[4:] == witness[4:]
+                    and first < candidate[2] < stop
+                ):
+                    stop = candidate[2]
+        elif isinstance(scope, nodes.definition_list_item):
+            for child in scope.children:
+                candidate = (
+                    child.get(SOURCE_LINES)
+                    if isinstance(child, nodes.Element)
+                    else None
+                )
+                if candidate and candidate[:2] == witness[:2]:
+                    stop = max(stop, candidate[3])
+        # Markdown-it may include a final empty/synthetic line in the map.
+        stop = min(stop, len(file.lines) + 1)
+        primary = file.line_range(self.display(path), first, stop)
+        if primary is None:
+            return
+        definition.scope_ranges = (primary,)
+        definition.scope_status = "exact"
+        # A spliced include needs its own ordered mapping. Retain the proven
+        # primary slice, but do not claim that it recovers the included text.
+        for child in scope.findall(nodes.Element):
+            candidate = child.get(SOURCE_LINES)
+            if child.get("tracey_included"):
+                definition.scope_status = "partial"
+            if candidate and candidate[0] != path:
+                definition.scope_status = "partial"
+                other = self.file(candidate[0])
+                if other is not None and other.digest == candidate[1]:
+                    fragment = other.line_range(
+                        self.display(candidate[0]), candidate[2], candidate[3]
+                    )
+                    if fragment and not any(
+                        r.path == fragment.path
+                        and r.span.start <= fragment.span.start
+                        and r.span.end >= fragment.span.end
+                        for r in definition.scope_ranges
+                    ):
+                        definition.scope_ranges += (fragment,)
+
     def finish_definitions(self) -> None:
         """Reject competing anchors and determine the structural hierarchy."""
         groups: dict[int, list[tuple[nodes.Element, Definition, _Anchor]]] = {}
@@ -677,6 +774,7 @@ class Collector(SphinxTransform):
                 owner = self.owner(scope.parent)
                 definition.parent = None if owner == NO_OWNER else owner
                 definition.title = self.describe(scope, definition, anchor)
+                self.scope_provenance(scope, definition)
 
     def owner(self, node: nodes.Element | None) -> int | None:
         """Return the innermost identified scope (REQ-015)."""
@@ -758,6 +856,37 @@ class Collector(SphinxTransform):
                 rows[-1] = (text + atom.text, mentions)
             elif atom.kind == "object":
                 rows[-1] = (text + OPAQUE, mentions)
+        file = self.file(source.path) if source.generated is None else None
+        if file is not None:
+            for row, (_, found) in enumerate(rows):
+                for mention in found.values():
+                    span = None
+                    if source.coordinates is not None:
+                        # Recover the physical span from the native CSV map.
+                        # Exact absolute positions are already available from
+                        # the mapped column; the original spelling is checked.
+                        span = file.span(mention.line, mention.column - 1, mention.word)
+                    elif self.source_witness(block, source.path) and row < len(
+                        contents
+                    ):
+                        line, base = self.locate(source, row)
+                        content = contents[row]
+                        # Avoid certifying a candidate found in protected markup
+                        # or a nearby repeated source line.
+                        eligible = sum(m.word == mention.word for m in found.values())
+                        raw_count = sum(
+                            w == mention.word for _, w in scan_references(content)
+                        )
+                        if (
+                            base is not None
+                            and line == mention.line
+                            and file.line(line).startswith(content, base)
+                            and raw_count == eligible
+                        ):
+                            span = file.span(line, mention.column - 1, mention.word)
+                    physical = file.physical_range(self.display(source.path), span)
+                    if physical:
+                        self.data.mention_ranges[mention] = physical
         for word, flat in words.items():
             self.data.words[word] = self.data.words.get(word, ()) + tuple(flat)
         self.collect_row_subject(block, rows)

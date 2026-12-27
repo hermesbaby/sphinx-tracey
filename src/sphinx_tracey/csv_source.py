@@ -49,6 +49,8 @@ def fields(raw, options):
     )
     rows = []
     row = []
+    bounds = []
+    row_start = 0
     values = []
     coords = []
     state = "start"
@@ -104,6 +106,9 @@ def fields(raw, options):
             if state != "start" or row or values or (i > 0 and text[i - 1] not in "\n"):
                 finish()
             rows.append(row)
+            boundary = mapping[i] or (len(raw), len(raw))
+            bounds.append((row_start, boundary[0]))
+            row_start = boundary[1]
             row = []
             state = "start"
             i += 1
@@ -122,9 +127,10 @@ def fields(raw, options):
     if state != "start" or row or values:
         finish()
         rows.append(row)
+        bounds.append((row_start, len(raw)))
     if [[f.text for f in r] for r in rows] != expected:
         raise ValueError("native dialect parity failed")
-    return rows
+    return list(zip(rows, bounds, strict=True))
 
 
 def exact_span(raw, field, start, end):

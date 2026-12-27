@@ -70,8 +70,6 @@ def test_references_are_defined():
 # The separate exact-gap regression prevents any other loss of coverage.
 OUTSTANDING_REQUIREMENTS = {
     "REQ-051",
-    "REQ-055",
-    "REQ-056",
     "REQ-057",
     "REQ-058",
     "REQ-059",
@@ -79,8 +77,6 @@ OUTSTANDING_REQUIREMENTS = {
 }
 OUTSTANDING_SCENARIOS = {
     "TST-39",
-    "TST-43",
-    "TST-44",
     "TST-45",
     "TST-46",
     "TST-47",

@@ -10,7 +10,7 @@ from typing import Any
 from sphinx.builders import Builder
 
 from .diagnostics import ERROR, Location
-from .model import Definition, Generated, Model, Resource
+from .model import Definition, Generated, Model, PhysicalRange, Resource
 
 #: Increment when a consumer has to adapt.
 SCHEMA_VERSION = 1
@@ -56,13 +56,37 @@ def _generated(generated: Generated | None) -> dict[str, Any]:
     }
 
 
+def _range(value: PhysicalRange | None) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    return {
+        "path": value.path,
+        "sha256": value.sha256,
+        "encoding": value.encoding,
+        "region": {
+            "startLine": value.start_line,
+            "startColumn": value.start_column,
+            "endLine": value.end_line,
+            "endColumn": value.end_column,
+            "byteOffset": value.span.start,
+            "byteLength": value.span.end - value.span.start,
+        },
+    }
+
+
 def _definition(item: Definition) -> dict[str, Any]:
     return {
         "document": item.docname,
         "anchor": item.anchor or None,
         "location": _location(item.location),
         "placement": item.placement,
-        "scope": {"kind": item.kind, "line": item.scope_line},
+        "markerRange": _range(item.marker_range),
+        "scope": {
+            "kind": item.kind,
+            "line": item.scope_line,
+            "status": item.scope_status,
+            "fragments": [_range(r) for r in item.scope_ranges],
+        },
         **_generated(item.generated),
     }
 
@@ -101,6 +125,7 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
             model.unsafe or any(d.severity == ERROR for d in model.diagnostics)
         ),
         "artifacts": artifacts,
+        "sourceProvenance": model.source_provenance,
         "pending": [{"id": item.id, **_definition(item)} for item in model.pending],
         "occurrences": [
             {
@@ -108,6 +133,7 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
                 "status": item.status,
                 "owner": item.owner,
                 "relationship": item.relationship,
+                "sourceRange": _range(item.physical_range),
                 "document": item.docname,
                 "location": _location(item.location),
                 **_resource(item.resource, item.location.column),
@@ -135,6 +161,7 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
                             if e.header_location is not None
                             else {}
                         ),
+                        "sourceRange": _range(e.physical_range),
                         **_resource(e.resource, e.location.column),
                         **_generated(e.generated),
                     }

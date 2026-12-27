@@ -301,6 +301,29 @@ def render_rst(renderer, token):
                     continue
                 if generated is None:
                     wrapper[CONTENT] = (str(source), physical_line, text, None)
+                    if isinstance(parent, nodes.paragraph):
+                        from .sources import SourceFile
+
+                        try:
+                            file = SourceFile(
+                                Path(source), renderer.sphinx_env.config.source_encoding
+                            )
+                            lines = text.split("\n")
+                            stop = physical_line + len(lines)
+                            if all(
+                                file.line(n) == value
+                                for n, value in enumerate(lines, physical_line)
+                            ):
+                                parent["tracey_source_lines"] = (
+                                    str(source),
+                                    file.digest,
+                                    physical_line,
+                                    stop,
+                                    physical_line,
+                                    stop,
+                                )
+                        except (OSError, UnicodeError, LookupError, IndexError):
+                            pass
                 else:
                     wrapper[CONTENT] = (
                         str(
@@ -385,8 +408,10 @@ def map_csv(
             source = source.resolve()
             raw = source.read_bytes()
             offset = 0
+            digest = hashlib.sha256(raw).hexdigest()
         else:
             raw = source.read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
             start, end = _physical_body(raw, parsed.body, position + parsed.body_offset)
             offset = start
             raw = raw[start:end]
@@ -397,7 +422,11 @@ def map_csv(
         if extra < 0 or len(rows) - extra != len(mapped):
             raise ValueError("CSV native row count differs from source fields")
         assignments = []
-        for row, source_row in zip(rows[extra:], mapped, strict=True):
+        row_ranges = []
+        for row, (source_row, bounds) in zip(rows[extra:], mapped, strict=True):
+            row_ranges.append(
+                (row, (str(source), digest, bounds[0] + offset, bounds[1] + offset))
+            )
             for entry, field in zip(row.children, source_row, strict=True):
                 for wrapper in entry.findall(nodes.inline):
                     if CONTENT not in wrapper:
@@ -414,6 +443,8 @@ def map_csv(
                     assignments.append(
                         (wrapper, (str(source), 1, text, None, coordinates))
                     )
+        for row, value in row_ranges:
+            row["tracey_source_bytes"] = value
         for wrapper, value in assignments:
             wrapper[CONTENT] = value
         # Header option data is not a physical CSV body field. Prevent false provenance.
