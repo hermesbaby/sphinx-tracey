@@ -136,7 +136,56 @@ def render_rst(renderer, token):
     observations = []
     origins = {}
 
+    from .parser import INCLUDES, SOURCE_CONTEXT, SOURCE_LINES
+    from .sources import SourceFile
+
+    events = renderer.document[INCLUDES]
+    native_events = {}
+    contexts = {}
+
+    def native_context():
+        depth = max(0, len(getattr(newdoc, "include_log", [])) - 1)
+        return (
+            *renderer._include_chain,
+            *(native_events[i] for i in range(1, depth + 1) if i in native_events),
+        )
+
+    def native_source(path, line, chain):
+        if len(chain) > len(renderer._include_chain):
+            event = events[chain[-1]]
+            source = event.get("source")
+            if source and Path(path).resolve() == Path(source[0]):
+                return source[0], line + source[2] - 1
+        return str(path), line
+
+    def include_witness(path, text, options):
+        """Check the actual native include reader's result against complete lines."""
+        try:
+            file = SourceFile(
+                Path(path),
+                options.get("encoding", renderer.sphinx_env.config.source_encoding),
+            )
+            selected = text.splitlines()
+            start = options.get("start-line") or 0
+            end = options.get("end-line")
+            # The native reader slices first, then clips by textual delimiters.
+            # Unique full-line witnesses are safe; mid-line clipping is not.
+            begin, stop, _ = slice(start, end).indices(len(file.lines))
+            candidates = [
+                i
+                for i in range(begin, stop)
+                if i + len(selected) <= stop
+                and file.lines[i : i + len(selected)] == selected
+            ]
+            if not selected or len(candidates) != 1:
+                return None
+            first = candidates[0] + 1
+            return str(Path(path).resolve()), file.digest, first, first + len(selected)
+        except (OSError, UnicodeError, LookupError, TypeError, ValueError):
+            return None
+
     def observe(text, lineno, memo, parent):
+        contexts[len(observations)] = native_context()
         output, messages = native(text, lineno, memo, parent)
         observations.append((text, lineno, output.copy()))
         return output, messages
@@ -148,6 +197,22 @@ def render_rst(renderer, token):
     # Wrap only the invoked directive class, not the global registry.
     def run_directive(state, directive, match, name, presets):
         native_run = type(state).__bases__[0].run_directive
+        start = state.state_machine.line_offset
+        chain = native_context()
+        included = None
+        if name == "include":
+
+            class ObservedInclude(directive):
+                def read_file(self, path):
+                    nonlocal included
+                    text = super().read_file(path)
+                    included = {
+                        "path": str(Path(path).resolve()),
+                        "source": include_witness(path, text, self.options),
+                    }
+                    return text
+
+            directive = ObservedInclude
         if name == "datatemplate" or name.startswith("datatemplate:"):
 
             class Observed(directive):
@@ -179,7 +244,34 @@ def render_rst(renderer, token):
                     return result
 
             directive = Observed
-        return native_run(state, directive, match, name, presets)
+        result = native_run(state, directive, match, name, presets)
+        roots = [
+            n
+            for n in result[0]
+            if isinstance(n, nodes.Element)
+            and not isinstance(n, (nodes.target, nodes.system_message))
+        ]
+        if name == "include" and included is not None:
+            marker = nodes.Element()
+            observe_bounds(state, start, marker, chain)
+            index = len(events)
+            events.append(
+                {
+                    "parent": chain,
+                    "invocation": marker.get(SOURCE_LINES),
+                    "source": included["source"],
+                }
+            )
+            if roots:
+                for root in roots:
+                    root[SOURCE_CONTEXT] = (*chain, index)
+            else:
+                depth = max(0, len(getattr(newdoc, "include_log", [])) - 1)
+                if depth:
+                    native_events[depth] = index
+        elif len(roots) == 1:
+            observe_bounds(state, start, roots[0], chain)
+        return result
 
     def nested_parse(state, block, input_offset, node, *args, **kwargs):
         start = len(observations)
@@ -214,6 +306,108 @@ def render_rst(renderer, token):
             "initial_state": "Body",
         }
 
+    def physical_lines(node, block, chain):
+        """Use Docutils' actual input StringList source offsets, not rendered text."""
+        try:
+            if not block or len(block) != len(block.items):
+                return
+            rawpath = str(block.items[0][0])
+            path, _ = native_source(rawpath, 1, chain)
+            file = SourceFile(Path(path), renderer.sphinx_env.config.source_encoding)
+            numbers = [
+                native_source(rawpath, offset + 1, chain)[1]
+                for source, offset in block.items
+                if str(source) == rawpath
+            ]
+            if len(numbers) != len(block) or numbers != list(
+                range(numbers[0], numbers[0] + len(numbers))
+            ):
+                return
+            for line, value in zip(numbers, block, strict=True):
+                physical = file.line(line)
+                if physical != value and not (
+                    physical.endswith(value)
+                    and not physical[: len(physical) - len(value)].strip(" \t")
+                ):
+                    return
+            first, stop = numbers[0], numbers[-1] + 1
+            node[SOURCE_LINES] = (path, file.digest, first, stop, first, stop)
+            node[SOURCE_CONTEXT] = chain
+        except (OSError, UnicodeError, LookupError, IndexError, TypeError):
+            return
+
+    def observe_bounds(state, start, node, chain=None):
+        sm = state.state_machine
+        end = sm.line_offset + 1
+        if 0 <= start < end <= len(sm.input_lines):
+            physical_lines(
+                node,
+                sm.input_lines[start:end],
+                native_context() if chain is None else chain,
+            )
+
+    def list_item(state, indent):
+        start = state.state_machine.line_offset
+        result = type(state).__bases__[0].list_item(state, indent)
+        observe_bounds(state, start, result[0])
+        return result
+
+    def definition_list_item(state, termline):
+        # Docutils is on the definition's first indented line.
+        start = state.state_machine.line_offset - len(termline)
+        result = type(state).__bases__[0].definition_list_item(state, termline)
+        observe_bounds(state, start, result[0])
+        return result
+
+    def build_table_row(state, rowdata, tableline):
+        row = type(state).__bases__[0].build_table_row(state, rowdata, tableline)
+        # Native cell StringLists retain exactly the originating physical
+        # line offsets. Spanning cells can straddle rows; do not guess there.
+        cells = [cell for cell in rowdata if cell is not None]
+        if len(cells) != len(rowdata) or not cells or any(cell[0] for cell in cells):
+            return row
+        try:
+            locations = [pair for cell in cells for pair in cell[3].items]
+            path = str(locations[0][0])
+            if any(str(source) != path for source, _ in locations):
+                return row
+            chain = native_context()
+            path, _ = native_source(path, 1, chain)
+            file = SourceFile(Path(path), renderer.sphinx_env.config.source_encoding)
+            first, last = (
+                native_source(path, min(n for _, n in locations) + 1, chain)[1],
+                native_source(path, max(n for _, n in locations) + 1, chain)[1],
+            )
+            if not all(
+                value.strip() in file.line(native_source(path, offset + 1, chain)[1])
+                for cell in cells
+                for value, (source, offset) in zip(cell[3], cell[3].items, strict=True)
+            ):
+                return row
+            # The physical grid separator terminating this row belongs to
+            # the row's source extent. Simple tables have no row separator.
+            stop = last + 1
+            if re.fullmatch(r"\s*\+(?:[-=]+\+)+\s*", file.line(stop)):
+                stop += 1
+            row[SOURCE_LINES] = (path, file.digest, first, stop, first, stop)
+            row[SOURCE_CONTEXT] = chain
+        except (OSError, UnicodeError, LookupError, IndexError, TypeError, ValueError):
+            pass
+        return row
+
+    def whole_structure(name, kinds):
+        def observe_structure(state, *args, **kwargs):
+            start = state.state_machine.line_offset
+            parent = state.parent
+            before = len(parent.children)
+            result = getattr(type(state).__bases__[0], name)(state, *args, **kwargs)
+            for node in parent.children[before:]:
+                if isinstance(node, kinds):
+                    observe_bounds(state, start, node)
+            return result
+
+        return observe_structure
+
     nested_cache = []
     parser.state_classes = tuple(
         type(
@@ -223,6 +417,27 @@ def render_rst(renderer, token):
                 "__init__": init_state,
                 "nested_sm_cache": nested_cache,
                 "nested_parse": nested_parse,
+                **({"list_item": list_item} if hasattr(cls, "list_item") else {}),
+                **(
+                    {"definition_list_item": definition_list_item}
+                    if hasattr(cls, "definition_list_item")
+                    else {}
+                ),
+                **(
+                    {"build_table_row": build_table_row}
+                    if hasattr(cls, "build_table_row")
+                    else {}
+                ),
+                **(
+                    {"bullet": whole_structure("bullet", nodes.bullet_list)}
+                    if hasattr(cls, "bullet")
+                    else {}
+                ),
+                **(
+                    {"enumerator": whole_structure("enumerator", nodes.enumerated_list)}
+                    if hasattr(cls, "enumerator")
+                    else {}
+                ),
                 **(
                     {"run_directive": run_directive}
                     if hasattr(cls, "run_directive")
@@ -258,6 +473,9 @@ def render_rst(renderer, token):
         physical_line = line if source == newdoc["source"] else parent.line
         if not physical_line:
             continue
+        chain = contexts[index]
+        source, physical_line = native_source(source, physical_line, chain)
+        parent[SOURCE_CONTEXT] = chain
         cursor = 0
         replacements = []
         inline_updates = []
@@ -312,6 +530,12 @@ def render_rst(renderer, token):
                             stop = physical_line + len(lines)
                             if all(
                                 file.line(n) == value
+                                or (
+                                    file.line(n).endswith(value)
+                                    and not file.line(n)[
+                                        : len(file.line(n)) - len(value)
+                                    ].strip(" \t")
+                                )
                                 for n, value in enumerate(lines, physical_line)
                             ):
                                 parent["tracey_source_lines"] = (
@@ -443,6 +667,8 @@ def map_csv(
                     assignments.append(
                         (wrapper, (str(source), 1, text, None, coordinates))
                     )
+        if "file" in opts:
+            table["tracey_external_bytes"] = (str(source), digest, 0, len(raw))
         for row, value in row_ranges:
             row["tracey_source_bytes"] = value
         for wrapper, value in assignments:

@@ -1,0 +1,1 @@
+The source fragment records its own file digest and byte range, while the placement identifies the include invocation in the guide. Repeated placements remain distinct. The requirements are REQ-055 and REQ-056.

@@ -37,6 +37,7 @@ class PhysicalRange:
     end_line: int
     end_column: int
     span: Span
+    placements: tuple[PhysicalRange, ...] = ()
 
 
 @dataclass(slots=True)
@@ -61,6 +62,7 @@ class Definition:
     marker_range: PhysicalRange | None = None
     scope_ranges: tuple[PhysicalRange, ...] = ()
     scope_status: str = "unavailable"
+    scope_unavailable: tuple[dict, ...] = ()
 
 
 class Generated(NamedTuple):

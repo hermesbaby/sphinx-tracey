@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections import defaultdict
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.parse import urlsplit, urlunsplit
 
 from .git import GitError, SourceContext, git, query
@@ -66,7 +66,14 @@ def source_versions(root: Path, snapshots) -> list[dict]:
     uri = repository_uri(repo) if context else None
     for name, digests in sorted(by_path.items()):
         relative = Path(name)
-        if relative.is_absolute() or ".." in relative.parts or "\\" in name:
+        if (
+            relative.is_absolute()
+            or PureWindowsPath(name).drive
+            or any(part in {"", ".", ".."} for part in name.split("/"))
+            or "\\" in name
+            or any(ord(char) < 32 for char in name)
+        ):
+            records.append({"state": "unavailable", "reason": "unsafe-path"})
             continue
         path = root / relative
         record = {"path": name, "uri": name, "state": "unavailable"}

@@ -614,7 +614,20 @@ A configured inventory URL identifies a Git repository. The extension discovers 
 
 The independent format uses the suffix `.tracey.json` and a bundled version-specific [JSON Schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json). Its format discriminator distinguishes it from the existing `tracey.json` export. It will describe identity, direct relationships, evidence, scope fragments and exact source revision information. Coordinates are one-based Unicode-code-point line/column ranges with an exclusive end; byte coordinates count the original physical file bytes. A detached definition marker remains distinct from the artifact's scope. Generated, dirty, native-locator and unavailable sources are labeled rather than given fictitious positions. Reference-only export is the default; scoped text is included only by explicit request. An automatic Git inventory snapshot is an even stricter content-free projection. A filtered or incomplete model cannot establish complete project coverage.
 
-The schema and independent fixtures are specified now. WP-09 has introduced witnessed physical ranges in the existing diagnostic export; complete scope provenance, the TIF exporter/validator and inventory migration remain open. Do not use the example TIF files as evidence that the existing runtime produces this format. See the [complete wire contract](11-tracey-interchange-format.md) for field and validation details; current commands and output remain unchanged.
+The schema and independent fixtures are specified now. The existing diagnostic export contains the physical ranges and ordered scope provenance from WP-09; the TIF exporter/validator and inventory migration remain open. Do not use the example TIF files as evidence that the existing runtime produces this format. See the [complete wire contract](11-tracey-interchange-format.md) for field and validation details; current commands and output remain unchanged.
+
+### Physical provenance in the diagnostic export ^GUIDE-001
+
+The existing `tracey` builder exposes definition markers, occurrence ranges
+and structural scope fragments separately. The following included paragraph
+is itself a live provenance example in this guide.
+
+~~~{include} _includes/provenance.inc
+~~~
+
+A scope with unwitnessed content reports `partial` or `unavailable`. Generated
+content and native graphical locators remain distinct from authored physical
+ranges. These development-export fields precede the versioned TIF runtime.
 
 Generated indexes, lists, next-number views, matrices, backlinks and machine-readable data are derived from the semantic model; generated links are not authored occurrences. Native Sphinx targets and rendering should be preserved. HTML and PDF must expose visible definition identifiers and working destinations where supported.
 

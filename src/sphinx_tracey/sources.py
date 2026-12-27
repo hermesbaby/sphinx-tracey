@@ -138,6 +138,35 @@ def _cell_start(line: str, index: int) -> int | None:
     return pipes[index] + 1 if index < len(pipes) else None
 
 
+def exact_word_offsets(content: str, word: str) -> list[int]:
+    """Authored positions, excluding code; lexical syntax masks escaped words."""
+    from .syntax import scan_references
+
+    masked = _CODE_SPAN.sub(lambda match: "\0" * len(match.group()), content)
+    return [
+        position for position, candidate in scan_references(masked) if candidate == word
+    ]
+
+
+def exact_inline_base(line: str, content: str, cell: int | None) -> int | None:
+    """Certify a unique literal content match within its native cell or line."""
+    if not content:
+        return None
+    start, stop = 0, len(line)
+    if cell is not None:
+        start = _cell_start(line, cell)
+        if start is None:
+            return None
+        next_cell = _cell_start(line, cell + 1)
+        if next_cell is not None:
+            stop = next_cell - 1
+        content = content.replace("|", "\\|")
+    found = line.find(content, start, stop)
+    if found < 0 or line.find(content, found + 1, stop) >= 0:
+        return None
+    return found
+
+
 class LineFinder:
     """Find successive words of one line of inline content."""
 

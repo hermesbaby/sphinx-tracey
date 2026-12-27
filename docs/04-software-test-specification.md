@@ -124,11 +124,11 @@ Define both test cases and all three requirements outside the table (including d
 
 Verifies REQ-054. Check the package schema against Draft 2020-12 with an independent validator. Validate reference-only, content-inclusive and inventory examples. Reject invalid version/discriminator, missing/wrong fields, unpaired byte coordinates, unsafe source paths, invalid location discriminators, inconsistent profiles, omitted evidence and publication content leaks. Verify exact UTF-8/CRLF fixture slices and digests independently; assert wheel and sdist carry the exact bundled schema. Schema conformance alone is not runtime semantic acceptance.
 
-### ^TST-43 — Exact marker and occurrence provenance (planned)
+### ^TST-43 — Exact marker and occurrence provenance
 
 Verifies REQ-055. Independently compare reported marker and reference ranges with fixture bytes; test BOM, multibyte and supplementary Unicode, combining marks, tabs, LF/CRLF/CR, final newline and missing newline, repeated text, escaping, wrapped inline text, tables, external CSV fields, included physical sources, repeated placement, graphical native locators and generated invocation/dependencies. Compare observed digests against immutable Git tree bytes for committed, staged or unstaged modification, untracked, no-Git and unreadable/missing sources, with nested source directories and unsafe paths. No approximate or stale coordinates may be marked exact. Require clean/incremental/parallel equivalence.
 
-### ^TST-44 — Exact structural scope fragments (planned)
+### ^TST-44 — Exact structural scope fragments
 
 Verifies REQ-056. Extend the independent structural membership fixtures with expected raw byte slices and fragment ordering for paragraphs, headings/sections, list and definition items, nested structures, tables and multiline quoted CSV rows, figures, listings, directives and detached markers. Include protected content and nested identified children without absorbing neighboring siblings or their exclusive references. Exercise includes across files, generated datatemplates and unavailable/ambiguous native mappings. Compare actual file byte slices, not rendered text or parser-calculated expected bounds. Require clean/incremental/parallel equivalence and no source mutation.
 

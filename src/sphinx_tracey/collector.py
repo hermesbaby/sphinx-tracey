@@ -12,6 +12,7 @@ import hashlib
 import os
 import re
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import NamedTuple
 
@@ -31,9 +32,18 @@ from .model import (
     Span,
     Statement,
 )
-from .parser import ANCHOR, CONTENT, GENERATED, MARKUP, SOURCE_LINES, marker
+from .parser import (
+    ANCHOR,
+    CONTENT,
+    GENERATED,
+    INCLUDES,
+    MARKUP,
+    SOURCE_CONTEXT,
+    SOURCE_LINES,
+    marker,
+)
 from .relationships import EMPTY_CELLS, Predicate, Vocabulary
-from .sources import LineFinder, SourceFile
+from .sources import LineFinder, SourceFile, exact_inline_base, exact_word_offsets
 from .syntax import explain_malformed, parse_identifier, scan_references
 
 #: Attribute of blocks whose text can contain references.
@@ -645,20 +655,36 @@ class Collector(SphinxTransform):
         )
 
     def marker_range(self, anchor, file, span):
-        if file is None or anchor.source.generated is not None:
+        if (
+            file is None
+            or anchor.source.generated is not None
+            or not self.safe_source(anchor.source.path)
+        ):
             return None
         region = file.physical_range(self.display(anchor.source.path), span)
         if region is None:
             return None
         if anchor.source.coordinates is not None:
-            return region
+            return self.with_placement(region, anchor.block)
         witness = self.source_witness(anchor.block, anchor.source.path)
-        if witness and witness[2] <= region.start_line < witness[3]:
-            return region
+        _, row, column = anchor.node[ANCHOR]
+        content = anchor.source.content.split("\n")[row]
+        base = exact_inline_base(
+            file.line(region.start_line), content, anchor.source.cell
+        )
+        if anchor.source.cell is not None:
+            column += content.count("|", 0, column)
+        if (
+            witness
+            and witness[2] <= region.start_line < witness[3]
+            and base is not None
+            and region.start_column == base + column + 1
+        ):
+            return self.with_placement(region, anchor.block)
         return None
 
     def source_witness(self, node, path):
-        while node is not None:
+        while node is not None and not isinstance(node, nodes.document):
             witness = (
                 node.get(SOURCE_LINES) if isinstance(node, nodes.Element) else None
             )
@@ -669,6 +695,144 @@ class Collector(SphinxTransform):
             node = node.parent
         return None
 
+    def source_context(self, node):
+        while node is not None:
+            if isinstance(node, nodes.Element) and SOURCE_CONTEXT in node:
+                return node[SOURCE_CONTEXT]
+            node = node.parent
+        return ()
+
+    def safe_source(self, path):
+        """New provenance never exposes a machine-local or escaping range."""
+        try:
+            path = Path(path).absolute()
+            root = Path(self.env.srcdir).resolve()
+            return path.resolve() == path and path.is_relative_to(root)
+        except (OSError, ValueError):
+            return False
+
+    def witnessed_lines(self, witness):
+        if not witness:
+            return None
+        path, digest, first, stop = witness[:4]
+        file = self.file(path)
+        if file is None or file.digest != digest or not self.safe_source(path):
+            return None
+        self.snapshot(path)
+        return file.line_range(
+            self.display(path), first, min(stop, len(file.lines) + 1)
+        )
+
+    def include_placements(self, chain):
+        events = self.document.get(INCLUDES, [])
+        return tuple(
+            r
+            for i in chain
+            if (r := self.witnessed_lines(events[i]["invocation"])) is not None
+        )
+
+    def with_placement(self, region, node):
+        return replace(
+            region, placements=self.include_placements(self.source_context(node))
+        )
+
+    def ordered_fragments(
+        self, primary, file, chain, definition, scope, fragments=None
+    ):
+        """Splice native include observations at the invocation's byte boundary.
+
+        Each physical slice stays in its own file. Repeated placements are
+        retained, including nested placement chains.
+        """
+        events = self.document.get(INCLUDES, [])
+        if fragments is None:
+            fragments = []
+        cursor = primary.span.start
+        placements = self.include_placements(chain)
+        members = {id(child) for child in scope.findall(nodes.Element)}
+
+        def append_segment(start, end):
+            if start < end:
+                region = file.physical_range(primary.path, Span(start, end))
+                if region:
+                    fragments.append(replace(region, placements=placements))
+
+        for index, event in enumerate(events):
+            if event["parent"] != chain:
+                continue
+            invocation = self.witnessed_lines(event["invocation"])
+            if not invocation or invocation.path != primary.path:
+                continue
+            if not primary.span.start <= invocation.span.start < primary.span.end:
+                continue
+            split = invocation.span.end
+            if not cursor <= split <= primary.span.end:
+                definition.scope_status = "partial"
+                definition.scope_unavailable += (
+                    {
+                        "kind": "include",
+                        "afterFragment": len(fragments),
+                        "path": invocation.path,
+                        "line": invocation.start_line,
+                    },
+                )
+                continue
+            append_segment(cursor, split)
+            cursor = split
+            child_chain = (*chain, index)
+            if event.get("generated"):
+                generated = event["generated"]
+                definition.scope_status = "partial"
+                definition.scope_unavailable += (
+                    {
+                        "kind": "generated",
+                        "afterFragment": len(fragments),
+                        "path": invocation.path,
+                        "line": invocation.start_line,
+                        "directive": generated.directive,
+                        "data": generated.data,
+                        "template": generated.template,
+                        "templates": list(generated.templates),
+                    },
+                )
+                continue
+            included = self.witnessed_lines(event["source"])
+            included_file = self.file(event["source"][0]) if event["source"] else None
+            if event.get("bytes"):
+                path, digest, start, end = event["bytes"]
+                included_file = self.file(path)
+                if (
+                    included_file is not None
+                    and included_file.digest == digest
+                    and self.safe_source(path)
+                ):
+                    included = included_file.physical_range(
+                        self.display(path), Span(start, end)
+                    )
+                    self.snapshot(path)
+            # An included heading can change the native section structure.
+            # Do not claim a whole included extent unless it belongs here.
+            escapes = any(
+                n.get(SOURCE_CONTEXT) == child_chain and id(n) not in members
+                for n in self.document.findall(nodes.Element)
+            )
+            if included is None or escapes:
+                definition.scope_status = "partial"
+                definition.scope_unavailable += (
+                    {
+                        "kind": "include",
+                        "afterFragment": len(fragments),
+                        "path": invocation.path,
+                        "line": invocation.start_line,
+                    },
+                )
+            else:
+                self.ordered_fragments(
+                    included, included_file, child_chain, definition, scope, fragments
+                )
+        append_segment(cursor, primary.span.end)
+        return fragments
+
     def scope_provenance(self, scope, definition):
         """REQ-056: Native structural token map, never a reconstructed doctree."""
         if definition.generated is not None:
@@ -678,10 +842,10 @@ class Collector(SphinxTransform):
         if byte_witness:
             path, digest, start, end = byte_witness
             file = self.file(path)
-            if file is not None and file.digest == digest:
+            if file is not None and file.digest == digest and self.safe_source(path):
                 region = file.physical_range(self.display(path), Span(start, end))
                 if region:
-                    definition.scope_ranges = (region,)
+                    definition.scope_ranges = (self.with_placement(region, scope),)
                     definition.scope_status = "exact"
             return
         witness = scope.get(SOURCE_LINES)
@@ -689,7 +853,7 @@ class Collector(SphinxTransform):
             return
         path, digest, first, stop, context_start, context_end = witness
         file = self.file(path)
-        if file is None or file.digest != digest:
+        if file is None or file.digest != digest or not self.safe_source(path):
             return
         if isinstance(scope, nodes.section):
             # A native heading map contains its heading only. Its section ends
@@ -704,6 +868,7 @@ class Collector(SphinxTransform):
                     candidate
                     and candidate[:2] == witness[:2]
                     and candidate[4:] == witness[4:]
+                    and self.source_context(other) == self.source_context(scope)
                     and first < candidate[2] < stop
                 ):
                     stop = candidate[2]
@@ -721,28 +886,12 @@ class Collector(SphinxTransform):
         primary = file.line_range(self.display(path), first, stop)
         if primary is None:
             return
-        definition.scope_ranges = (primary,)
         definition.scope_status = "exact"
-        # A spliced include needs its own ordered mapping. Retain the proven
-        # primary slice, but do not claim that it recovers the included text.
-        for child in scope.findall(nodes.Element):
-            candidate = child.get(SOURCE_LINES)
-            if child.get("tracey_included"):
-                definition.scope_status = "partial"
-            if candidate and candidate[0] != path:
-                definition.scope_status = "partial"
-                other = self.file(candidate[0])
-                if other is not None and other.digest == candidate[1]:
-                    fragment = other.line_range(
-                        self.display(candidate[0]), candidate[2], candidate[3]
-                    )
-                    if fragment and not any(
-                        r.path == fragment.path
-                        and r.span.start <= fragment.span.start
-                        and r.span.end >= fragment.span.end
-                        for r in definition.scope_ranges
-                    ):
-                        definition.scope_ranges += (fragment,)
+        definition.scope_ranges = tuple(
+            self.ordered_fragments(
+                primary, file, self.source_context(scope), definition, scope
+            )
+        )
 
     def finish_definitions(self) -> None:
         """Reject competing anchors and determine the structural hierarchy."""
@@ -779,6 +928,14 @@ class Collector(SphinxTransform):
                 definition.parent = None if owner == NO_OWNER else owner
                 definition.title = self.describe(scope, definition, anchor)
                 self.scope_provenance(scope, definition)
+                if definition.scope_status == "unavailable":
+                    definition.scope_unavailable = (
+                        {
+                            "kind": "unavailable",
+                            "reason": "native-scope-unwitnessed",
+                            "afterFragment": 0,
+                        },
+                    )
 
     def owner(self, node: nodes.Element | None) -> int | None:
         """Return the innermost identified scope (REQ-015)."""
@@ -861,37 +1018,47 @@ class Collector(SphinxTransform):
             elif atom.kind == "object":
                 rows[-1] = (text + OPAQUE, mentions)
         file = self.file(source.path) if source.generated is None else None
-        if file is not None:
+        if file is not None and self.safe_source(source.path):
             for row, (_, found) in enumerate(rows):
-                for mention in found.values():
-                    span = None
-                    if source.coordinates is not None:
-                        # Recover the physical span from the native CSV map.
-                        # Exact absolute positions are already available from
-                        # the mapped column; the original spelling is checked.
-                        span = file.span(mention.line, mention.column - 1, mention.word)
-                    elif (
-                        witness := self.source_witness(block, source.path)
-                    ) and row < len(contents):
-                        line, base = self.locate(source, row)
-                        content = contents[row]
-                        # Avoid certifying a candidate found in protected markup
-                        # or a nearby repeated source line.
-                        eligible = sum(m.word == mention.word for m in found.values())
-                        raw_count = sum(
-                            w == mention.word for _, w in scan_references(content)
-                        )
-                        if (
-                            base is not None
-                            and line == mention.line
+                if row >= len(contents):
+                    continue
+                content = contents[row]
+                line, _ = self.locate(source, row)
+                witness = self.source_witness(block, source.path)
+                base = exact_inline_base(file.line(line), content, source.cell)
+                for word in dict.fromkeys(m.word for m in found.values()):
+                    mentions = [m for m in found.values() if m.word == word]
+                    columns = exact_word_offsets(content, word)
+                    if len(columns) != len(mentions):
+                        continue
+                    for mention, column in zip(mentions, columns, strict=True):
+                        span = None
+                        if source.coordinates is not None:
+                            from .csv_source import Field, exact_span
+
+                            offset = (
+                                sum(len(part) + 1 for part in contents[:row]) + column
+                            )
+                            physical = exact_span(
+                                file.data,
+                                Field(source.content, source.coordinates),
+                                offset,
+                                offset + len(word),
+                            )
+                            span = Span(*physical) if physical else None
+                        elif (
+                            witness
                             and witness[2] <= line < witness[3]
-                            and file.line(line).startswith(content, base)
-                            and raw_count == eligible
+                            and base is not None
                         ):
-                            span = file.span(line, mention.column - 1, mention.word)
-                    physical = file.physical_range(self.display(source.path), span)
-                    if physical:
-                        self.data.mention_ranges[mention] = physical
+                            if source.cell is not None:
+                                column += content.count("|", 0, column)
+                            span = file.span(line, base + column, word)
+                        physical = file.physical_range(self.display(source.path), span)
+                        if physical:
+                            self.data.mention_ranges[mention] = self.with_placement(
+                                physical, block
+                            )
         for word, flat in words.items():
             self.data.words[word] = self.data.words.get(word, ()) + tuple(flat)
         self.collect_row_subject(block, rows)

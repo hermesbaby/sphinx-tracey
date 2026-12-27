@@ -118,6 +118,10 @@ def test_git_state_compares_exact_committed_bytes(site):
     assert source["uri"] == "source/index.md"
     assert source["revisionId"] == revision
     site.index("# Title\n\n^REQ-001 Changed.\n")
+    git("add", "source/index.md")
+    staged = site.build("tracey", strict=True)
+    assert staged.model["sourceProvenance"][0]["state"] == "modified"
+    site.index("# Title\n\n^REQ-001 Changed again.\n")
     site.put("extra.md", "---\norphan: true\n---\n\n# Extra\n\n^REQ-002 Second.\n")
     second = site.build("tracey", strict=True)
     sources = {s["uri"]: s for s in second.model["sourceProvenance"]}
@@ -164,7 +168,11 @@ def test_include_scope_does_not_claim_outer_directive_as_included_text(site):
         or a["scope"]["fragments"][0]["path"] == "part.inc"
     )
     section = next(a for a in result.model["artifacts"] if a["id"] == "SEC-001")
-    assert section["scope"]["status"] == "partial"
+    assert section["scope"]["status"] == "exact"
+    assert [f["path"] for f in section["scope"]["fragments"]] == [
+        "index.md",
+        "part.inc",
+    ]
 
 
 def test_document_scope(site):
@@ -176,3 +184,323 @@ def test_document_scope(site):
     a = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
     assert a["scope"]["status"] == "exact"
     witness(raw, a["scope"]["fragments"][0]["region"], raw.decode().rstrip())
+
+
+def test_ordered_nested_repeated_includes(site):
+    """TST-44: retain invocation order and repeated native inclusion placements."""
+    main = (
+        "# Title ^DOC-001\n\n^REQ-001 Requirement.\n\n"
+        "```{include} part.inc\n```\n\nBetween.\n\n"
+        "```{include} part.inc\n```\n\nAfter.\n"
+    )
+    part = "Included REQ-001.\n\n```{include} nested.inc\n```\n\nEnd part."
+    nested = "Nested REQ-001."
+    files = {"index.md": main, "part.inc": part, "nested.inc": nested}
+    for path, body in files.items():
+        site.put(path, body)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    assert doc["scope"]["status"] == "exact"
+    fragments = doc["scope"]["fragments"]
+    assert [f["path"] for f in fragments] == [
+        "index.md",
+        "part.inc",
+        "nested.inc",
+        "part.inc",
+        "index.md",
+        "part.inc",
+        "nested.inc",
+        "part.inc",
+        "index.md",
+    ]
+    for path, text in files.items():
+        pieces = [f for f in fragments if f["path"] == path]
+        if path == "index.md":
+            expected = text.rstrip()
+        else:
+            expected = text * 2
+        raw = text.encode()
+        assert (
+            b"".join(
+                raw[
+                    f["region"]["byteOffset"] : f["region"]["byteOffset"]
+                    + f["region"]["byteLength"]
+                ]
+                for f in pieces
+            )
+            == expected.encode()
+        )
+    occurrences = [o for o in result.model["occurrences"] if o["target"] == "REQ-001"]
+    assert len(occurrences) == 4
+    for occurrence in occurrences:
+        region = occurrence["sourceRange"]
+        witness(files[region["path"]].encode(), region["region"], "REQ-001")
+        chain = region["placements"]
+        assert chain[0]["path"] == "index.md"
+        assert len(chain) == (2 if region["path"] == "nested.inc" else 1)
+    assert (
+        len(
+            {
+                o["sourceRange"]["placements"][0]["region"]["startLine"]
+                for o in occurrences
+            }
+        )
+        == 2
+    )
+    site.equals_clean(result, builder="tracey", strict=True)
+
+
+def test_include_slice_without_physical_line_witness(site):
+    """TST-44: a mid-line cut cannot be upgraded to an exact source slice."""
+    site.put("part.inc", "PREFIX Included text.\n")
+    site.index("# Title ^DOC-001\n\n```{include} part.inc\n:start-after: PREFIX\n```\n")
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    assert doc["scope"]["status"] == "partial"
+    assert doc["scope"]["unavailableFragments"]
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        (
+            "    protected code\n    second line\n\n^SC-001",
+            "    protected code\n    second line",
+        ),
+        (
+            "Footnote [^a].\n\n[^a]: ^SC-001 First.\n\n    Last.",
+            "[^a]: ^SC-001 First.\n\n    Last.",
+        ),
+        (
+            ":::{list-table}\n:header-rows: 1\n\n* - ID\n  - Description\n* - ^SC-001\n  - First.\n\n    Last.\n* - other\n  - Sibling.\n:::",
+            "* - ^SC-001\n  - First.\n\n    Last.",
+        ),
+        (
+            ":::{glossary}\n^SC-001 Term\nAlternative\n    First.\n\n    Last.\n\nOther\n    Sibling.\n:::",
+            "^SC-001 Term\nAlternative\n    First.\n\n    Last.",
+        ),
+        (
+            "::::{tab-set}\n:::{tab-item} ^SC-001 Tab\nFirst.\n:::\n:::{tab-item} Other\nSibling.\n:::\n::::",
+            ":::{tab-item} ^SC-001 Tab\nFirst.\n:::",
+        ),
+        (
+            ":::{eval-rst}\n* ^SC-001 First.\n\n  Last.\n* Other.\n:::",
+            "* ^SC-001 First.\n\n  Last.",
+        ),
+        (
+            ":::{eval-rst}\n+------------+-------+\n| ID         | Text  |\n+============+=======+\n| ^SC-001    | First |\n+------------+-------+\n| Other      | Next  |\n+------------+-------+\n:::",
+            "| ^SC-001    | First |\n+------------+-------+",
+        ),
+    ],
+)
+def test_native_structural_byte_extent(site, body, expected):
+    """TST-44: independent source extents for the native structural adapters."""
+    site.conf('extensions += ["sphinx_design"]')
+    raw = ("# Title\n\n" + body + "\n\nUnrelated.\n").encode()
+    site.put("index.md", raw)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    a = next(a for a in result.model["artifacts"] if a["id"] == "SC-001")
+    assert a["scope"]["status"] == "exact"
+    (fragment,) = a["scope"]["fragments"]
+    witness(raw, fragment["region"], expected)
+    witness(raw, a["markerRange"]["region"], "^SC-001")
+
+
+def test_native_rst_include_placements(site):
+    """TST-43/44: embedded native rST includes retain separate occurrences."""
+    site.put("part.inc", "Included REQ-001.\n")
+    main = "# Title ^DOC-001\n\n^REQ-001 Requirement.\n\n```{eval-rst}\n.. include:: part.inc\n\nBetween.\n\n.. include:: part.inc\n```\n"
+    site.index(main)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    assert doc["scope"]["status"] == "exact"
+    assert [f["path"] for f in doc["scope"]["fragments"]] == [
+        "index.md",
+        "part.inc",
+        "index.md",
+        "part.inc",
+        "index.md",
+    ]
+    occurrences = [o for o in result.model["occurrences"] if o["target"] == "REQ-001"]
+    assert len(occurrences) == 2
+    for o in occurrences:
+        witness(b"Included REQ-001.\n", o["sourceRange"]["region"], "REQ-001")
+        assert o["sourceRange"]["placements"][0]["path"] == "index.md"
+    assert (
+        len(
+            {
+                o["sourceRange"]["placements"][0]["region"]["startLine"]
+                for o in occurrences
+            }
+        )
+        == 2
+    )
+
+
+def test_external_csv_table_and_row_placements(site):
+    """TST-44: native CSV row and its table preserve the external byte source."""
+    raw = b'ID,Description\r\n"^TC-001","first, quoted\r\nsecond"\r\n'
+    site.put("table.csv", raw)
+    site.index(
+        "# Title ^DOC-001\n\n```{csv-table} ^TAB-001 Caption\n:file: table.csv\n:header-rows: 1\n```\n\nAfter.\n"
+    )
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    items = {a["id"]: a for a in result.model["artifacts"]}
+    for ident in ("TAB-001", "DOC-001"):
+        scope = items[ident]["scope"]
+        assert scope["status"] == "exact"
+        f = next(f for f in scope["fragments"] if f["path"] == "table.csv")
+        assert f["region"]["byteLength"] == len(raw)
+        assert f["placements"][0]["path"] == "index.md"
+    row = items["TC-001"]
+    assert row["markerRange"]["placements"][0]["path"] == "index.md"
+    assert row["scope"]["fragments"][0]["placements"][0]["path"] == "index.md"
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+def test_wrapped_and_protected_occurrence_ranges(site, newline):
+    """TST-43: protected code and escapes do not steal physical occurrences."""
+    lines = [
+        "# Title",
+        "",
+        "^REQ-001 Requirement.",
+        "",
+        r"^TC-001 Uses `REQ-001`, \REQ-001, **REQ-001**, and REQ-001.",
+        "Then REQ-001.",
+    ]  # intentionally no final newline
+    raw = newline.join(lines).encode()
+    site.put("index.md", raw)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    occurrences = [o for o in result.model["occurrences"] if o["target"] == "REQ-001"]
+    assert len(occurrences) == 3
+    expected = [
+        raw.index(b"**REQ-001") + 2,
+        raw.index(b"and REQ-001") + 4,
+        raw.index(b"Then REQ-001") + 5,
+    ]
+    assert [o["sourceRange"]["region"]["byteOffset"] for o in occurrences] == expected
+    for o in occurrences:
+        witness(raw, o["sourceRange"]["region"], "REQ-001")
+
+
+def test_ambiguous_native_rstranges_are_not_guessed(site):
+    """TST-43: repeated cell text must not be assigned to the wrong cell."""
+    raw = (
+        b"# Title\n\n^REQ-001 Requirement.\n\n"
+        b"```{eval-rst}\n+---------+---------+\n| Left    | Right   |\n"
+        b"+=========+=========+\n| REQ-001 | REQ-001 |\n+---------+---------+\n```\n"
+    )
+    site.put("index.md", raw)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    occurrences = [o for o in result.model["occurrences"] if o["target"] == "REQ-001"]
+    assert len(occurrences) == 2
+    exact = [
+        o["sourceRange"]["region"]["byteOffset"]
+        for o in occurrences
+        if o["sourceRange"]
+    ]
+    assert len(exact) == len(set(exact))
+
+
+def test_generated_and_graphical_provenance(site):
+    """TST-43: generated and native graphical evidence has no invented byte extent."""
+    site.conf('extensions += ["sphinxcontrib.datatemplates"]')
+    site.put("data.json", '{"id":"TC-001","target":"REQ-001"}')
+    site.put(
+        "asset.svg",
+        '<svg xmlns="http://www.w3.org/2000/svg"><text id="a">REQ-001</text></svg>',
+    )
+    site.index(
+        "# Title ^DOC-001\n\n^REQ-001 Requirement.\n\n```{datatemplate:json} data.json\n\n^{{ data.id }} Verifies {{ data.target }}.\n```\n\n```{figure} asset.svg\n^FIG-001 Caption.\n```\n"
+    )
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    items = {a["id"]: a for a in result.model["artifacts"]}
+    generated = items["TC-001"]
+    assert generated["markerRange"] is None
+    assert generated["scope"]["status"] == "generated"
+    assert generated["generated"]["data"] == "data.json"
+    assert items["DOC-001"]["scope"]["status"] == "partial"
+    assert any(
+        g["kind"] == "generated"
+        for g in items["DOC-001"]["scope"]["unavailableFragments"]
+    )
+    occurrences = [o for o in result.model["occurrences"] if o["target"] == "REQ-001"]
+    assert len(occurrences) == 2
+    assert all(o["sourceRange"] is None for o in occurrences)
+    resource = next(o["resource"] for o in occurrences if "resource" in o)
+    assert resource["path"] == "asset.svg"
+    assert resource["locator"]
+
+
+def test_stale_missing_unsafe_source_observations(tmp_path):
+    """TST-43: missing/changed/symlink inputs cannot claim immutable or local bytes."""
+    from sphinx_tracey.provenance import source_versions
+
+    root = tmp_path / "source"
+    root.mkdir()
+    raw = b"original"
+    digest = hashlib.sha256(raw).hexdigest()
+    (root / "stable.md").write_bytes(raw)
+    (root / "changed.md").write_bytes(b"changed")
+    records = {
+        r.get("path"): r
+        for r in source_versions(
+            root,
+            [
+                ("stable.md", digest),
+                ("changed.md", digest),
+                ("missing.md", digest),
+                ("../private.md", digest),
+                ("stable.md", digest),
+            ],
+        )
+    }
+    assert records["stable.md"]["state"] == "local"
+    assert (
+        records["changed.md"]["state"]
+        == records["missing.md"]["state"]
+        == "unavailable"
+    )
+    assert "../private.md" not in records
+    assert any(
+        r["state"] == "unavailable" and r.get("reason") == "unsafe-path"
+        for r in records.values()
+    )
+
+
+@pytest.mark.parametrize("directive", ["include", "literalinclude"])
+def test_external_literal_listing_scope(site, directive):
+    """TST-44: a listing preserves both its native invocation and literal bytes."""
+    site.put("code.txt", "first\nsecond\n")
+    option = ":literal:\n" if directive == "include" else ""
+    text = "# Title\n\n```{" + directive + "} code.txt\n" + option + "```\n\n^SC-001\n"
+    site.index(text)
+    result = site.build("tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    item = next(a for a in result.model["artifacts"] if a["id"] == "SC-001")
+    assert item["scope"]["status"] == "exact"
+    assert [f["path"] for f in item["scope"]["fragments"]] == ["index.md", "code.txt"]
+    witness(
+        b"first\nsecond\n", item["scope"]["fragments"][1]["region"], "first\nsecond"
+    )
+
+
+def test_parallel_provenance_with_includes(site):
+    """TST-43/44: independent source ranges are invariant under parallel reads."""
+    site.put("part.inc", "Included REQ-001.\n")
+    site.put("other.md", "# Other ^DOC-002\n\n```{include} part.inc\n```\n")
+    site.index(
+        "# Title ^DOC-001\n\n```{toctree}\nother\n```\n\n^REQ-001 Requirement.\n\n```{include} part.inc\n```\n"
+    )
+    serial = site.build("tracey", strict=True, name="serial", jobs=1)
+    parallel = site.build("tracey", strict=True, name="parallel", jobs=2)
+    assert serial.statuscode == parallel.statuscode == 0
+    assert serial.model == parallel.model

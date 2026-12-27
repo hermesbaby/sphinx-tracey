@@ -9,6 +9,7 @@ is valid at its place, happens later in the document tree.
 from __future__ import annotations
 
 import re
+from contextlib import contextmanager
 from pathlib import Path
 from types import FunctionType
 from typing import Any
@@ -26,6 +27,8 @@ from .syntax import CANDIDATE, IDENTIFIER, WIKILINK, parse_identifier
 #: Attribute of a transient inline node: (path, line, content, cell index).
 CONTENT = "tracey_content"
 SOURCE_LINES = "tracey_source_lines"
+SOURCE_CONTEXT = "tracey_source_context"
+INCLUDES = "tracey_includes"
 SOURCE_INPUT = "tracey_source_input"
 #: Attribute of an anchor: (authored text, row in content, column in content).
 ANCHOR = "tracey_anchor"
@@ -213,16 +216,23 @@ class Renderer(native.SphinxRenderer):
     def setup_render(self, options, md_env):
         super().setup_render(options, md_env)
         self._source_witness = self._witness(self.document.get(SOURCE_INPUT, ""), 1)
+        self._include_chain = ()
+        self._include_pending = None
+        self._source_shift = 0
+        self._synthetic_nested = False
+        self._list_table = None
+        self.document[INCLUDES] = []
         if self._source_witness:
             path, digest, first, stop = self._source_witness
             self.document[SOURCE_LINES] = (path, digest, first, stop, first, stop)
 
     def _tag_source_lines(self, node, token):
+        node[SOURCE_CONTEXT] = self._include_chain
         witness = self._source_witness
         if not witness or not token.map:
             return
         path, digest, start, end = witness
-        first, stop = token.map
+        first, stop = (n + self._source_shift for n in token.map)
         # The deflist plugin maps a single-line term with equal endpoints.
         if token.type == "dt" and first == stop:
             stop += 1
@@ -231,7 +241,7 @@ class Renderer(native.SphinxRenderer):
 
     def add_line_and_source_path(self, node, token):
         super().add_line_and_source_path(node, token)
-        if token.type in {
+        if isinstance(node, nodes.footnote) or token.type in {
             "paragraph",
             "heading",
             "bullet_list",
@@ -250,6 +260,11 @@ class Renderer(native.SphinxRenderer):
         }:
             self._tag_source_lines(node, token)
 
+    def render_code_block(self, token):
+        parent = self.current_node
+        super().render_code_block(token)
+        self._tag_source_lines(parent[-1], token)
+
     def render_table_row(self, token):
         parent = self.current_node
         super().render_table_row(token)
@@ -262,11 +277,161 @@ class Renderer(native.SphinxRenderer):
             if isinstance(n, nodes.Element)
             and not isinstance(n, (nodes.target, nodes.system_message))
         ]
-        if token.info.strip().startswith("{include}"):
-            for root in roots:
-                root["tracey_included"] = True
-        elif len(roots) == 1 and SOURCE_LINES not in roots[0]:
+        name = token.info.strip().split(maxsplit=1)[0] if token.info.strip() else ""
+        if name == "{include}" and not (
+            len(roots) == 1 and isinstance(roots[0], nodes.literal_block)
+        ):
+            return
+        if len(roots) == 1 and SOURCE_LINES not in roots[0]:
             self._tag_source_lines(roots[0], token)
+        if len(roots) == 1 and token.info.strip().startswith("{glossary}"):
+            self._glossary_ranges(roots[0], token)
+        if token.info.strip().startswith(("{datatemplate}", "{datatemplate:")):
+            origins = {
+                n[CONTENT][5]
+                for root in roots
+                for n in root.findall(nodes.inline)
+                if CONTENT in n and len(n[CONTENT]) > 5 and n[CONTENT][5] is not None
+            }
+            if len(origins) == 1:
+                marker = nodes.Element()
+                self._tag_source_lines(marker, token)
+                self.document[INCLUDES].append(
+                    {
+                        "parent": self._include_chain,
+                        "invocation": marker.get(SOURCE_LINES),
+                        "source": None,
+                        "generated": origins.pop(),
+                    }
+                )
+        if name == "{literalinclude}" and len(roots) == 1:
+            self.document[INCLUDES].append(
+                {
+                    "parent": self._include_chain,
+                    "invocation": roots[0].get(SOURCE_LINES),
+                    "source": self._literal_source(roots, token),
+                }
+            )
+        if len(roots) == 1 and roots[0].get("tracey_external_bytes"):
+            root = roots[0]
+            events = self.document[INCLUDES]
+            child_chain = (*self._include_chain, len(events))
+            events.append(
+                {
+                    "parent": self._include_chain,
+                    "invocation": root.get(SOURCE_LINES),
+                    "source": None,
+                    "bytes": root["tracey_external_bytes"],
+                }
+            )
+            for row in root.findall(nodes.row):
+                for node in row.findall(nodes.Element):
+                    node[SOURCE_CONTEXT] = child_chain
+
+    def _glossary_ranges(self, root, token):
+        """Map native glossary term offsets to the one witnessed physical body."""
+        from .sources import SourceFile
+
+        witness = root.get(SOURCE_LINES)
+        if not witness:
+            return
+        path, digest, first, stop, start, end = witness
+        file = SourceFile(Path(path), self.sphinx_env.config.source_encoding)
+        items = list(root.findall(nodes.definition_list_item))
+        terms = [
+            term
+            for item in items
+            for term in item.children
+            if isinstance(term, nodes.term)
+        ]
+        if not terms or any(t.line is None or not t.rawsource for t in terms):
+            return
+        offsets = [
+            base
+            for base in range(first + 1, stop)
+            if all(
+                first < base + t.line < stop
+                and file.line(base + t.line).strip() == t.rawsource.strip()
+                for t in terms
+            )
+        ]
+        if len(offsets) != 1:
+            return
+        base = offsets[0]
+        for item in items:
+            own = [t for t in item.children if isinstance(t, nodes.term)]
+            if not own:
+                continue
+            begin = min(base + t.line for t in own)
+            finish = min(
+                (
+                    base + t.line
+                    for t in terms
+                    if base + t.line > max(base + o.line for o in own)
+                ),
+                default=stop - 1,
+            )
+            item[SOURCE_LINES] = (path, digest, begin, finish, start, end)
+            item[SOURCE_CONTEXT] = self._include_chain
+            for term in own:
+                n = base + term.line
+                term[SOURCE_LINES] = (path, digest, n, n + 1, start, end)
+                term[SOURCE_CONTEXT] = self._include_chain
+                for inline in term.findall(nodes.inline):
+                    if CONTENT in inline:
+                        value = inline[CONTENT]
+                        inline[CONTENT] = (value[0], n, *value[2:])
+
+    def _literal_source(self, roots, token):
+        """Witness the actual native literal output, not a second directive run."""
+        from .sources import SourceFile
+
+        # A transformed or discontinuous listing may not have an authored slice.
+        if re.search(
+            r"(?m)^\s*:(?:dedent|prepend|append|diff|tab-width):", token.content
+        ):
+            return None
+        blocks = [n for root in roots for n in root.findall(nodes.literal_block)]
+        if len(blocks) != 1 or not blocks[0].get("source"):
+            return None
+        try:
+            path = str(Path(blocks[0]["source"]).resolve())
+            file = SourceFile(Path(path), self.sphinx_env.config.source_encoding)
+            lines = blocks[0].rawsource.splitlines()
+            found = [
+                i
+                for i in range(len(file.lines))
+                if lines and file.lines[i : i + len(lines)] == lines
+            ]
+            if len(found) == 1:
+                return path, file.digest, found[0] + 1, found[0] + 1 + len(lines)
+        except (OSError, UnicodeError, LookupError, TypeError):
+            pass
+        return None
+
+    @contextmanager
+    def _include(self, token):
+        """Observe the native include call, without independently parsing its file."""
+        if not token.info.strip().startswith("{include}"):
+            yield None
+            return
+        marker = nodes.Element()
+        self._tag_source_lines(marker, token)
+        events = self.document[INCLUDES]
+        index = len(events)
+        event = {
+            "parent": self._include_chain,
+            "invocation": marker.get(SOURCE_LINES),
+            "source": None,
+        }
+        events.append(event)
+        previous, pending = self._include_chain, self._include_pending
+        self._include_chain = (*previous, index)
+        self._include_pending = index
+        try:
+            yield event
+        finally:
+            self._include_chain, self._include_pending = previous, pending
 
     def render_inline(self, token: SyntaxTreeNode) -> None:
         eligible = any(
@@ -286,7 +451,7 @@ class Renderer(native.SphinxRenderer):
                 i for i, child in enumerate(row.children) if child is token.parent
             )
         content = nodes.inline("", "")
-        line = token.map[0] if token.map else 0
+        line = token.map[0] + self._source_shift if token.map else 0
         content[CONTENT] = (str(self.document["source"]), line, token.content, cell)
         with self.current_node_context(content, append=True):
             super().render_inline(token)
@@ -312,16 +477,56 @@ class Renderer(native.SphinxRenderer):
         from .adapters import attach_grid_markers, markdown_grid_marker
 
         parent = self.current_node
-        previous = self._source_witness
-        self._source_witness = (
-            None if inline else self._witness(text, lineno + 1, nested=True)
+        previous, shift, synthetic = (
+            self._source_witness,
+            self._source_shift,
+            self._synthetic_nested,
         )
+        pending = self._include_pending
+        self._source_shift = 0 if pending is not None else shift
+        self._synthetic_nested = False
+        self._source_witness = (
+            None
+            if inline
+            else self._witness(
+                text, lineno + 1 + self._source_shift, nested=pending is None
+            )
+        )
+        # Native colon-fence dispatch injects an artificial leading newline
+        # before a nested fence, changing its parser line origin by one.
+        if not inline and not self._source_witness and synthetic and pending is None:
+            corrected = self._witness(text, lineno + shift, nested=True)
+            if corrected:
+                self._source_shift -= 1
+                self._source_witness = corrected
+        if pending is not None and not inline:
+            self.document[INCLUDES][pending]["source"] = self._source_witness
+            self._include_pending = None
         try:
             super().nested_render_text(
                 text, lineno, inline, temp_root_node, heading_offset
             )
+            if self._list_table is not None and not inline:
+                for root in parent.children:
+                    if not isinstance(root, nodes.bullet_list):
+                        continue
+                    for row in root.children:
+                        if (
+                            not isinstance(row, nodes.list_item)
+                            or SOURCE_LINES not in row
+                        ):
+                            continue
+                        for child in row.findall(nodes.Element):
+                            child.setdefault("tracey_row_witnesses", {})[
+                                self._list_table
+                            ] = row[SOURCE_LINES]
         finally:
-            self._source_witness = previous
+            self._source_witness, self._source_shift, self._synthetic_nested = (
+                previous,
+                shift,
+                synthetic,
+            )
+            self._include_pending = pending
         if not inline:
             attach_grid_markers(parent, markdown_grid_marker)
 
@@ -332,7 +537,10 @@ class Renderer(native.SphinxRenderer):
 
         parent = self.current_node
         start = len(parent.children)
-        super().render_fence(token)
+        with self._include(token) as event:
+            super().render_fence(token)
+            if event is not None and event["source"] is None:
+                event["source"] = self._literal_source(parent.children[start:], token)
         self._tag_directive_root(parent, start, token)
         name = token.info.strip().split(maxsplit=1)
         if name and diagram_format(name[0]):
@@ -355,7 +563,19 @@ class Renderer(native.SphinxRenderer):
         else:
             parent = self.current_node
             start = len(parent.children)
-            super().render_colon_fence(token)
+            previous = self._synthetic_nested
+            self._synthetic_nested = token.content.startswith(
+                ":::"
+            ) and token.info.strip().startswith("{")
+            try:
+                with self._include(token) as event:
+                    super().render_colon_fence(token)
+                    if event is not None and event["source"] is None:
+                        event["source"] = self._literal_source(
+                            parent.children[start:], token
+                        )
+            finally:
+                self._synthetic_nested = previous
             self._tag_directive_root(parent, start, token)
 
     def render_restructuredtext(self, token: SyntaxTreeNode) -> None:
@@ -375,15 +595,33 @@ class Renderer(native.SphinxRenderer):
     ):
         from .adapters import observe_templates
 
-        with observe_templates(self, name) as loaded:
-            result = super().run_directive(
-                name,
-                first_line,
-                content,
-                position,
-                additional_options,
-                block_text=block_text,
-            )
+        previous_list = self._list_table
+        list_id = id(content) if name == "list-table" else previous_list
+        self._list_table = list_id
+        try:
+            with observe_templates(self, name) as loaded:
+                result = super().run_directive(
+                    name,
+                    first_line,
+                    content,
+                    position,
+                    additional_options,
+                    block_text=block_text,
+                )
+        finally:
+            self._list_table = previous_list
+        if name == "list-table":
+            for root in result:
+                for row in root.findall(nodes.row):
+                    witnesses = {
+                        n.get("tracey_row_witnesses", {}).get(list_id)
+                        for n in row.findall(nodes.Element)
+                    } - {None}
+                    if len(witnesses) == 1:
+                        row[SOURCE_LINES] = witnesses.pop()
+                        row[SOURCE_CONTEXT] = self._include_chain
+                    for n in row.findall(nodes.Element):
+                        n.get("tracey_row_witnesses", {}).pop(list_id, None)
         if name not in {
             "container",
             "div",

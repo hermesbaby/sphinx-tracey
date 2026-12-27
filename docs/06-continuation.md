@@ -75,7 +75,7 @@ Local dogfood evidence for these four existing directives before reconciliation 
 
 ### Requirement review
 
-Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps are REQ-051 and REQ-055–REQ-060; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
+Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The explicit formal gaps are REQ-051 and REQ-057–REQ-060; all other items must nevertheless satisfy their entire stated acceptance criteria before release.
 
 | Requirement | Subject                          | Specified scenarios                            | Trace  | Review / remaining qualification                                   |
 | ----------- | -------------------------------- | ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
@@ -133,8 +133,8 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-052     | Prose sentences                  | TST-40                                         | Traced | Sentence and line fixtures; final acceptance pending               |
 | REQ-053     | Relationship-only rows           | TST-41                                         | Traced | Native table and external registry fixtures; acceptance pending    |
 | REQ-054     | TIF wire schema                  | TST-42                                         | Traced | Independent schema and packaging checks                            |
-| REQ-055     | Physical source provenance       | TST-43                                         | Open   | WP-09 exact markers and occurrences                                |
-| REQ-056     | Exact scope fragments            | TST-44                                         | Open   | WP-09 native structural byte witnesses                             |
+| REQ-055     | Physical source provenance       | TST-43                                         | Traced | WP-09 byte witnesses and source state verified                     |
+| REQ-056     | Exact scope fragments            | TST-44                                         | Traced | WP-09 native extents and ordered placements verified               |
 | REQ-057     | TIF export profiles              | TST-45                                         | Open   | WP-10 serialization and content                                    |
 | REQ-058     | Build provenance                 | TST-46                                         | Open   | WP-09/10 source and execution metadata                             |
 | REQ-059     | Unified inventory                | TST-47                                         | Open   | WP-11 migration and publication                                    |
@@ -161,7 +161,7 @@ The scenario groups below account for all 48 scenarios. Existing executable test
 | TST-40        | `test_prose.py`, line/cell/adapter regression suites                       | Traced; prose fixtures pass; final acceptance pending         |
 | TST-41        | `test_relationship_rows.py`, inventory integration suite                   | Traced; native tables and PDF links verified                  |
 | TST-42        | Independent schema checker, packaging tests                                | Traced; schema profile fixtures passed locally                |
-| TST-43–TST-44 | Planned marker and structural scope byte witnesses                         | Open; WP-09                                                   |
+| TST-43–TST-44 | Independent exact provenance fixtures and binder export checker            | Traced; WP-09 byte and placement witnesses                    |
 | TST-45–TST-46 | Planned profile and provenance acceptance                                  | Open; WP-10                                                   |
 | TST-47        | Planned Git migration and publication fixtures                             | Open; WP-11                                                   |
 | TST-48        | Planned independent semantic validation                                    | Open; WP-10                                                   |
@@ -283,14 +283,14 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 | WP-07 Graphical compatibility      | Implemented | Bounded visible label grammar and unsupported-variant diagnostics, hidden text/layer exclusion, safe resources/placement and read-only generic references; final matrix and exact ranges in WP-16/09                               |
 | WP-07a Relationship-only rows      | Implemented | REQ-053 and TST-41: existing row subjects, native typed columns, no new definitions, canonical validation and provenance; independently verified; final release acceptance pending                                                 |
 
-**G2 — Existing functionality:** complete existing core requirements and their actual tests except explicitly scheduled i18n and graph-query commitments; preserve REQ-017. No release authorization at this gate.
+**G2 — Existing functionality: passed (2026-12-27).** WP-04–WP-07a implementation and focused acceptance evidence are integrated. The [PDF correction](https://github.com/hermesbaby/sphinx-tracey/commit/1ec368963a4c3939e78b5422f6c07537cd5d6b9a) passed all four CI runs: [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52168749730), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52168749752), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52168749701), and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52168749787). This closes the scoped implementation phase, not final release acceptance. Explicitly scheduled i18n, graph queries, exact source ranges, full adapter/version conformance, safety/performance and WP-16/17 verification remain open; preserve REQ-017. No release authorization at this gate.
 
 ### Phase 3 — New architecture and functionality
 
 | Work package                      | Status                  | Deliverable / acceptance                                                                                                                                                                                                                                  |
 | --------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WP-08 TIF specification           | Specified               | Normative wire contract, independent schema fixtures, coordinate framing, compatibility and migration specified; runtime verification in WP-09–WP-11                                                                                                      |
-| WP-09 Source and scope provenance | Partial                 | Exact revision-specific ranges for witnessed native scopes; multi-source fragment ordering and complete native adapter coverage remain open; depends on WP-08                                                                                             |
+| WP-09 Source and scope provenance | Implemented             | Native byte witnesses, ordered multi-source fragments and placement chains; generated/partial/unavailable states; independent fixtures and binder dogfood; WP-10 consumes these facts                                                                     |
 | WP-10 TIF implementation          | Planned                 | Reference-only default and opt-in content, offline schema, semantic validation, explicit validity/completeness and privacy, independent tool tests; depends on WP-08/09                                                                                   |
 | WP-11 Unified Git inventory       | Planned                 | Compatible migration, branch precedence, publication projection, distributed evidence and backlinks, no imported facts republished, offline/concurrent/stale failure tests; depends on WP-10                                                              |
 | WP-12 Internationalization        | Partial                 | REQ-051 and TST-39: real HermesBaby dependency compatibility, identifier diagnostics, per-language destinations and concurrent publication, unchanged graph, actual HTML/PDF; coordinate with WP-11 or retain compatible current contract if TIF deferred |
@@ -319,7 +319,7 @@ The explorer and automatic relationship-type discovery are approved for Release 
 
 WP-08 specification increment (REQ-054–REQ-060, TST-42–TST-48): the version-specific Draft 2020-12 schema defines the independent wire format; the binder fixes Unicode-code-point coordinates, original-byte provenance, fragment and scope states, content digest framing, explicit validity/completeness, semantic invariants, privacy projection and read-first migration. Three positive fixture profiles, 26 structural rejection cases and independent UTF-8/CRLF byte witnesses pass using the separate pinned JSON Schema validator. The package schema is included in distribution checks. Runtime requirements are explicitly outstanding and remain strict release gates; no directive behavior or existing export/inventory writer changed. WP-09 uses this contract next.
 
-G2 PDF correction: [documentation run 52167090143](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52167090143) compiled the relationship-only row increment but rejected a 1.21 pt vertical overflow at a continued framed listing. Configure 2 pt vertical listing padding instead of the default 3 pt; keep horizontal padding, page geometry, framed listing continuation hints and the strict overflow gate unchanged. The local TinyTeX build with Filetree now has no overfull vertical boxes, 118 pages, 1097 internal links, 983 destinations and zero link/layout checker problems. Implementation, Python lint and Markdown lint passed on the prior increment. G2 closure requires successful correction CI; final cross-platform release acceptance remains separate.
+G2 PDF correction: [documentation run 52167090143](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52167090143) compiled the relationship-only row increment but rejected a 1.21 pt vertical overflow at a continued framed listing. Configure 2 pt vertical listing padding instead of the default 3 pt; keep horizontal padding, page geometry, framed listing continuation hints and the strict overflow gate unchanged. The local TinyTeX build with Filetree now has no overfull vertical boxes, 118 pages, 1097 internal links, 983 destinations and zero link/layout checker problems. Implementation, Python lint and Markdown lint passed on the prior increment. The correction's implementation, documentation and both lint workflows passed; final cross-platform release acceptance remains separate.
 
 Relationship-only table increment (REQ-053, DD-06/DD-07, TST-41): the initial ten integration fixtures reproduced missing or misattributed typed edges. The implemented collector observes the first cell independently of structural ownership and the registry resolves its subject; unresolved numbered or ambiguous candidates and conflicting explicit subjects do not fall back. The model export preserves subject and header locations in addition to target evidence. All 15 focused fixtures passed, covering native tables, multiple columns, inverse and neutral vocabulary, singleton subjects, external registry, generic ownership, invalid endpoints, clean/incremental/parallel builds and compiled PDF links. The guide contains a live relationship-only row linking the existing scenario and requirement. Strict HTML and compiled PDF with the pinned Filetree revision passed; the independent PDF link and layout checker reported 118 pages, 1098 internal links, 983 destinations and zero problems. Full locked Linux suite with TinyTeX and Filetree: 755 passed, one native PlantUML skip and two existing i18n expected failures; the separately rerun final focused set included two additional cases (directive table and compiled relationship-row PDF). Ruff and Markdown lint passed. CI and full release acceptance remain separate gates.
 
@@ -343,16 +343,21 @@ WP-04 identifier-boundary increment: focused tests first reproduced the incorrec
 
 G1 approved scope without a runtime acceptance waiver. Phase 2 WP-04 closes the identified core defect regressions: identifier bounds, exhaustion, detached grid-item normalization, next-ID exhaustion, physical path ordering and preflight of observed source snapshots in both allocation modes. WP-05 implements controlled prose sentences. WP-06 supplies a tested guide and WP-07 defines and implements a bounded graphical label subset. WP-07a implements relationship-only table rows; exact revision-specific provenance and full acceptance stay open. Update the requirements, design, test specification and user guide together for any normative change. Every work package must record applicable lint, full test, build and CI results separately from historical evidence.
 
-WP-09 provenance increment (REQ-055, REQ-056, TST-43, TST-44): native parser
-witnesses provide original-byte ranges, Unicode-code-point coordinates and
-SHA-256 identities for supported Markdown paragraphs, sections, lists,
-definition lists, table rows, detached anchors and native CSV rows. Plain
-native rST paragraphs use matching physical lines. Git provenance compares
-the observed bytes with the selected immutable tree without applying Git
-filters. The existing diagnostic export gains optional provenance fields;
-this is not the TIF writer. Generated, unavailable and partially witnessed
-scopes must not be presented as complete. Exact ordered fragments spanning
-include invocations and remaining complex native adapter scopes are still
-open, as are full adapter-specific evidence and TIF semantic acceptance.
-Requirement and test citations do not establish full acceptance. WP-09 must
-be closed before the WP-10 release gate.
+WP-09 provenance (REQ-055, REQ-056, TST-43, TST-44): native parser and
+adapter observations identify original-byte ranges, Unicode-code-point
+coordinates, SHA-256 identities, whole structural extents and ordered
+fragments with invocation chains for repeated or nested includes. Native
+Markdown, supported table and CSV formats, embedded rST, glossaries,
+footnotes, listings and design containers use their native boundaries.
+Unwitnessed or transformed content remains explicitly partial, generated or
+unavailable, not reconstructed. The Git source observation compares bytes
+against the immutable tree rather than the index or checkout status.
+The legacy diagnostic export carries these facts; it is not the TIF writer.
+Independent fixtures exercise the physical bytes, CR/LF/CRLF, repeated and
+protected text, staged and unstaged Git changes, native locators, generated
+dependencies, missing/unsafe inputs, and clean/incremental/parallel reads.
+The guide's identified physical-provenance section includes an actual
+separate authored file; the documentation workflow builds the semantic
+export and independently checks its original byte ranges and placement.
+The runtime TIF validation, inventory migration and broader release/version
+matrix remain the separate WP-10, WP-11 and WP-16/17 gates.

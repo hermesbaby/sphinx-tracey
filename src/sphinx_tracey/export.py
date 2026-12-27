@@ -63,6 +63,11 @@ def _range(value: PhysicalRange | None) -> dict[str, Any] | None:
         "path": value.path,
         "sha256": value.sha256,
         "encoding": value.encoding,
+        **(
+            {"placements": [_range(r) for r in value.placements]}
+            if value.placements
+            else {}
+        ),
         "region": {
             "startLine": value.start_line,
             "startColumn": value.start_column,
@@ -86,6 +91,11 @@ def _definition(item: Definition) -> dict[str, Any]:
             "line": item.scope_line,
             "status": item.scope_status,
             "fragments": [_range(r) for r in item.scope_ranges],
+            **(
+                {"unavailableFragments": list(item.scope_unavailable)}
+                if item.scope_unavailable
+                else {}
+            ),
         },
         **_generated(item.generated),
     }
