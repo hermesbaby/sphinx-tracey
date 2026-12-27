@@ -80,3 +80,31 @@ This checklist is an impact-based gate, not a requirement to modify unaffected f
 During initial implementation, make small coherent commits for minor steps and use feature branches for major increments. Integrate directly into main after applicable checks pass, without pull requests. After acceptance of the first production-grade version, use the pull-request workflow. The repository's `CONTRIBUTING.md` provides commands, Markdown and Python source conventions, lint/format rules and the policy for narrow exclusions; the [software design](03-software-design.md) specifies infrastructure, ChronVer and release gates.
 
 The methodology applies equally to human and AI contributors. Neither may bypass requirements, design or verification merely because implementation is easy to generate.
+
+(pdf-document-identity)=
+
+## Identity and provenance of generated documentation
+
+### Why
+
+Engineering documentation is a controlled source artifact, but exported PDF pages often circulate separately from Git or from the complete document. Readers must be able to identify the project, document, revision and source repository from an individual printed page. The cover and running page furniture therefore provide human-readable provenance, not a second source of truth or a certification of review, approval or release. A dirty working tree must be visible because the commit alone cannot identify uncommitted content.
+
+The design also makes the official association with the HermesBaby ecosystem explicit while keeping the individual project's identity primary. The restrained, left-aligned layout uses the common brand palette and existing artwork, leaving the document content dominant.
+
+### What
+
+- The A4 cover uses the approved left-aligned A3.1 arrangement: official sphinx-tracey artwork, project name, the exact slogan `"Sphinx, trace why!"`, document title, subtitle, version and configured author, followed by source and build provenance in a two-column grid.
+- Show a clickable canonical project repository URL, Git describe, full commit SHA, branch, nearest reachable release tag, commits since that tag, working-tree state, commit and build timestamps in UTC, documentation source directory and organization.
+- End the cover with the detailed, official HermesBaby typewriter artwork, the wording "Part of the HermesBaby ecosystem" and a clickable organization URL.
+- Use the H3 information hierarchy with H1's unshaded design on all numbered interior pages: small project artwork, project and document titles on the left; version and current top-level section on the right; thin orange header separator. Use a thin Metal footer separator, Git describe and clickable repository on the left; branch, working-tree state and current page of total on the right. Use monospaced Git identifiers and consistent odd/even alignment. The cover is unnumbered; the table of contents and all following pages are numbered starting at one.
+- Use the canonical five-color [HermesBaby palette](https://github.com/hermesbaby/.github/blob/main/branding/README.md) and unmodified artwork. Do not duplicate the large ecosystem logo on interior pages or use decorative backgrounds in the running header or footer.
+
+### How
+
+This is presentation infrastructure local to the documentation repository, not a feature or runtime dependency of the sphinx-tracey extension. Keep the existing Sphinx howto class and pinned TinyTeX/pdfLaTeX build. The source template and build helper reside in `docs/_pdf/`; only the LaTeX builder generates the metadata macros and converts the SVG artwork to vector PDF in its output directory. Neither generated PDF artwork nor rendered documents are committed. HTML continues to use the native theme and the project's existing SVG.
+
+For an offline, reproducible PDF build, retain a byte-identical copy of the official detailed [HermesBaby SVG master at the pinned revision](https://github.com/hermesbaby/.github/blob/7970ed08663f67b9431c232e7ff73340747ffdcb/branding/hermesbaby-logo.svg) alongside its applicable brand license. This is a build input, not a new artwork variant; changes must be sourced from the authoritative repository and the pin and license updated together. The project's own logo remains sourced from its existing branding directory.
+
+Derive metadata from the actual checked-out Git repository, using the existing ChronVer release-tag convention. CI must check out complete history and tags. If no release tag is reachable, show Unreleased and no distance; if available history is shallow, do not claim a release version or complete tag distance. A detached HEAD, unavailable Git metadata and dirty working tree are explicit states. Do not include credential-bearing remote URLs or working-tree filenames. The cover links to the canonical repository, not an arbitrary checkout remote. The configured author is authoritative, and build time uses UTC (honoring a valid SOURCE_DATE_EPOCH for reproducible builds). An exact clean release tag is distinct from a development revision; neither represents formal document approval.
+
+Verify the metadata derivation against disposable Git repositories and the actual PDF, including the complete cover, running pages, page totals, hyperlinks and existing Tracey destinations. The documentation CI must fail on an incomplete or unreadable PDF. Review the rendered cover and representative interior pages when changing layout. The [software design](03-software-design.md) remains authoritative for build infrastructure and release gates.

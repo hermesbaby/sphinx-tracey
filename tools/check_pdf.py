@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-import sys
+import argparse
+import re
 
 from pypdf import PdfReader
 
@@ -28,7 +29,78 @@ def check(path: str) -> list[str]:
     return problems
 
 
+def check_document_layout(path: str) -> list[str]:
+    """Check the repository's cover and all numbered pages, not only TeX source."""
+    reader = PdfReader(path)
+    problems = []
+    repository = "https://github.com/hermesbaby/sphinx-tracey"
+    organization = "https://github.com/hermesbaby"
+    if len(reader.pages) < 2:
+        return ["cover or numbered pages missing"]
+    cover_fields = (
+        "sphinx-tracey",
+        '"Sphinx, trace why!"',
+        "Software Specification",
+        "Version:",
+        "SOURCE AND BUILD PROVENANCE",
+        "Git describe",
+        "Commit SHA",
+        "Branch",
+        "Nearest tag",
+        "Commits since tag",
+        "Working tree",
+        "Commit date (UTC)",
+        "Build date (UTC)",
+        "Documentation source",
+        "Organization",
+        "Part of the HermesBaby ecosystem",
+    )
+    for index, page in enumerate(reader.pages):
+        content = " ".join(page.extract_text().split())
+        urls = {
+            annotation.get_object().get("/A", {}).get("/URI")
+            for annotation in page.get("/Annots") or []
+        }
+        fields = (
+            cover_fields
+            if index == 0
+            else (
+                "sphinx-tracey",
+                "Software Specification",
+                "Version:",
+                "Git describe:",
+                "Branch:",
+                "github.com/hermesbaby/sphinx-tracey",
+            )
+        )
+        for field in fields:
+            if field not in content:
+                problems.append(f"page {index + 1}: missing {field}")
+        if repository not in urls:
+            problems.append(f"page {index + 1}: missing repository link")
+        if index == 0:
+            if organization not in urls:
+                problems.append("cover: missing HermesBaby organization link")
+            if not re.search(r"Commit SHA (?:[0-9a-f]{40,64}|Unavailable)", content):
+                problems.append(
+                    "cover: missing full Git commit or explicit unavailable state"
+                )
+        elif not re.search(
+            rf"(?<!\d){index}\s*/\s*{len(reader.pages) - 1}(?!\d)", content
+        ):
+            problems.append(f"page {index + 1}: incorrect running page total")
+    return problems
+
+
 if __name__ == "__main__":
-    found = check(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pdf")
+    parser.add_argument(
+        "--layout", action="store_true", help="check the project PDF layout"
+    )
+    args = parser.parse_args()
+    found = check(args.pdf)
+    if args.layout:
+        found.extend(check_document_layout(args.pdf))
     print("\n".join(found))
     raise SystemExit(bool(found))

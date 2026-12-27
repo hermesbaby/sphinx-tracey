@@ -28,7 +28,7 @@ echo "$bin" >> "${GITHUB_PATH:?GITHUB_PATH must be set}"
 repo=https://ftp.gwdg.de/pub/ctan/systems/texlive/tlnet
 tlmgr --repository "$repo" update --self
 tlmgr --repository "$repo" install \
-  capt-of cmap eqparbox fncychap footnotehyper hypcap tabulary ellipse pict2e txfonts
+  capt-of cmap eqparbox fncychap footnotehyper hypcap tabulary ellipse pict2e txfonts lastpage
 
 {
   printf 'TinyTeX release: %s\nArchive SHA-256: %s\nRepository: %s\n' "$release" "$sha256" "$repo"

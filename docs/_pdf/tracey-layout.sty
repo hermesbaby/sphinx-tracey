@@ -1,0 +1,101 @@
+% Repository-local presentation for the approved A3.1 cover and H1/H3 page furniture.
+\input{tracey-metadata.sty}
+\usepackage{lastpage,etoolbox}
+\definecolor{TraceyOrange}{HTML}{CF6B3B}
+\definecolor{TraceyIvory}{HTML}{F3EEE1}
+\definecolor{TraceyCharcoal}{HTML}{382C29}
+\definecolor{TraceyMetal}{HTML}{C6CCCA}
+\definecolor{TraceyPetrol}{HTML}{426B6E}
+\newcommand{\TraceyTitle}{Software Specification}
+\newcommand{\TraceyRepoLink}{\href{\TraceyRepository}{\textcolor{TraceyPetrol}{github.com/hermesbaby/sphinx-tracey}}}
+\newcommand{\TraceyOrgLink}{\href{\TraceyOrganizationUrl}{\textcolor{TraceyPetrol}{github.com/hermesbaby}}}
+\newcommand{\TraceyRule}[1]{\par\noindent{\color{#1}\rule{\linewidth}{0.55pt}}\par}
+% Keep long ref names and section headings inside their allocated header/footer widths.
+\newsavebox{\TraceyMeasure}
+\newcommand{\TraceyFit}[2]{%
+  \sbox{\TraceyMeasure}{#2}%
+  \ifdim\wd\TraceyMeasure>#1\resizebox{#1}{!}{\usebox{\TraceyMeasure}}%
+  \else\usebox{\TraceyMeasure}\fi}
+\newcommand{\TraceyField}[2]{%
+  {\small\color{TraceyCharcoal}#1}\par\vspace{2pt}%
+  \TraceyFit{\linewidth}{\ttfamily\small #2}\par}
+\newcommand{\TraceyPair}[4]{%
+  \noindent\begin{minipage}[t]{0.47\linewidth}\TraceyField{#1}{#2}\end{minipage}\hfill
+  \begin{minipage}[t]{0.47\linewidth}\TraceyField{#3}{#4}\end{minipage}\par\vspace{7pt}}
+\newcommand{\TraceyTreeState}{%
+  \ifdefstring{\TraceyWorkingTree}{Clean}{Clean}{%
+    \ifdefstring{\TraceyWorkingTree}{Dirty}{\textbf{\textcolor{TraceyOrange}{Dirty}}}{Unavailable}}}
+
+% Cover is a separate, unnumbered physical page. Numbered interior pages begin at 1.
+\newcommand{\TraceyCover}{%
+  \hypersetup{pageanchor=false,pdftitle={sphinx-tracey - Software Specification},pdfauthor={\TraceyAuthor}}%
+  \newgeometry{left=20mm,right=20mm,top=17mm,bottom=18mm}%
+  \begin{titlepage}\thispagestyle{empty}%
+  \sffamily\color{TraceyCharcoal}\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \noindent\begin{minipage}[c]{0.22\linewidth}
+    \includegraphics[width=\linewidth]{tracey-cover-logo.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.75\linewidth}
+    {\fontsize{29}{34}\selectfont\bfseries sphinx-tracey}\par\vspace{6pt}
+    {\large "Sphinx, trace why!"}
+  \end{minipage}
+  \vspace{8mm}\TraceyRule{TraceyMetal}
+  \vfill
+  {\fontsize{27}{32}\selectfont\bfseries\TraceyTitle}\par\vspace{5pt}
+  {\large Requirements, Architecture and Detailed Design}\par\vspace{12pt}
+  {\color{TraceyOrange}\rule{17mm}{1.6pt}}\par\vspace{12pt}
+  {\large\bfseries Version: \TraceyVersion}\par\vspace{6pt}
+  {\normalsize\TraceyAuthor}\par
+  \vfill
+  \TraceyRule{TraceyOrange}\vspace{7pt}
+  {\small\bfseries SOURCE AND BUILD PROVENANCE}\par\vspace{5pt}
+  \TraceyRepoLink\par\vspace{10pt}
+  \TraceyField{Git describe}{\TraceyDescribe}\vspace{8pt}
+  \TraceyField{Commit SHA}{\TraceyCommit}\vspace{8pt}
+  \TraceyRule{TraceyMetal}\vspace{7pt}
+  \TraceyPair{Branch}{\TraceyBranch}{Nearest tag}{\TraceyTag}
+  \TraceyPair{Commits since tag}{\TraceyDistance}{Working tree}{\TraceyTreeState}
+  \TraceyPair{Commit date (UTC)}{\TraceyCommitDate}{Build date (UTC)}{\TraceyBuildDate}
+  \TraceyPair{Documentation source}{docs/}{Organization}{HermesBaby}
+  \TraceyRule{TraceyOrange}\vspace{8mm}
+  \noindent\begin{minipage}[c]{0.22\linewidth}
+    \includegraphics[width=\linewidth]{tracey-hermesbaby-logo.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.75\linewidth}
+    {\large\bfseries Part of the HermesBaby ecosystem}\par\vspace{5pt}
+    \TraceyOrgLink
+  \end{minipage}
+  \vfill
+  \end{titlepage}%
+  \restoregeometry\hypersetup{pageanchor=true}\setcounter{page}{1}%
+}
+
+% Same page furniture on odd/even pages, including contents, index and plain pages.
+\makeatletter
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\space #1}{}}
+\makeatother
+\newcommand{\TraceyRunningPage}{%
+  \fancyhf{}%
+  \fancyhead[L]{\sffamily\color{TraceyCharcoal}%
+    \begin{minipage}[c]{11mm}\includegraphics[width=10mm]{tracey-cover-logo.pdf}\end{minipage}%
+    \begin{minipage}[c]{0.49\textwidth}\small\bfseries sphinx-tracey\\[-1pt]
+      \normalfont\sffamily\footnotesize\TraceyTitle\end{minipage}}%
+  \fancyhead[R]{\sffamily\color{TraceyCharcoal}\footnotesize
+    \parbox[b]{0.42\textwidth}{\raggedleft
+      \TraceyFit{0.42\textwidth}{\bfseries Version: \TraceyVersion}\par
+      \TraceyFit{0.42\textwidth}{\nouppercase{\leftmark}}}}%
+  \fancyfoot[L]{\sffamily\color{TraceyCharcoal}\footnotesize
+    \parbox[t]{0.60\textwidth}{\raggedright
+      \TraceyFit{0.60\textwidth}{\ttfamily Git describe: \TraceyDescribe}\par
+      \TraceyRepoLink}}%
+  \fancyfoot[R]{\sffamily\color{TraceyCharcoal}\footnotesize
+    \parbox[t]{0.36\textwidth}{\raggedleft
+      \TraceyFit{0.36\textwidth}{Branch: \TraceyBranch\ /\ \TraceyTreeState}\par
+      \bfseries\thepage\ /\ \pageref*{LastPage}}}%
+  \renewcommand{\headrulewidth}{0.6pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{TraceyOrange}\leaders\hrule height\headrulewidth\hfill}}%
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{TraceyMetal}\leaders\hrule height\footrulewidth\hfill}}%
+}
+\fancypagestyle{normal}{\TraceyRunningPage}
+\fancypagestyle{plain}{\TraceyRunningPage}

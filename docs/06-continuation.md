@@ -88,6 +88,12 @@ The [interchange concept](11-tracey-interchange-format.md) and ADR-014 through A
 - [ ] Specify and approve the new schema, source-coordinate and fragment rules, semantic/provenance separation, content/publication projections and compatibility policy; resolve physical-source mapping and generated-content feasibility before implementing.
 - [ ] Refine the requirements and test specification, create positive/negative fixture-based acceptance tests, implement schema validation and reader/writer migration, verify cross-project and i18n compatibility, and update the user guide and release gates with actual evidence.
 
+## PDF document identity and provenance increment
+
+The approved A3.1 cover and combined H1/H3 running-page design are implemented as repository-local LaTeX presentation infrastructure, documented in the [development methodology](00-development-methodology.md#pdf-document-identity). There is no new runtime extension behavior. The full Git checkout is used for revision provenance, and the detailed HermesBaby master and its independent brand license are pinned for offline builds.
+
+Local verification on Linux with Python 3.12.16, Sphinx 9.1.1, the pinned Filetree revision, Inkscape and the existing TinyTeX 2026 toolchain: strict HTML and actual howto PDF builds passed with both extensions. Before this ledger entry, the compiled document contained 103 physical pages; the independent checker found 826 internal links, 830 named destinations, correct interior page totals and repository hyperlinks on every page, with no check failures. Cover and representative running pages were visually inspected. Metadata fixtures exercise untagged and tagged history, a dirty tree, detached HEAD, source archives, shallow history, reproducible timestamps and TeX escaping. CI repeats the metadata and compiled PDF checks. This increment does not close any outstanding product acceptance or release gate.
+
 ## Open technical decisions
 
 ^OD-01

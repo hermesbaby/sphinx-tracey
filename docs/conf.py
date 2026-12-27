@@ -3,12 +3,18 @@
 import os
 import shutil
 import subprocess
+import sys
 from importlib.util import find_spec
+from pathlib import Path
 
 from sphinx.errors import ExtensionError
 from sphinx.transforms.post_transforms.images import ImageConverter
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _pdf.layout import prepare_pdf
+
 project = "sphinx-tracey"
+author = "sphinx-tracey contributors"
 extensions = ["myst_parser"]
 if find_spec("sphinx_filetree") is not None:
     extensions.append("sphinx_filetree")
@@ -30,6 +36,7 @@ exclude_patterns = [
     "**/_attachments/**",
     "**/_figures/**",
     "_static/**",
+    "_pdf/**",
 ]
 html_theme = "alabaster"
 html_static_path = ["_static"]
@@ -43,11 +50,19 @@ latex_documents = [
     (
         root_doc,
         "sphinx-tracey.tex",
-        "sphinx-tracey",
-        "sphinx-tracey contributors",
+        "Software Specification",
+        author,
         "howto",
     ),
 ]
+latex_additional_files = ["_pdf/tracey-layout.sty"]
+latex_elements = {
+    "papersize": "a4paper",
+    "pointsize": "10pt",
+    "geometry": r"\usepackage[left=20mm,right=20mm,top=39mm,bottom=34mm,headheight=33pt,headsep=40pt,footskip=31pt]{geometry}",
+    "preamble": r"\input{tracey-layout.sty}",
+    "maketitle": r"\TraceyCover",
+}
 
 
 # Keep the editable SVG as the single source. LaTeX cannot include SVG directly,
@@ -81,3 +96,4 @@ class SvgToPdfConverter(ImageConverter):
 
 def setup(app):
     app.add_post_transform(SvgToPdfConverter)
+    app.connect("builder-inited", prepare_pdf)
