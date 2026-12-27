@@ -23,6 +23,11 @@ design and test scenarios; conduct risk-driven feasibility experiments when need
 write failing executable tests before new or corrected behavior, implement in small TDD
 cycles using the Transformation Priority Premise, and refactor without changing behavior.
 
+For every new or materially changed Tracey directive, add a meaningful live
+invocation to the binder in the same increment. Verify the actual supported
+HTML/PDF output and specified behavior in other builders, in addition to
+independent tests. A fenced syntax sample is not a dogfood invocation.
+
 Keep requirement-to-test traceability and the continuation ledger current.
 Distinguish a passing test from a planned scenario, and partial feasibility from production acceptance.
 Do not silently remove, weaken, skip or rewrite tests merely to make a check pass.
