@@ -132,6 +132,14 @@ Keep tutorials, how-to tasks and the structural reference grounded in the actual
 
 These executable examples complement rather than replace independent behavioral tests and live binder dogfooding. The reference catalog records the expected structural kind, extent and owned references for each positive scope-conformance witness. Keep those documented inputs and their independent oracles synchronized when refining the conformance suite. Planned capabilities are labeled and linked to the continuation ledger rather than demonstrated as implemented.
 
+## Engineering review and corrective actions
+
+Record independent engineering review findings in the [review register](99-review-findings.md). Each finding has a unique, permanent identifier, reviewed revision, severity, status, affected work package and artifact references, reproducible evidence, corrective action, and objective closure criteria. Use ordinary Tracey references to requirements, design decisions and scenarios; a finding is not itself a new normative requirement.
+
+Severity reflects the consequence: Critical (unacceptable safety, security or integrity impact), High (material violation or unacceptable acceptance risk), Medium (significant but bounded gap), or Low (minor issue). Identify blocking findings explicitly. Status is Open, In progress, Resolved (correction implemented), Verified (closure criteria independently checked), Deferred (approved later disposition), or Rejected (documented reason). Record corrective commits, actual verification results and any approved deferral or rejection. Do not equate Resolved with Verified; retain closed findings and never reuse their identifiers.
+
+Resolve findings in priority and dependency order, using the normal specification-driven and test-driven workflow. A blocking finding prevents acceptance of the affected gate and use of the defective behavior as authoritative evidence. Obtain product-owner agreement for scope changes, deferrals or rejected findings that affect approved obligations. Keep the continuation ledger consistent with the register; the register is the detailed source of individual findings, the ledger the work-package and gate overview.
+
 ## Definition of done
 
 For each development increment, assess and update the impacted artifacts before integration:
@@ -145,6 +153,7 @@ For each development increment, assess and update the impacted artifacts before 
 - [ ] Production code and test code conform to the design and satisfy the applicable test scenarios.
 - [ ] Requirement-to-test traceability is current and passing evidence is recorded.
 - [ ] Applicable linting, formatting, tests, documentation builds and CI checks pass.
+- [ ] Applicable review findings have recorded dispositions and closure evidence; blocking findings are verified before acceptance.
 - [ ] Continuation checklist reflects actual status, remaining limitations and evidence.
 - [ ] Changes are coherently committed and follow the approved Git workflow.
 
