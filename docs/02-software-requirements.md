@@ -167,6 +167,29 @@ Status: active normative specification baseline, reconciled 2026-12-27. The Rele
 
 Graphical text support for REQ-045 and REQ-048 is a bounded authored-label subset, not a general native diagram-language interpreter. PlantUML supports explicit quoted and bracket node captions, plain declarations, arrow labels, notes, title/caption/header/footer/legend blocks and simple local includes. Mermaid supports graph/flowchart node and edge labels, subgraph captions, and sequence participants, message captions, notes and labeled control blocks. Tracey shall handle escaped and multiline quoted labels and exclude internal flowchart aliases, metadata, comments, HTML markup attributes and recognized hidden inline text and logical Draw.io layers. It shall diagnose recognized unsupported diagram variants rather than silently claiming complete evidence. No macro execution, CSS stylesheet evaluation or generated text reconstruction is required.
 
+^REQ-054
+: Specify and package a version-specific, independent JSON Schema Draft 2020-12 for TIF, with explicit format discriminator, independent schema version and stable versioned schema URI. Deliver the identical offline schema in wheel and sdist and verify the schema and positive/negative fixtures with an independent validator. Do not equate the legacy schema version with TIF.
+
+^REQ-055
+: Preserve exact revision-specific provenance for authored definition markers and occurrences. For textual sources record witnessed half-open one-based Unicode-code-point line/column ranges and zero-based original byte offset/length when known, encoding and file SHA-256. Distinguish committed, modified, untracked, local and unavailable observations without guessing; verify committed bytes against the recorded Git tree. Preserve format-native locator and inclusion/placement or generated invocation/dependencies for nonphysical observations. No false exact positions, implicit network access or source writes.
+
+^REQ-056
+: Preserve the exact structural scope of each identified artifact as ordered physical source fragments, separate from marker and exclusive reference ownership. Include authored syntax, protected content and nested identified scopes, exclude detached markers and unrelated siblings, and retain physical source/placement across includes and native adapters. Represent generated, partial and unavailable scope states explicitly; never manufacture a contiguous range or reconstruct original text from rendering.
+
+^REQ-057
+: Export a project-wide TIF by default, optionally a declared document projection, with stable artifact identities, source and scope provenance, structural containment, direct canonical typed/generic relationships and occurrence evidence, pending requests, diagnostics, relationship types and native destinations. Omit scoped source content by default; embed byte-reproducible authored text or explicitly labeled generated text only on request, preserving identical semantic facts. Apply the defined optional ordered-fragment content digest; distinguish validity and completeness, including partial projection and unavailable external evidence.
+
+^REQ-058
+: Discover available source repository, full revision, branch, project/version and build invocation/toolchain metadata without requiring Git, CI or new mandatory configuration. Separate execution metadata and presentation from semantic equivalence, preserve independent source and target versions, and never leak credentials, machine-local paths, arbitrary environment data or fabricated values. Equivalent clean, incremental, parallel and localized builds preserve the same authored facts.
+
+^REQ-059
+: Unify local reporting and Git inventory using the same TIF contract with a validated reference-only authoritative-local publication projection that excludes scoped content, titles, evidence phrases, diagnostic messages, arbitrary vocabulary strings and imported facts. Preserve exclusive project/branch selection, independent declaring/target provenance, localized destination merging, offline/cache/concurrency safeguards and committed-source gate. Migrate read-first with legacy readers explicitly recognized as incomplete; select a present TIF snapshot exclusively, replace legacy atomically only after migration checks, never silently fall back from invalid selected data or force-push.
+
+^REQ-060
+: Independently read and validate supported TIF versions without Sphinx, rebuilding or network access: structural schema checks plus semantic consistency, including uniqueness, resolution, canonical orientation, containment, source references/ranges, optional byte/content witnesses, projection boundaries, privacy, validity/completeness and diagnostic reporting. Reject malformed, duplicate-key, unknown-version and structurally/semantically invalid input; distinguish invalid model, unavailable evidence and unsuccessful quality evaluation. No implicit retrieval or execution of untrusted input.
+
+The [TIF wire contract](11-tracey-interchange-format.md) specifies the normative field, coordinate, content framing, migration and semantic details for these Release 1 requirements. Existing runtime interfaces remain in place until their scheduled implementation and migration are verified.
+
 ## Syntax and boundaries
 
 ~~~ebnf

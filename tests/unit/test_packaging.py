@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.packaging
 def test_wheel_and_sdist_metadata_agree(tmp_path):
-    """TST-30 (REQ-038, REQ-039): exact metadata, also without Git."""
+    """TST-30, TST-42 (REQ-038, REQ-039, REQ-054): packaged metadata and schema."""
     if not shutil.which("uv") or not (ROOT / ".git").exists():
         pytest.skip("needs uv and a Git checkout")
     clone = tmp_path / "clone"
@@ -44,10 +44,23 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
         assert {"sphinx_tracey/py.typed", "sphinx_tracey/static/tracey.css"} <= set(
             archive.namelist()
         )
+        assert (
+            archive.read("sphinx_tracey/schemas/tif-1.schema.json")
+            == (ROOT / "src/sphinx_tracey/schemas/tif-1.schema.json").read_bytes()
+        )
         assert "Requires-Dist: uv" not in str(wheel_metadata)
     with tarfile.open(sdist) as archive:
         (name,) = [n for n in archive.getnames() if re.fullmatch(r"[^/]+/PKG-INFO", n)]
         sdist_metadata = email.message_from_bytes(archive.extractfile(name).read())
+        (schema_name,) = [
+            n
+            for n in archive.getnames()
+            if n.endswith("/src/sphinx_tracey/schemas/tif-1.schema.json")
+        ]
+        assert (
+            archive.extractfile(schema_name).read()
+            == (ROOT / "src/sphinx_tracey/schemas/tif-1.schema.json").read_bytes()
+        )
     assert wheel_metadata["Version"] == sdist_metadata["Version"] == "2026.12.5.1"
 
     # A commit after the release has a development version.

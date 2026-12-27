@@ -1,0 +1,206 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json",
+  "format": "tracey-interchange",
+  "schemaVersion": 1,
+  "purpose": "export",
+  "contentProfile": "content-inclusive",
+  "project": {
+    "id": "example",
+    "branch": "main",
+    "defaultBranch": "main",
+    "sourceLanguage": "en",
+    "sourceRepository": "repo-1"
+  },
+  "selection": {
+    "kind": "project",
+    "complete": true,
+    "externalProjects": []
+  },
+  "validity": "valid",
+  "versionControlProvenance": [
+    {
+      "id": "repo-1",
+      "repositoryUri": "https://example.invalid/team/project.git",
+      "revisionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "branch": "main"
+    }
+  ],
+  "sources": [
+    {
+      "id": "source-1",
+      "uri": "docs/index.md",
+      "state": "committed",
+      "repository": "repo-1",
+      "sha256": "a3738160fe8207f747926dcd4ce858ae0a1edb93a985a30ac27fea5e2d6f70b2",
+      "encoding": "utf-8",
+      "byteLength": 46
+    }
+  ],
+  "artifacts": [
+    {
+      "identity": {
+        "project": "example",
+        "id": "REQ-001"
+      },
+      "document": "index",
+      "marker": {
+        "kind": "range",
+        "source": "source-1",
+        "region": {
+          "startLine": 1,
+          "startColumn": 1,
+          "endLine": 1,
+          "endColumn": 9,
+          "byteOffset": 0,
+          "byteLength": 8
+        }
+      },
+      "scope": {
+        "kind": "paragraph",
+        "status": "exact",
+        "fragments": [
+          {
+            "location": {
+              "kind": "range",
+              "source": "source-1",
+              "region": {
+                "startLine": 1,
+                "startColumn": 1,
+                "endLine": 1,
+                "endColumn": 14,
+                "byteOffset": 0,
+                "byteLength": 14
+              }
+            },
+            "text": "^REQ-001 Café",
+            "textKind": "authored"
+          }
+        ]
+      },
+      "title": "Café"
+    },
+    {
+      "identity": {
+        "project": "example",
+        "id": "TST-001"
+      },
+      "document": "index",
+      "marker": {
+        "kind": "range",
+        "source": "source-1",
+        "region": {
+          "startLine": 3,
+          "startColumn": 1,
+          "endLine": 3,
+          "endColumn": 9,
+          "byteOffset": 18,
+          "byteLength": 8
+        }
+      },
+      "scope": {
+        "kind": "paragraph",
+        "status": "exact",
+        "fragments": [
+          {
+            "location": {
+              "kind": "range",
+              "source": "source-1",
+              "region": {
+                "startLine": 3,
+                "startColumn": 1,
+                "endLine": 3,
+                "endColumn": 27,
+                "byteOffset": 18,
+                "byteLength": 26
+              }
+            },
+            "text": "^TST-001 verifies REQ-001.",
+            "textKind": "authored"
+          }
+        ]
+      },
+      "title": "Example test"
+    }
+  ],
+  "pending": [],
+  "relationshipTypes": [
+    {
+      "key": "verifies",
+      "forward": [
+        "verifies"
+      ],
+      "inverse": [
+        "verified by"
+      ]
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "occ-1",
+      "declaringProject": "example",
+      "document": "index",
+      "target": "REQ-001",
+      "status": "resolved",
+      "resolved": {
+        "project": "example",
+        "id": "REQ-001"
+      },
+      "owner": {
+        "project": "example",
+        "id": "TST-001"
+      },
+      "relationship": "verifies",
+      "location": {
+        "kind": "range",
+        "source": "source-1",
+        "region": {
+          "startLine": 3,
+          "startColumn": 19,
+          "endLine": 3,
+          "endColumn": 26,
+          "byteOffset": 36,
+          "byteLength": 7
+        }
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "source": {
+        "project": "example",
+        "id": "TST-001"
+      },
+      "type": "verifies",
+      "target": {
+        "project": "example",
+        "id": "REQ-001"
+      },
+      "evidence": [
+        {
+          "declaringProject": "example",
+          "occurrence": "occ-1",
+          "direction": "forward",
+          "phrase": "verifies"
+        }
+      ]
+    }
+  ],
+  "diagnostics": [],
+  "destinations": [
+    {
+      "artifact": {
+        "project": "example",
+        "id": "REQ-001"
+      },
+      "language": "en",
+      "builder": "html",
+      "uri": "index.html#req-001"
+    }
+  ],
+  "build": {
+    "toolchain": {
+      "tracey": "development",
+      "sphinx": "9.1.1"
+    }
+  }
+}

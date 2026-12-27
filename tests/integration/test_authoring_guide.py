@@ -13,7 +13,7 @@ def test_verification_and_review_example(site):
         "### Using generated relationship views", 1
     )[0]
     conf = re.search(r"^~~~python\n(.*?)\n~~~", section, re.M | re.S)[1]
-    source = re.search(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)[1]
+    source = "\n\n".join(re.findall(r"^~~~markdown\n(.*?)\n~~~$", section, re.M | re.S))
     site.put("conf.py", conf)
     site.index(source)
     model = site.model(strict=True)
