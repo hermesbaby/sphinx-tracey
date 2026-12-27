@@ -31,17 +31,17 @@ Create `index.md`:
 ~~~markdown
 # My system
 
-## Authentication ^REQ-001
+## Authentication ^DEMO-REQ-001
 
 The system shall authenticate its users.
 
-## Authentication test ^TC-001
+## Authentication test ^DEMO-TC-001
 
-Verifies REQ-001.
+Verifies DEMO-REQ-001.
 
 ```{trace-matrix}
-:rows: REQ
-:columns: TC
+:rows: DEMO-REQ
+:columns: DEMO-TC
 :type: verifies
 :direction: incoming
 ```
@@ -55,12 +55,12 @@ sphinx-build -b html -W . _build/html
 
 Open `_build/html/index.html` in a browser. The definition caret is replaced by the visible identifier (by default in square brackets). Follow the link in the test to the requirement. The matrix contains one marked intersection and a total of one. No Tracey-specific configuration was needed.
 
-```{figure} _figures/guide-source-output.drawio.svg
+~~~{figure} _figures/guide-source-output.drawio.svg
 :alt: Markdown source with a caret definition and bare reference, and corresponding rendered linked identifiers and matrix.
 :width: 95%
 
 Illustrative source and rendered result. The exact typography depends on the Sphinx theme.
-```
+~~~
 
 To inspect the underlying model, run `sphinx-build -b tracey -W . _build/tracey` and open `_build/tracey/tracey.json`. It records the two artifacts, the verification relationship, its authored evidence and any diagnostics. The matrix and hyperlinks are generated output, not additional evidence.
 
@@ -96,13 +96,12 @@ Case matters. `REQ-001` is different from `req-001`. A misspelling produces an a
 
 An identifier labels the entire native structural element, not just the line containing the marker. In nested elements, the nearest identified artifact owns the eligible references.
 
-```{figure} _figures/guide-scope.drawio.svg
+~~~{figure} _figures/guide-scope.drawio.svg
 :alt: A section contains two independently identified paragraphs, each owning its own reference; structural containment creates no semantic edge.
 :width: 80%
 
 Nested scopes and exclusive reference ownership.
-```
-
+~~~
 
 ~~~markdown
 ^REQ-001 The system shall authenticate
@@ -196,6 +195,8 @@ MyST list-table and table directives use the same row/caption rules as pipe tabl
 Inline and incorporated local external CSV tables have the same artifact semantics, including safe allocation in the actual CSV cells. No Excel/XLSX or other spreadsheet contents participate in Tracey. Within eval-rst, authored reStructuredText uses the same Tracey syntax and structural rules; native protected constructs remain protected.
 
 Supported standard containers, glossary entries and Sphinx Design containers can themselves be identified. For instance, a card title can identify the whole card; a glossary term identifies the entire entry including alternative terms and its definition. Internal independently identified paragraphs or nested containers own their own references. Backtick and enabled colon fences behave equivalently. Unknown directive wrappers do not become artifact scopes automatically, although compatible parsed content remains eligible. See the normative compatibility matrix.
+
+(figures-and-diagrams-references-only)=
 
 ### Figures and diagrams: references only
 
@@ -296,12 +297,12 @@ TC-001 verifies REQ-001.
 REQ-001 is verified by TC-001.
 ~~~
 
-```{figure} _figures/guide-direction.drawio.svg
+~~~{figure} _figures/guide-direction.drawio.svg
 :alt: Active and passive declarations produce the same canonical edge from test to requirement, preserving two authored declarations.
 :width: 85%
 
 One canonical relationship, multiple authored declarations.
-```
+~~~
 
 An inverse phrase reverses the written endpoints. Tracey stores only the canonical direction and retains each authored declaration as evidence, not three separate canonical edges. Predicate phrases are case-insensitive; identifiers are case-sensitive.
 
@@ -309,146 +310,7 @@ When a configured neutral phrase does not establish a direction, an allowed sour
 
 ### Built-in relationship vocabulary
 
-All five built-in authoring languages are enabled together. The following tables list every accepted built-in forward and inverse phrase, including aliases and supported singular gender variants. Use the canonical key when filtering model exports, views or relationship-count constraints. An em dash means there is no built-in inverse phrase.
-
-The engineering meanings apply across languages. The tables describe engineering intent, not imposed artifact families or a standard-specific metamodel. Without optional family restrictions, any resolved artifact IDs may be endpoints. Inverse phrases reverse the written endpoints; they do not create a second canonical type.
-
-`addresses` expresses that an artifact addresses a problem or finding without necessarily solving it. Use `fixes` for correcting a defect, `solves` for providing a solution to a problem, and `resolves` for settling an issue or conflict. These are separate authored claims, not evidence that a defect has been verified as corrected or that an issue tracker has been closed. No one relationship implies another. Some natural-language translations overlap; the controlled vocabulary uses different phrases to preserve the intended canonical type.
-
-#### English (en)
-
-| Canonical type | Forward phrases               | Inverse phrases                   | Engineering meaning                                             |
-| -------------- | ----------------------------- | --------------------------------- | --------------------------------------------------------------- |
-| `see`          | see, see also                 | —                                 | Related information without a stronger claim.                   |
-| `satisfies`    | satisfies                     | is satisfied by, satisfied by     | An artifact fulfills a requirement or need.                     |
-| `verifies`     | verifies                      | is verified by, verified by       | A verification artifact checks a requirement.                   |
-| `implements`   | implements                    | is implemented by, implemented by | A realization implements a specification or design.             |
-| `depends-on`   | depends on                    | is required by, required by       | An artifact needs another artifact.                             |
-| `supersedes`   | supersedes                    | is superseded by, superseded by   | A newer artifact replaces an earlier one.                       |
-| `derives-from` | derives from, is derived from | is the basis for                  | An artifact originates from a source requirement or need.       |
-| `validates`    | validates                     | is validated by, validated by     | A validation artifact checks intended use or stakeholder needs. |
-| `mitigates`    | mitigates                     | is mitigated by, mitigated by     | A control reduces a risk or addresses its consequences.         |
-| `evaluates`    | evaluates                     | is evaluated by, evaluated by     | An assessment evaluates an artifact or risk.                    |
-| `evidences`    | evidences                     | is evidenced by, evidenced by     | An artifact provides evidence for a claim.                      |
-| `results-from` | results from                  | results in                        | An outcome originates from an activity or event.                |
-| `justifies`    | justifies                     | is justified by, justified by     | A rationale supports a decision or claim.                       |
-| `affects`      | affects                       | is affected by, affected by       | A change or artifact has an impact on another.                  |
-| `addresses`    | addresses                     | is addressed by, addressed by     | An artifact addresses a problem or finding.                     |
-| `fixes`        | fixes                         | is fixed by, fixed by             | An artifact corrects a defect, fault or nonconformity.          |
-| `solves`       | solves                        | is solved by, solved by           | An artifact provides a solution to a problem or challenge.      |
-| `resolves`     | resolves                      | is resolved by, resolved by       | An artifact settles an open issue or conflict.                  |
-
-Additive conjunctions: `and`.
-
-#### German (de)
-
-| Canonical type | Forward phrases                                             | Inverse phrases                                                              |
-| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `see`          | siehe, siehe auch                                           | —                                                                            |
-| `satisfies`    | erfüllt                                                     | wird erfüllt durch, wird erfüllt von, ist erfüllt durch, erfüllt durch       |
-| `verifies`     | verifiziert, prüft                                          | wird verifiziert durch, verifiziert durch, wird geprüft durch, geprüft durch |
-| `implements`   | implementiert                                               | wird implementiert durch, implementiert durch                                |
-| `depends-on`   | hängt ab von                                                | wird benötigt von, wird benötigt durch, benötigt von                         |
-| `supersedes`   | ersetzt                                                     | wird ersetzt durch, ersetzt durch                                            |
-| `derives-from` | leitet sich ab von, ist abgeleitet von, wird abgeleitet aus | ist Grundlage für, dient als Grundlage für                                   |
-| `validates`    | validiert                                                   | wird validiert durch, validiert durch                                        |
-| `mitigates`    | mindert, reduziert                                          | wird gemindert durch, wird reduziert durch                                   |
-| `evaluates`    | bewertet, evaluiert                                         | wird bewertet durch, wird evaluiert durch                                    |
-| `evidences`    | belegt                                                      | wird belegt durch, ist belegt durch                                          |
-| `results-from` | resultiert aus, ergibt sich aus                             | führt zu                                                                     |
-| `justifies`    | begründet, rechtfertigt                                     | wird begründet durch, wird gerechtfertigt durch                              |
-| `affects`      | betrifft, beeinflusst                                       | ist betroffen von, wird beeinflusst durch                                    |
-| `addresses`    | adressiert                                                  | wird adressiert durch                                                        |
-| `fixes`        | behebt                                                      | wird behoben durch, behoben durch                                            |
-| `solves`       | löst                                                        | wird gelöst durch, gelöst durch                                              |
-| `resolves`     | klärt                                                       | wird geklärt durch, geklärt durch                                            |
-
-Additive conjunctions: `und`.
-
-#### French (fr)
-
-| Canonical type | Forward phrases       | Inverse phrases                         |
-| -------------- | --------------------- | --------------------------------------- |
-| `see`          | voir, voir aussi      | —                                       |
-| `satisfies`    | satisfait             | est satisfait par, est satisfaite par   |
-| `verifies`     | vérifie               | est vérifié par, est vérifiée par       |
-| `implements`   | implémente            | est implémenté par, est implémentée par |
-| `depends-on`   | dépend de             | est requis par, est requise par         |
-| `supersedes`   | remplace              | est remplacé par, est remplacée par     |
-| `derives-from` | découle de, dérive de | sert de base à                          |
-| `validates`    | valide                | est validé par, est validée par         |
-| `mitigates`    | atténue               | est atténué par, est atténuée par       |
-| `evaluates`    | évalue                | est évalué par, est évaluée par         |
-| `evidences`    | atteste               | est attesté par, est attestée par       |
-| `results-from` | résulte de            | donne lieu à                            |
-| `justifies`    | justifie              | est justifié par, est justifiée par     |
-| `affects`      | affecte               | est affecté par, est affectée par       |
-| `addresses`    | traite                | est traité par, est traitée par         |
-| `fixes`        | corrige               | est corrigé par, est corrigée par       |
-| `solves`       | résout                | est résolu par, est résolue par         |
-| `resolves`     | règle                 | est réglé par, est réglée par           |
-
-Additive conjunctions: `et`.
-
-#### Spanish (es)
-
-| Canonical type | Forward phrases                        | Inverse phrases                                                              |
-| -------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
-| `see`          | véase, véase también, ver, ver también | —                                                                            |
-| `satisfies`    | satisface                              | es satisfecho por, es satisfecha por                                         |
-| `verifies`     | verifica                               | es verificado por, es verificada por                                         |
-| `implements`   | implementa                             | es implementado por, es implementada por                                     |
-| `depends-on`   | depende de                             | es requerido por, es requerida por                                           |
-| `supersedes`   | reemplaza, sustituye                   | es reemplazado por, es reemplazada por, es sustituido por, es sustituida por |
-| `derives-from` | se deriva de                           | sirve de base para                                                           |
-| `validates`    | valida                                 | es validado por, es validada por                                             |
-| `mitigates`    | mitiga                                 | es mitigado por, es mitigada por                                             |
-| `evaluates`    | evalúa                                 | es evaluado por, es evaluada por                                             |
-| `evidences`    | aporta evidencia de                    | está respaldado por, está respaldada por                                     |
-| `results-from` | resulta de                             | da lugar a                                                                   |
-| `justifies`    | justifica                              | es justificado por, es justificada por                                       |
-| `affects`      | afecta                                 | es afectado por, es afectada por                                             |
-| `addresses`    | aborda                                 | es abordado por, es abordada por                                             |
-| `fixes`        | corrige                                | es corregido por, es corregida por                                           |
-| `solves`       | soluciona                              | es solucionado por, es solucionada por                                       |
-| `resolves`     | resuelve                               | es resuelto por, es resuelta por                                             |
-
-Additive conjunctions: `y`.
-
-#### Italian (it)
-
-| Canonical type | Forward phrases          | Inverse phrases                      |
-| -------------- | ------------------------ | ------------------------------------ |
-| `see`          | vedi, vedi anche         | —                                    |
-| `satisfies`    | soddisfa                 | è soddisfatto da, è soddisfatta da   |
-| `verifies`     | verifica                 | è verificato da, è verificata da     |
-| `implements`   | implementa               | è implementato da, è implementata da |
-| `depends-on`   | dipende da               | è richiesto da, è richiesta da       |
-| `supersedes`   | sostituisce              | è sostituito da, è sostituita da     |
-| `derives-from` | deriva da                | è alla base di                       |
-| `validates`    | valida                   | è validato da, è validata da         |
-| `mitigates`    | mitiga                   | è mitigato da, è mitigata da         |
-| `evaluates`    | valuta                   | è valutato da, è valutata da         |
-| `evidences`    | attesta                  | è attestato da, è attestata da       |
-| `results-from` | risulta da               | dà luogo a                           |
-| `justifies`    | giustifica               | è giustificato da, è giustificata da |
-| `affects`      | influisce su             | è influenzato da, è influenzata da   |
-| `addresses`    | affronta                 | è affrontato da, è affrontata da     |
-| `fixes`        | corregge                 | è corretto da, è corretta da         |
-| `solves`       | fornisce una soluzione a | trova soluzione in                   |
-| `resolves`     | risolve                  | è risolto da, è risolta da           |
-
-Additive conjunctions: `e`, `ed`.
-
-For example, the following declarations can be used in a project with the corresponding artifact definitions:
-
-~~~markdown
-CHG-001 fixes BUG-001.
-PRB-001 is solved by ADR-001.
-ISS-001 wird geklärt durch ADR-002.
-~~~
-
-The canonical edges point from the change to the defect, from the first decision to the problem, and from the second decision to the issue.
+All five authoring languages work together, independently of the output language. Use the canonical key in views, constraints and exports. The [complete vocabulary reference](12-user-reference.md#built-in-relationship-vocabulary) contains all accepted forward and inverse phrases, their engineering meanings, and additive conjunctions. The built-in types impose no artifact family semantics.
 
 ### Declaring multiple targets
 
@@ -520,7 +382,7 @@ TC-001 verifica REQ-001.
 REQ-001 è verificata da TC-001.
 ~~~
 
-All four declarations describe the same canonical edge, with separate authored evidence. The complete built-in type and phrase reference is listed above. See has forward vocabulary only. Generic bare references and structural containment remain separate. Use the same keys in views, constraints and exports.
+All four declarations describe the same canonical edge, with separate authored evidence. The [complete built-in type and phrase reference](12-user-reference.md#built-in-relationship-vocabulary) lists the accepted aliases. See has forward vocabulary only. Generic bare references and structural containment remain separate. Use the same keys in views, constraints and exports.
 
 For other languages or organization-specific terms, extend the vocabulary in Sphinx configuration:
 
@@ -673,22 +535,37 @@ For more examples with real project artifacts, inspect the generated views in th
 
 ### Troubleshooting authored relationships
 
-| Symptom or diagnostic                        | What to check                                                                                          |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `undefined_reference`                        | Match the exact defined spelling, case and delimiters; check the selected inventory.                   |
-| No typed relationship, only a generic edge   | Write a complete supported predicate sentence or typed cell; avoid qualifiers and protected contexts.  |
-| `missing_subject`                            | Put an implicit declaration inside an identified scope or explicitly name its subject.                 |
-| `ambiguous_predicate`                        | Use a forward/inverse phrase or configure exactly one valid source/target family orientation.          |
-| `relationship_conflict`                      | Check the typed header, written predicate direction and configured canonical family pair.              |
-| `invalid_relationship_cell`                  | Use a complete declaration, bare full target IDs joined additively, or an empty cell.                  |
-| `constraint_violation`                       | Inspect incoming/outgoing links of the selected direct type; correct missing or excess declarations.   |
-| External artifact resolves but cannot link   | Check published destinations and the selected project/branch snapshot; do not invent URLs.             |
+| Symptom or diagnostic                      | What to check                                                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `undefined_reference`                      | Match the exact defined spelling, case and delimiters; check the selected inventory.                  |
+| No typed relationship, only a generic edge | Write a complete supported predicate sentence or typed cell; avoid qualifiers and protected contexts. |
+| `missing_subject`                          | Put an implicit declaration inside an identified scope or explicitly name its subject.                |
+| `ambiguous_predicate`                      | Use a forward/inverse phrase or configure exactly one valid source/target family orientation.         |
+| `relationship_conflict`                    | Check the typed header, written predicate direction and configured canonical family pair.             |
+| `invalid_relationship_cell`                | Use a complete declaration, bare full target IDs joined additively, or an empty cell.                 |
+| `constraint_violation`                     | Inspect incoming/outgoing links of the selected direct type; correct missing or excess declarations.  |
+| External artifact resolves but cannot link | Check published destinations and the selected project/branch snapshot; do not invent URLs.            |
 
 An unsafe or rejected declaration may leave resolved generic occurrences but cannot create the claimed typed edge. Unknown unrelated text does not become an artifact or edge; a similar identifier is only a suggestion. The JSON diagnostics and authored occurrence evidence help identify the source, and strict Sphinx builds surface the corresponding native diagnostics. Do not suppress a relationship error to make a quality gate appear successful.
 
+## Recommended authoring practices
+
+- Use stable, meaningful identifiers. Define each artifact once and keep its identity when moving or renaming files or headings. Choose globally distinct identifiers when distributing projects.
+- Prefer definition lists for short ID-and-description records, tables for records with multiple attributes, headings for substantial artifacts, and list items for naturally hierarchical collections. Use the structure that reads naturally without Tracey.
+- Write an explicit controlled relationship when making an engineering claim; use a bare reference for a contextual mention. Structural containment is not an engineering relationship.
+- Keep evidence, test execution and conclusions distinct from declared links. A coverage constraint can check declared-link completeness but cannot certify engineering evidence.
+- Keep the authored document as the source of truth. Generate matrices, indexes and reports; do not copy rendered output back as independent evidence.
+- Save files before allocation, review the dry run and diff, and preserve retired identifiers when their slots must remain unavailable. Avoid autonomous allocation from independent branches without coordinating IDs before integration.
+- In a docs-as-code workflow, run a strict HTML build and diagnostic export in CI. Use warnings to find gaps, not to justify suppressing them. Do not treat stale inventory or an incomplete model as project-wide coverage.
+- Design diagrams for people first; add existing exact identifiers to visible labels to link the surrounding documentation. Do not place definition requests in diagrams or generated data.
+
+The [user reference](12-user-reference.md) provides the complete examples for syntax, views, allocation and diagnostics.
+
 ## Data-driven documentation
 
-Release 1 shall support [sphinxcontrib.datatemplates](https://pypi.org/project/sphinxcontrib.datatemplates/) alongside Tracey. Eligible content rendered from templates and data may contain completed artifact definitions, bare references and typed relationships just like native document structures. Only the incorporated result is inspected, not unused data fields or template source. Data and templates are read-only to Tracey; use completed IDs in rendered definitions, because zero-suffix allocation cannot write back through a template. Tracey's own generated indexes and diagram reference-only rules remain unchanged. The supported versions and exact integration behavior are recorded by EXP-12 and the continuation ledger. If a Python data module changes while cached by a persistent Sphinx process, restart Sphinx. Tracey rejects stale semantic observations rather than reloading or independently executing the module. Separate normal Sphinx CLI builds observe changed local module files.
+Tracey supports a bounded native [sphinxcontrib.datatemplates](https://pypi.org/project/sphinxcontrib.datatemplates/) integration. Eligible content rendered from templates and data may contain completed artifact definitions, bare references and typed relationships just like native document structures. Only the incorporated result is inspected, not unused data fields or template source. Data and templates are read-only to Tracey; use completed IDs in rendered definitions, because zero-suffix allocation cannot write back through a template. Tracey's own generated indexes and diagram reference-only rules remain unchanged. The supported versions and exact integration behavior are recorded by EXP-12 and the continuation ledger. If a Python data module changes while cached by a persistent Sphinx process, restart Sphinx. Tracey rejects stale semantic observations rather than reloading or independently executing the module. Separate normal Sphinx CLI builds observe changed local module files.
+
+(distributed-traceability)=
 
 ## Distributed traceability
 
@@ -782,19 +659,18 @@ Follow existing direct relationships to find indirect connections without assert
 
 The planned shared analysis engine supports forward, backward and bidirectional traversal, selected relationship types and artifact families, maximum depth, and selected local/external projects. The CLI, Sphinx report directives and interactive HTML explorer will show direct and indirect connections with explanatory paths, terminate cycles and identify incomplete evidence. No analysis edits authored sources or adds edges to the inventory. See the [evolution strategy](09-evolution-strategy.md) and [explorer design](10-traceability-explorer.md). Command and directive syntax remain to be specified in WP-13.
 
-
 ### Current feature boundary
 
-| Capability                              | Status                                        |
-| --------------------------------------- | --------------------------------------------- |
-| Definitions, scopes, references         | Implemented; final acceptance pending         |
-| Allocation, direct typed relationships  | Implemented; final acceptance pending         |
-| Native views and diagnostic JSON export | Implemented; final acceptance pending         |
-| Git snapshot inventory                  | Implemented; current format only              |
+| Capability                              | Status                                         |
+| --------------------------------------- | ---------------------------------------------- |
+| Definitions, scopes, references         | Implemented; final acceptance pending          |
+| Allocation, direct typed relationships  | Implemented; final acceptance pending          |
+| Native views and diagnostic JSON export | Implemented; final acceptance pending          |
+| Git snapshot inventory                  | Implemented; current format only               |
 | Graphical sources and datatemplates     | Implemented within documented bounded profiles |
-| Internationalized documents             | Partial; full integration remains open        |
-| TIF exporter and unified inventory      | Planned                                       |
-| Multi-hop analysis, CLI queries, gates  | Planned; current Sphinx constraints available |
-| Automatic type discovery, HTML explorer | Planned                                       |
+| Internationalized documents             | Partial; full integration remains open         |
+| TIF exporter and unified inventory      | Planned                                        |
+| Multi-hop analysis, CLI queries, gates  | Planned; current Sphinx constraints available  |
+| Automatic type discovery, HTML explorer | Planned                                        |
 
 See the [user reference](12-user-reference.md) for current interfaces and the [continuation](06-continuation.md) for authoritative evidence and remaining work. This status overview is not a new acceptance gate.

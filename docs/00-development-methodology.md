@@ -127,6 +127,12 @@ For every new or materially changed Tracey directive, use the directive for a me
 
 Independent positive, negative, boundary and regression fixtures remain mandatory. Dogfooding supplements them, exercises the real documentation workflow and catches integration and presentation failures; it must not create artificial authored traces from generated output. Make the actual documentation invocation and verification evidence part of the same reviewed increment before merging.
 
+## Executable user-documentation examples
+
+Keep tutorials, how-to tasks and the structural reference grounded in the actual user interface. Extract copyable examples directly from the maintained guide/reference into disposable Sphinx projects and verify their observable results, including generated hyperlinks, artifacts, scope, occurrence ownership, relationships, diagnostics and allocation edits where relevant. Check the vocabulary and diagnostic reference against the implementation instead of relying on manually synchronized lists. Keep negative examples and limitations explicit; do not make a documented command appear to work by weakening a test or silently changing the example semantics.
+
+These executable examples complement rather than replace independent behavioral tests and live binder dogfooding. The reference catalog records the expected structural kind, extent and owned references for each positive scope-conformance witness. Keep those documented inputs and their independent oracles synchronized when refining the conformance suite. Planned capabilities are labeled and linked to the continuation ledger rather than demonstrated as implemented.
+
 ## Definition of done
 
 For each development increment, assess and update the impacted artifacts before integration:
@@ -135,7 +141,7 @@ For each development increment, assess and update the impacted artifacts before 
 - [ ] Affected documentation follows the technical writing conventions; editorial revisions preserve meaning and traces, with review and verification evidence.
 - [ ] Software design and relevant ADRs are current; significant technical uncertainties affecting this increment are resolved.
 - [ ] Test specification includes applicable positive, negative, boundary and regression scenarios.
-- [ ] User guide reflects the intended and implemented user-facing behavior.
+- [ ] User guide and reference reflect intended and implemented user-facing behavior; applicable copyable examples are verified in disposable projects.
 - [ ] Each new or materially changed Tracey directive has a meaningful live invocation in the project documentation, with its expected behavior verified in supported and other builders as applicable.
 - [ ] Production code and test code conform to the design and satisfy the applicable test scenarios.
 - [ ] Requirement-to-test traceability is current and passing evidence is recorded.

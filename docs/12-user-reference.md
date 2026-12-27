@@ -2,17 +2,860 @@
 
 Use this chapter to look up authoring syntax, supported scopes, commands, configuration, views, vocabulary and diagnostics. For a first project and practical workflows, start with the [user guide](01-user-guide.md). Unless explicitly identified as planned or partial, the interfaces described here are implemented in the development version; see the [continuation](06-continuation.md) for release acceptance evidence.
 
+## Identifiers and references
+
+An identifier starts with an ASCII letter; it may contain ASCII letters and digits, with internal hyphen, underscore, dot or colon separators. No slash, whitespace, adjacent separators or trailing separator is allowed. The final decimal suffix (if present) contains at most 18 digits, including leading zeroes. A caret immediately precedes a definition at an eligible boundary; a bare exact, case-sensitive identifier denotes a reference. A zero-only suffix requests allocation, not a reference target.
+
+| Example                        | Meaning                                   |
+| ------------------------------ | ----------------------------------------- |
+| `^REQ-001` or `^REQ_001`       | Different spellings; same numerical slot. |
+| `^REQ-002`, `^REQ.003`         | Same numbered family, distinct slots.     |
+| `^REQ-2D-001`                  | Valid family with an internal digit.      |
+| `^AUTHENTICATION`              | Singleton identifier.                     |
+| `^REQ-000`                     | Request a new number.                     |
+| `^123`, `^2D-REQ-001`, `^REQ-` | Invalid.                                  |
+| `REQ-001`                      | An exact reference if defined.            |
+| `REQ-001abc`                   | Never a partial reference to `REQ-001`.   |
+
+See the [normative grammar](02-software-requirements.md) in the requirements for all token-boundary cases.
+
+## Structural syntax and scope catalog
+
+This catalog covers every structural scope in the requirements, including supported native directive and source-format variations. It distinguishes a definition's *extent* from the references it owns. The entire native element belongs to its scope; protected text and independently identified child artifacts are included in the extent but cannot contribute references owned by the parent.
+
+All snippets below are independent examples, not definitions in this binder. Use Markdown source files with Tracey enabled. For the scope witnesses, `SC-001` identifies the element under examination, and the `REF-10x` tokens stand for already defined targets (for example, `^REF-102 Target.` in a separate document). Each following expected extent and ownership describes the literal snippet. Where no target is present, no reference is expected. For snippets using colon fences, definition lists, task lists, block math and Sphinx Design, enable the relevant extensions:
+
+~~~python
+myst_enable_extensions = ["colon_fence", "deflist", "tasklist", "dollarmath"]
+extensions = ["sphinx_tracey", "sphinx_design"]
+~~~
+
+Use a local `asset.svg` for figure and image examples, for instance:
+
+~~~xml
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50">
+  <rect x="5" y="5" width="70" height="40" fill="lightgray"/>
+</svg>
+~~~
+
+### Scope overview
+
+| Element                                      | Definition placement                                | Scope                  |
+| -------------------------------------------- | --------------------------------------------------- | ---------------------- |
+| Document title                               | Leading or trailing on title text                   | Entire document        |
+| ATX or Setext heading                        | Leading or trailing on heading text                 | Section and children   |
+| Paragraph, including wrapped content         | Leading or trailing logical boundary                | Paragraph              |
+| Ordered, unordered, task or nested list item | Introduction, not arbitrary line                    | Item and descendants   |
+| Whole list                                   | Detached trailing marker                            | List                   |
+| Table row                                    | Body row first-cell start or last-cell end          | Row                    |
+| Whole table                                  | Caption or detached trailing marker                 | Table                  |
+| Figure, image                                | Figure caption or detached external marker          | Figure                 |
+| Blockquote                                   | Leading, trailing or detached external marker       | Blockquote             |
+| Admonition                                   | Title or detached trailing marker                   | Admonition             |
+| Code listing                                 | Caption or detached trailing marker outside literal | Listing                |
+| Definition list or glossary                  | Term, including alternative terms                   | Definition entry       |
+| Footnote                                     | Content boundary, not the native label              | Footnote               |
+| Native container or supported Design element | Eligible title or detached trailing marker          | Specific container     |
+| Paragraph in parsed unknown wrapper          | Paragraph boundary                                  | Paragraph, not wrapper |
+| Display equation                             | Detached trailing marker outside protected math     | Equation               |
+| Diagram body or graphical file               | Bare references in eligible labels only             | No definition          |
+| Detached marker after paragraph/before block | Invalid or ambiguous placement                      | No artifact            |
+
+### Document title and nested scopes
+
+~~~markdown
+# ^DOC-001 Design document
+
+## Subsystem ^SC-001
+
+^PAR-001 Describes SYS-001.
+
+## Next subsystem
+
+Other material.
+~~~
+
+The title identifies the entire document, even the next subsystem. The first subsection ends before the next equal-level heading; the paragraph belongs to the first subsystem and owns the mention of the already defined `SYS-001`. Nesting itself does not create an edge. A title may instead end with the caret ID. The complete extent includes protected and independently identified children.
+
+### Paragraph: leading marker
+
+~~~markdown
+^SC-001 First REF-102
+last REF-103.
+~~~
+
+Expected scope: `paragraph`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Paragraph: trailing marker and hard break
+
+~~~markdown
+First REF-102  
+last REF-103. ^SC-001
+~~~
+
+Expected scope: `paragraph`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Paragraph: same logical text rewrapped
+
+~~~markdown
+^SC-001 First REF-102 and last REF-103.
+~~~
+
+Expected scope: `paragraph`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Paragraph: leading marker on its own physical line
+
+~~~markdown
+^SC-001
+First REF-102 and last REF-103.
+~~~
+
+Expected scope: `paragraph`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### ATX heading and subordinate sections
+
+~~~markdown
+## ^SC-001 Heading REF-102
+
+Body REF-103.
+
+### Child REF-104
+
+Body REF-105.
+
+## Next
+~~~
+
+Expected scope: `section`. Scope contains `REF-102`, `REF-103`, `REF-104`, `REF-105`; owned references: `REF-102`, `REF-103`, `REF-104`, `REF-105`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Setext heading
+
+~~~markdown
+Heading REF-102 ^SC-001
+-----------------------
+
+Body REF-103.
+
+### Child REF-104
+
+Body REF-105.
+
+## Next
+~~~
+
+Expected scope: `section`. Scope contains `REF-102`, `REF-103`, `REF-104`, `REF-105`; owned references: `REF-102`, `REF-103`, `REF-104`, `REF-105`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Unordered nested list item
+
+~~~markdown
+- ^SC-001 First REF-102
+  - Child REF-103
+
+  Later REF-104.
+- Sibling REF-105
+~~~
+
+Expected scope: `list-item`. Scope contains `REF-102`, `REF-103`, `REF-104`; owned references: `REF-102`, `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Ordered item with child paragraph
+
+~~~markdown
+1. First REF-102 ^SC-001
+
+   Later REF-103.
+2. Sibling REF-104
+~~~
+
+Expected scope: `list-item`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Task list item
+
+~~~markdown
+- [ ] ^SC-001 First REF-102
+- [x] Sibling REF-103
+~~~
+
+Expected scope: `list-item`. Scope contains `REF-102`; owned references: `REF-102`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Whole list with detached marker
+
+~~~markdown
+- First REF-102
+  - Child REF-103
+- Last REF-104
+
+^SC-001
+~~~
+
+Expected scope: `list`. Scope contains `REF-102`, `REF-103`, `REF-104`; owned references: `REF-102`, `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Table row: first-cell start
+
+~~~markdown
+| REF-102 | Header |
+|---|---|
+| ^SC-001 REF-103 | REF-104 |
+| REF-105 | REF-106 |
+~~~
+
+Expected scope: `row`. Scope contains `REF-103`, `REF-104`; owned references: `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Table row: last-cell end
+
+~~~markdown
+| REF-102 | Header |
+|---|---|
+| REF-103 | REF-104 ^SC-001 |
+| REF-105 | REF-106 |
+~~~
+
+Expected scope: `row`. Scope contains `REF-103`, `REF-104`; owned references: `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Single-column row
+
+~~~markdown
+| REF-102 |
+|---|
+| REF-103 ^SC-001 |
+| REF-104 |
+~~~
+
+Expected scope: `row`. Scope contains `REF-103`; owned references: `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Whole pipe table
+
+~~~markdown
+| REF-102 | Header |
+|---|---|
+| REF-103 | REF-104 |
+
+^SC-001
+~~~
+
+Expected scope: `table`. Scope contains `REF-102`, `REF-103`, `REF-104`; owned references: `REF-102`, `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Whole table: native caption
+
+~~~markdown
+:::{table} ^SC-001 Caption REF-102
+
+| REF-103 |
+|---|
+| REF-104 |
+:::
+~~~
+
+Expected scope: `table`. Scope contains `REF-102`, `REF-103`, `REF-104`; owned references: `REF-102`, `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Native list-table: multi-paragraph row
+
+~~~markdown
+:::{list-table}
+:header-rows: 1
+
+* - REF-102
+  - Header
+* - ^SC-001 REF-103
+  - REF-104
+
+    REF-105
+* - REF-106
+  - Sibling
+:::
+~~~
+
+Expected scope: `row`. Scope contains `REF-103`, `REF-104`, `REF-105`; owned references: `REF-103`, `REF-104`, `REF-105`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Inline CSV table row
+
+~~~markdown
+:::{csv-table}
+:header-rows: 1
+
+"REF-102", "Header"
+"REF-103", "REF-104 ^SC-001"
+"REF-105", "Sibling"
+:::
+~~~
+
+Expected scope: `row`. Scope contains `REF-103`, `REF-104`; owned references: `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Blockquote: leading marker
+
+~~~markdown
+> ^SC-001 First REF-102
+>
+> Last REF-103
+~~~
+
+Expected scope: `blockquote`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Blockquote: trailing marker
+
+~~~markdown
+> First REF-102
+>
+> Last REF-103 ^SC-001
+~~~
+
+Expected scope: `blockquote`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Blockquote: detached marker
+
+~~~markdown
+> First REF-102
+>
+> Last REF-103
+
+^SC-001
+~~~
+
+Expected scope: `blockquote`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Admonition: title
+
+~~~markdown
+:::{admonition} ^SC-001 Title REF-102
+First REF-103.
+
+Last REF-104.
+:::
+~~~
+
+Expected scope: `admonition`. Scope contains `REF-102`, `REF-103`, `REF-104`; owned references: `REF-102`, `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Admonition: detached marker
+
+~~~markdown
+:::{note}
+First REF-102.
+
+Last REF-103.
+:::
+
+^SC-001
+~~~
+
+Expected scope: `admonition`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Native div container: detached marker
+
+~~~markdown
+:::box
+First REF-102.
+
+Last REF-103.
+:::
+
+^SC-001
+~~~
+
+Expected scope: `container`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Ordinary paragraph inside a container
+
+~~~markdown
+:::box
+First REF-102.
+
+^SC-001 Middle REF-103.
+
+Last REF-104.
+:::
+~~~
+
+Expected scope: `paragraph`. Scope contains `REF-103`; owned references: `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Definition list: term and multiple definitions
+
+~~~markdown
+Term REF-102 ^SC-001
+: First REF-103.
+: Last REF-104.
+
+Next term REF-105
+: REF-106.
+~~~
+
+Expected scope: `definition`. Scope contains `REF-102`, `REF-103`, `REF-104`; owned references: `REF-102`, `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Glossary: alternative terms and definition
+
+~~~markdown
+:::{glossary}
+^SC-001 Term REF-102
+Alternative REF-103
+    First REF-104.
+
+    Last REF-105.
+
+Other REF-106
+    Sibling.
+:::
+~~~
+
+Expected scope: `definition`. Scope contains `REF-102`, `REF-103`, `REF-104`, `REF-105`; owned references: `REF-102`, `REF-103`, `REF-104`, `REF-105`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Footnote content
+
+~~~markdown
+Footnote [^a].
+
+[^a]: ^SC-001 First REF-102.
+
+    Last REF-103.
+~~~
+
+Expected scope: `footnote`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Figure caption and legend
+
+~~~markdown
+:::{figure} asset.svg
+Caption REF-102 ^SC-001
+
+Legend REF-103.
+:::
+~~~
+
+Expected scope: `figure`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Figure detached marker
+
+~~~markdown
+:::{figure} asset.svg
+Caption REF-102
+
+Legend REF-103.
+:::
+
+^SC-001
+~~~
+
+Expected scope: `figure`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Image directive with external marker
+
+~~~markdown
+```{image} asset.svg
+:alt: REF-102
+```
+
+^SC-001
+~~~
+
+Expected scope: `figure`. Scope contains `REF-102`; owned references: none. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Listing caption and protected code
+
+~~~markdown
+:::{code-block} text
+:caption: ^SC-001 Caption REF-102
+
+REF-103
+REF-104
+:::
+~~~
+
+Expected scope: `listing`. Scope contains `REF-102`, `REF-103`, `REF-104`; owned references: `REF-102`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Fenced code listing with external marker
+
+~~~markdown
+```text
+REF-102
+REF-103
+```
+
+^SC-001
+~~~
+
+Expected scope: `listing`. Scope contains `REF-102`, `REF-103`; owned references: none. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Indented code listing with external marker
+
+~~~markdown
+    REF-102
+    REF-103
+
+^SC-001
+~~~
+
+Expected scope: `listing`. Scope contains `REF-102`, `REF-103`; owned references: none. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Display equation and external marker
+
+~~~markdown
+$$
+REF-102 + REF-103
+$$
+
+^SC-001
+~~~
+
+Expected scope: `equation`. Scope contains `REF-102`, `REF-103`; owned references: none. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Sphinx Design card title
+
+~~~markdown
+:::{card} ^SC-001 Card REF-102
+First REF-103.
+
+Last REF-104.
+:::
+~~~
+
+Expected scope: `card`. Scope contains `REF-102`, `REF-103`, `REF-104`; owned references: `REF-102`, `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Sphinx Design dropdown title
+
+~~~markdown
+:::{dropdown} Drop REF-102 ^SC-001
+First REF-103.
+
+Last REF-104.
+:::
+~~~
+
+Expected scope: `dropdown`. Scope contains `REF-102`, `REF-103`, `REF-104`; owned references: `REF-102`, `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Sphinx Design tab item
+
+~~~markdown
+::::{tab-set}
+:::{tab-item} ^SC-001 Tab REF-102
+REF-103
+:::
+:::{tab-item} Other REF-104
+REF-105
+:::
+::::
+~~~
+
+Expected scope: `tab-item`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Sphinx Design grid container
+
+~~~markdown
+::::{grid} 2
+:::{grid-item}
+REF-102
+:::
+:::{grid-item}
+REF-103
+:::
+::::
+
+^SC-001
+~~~
+
+Expected scope: `grid`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Horizontal list item
+
+~~~markdown
+```{hlist}
+:columns: 2
+
+- ^SC-001 REF-102
+- REF-103
+```
+~~~
+
+Expected scope: `list-item`. Scope contains `REF-102`; owned references: `REF-102`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Sphinx Design tab set
+
+~~~markdown
+::::{tab-set}
+:::{tab-item} First REF-102
+REF-103
+:::
+:::{tab-item} Second REF-104
+REF-105
+:::
+::::
+
+^SC-001
+~~~
+
+Expected scope: `tab-set`. Scope contains `REF-102`, `REF-103`, `REF-104`, `REF-105`; owned references: `REF-102`, `REF-103`, `REF-104`, `REF-105`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Backtick directive fence (same semantics)
+
+~~~markdown
+```{note}
+First REF-102.
+
+Last REF-103.
+```
+
+^SC-001
+~~~
+
+Expected scope: `admonition`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Embedded reStructuredText grid table
+
+~~~markdown
+```{eval-rst}
++----------------------+---------+
+| Header REF-102       | Header  |
++======================+=========+
+| ^SC-001 REF-103      | REF-104 |
++----------------------+---------+
+| REF-105              | REF-106 |
++----------------------+---------+
+```
+~~~
+
+Expected scope: `row`. Scope contains `REF-103`, `REF-104`; owned references: `REF-103`, `REF-104`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Embedded reStructuredText paragraph
+
+~~~markdown
+:::{eval-rst}
+^SC-001 First REF-102
+last REF-103.
+
+Other REF-104.
+:::
+~~~
+
+Expected scope: `paragraph`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Embedded reStructuredText list item
+
+~~~markdown
+:::{eval-rst}
+* ^SC-001 First REF-102
+
+  Last REF-103.
+* Other REF-104.
+:::
+~~~
+
+Expected scope: `list-item`. Scope contains `REF-102`, `REF-103`; owned references: `REF-102`, `REF-103`. Other eligible references outside this extent have no owner in this independent snippet.
+
+### Grid item and grid-item card
+
+~~~markdown
+:::::{grid} 2
+::::{grid-item-card} ^CARD-001 Card
+Description REF-102.
+::::
+
+::::{grid-item}
+Description.
+::::
+
+:::::
+
+^GRID-001
+~~~
+
+The entire grid is identified; the card is independently identified and owns the reference. A grid item can also be identified by a trailing marker immediately after its closing fence, inside the grid. For example:
+
+~~~markdown
+::::{grid} 2
+:::{grid-item}
+Description REF-102.
+:::
+
+^ITEM-001
+:::{grid-item}
+Sibling.
+:::
+::::
+~~~
+
+Only the first grid item is identified. Do not put an identifier into a protected layout option or an ambiguous location between unrelated containers.
+
+### Other native containers and admonitions
+
+The native parser provides the structure for `container`, `topic`, `sidebar`, `compound`, `epigraph`, `pull-quote`, `highlights`, `versionadded`, `versionchanged`, `deprecated`, `warning`, `tip` and other admonition variants. Use an eligible title or unambiguous external anchor where the native element supports it; otherwise identify an internal paragraph. For example:
+
+~~~markdown
+```{topic} Background ^SC-001
+Context REF-102.
+```
+
+```{warning}
+^SC-002 Check REF-103 before proceeding.
+```
+
+```{versionadded} 1.0
+Initial note.
+
+^SC-003 This paragraph describes the change.
+```
+~~~
+
+The topic is a titled `admonition` scope in the current adapter; internal paragraphs remain individually identified. The version number and unrelated options are not Tracey definitions. Native version-change directives can produce an inline introductory node rather than an eligible paragraph; place the identifier in a separate parsed paragraph, not the initial inline text. The supported directive profile in the requirements gives the exact compatibility obligations; equivalent native constructs and version combinations still require final release acceptance.
+
+### External CSV table
+
+`measurements.csv`:
+
+~~~text
+ID,Description
+^SC-001,Operator authentication
+Other label,Ordinary unmarked row
+~~~
+
+`index.md`:
+
+~~~markdown
+```{csv-table} Measurement records
+:header-rows: 1
+:file: measurements.csv
+```
+~~~
+
+The first body row defines an independent row. Allocation, if requested, operates on the physical local CSV cell and preserves the CSV dialect and unrelated bytes. A native table caption may instead identify the whole table. Remote CSV and spreadsheet formats are excluded from cell semantics; eligible authored captions retain native scope behavior.
+
+### Includes and listings
+
+`part.inc`:
+
+~~~markdown
+^SC-001 Included paragraph.
+~~~
+
+`index.md`:
+
+~~~markdown
+```{include} part.inc
+```
+
+```{literalinclude} sample.py
+:caption: ^LIST-001 Example program
+```
+~~~
+
+The include contributes the authored paragraph and its source placement. Repeated instantiation of the same definition is invalid. The listing caption identifies the whole listing, but the literal Python file is protected. A pending ID in an included authored source can be allocated only when the physical write is safe.
+
+### Diagram sources and figure boundaries
+
+~~~markdown
+```{uml}
+@startuml
+component "Control PC SYSC-001" as PC
+component "Camera SYSC-002" as CAM
+PC --> CAM : IF-001
+@enduml
+```
+
+^FIG-001
+~~~
+
+An eligible diagram's external marker identifies the figure; internal labels are read-only generic references to already defined artifacts. A declared arrow is not a typed edge. The same applies to the bounded Mermaid label grammar:
+
+~~~markdown
+```{mermaid}
+flowchart LR
+  PC[Control PC SYSC-001] -->|IF-001| CAM[Camera SYSC-002]
+```
+~~~
+
+Without an identified figure, the nearest identified enclosing artifact owns the eligible references, or they remain unowned. Use actual native rendering extensions as needed. Internal alias names and unsupported chart syntax do not supply authored references. SVG text, supported SVG HTML labels, Draw.io shape/connector/group/note labels, and editable Draw.io SVG embedded logical model text follow the same read-only profile. For a plain SVG:
+
+~~~xml
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60">
+  <text x="5" y="20">Camera SYSC-002</text>
+</svg>
+~~~
+
+The document incorporates that file using a `figure` or `image` directive. In a Draw.io file place the ID in visible shape or connector label text; Tracey reads the embedded editable model preferentially in a `.drawio.svg`. Text converted to outlines, hidden layers/cells, geometry, scripts and metadata are not occurrences. A caret inside a label is neither a definition nor recovered as a bare reference. See the [diagram authoring guide](01-user-guide.md#figures-and-diagrams-references-only) for the full bounded grammar and unsupported variants.
+
+### Template-generated and unknown directive content
+
+With the native datatemplates extension installed and added to `extensions` as `"sphinxcontrib.datatemplates"`, use completed IDs in the incorporated output.
+
+`data.json`:
+
+~~~json
+{"id": "TC-001", "target": "REQ-001", "unused": "REQ-099"}
+~~~
+
+`index.md`:
+
+~~~markdown
+# Generated verification
+
+^REQ-001 Requirement.
+
+```{datatemplate:json} data.json
+
+^{{ data.id }} Verification. Verifies {{ data.target }}.
+```
+~~~
+
+The incorporated result defines a paragraph and its direct verification relationship, while the unused ID in the data does not contribute an occurrence. Tracey observes the native result, not unused data fields, raw template source or opaque content. It cannot allocate back into generated inputs. For unknown third-party directives, compatible parsed paragraphs or other recognized native structures may contribute semantics, but the wrapper itself is not automatically an artifact.
+
+~~~markdown
+```{foreign-wrapper}
+^SC-001 Parsed paragraph.
+```
+~~~
+
+This schematic example assumes an installed directive that parses its body into native paragraphs. A detached marker attempting to identify that unknown wrapper is unsupported. `only` (conditional or builder-dependent input) is not supported as a source of semantic variation. `toctree`, `contents` and generated Tracey views do not contribute authored occurrences.
+
+### Invalid placements and protected contexts
+
+~~~markdown
+Content ^SC-001 in the middle.
+
+Another paragraph.
+
+^SC-002
+
+Next paragraph.
+
+| ^SC-003 Header | Middle | Last |
+| -------------- | ------ | ---- |
+| First          | ^SC-004 Middle | Last |
+~~~
+
+The middle marker, detached paragraph marker, header marker and middle-cell marker are invalid. A marker never associates forward with a following block across blank lines. Two defining anchors in one native element are invalid. For a row, a leading anchor in the first cell or trailing anchor in the last cell is valid, including a one-column table; a marker in any other position is not.
+
+Native syntax is protected, including escaped caret tokens, inline/fenced/indented literal code, math, comments, raw HTML/LaTeX, YAML frontmatter, explicit targets, substitutions, strikethrough, URL/path/link/image destinations and text, wikilinks and native footnote label syntax. The protected text is still part of an enclosing structural scope, but it does not contribute semantic occurrences.
+
+~~~markdown
+---
+title: ^SC-001
+---
+
+Escaped \^SC-002; inline code `^SC-003 REF-102`; math $REF-102$.
+
+<!-- ^SC-004 REF-102 -->
+
+[REF-102](https://example.org/REF-102)
+
+[[notes#^SC-005]] and ![[notes#^SC-005]]
+
+~~^SC-006 REF-102~~
+
+```text
+^SC-007 REF-102
+```
+~~~
+
+None of these tokens defines an artifact or contributes a Tracey reference. A native footnote reference like `[^a]` is not a caret definition; the footnote content can have its own definition as shown above. A graphical resource's eligible visible labels are the explicit exception to normal literal-code protection; ordinary code remains protected.
+
+(configuration)=
+
 ## Configuration
 
 Tracey requires no additional configuration for local authoring. Add `"sphinx_tracey"` to `extensions`; MyST is activated automatically. If also listing `"myst_parser"`, list it first.
 
-| Setting                    | Default    | Purpose                                      |
-| -------------------------- | ---------- | -------------------------------------------- |
-| `tracey_inventory_url`     | `""`       | Optional shared Git repository URL or path.  |
-| `tracey_relationships`     | `{}`       | Extend typed relationship vocabulary.        |
-| `tracey_conjunctions`      | `[]`       | Additive conjunctions in target lists.        |
-| `tracey_constraints`       | `[]`       | Relationship-count checks.                   |
-| `tracey_id_format`         | `"[{id}]"` | Visible spelling of definition identifiers.  |
+| Setting                | Default    | Purpose                                     |
+| ---------------------- | ---------- | ------------------------------------------- |
+| `tracey_inventory_url` | `""`       | Optional shared Git repository URL or path. |
+| `tracey_relationships` | `{}`       | Extend typed relationship vocabulary.       |
+| `tracey_conjunctions`  | `[]`       | Additive conjunctions in target lists.      |
+| `tracey_constraints`   | `[]`       | Relationship-count checks.                  |
+| `tracey_id_format`     | `"[{id}]"` | Visible spelling of definition identifiers. |
 
 The format controls definition presentation only; use the `{id}` placeholder. It does not change exact identity or reference syntax.
 
@@ -28,30 +871,30 @@ A definition authored as `^REQ-001` displays as `(REQ-001)` instead of `[REQ-001
 
 Relevant native Sphinx settings:
 
-| Setting                  | Purpose                                                            |
-| ------------------------ | ------------------------------------------------------------------ |
-| `project`                | Unique project name for the shared inventory.                       |
-| `html_baseurl`           | Absolute HTTP(S) base URL for published external destinations.       |
-| `language`               | Output language, independent of authoring vocabulary.               |
-| `myst_enable_extensions` | Enable syntax such as `deflist`, `colon_fence` and `dollarmath`.     |
-| `extensions`             | Enable native third-party directives such as `sphinx_design`.       |
+| Setting                  | Purpose                                                          |
+| ------------------------ | ---------------------------------------------------------------- |
+| `project`                | Unique project name for the shared inventory.                    |
+| `html_baseurl`           | Absolute HTTP(S) base URL for published external destinations.   |
+| `language`               | Output language, independent of authoring vocabulary.            |
+| `myst_enable_extensions` | Enable syntax such as `deflist`, `colon_fence` and `dollarmath`. |
+| `extensions`             | Enable native third-party directives such as `sphinx_design`.    |
 
 See [distributed traceability](01-user-guide.md#distributed-traceability) before configuring inventory synchronization; eligible builds can publish Git snapshots.
 
 ## Command-line interface
 
-| Command or option                        | Effect                                                |
-| ---------------------------------------- | ----------------------------------------------------- |
-| `sphinx-tracey --help`                   | Show commands and help.                               |
-| `sphinx-tracey --version`                | Show the installed version.                           |
-| `sphinx-tracey allocate --help`          | Show allocation arguments and options.                 |
-| `sphinx-tracey allocate docs`            | Allocate pending zero-suffix IDs in eligible sources.   |
-| `-n`, `--dry-run`                        | Validate and show assignments without writing.          |
-| `-c PATH`                                | Directory of `conf.py` (defaults to source directory). |
-| `-d PATH`                                | Separate persistent allocator doctree cache.           |
-| `-D NAME=VALUE`                          | Override a configuration setting; repeat as needed.    |
+| Command or option                         | Effect                                                 |
+| ----------------------------------------- | ------------------------------------------------------ |
+| `sphinx-tracey --help`                    | Show commands and help.                                |
+| `sphinx-tracey --version`                 | Show the installed version.                            |
+| `sphinx-tracey allocate --help`           | Show allocation arguments and options.                 |
+| `sphinx-tracey allocate docs`             | Allocate pending zero-suffix IDs in eligible sources.  |
+| `-n`, `--dry-run`                         | Validate and show assignments without writing.         |
+| `-c PATH`                                 | Directory of `conf.py` (defaults to source directory). |
+| `-d PATH`                                 | Separate persistent allocator doctree cache.           |
+| `-D NAME=VALUE`                           | Override a configuration setting; repeat as needed.    |
 | `sphinx-build -b tracey -W docs _build/t` | Export diagnostic model; no source writes.             |
-| `sphinx-build -b html -W docs _build/h`   | Render HTML; may publish an enabled Git inventory.      |
+| `sphinx-build -b html -W docs _build/h`   | Render HTML; may publish an enabled Git inventory.     |
 
 The `allocate` positional path is the Sphinx source directory, not an individual Markdown file. Its configuration determines the effective corpus. Do not share its `-d` cache with `sphinx-build`. Allocation returns 0 for successful dry runs, writes and no-op runs; allocation conflicts/exhaustion return 1, and incorrect arguments or Sphinx setup errors return 2. Inventory diagnostics may be warnings. Read the actual command output; these exit codes do not represent test execution or a standalone coverage gate.
 
@@ -64,3 +907,313 @@ sphinx-build -b html -W docs _build/html
 Save all editor buffers first. Review the dry-run assignments, execute allocation, then inspect `git diff` and reload changed files in the editor. For a live-save workflow, run the explicit allocation command before rebuilding on saved changes, with a separate cache if desired. Ensure the watcher converges after its own edits (the allocator is idempotent). It is not an implicit Sphinx build action. Do not run allocation against this specification binder.
 
 If the inventory is enabled, even a dry run can read Git/cache state but the allocator never publishes snapshots. Unsafe, conflicting or stale observations prevent allocation; fix the diagnostics before retrying. Detailed standalone queries, TIF validation and CLI quality gates are planned, not current commands.
+
+(built-in-relationship-vocabulary)=
+
+## Built-in relationship vocabulary
+
+All five built-in authoring languages are enabled together. The following tables list every accepted built-in forward and inverse phrase, including aliases and supported singular gender variants. Use the canonical key when filtering model exports, views or relationship-count constraints. An em dash means there is no built-in inverse phrase.
+
+The engineering meanings apply across languages. The tables describe engineering intent, not imposed artifact families or a standard-specific metamodel. Without optional family restrictions, any resolved artifact IDs may be endpoints. Inverse phrases reverse the written endpoints; they do not create a second canonical type.
+
+`addresses` expresses that an artifact addresses a problem or finding without necessarily solving it. Use `fixes` for correcting a defect, `solves` for providing a solution to a problem, and `resolves` for settling an issue or conflict. These are separate authored claims, not evidence that a defect has been verified as corrected or that an issue tracker has been closed. No one relationship implies another. Some natural-language translations overlap; the controlled vocabulary uses different phrases to preserve the intended canonical type.
+
+### English (en)
+
+| Canonical type | Forward phrases               | Inverse phrases                   | Engineering meaning                                             |
+| -------------- | ----------------------------- | --------------------------------- | --------------------------------------------------------------- |
+| `see`          | see, see also                 | —                                 | Related information without a stronger claim.                   |
+| `satisfies`    | satisfies                     | is satisfied by, satisfied by     | An artifact fulfills a requirement or need.                     |
+| `verifies`     | verifies                      | is verified by, verified by       | A verification artifact checks a requirement.                   |
+| `implements`   | implements                    | is implemented by, implemented by | A realization implements a specification or design.             |
+| `depends-on`   | depends on                    | is required by, required by       | An artifact needs another artifact.                             |
+| `supersedes`   | supersedes                    | is superseded by, superseded by   | A newer artifact replaces an earlier one.                       |
+| `derives-from` | derives from, is derived from | is the basis for                  | An artifact originates from a source requirement or need.       |
+| `validates`    | validates                     | is validated by, validated by     | A validation artifact checks intended use or stakeholder needs. |
+| `mitigates`    | mitigates                     | is mitigated by, mitigated by     | A control reduces a risk or addresses its consequences.         |
+| `evaluates`    | evaluates                     | is evaluated by, evaluated by     | An assessment evaluates an artifact or risk.                    |
+| `evidences`    | evidences                     | is evidenced by, evidenced by     | An artifact provides evidence for a claim.                      |
+| `results-from` | results from                  | results in                        | An outcome originates from an activity or event.                |
+| `justifies`    | justifies                     | is justified by, justified by     | A rationale supports a decision or claim.                       |
+| `affects`      | affects                       | is affected by, affected by       | A change or artifact has an impact on another.                  |
+| `addresses`    | addresses                     | is addressed by, addressed by     | An artifact addresses a problem or finding.                     |
+| `fixes`        | fixes                         | is fixed by, fixed by             | An artifact corrects a defect, fault or nonconformity.          |
+| `solves`       | solves                        | is solved by, solved by           | An artifact provides a solution to a problem or challenge.      |
+| `resolves`     | resolves                      | is resolved by, resolved by       | An artifact settles an open issue or conflict.                  |
+
+Additive conjunctions: `and`.
+
+### German (de)
+
+| Canonical type | Forward phrases                                             | Inverse phrases                                                              |
+| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `see`          | siehe, siehe auch                                           | —                                                                            |
+| `satisfies`    | erfüllt                                                     | wird erfüllt durch, wird erfüllt von, ist erfüllt durch, erfüllt durch       |
+| `verifies`     | verifiziert, prüft                                          | wird verifiziert durch, verifiziert durch, wird geprüft durch, geprüft durch |
+| `implements`   | implementiert                                               | wird implementiert durch, implementiert durch                                |
+| `depends-on`   | hängt ab von                                                | wird benötigt von, wird benötigt durch, benötigt von                         |
+| `supersedes`   | ersetzt                                                     | wird ersetzt durch, ersetzt durch                                            |
+| `derives-from` | leitet sich ab von, ist abgeleitet von, wird abgeleitet aus | ist Grundlage für, dient als Grundlage für                                   |
+| `validates`    | validiert                                                   | wird validiert durch, validiert durch                                        |
+| `mitigates`    | mindert, reduziert                                          | wird gemindert durch, wird reduziert durch                                   |
+| `evaluates`    | bewertet, evaluiert                                         | wird bewertet durch, wird evaluiert durch                                    |
+| `evidences`    | belegt                                                      | wird belegt durch, ist belegt durch                                          |
+| `results-from` | resultiert aus, ergibt sich aus                             | führt zu                                                                     |
+| `justifies`    | begründet, rechtfertigt                                     | wird begründet durch, wird gerechtfertigt durch                              |
+| `affects`      | betrifft, beeinflusst                                       | ist betroffen von, wird beeinflusst durch                                    |
+| `addresses`    | adressiert                                                  | wird adressiert durch                                                        |
+| `fixes`        | behebt                                                      | wird behoben durch, behoben durch                                            |
+| `solves`       | löst                                                        | wird gelöst durch, gelöst durch                                              |
+| `resolves`     | klärt                                                       | wird geklärt durch, geklärt durch                                            |
+
+Additive conjunctions: `und`.
+
+### French (fr)
+
+| Canonical type | Forward phrases       | Inverse phrases                         |
+| -------------- | --------------------- | --------------------------------------- |
+| `see`          | voir, voir aussi      | —                                       |
+| `satisfies`    | satisfait             | est satisfait par, est satisfaite par   |
+| `verifies`     | vérifie               | est vérifié par, est vérifiée par       |
+| `implements`   | implémente            | est implémenté par, est implémentée par |
+| `depends-on`   | dépend de             | est requis par, est requise par         |
+| `supersedes`   | remplace              | est remplacé par, est remplacée par     |
+| `derives-from` | découle de, dérive de | sert de base à                          |
+| `validates`    | valide                | est validé par, est validée par         |
+| `mitigates`    | atténue               | est atténué par, est atténuée par       |
+| `evaluates`    | évalue                | est évalué par, est évaluée par         |
+| `evidences`    | atteste               | est attesté par, est attestée par       |
+| `results-from` | résulte de            | donne lieu à                            |
+| `justifies`    | justifie              | est justifié par, est justifiée par     |
+| `affects`      | affecte               | est affecté par, est affectée par       |
+| `addresses`    | traite                | est traité par, est traitée par         |
+| `fixes`        | corrige               | est corrigé par, est corrigée par       |
+| `solves`       | résout                | est résolu par, est résolue par         |
+| `resolves`     | règle                 | est réglé par, est réglée par           |
+
+Additive conjunctions: `et`.
+
+### Spanish (es)
+
+| Canonical type | Forward phrases                        | Inverse phrases                                                              |
+| -------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
+| `see`          | véase, véase también, ver, ver también | —                                                                            |
+| `satisfies`    | satisface                              | es satisfecho por, es satisfecha por                                         |
+| `verifies`     | verifica                               | es verificado por, es verificada por                                         |
+| `implements`   | implementa                             | es implementado por, es implementada por                                     |
+| `depends-on`   | depende de                             | es requerido por, es requerida por                                           |
+| `supersedes`   | reemplaza, sustituye                   | es reemplazado por, es reemplazada por, es sustituido por, es sustituida por |
+| `derives-from` | se deriva de                           | sirve de base para                                                           |
+| `validates`    | valida                                 | es validado por, es validada por                                             |
+| `mitigates`    | mitiga                                 | es mitigado por, es mitigada por                                             |
+| `evaluates`    | evalúa                                 | es evaluado por, es evaluada por                                             |
+| `evidences`    | aporta evidencia de                    | está respaldado por, está respaldada por                                     |
+| `results-from` | resulta de                             | da lugar a                                                                   |
+| `justifies`    | justifica                              | es justificado por, es justificada por                                       |
+| `affects`      | afecta                                 | es afectado por, es afectada por                                             |
+| `addresses`    | aborda                                 | es abordado por, es abordada por                                             |
+| `fixes`        | corrige                                | es corregido por, es corregida por                                           |
+| `solves`       | soluciona                              | es solucionado por, es solucionada por                                       |
+| `resolves`     | resuelve                               | es resuelto por, es resuelta por                                             |
+
+Additive conjunctions: `y`.
+
+### Italian (it)
+
+| Canonical type | Forward phrases          | Inverse phrases                      |
+| -------------- | ------------------------ | ------------------------------------ |
+| `see`          | vedi, vedi anche         | —                                    |
+| `satisfies`    | soddisfa                 | è soddisfatto da, è soddisfatta da   |
+| `verifies`     | verifica                 | è verificato da, è verificata da     |
+| `implements`   | implementa               | è implementato da, è implementata da |
+| `depends-on`   | dipende da               | è richiesto da, è richiesta da       |
+| `supersedes`   | sostituisce              | è sostituito da, è sostituita da     |
+| `derives-from` | deriva da                | è alla base di                       |
+| `validates`    | valida                   | è validato da, è validata da         |
+| `mitigates`    | mitiga                   | è mitigato da, è mitigata da         |
+| `evaluates`    | valuta                   | è valutato da, è valutata da         |
+| `evidences`    | attesta                  | è attestato da, è attestata da       |
+| `results-from` | risulta da               | dà luogo a                           |
+| `justifies`    | giustifica               | è giustificato da, è giustificata da |
+| `affects`      | influisce su             | è influenzato da, è influenzata da   |
+| `addresses`    | affronta                 | è affrontato da, è affrontata da     |
+| `fixes`        | corregge                 | è corretto da, è corretta da         |
+| `solves`       | fornisce una soluzione a | trova soluzione in                   |
+| `resolves`     | risolve                  | è risolto da, è risolta da           |
+
+Additive conjunctions: `e`, `ed`.
+
+For example, the following declarations can be used in a project with the corresponding artifact definitions:
+
+~~~markdown
+CHG-001 fixes BUG-001.
+PRB-001 is solved by ADR-001.
+ISS-001 wird geklärt durch ADR-002.
+~~~
+
+The canonical edges point from the change to the defect, from the first decision to the problem, and from the second decision to the issue.
+
+## Identifier allocation examples
+
+Start with a saved, disposable project. The explicit `allocate` command discovers occupied numerical slots across all eligible files and the selected effective inventory, including recognized unresolved references. It uses the highest occupied slot plus one, not the lowest unused slot. Every pending request is ordered by physical project-relative path and byte position. The chosen suffix uses the greatest existing completed width, requested width and required digit count. Delimiter and case are preserved.
+
+| Existing definitions / reserved slots | Pending request(s)     | Result(s)                      |
+| ------------------------------------- | ---------------------- | ------------------------------ |
+| `REQ-001`, `REQ-003`, `REQ-007`       | `^REQ-000`             | `^REQ-008` (gaps not reused)   |
+| `REQ-009`                             | `^REQ:0000`            | `^REQ:0010`                    |
+| `REQ-009`, `REQ-012` unresolved       | `^REQ-0`               | `^REQ-013`                     |
+| `REQ-001`, `TC-003`                   | `^REQ-000`, `^TC-000`  | `^REQ-002`, `^TC-004`          |
+| external `REQ-100`                    | `^REQ-000`             | `^REQ-101`                     |
+| `REQ-001`, `REQ_001`                  | Any allocation request | Reject duplicate numeric slot  |
+| `REQ-999999999999999999`              | `^REQ-000`             | Exhaustion: reject whole batch |
+
+For example, `a.md` and `b.md` contain two independent pending requirements after a completed requirement:
+
+~~~markdown
+# A
+
+^REQ-007 Existing requirement.
+
+^REQ-000 New first requirement.
+~~~
+
+~~~markdown
+# B
+
+^REQ:0000 New second requirement.
+~~~
+
+With these files included in one Sphinx corpus, dry-run shows assignments to `REQ-008` and `REQ:0009` in that order. Run without `--dry-run` to replace only these tokens. A second run reports no pending numbers. There is no central ID reservation service: separate branches can allocate competing numbers. Resolve conflicts with the authors before merging; completed IDs never change automatically. Retain retired definitions in a clearly labeled retirement chapter if their number must remain reserved. Save files and re-run after stale-snapshot diagnostics. In a partial I/O failure, inspect reported completed paths and source changes; per-file atomic replacement is not a guarantee of transactionality across multiple files.
+
+## Generated views
+
+All current views are native Sphinx structures derived from the effective semantic model. They do not create evidence or modify sources. Output is available in supported builders; generated links are navigable where the builder supports internal and external destinations. Arguments are local to each invocation.
+
+### Artifact index
+
+~~~markdown
+```{trace-index}
+:id: REQ-055, REQ-056
+:columns: id,title,incoming
+:type: verifies
+```
+~~~
+
+The following live invocation uses two actual requirements in this binder; it shows their incoming verification relationships, not test results.
+
+~~~{trace-index}
+:id: REQ-055, REQ-056
+:columns: id,title,incoming
+:type: verifies
+~~~
+
+`:columns:` defaults to `id,title,document`. Accepted values are `id`, `title`, `document`, `family`, `scope`, `incoming`, `outgoing`, `provenance`. The `provenance` column exposes graphical occurrence locations; for precise native textual ranges inspect the diagnostic export. `:type:` restricts incoming/outgoing relationship display, not which artifacts appear.
+
+### Artifact list
+
+~~~markdown
+```{trace-list}
+:id: REQ-055, REQ-056
+```
+~~~
+
+~~~{trace-list}
+:id: REQ-055, REQ-056
+~~~
+
+This compact list links to the selected requirements. It shares artifact-selection options with the index but does not accept `:columns:` or `:type:`.
+
+### Traceability matrix
+
+~~~markdown
+```{trace-matrix}
+:rows: REQ
+:columns: GUIDE
+:id: REQ-055, REQ-056
+:direction: incoming
+```
+~~~
+
+~~~{trace-matrix}
+:rows: REQ
+:columns: GUIDE
+:id: REQ-055, REQ-056
+:direction: incoming
+~~~
+
+In this live view the rows are two provenance requirements and the column is the guide's physical provenance example. An incoming mark denotes a direct relationship from the column artifact to a row artifact (generic by default if present alongside other types). A mark and totals count intersections, not occurrences or test outcomes. Both `:rows:` and `:columns:` are required and accept comma-separated family names. Matrix filters act on rows; column selection uses column families and external visibility. `:direction:` defaults to `outgoing`; `:type:` restricts the included canonical keys (when absent, all types are considered).
+
+### Next-ID view
+
+~~~markdown
+```{trace-next-id}
+:family: GUIDE
+```
+~~~
+
+~~~{trace-next-id}
+:family: GUIDE
+~~~
+
+Shows the next available ID, last completed ID and artifact count for each selected numbered family. If the family is exhausted, it displays Exhausted. The optional `:family:` filter limits the families; when omitted, all discovered numbered families with completed members are shown. It is not an allocation operation.
+
+### Selection options
+
+These options apply to the index and list; the matrix has the same row filters except `:family:` and uses the separately required row families.
+
+| Option             | Meaning                                                        |
+| ------------------ | -------------------------------------------------------------- |
+| `:family:`         | Comma-separated inferred family names.                         |
+| `:id:`             | Comma-separated case-sensitive identifier/glob patterns.       |
+| `:document:`       | Sphinx document names or glob patterns, without extensions.    |
+| `:scope:`          | Comma-separated scope kinds (see scope catalog).               |
+| `:within:`         | Descendants of exact identified scope, excluding scope itself. |
+| `:exclude-within:` | Exclude descendants of exact scope, not the scope itself.      |
+| `:sort:`           | `id` (natural ID order, default) or `document` (source order). |
+| `:external:`       | Presence flag to include external inventory artifacts.         |
+
+Filters combine conjunctively; a comma-separated filter permits any of its listed values. Empty selections render a message rather than inventing artifacts. A matrix always represents direct links, not implicit containment, reachability or transitive satisfaction.
+
+## Diagnostics and troubleshooting
+
+Tracey uses stable diagnostic codes, normally displayed by Sphinx as `[tracey.code]`. Use the source location and related locations, correct source rather than suppressing findings, and rebuild. Strict builds (`-W`) fail on warnings too. Errors indicate invalid or unsafe semantics; the diagnostic export may still contain the unaffected portions. A valid local model is not a guarantee of complete external evidence.
+
+| Code                        | Default severity | What to check                                                          |
+| --------------------------- | ---------------- | ---------------------------------------------------------------------- |
+| `malformed_definition`      | Warning          | Grammar, separators, initial letter and suffix width.                  |
+| `misplaced_anchor`          | Warning          | Put marker at an eligible logical boundary.                            |
+| `stray_identifier`          | Warning          | Detached markers attach only to supported preceding structured blocks. |
+| `multiple_definitions`      | Error            | Keep one definition per native scope.                                  |
+| `ambiguous_scope`           | Error            | Separate competing or overlapping structural scopes.                   |
+| `duplicate_id`              | Error            | Define the exact ID once in the effective inventory.                   |
+| `duplicate_number`          | Error            | Avoid reusing a numerical slot with a different spelling.              |
+| `anchor_collision`          | Error            | Check competing native Sphinx destinations.                            |
+| `undefined_reference`       | Warning          | Check exact spelling, case, selected branch and inventory.             |
+| `potential_typo`            | Warning          | Confirm the intended ID; suggestions never resolve automatically.      |
+| `similar_definition`        | Warning          | Check whether closely similar IDs are deliberate.                      |
+| `similar_family`            | Warning          | Check whether closely similar families are deliberate.                 |
+| `pending_allocation`        | Warning          | Save and run explicit allocation; pending IDs are not targets.         |
+| `allocation_exhausted`      | Error            | The 18-digit slot limit was reached; whole batch rejected.             |
+| `allocation_conflict`       | Error            | Fix contradictory/stale observations or competing writes; try again.   |
+| `allocation_write_failed`   | Error            | Check permissions and reported completed paths; inspect diff.          |
+| `relationship_conflict`     | Error            | Check header, written predicate and allowed endpoint family pair.      |
+| `missing_subject`           | Error            | Identify enclosing scope or write an explicit subject.                 |
+| `ambiguous_predicate`       | Error            | Write active/passive predicate or a unique family orientation.         |
+| `invalid_relationship_cell` | Error            | Use a full declaration, additive bare target list or empty cell.       |
+| `unsupported_context`       | Error            | Choose a supported native context; check bounded source profiles.      |
+| `repeated_definition`       | Error            | Do not instantiate the same identified include more than once.         |
+| `inventory_unavailable`     | Warning          | Check Git reachability, cache and selected default branch.             |
+| `inventory_stale`           | Warning          | Restore access before making completeness claims.                      |
+| `inventory_authentication`  | Warning          | Check credentials and Git read/write permissions.                      |
+| `missing_destination`       | Warning          | Publish valid HTML with the correct HTTP(S) `html_baseurl`.            |
+| `inventory_conflict`        | Error            | Resolve project identity or effective-snapshot conflicts.              |
+| `invalid_configuration`     | Error            | Check type, values, vocabulary and configuration format.               |
+| `constraint_violation`      | Warning          | Check unique direct links against the configured min/max and type.     |
+
+Constraint severity can be configured as `error`. Allocation can report errors directly on the command line; correct the source and retry rather than bypassing safety checks. If an external ID resolves but cannot link, inspect its published destination. A generic edge instead of the expected typed edge usually means a declaration is not a complete supported sentence/cell (or it is in a protected context). A caret not disappearing can indicate a literal/escaped context, an invalid placement or a parser configuration conflict. Do not edit generated output as a remedy.
+
+## Machine-readable outputs
+
+The `tracey` Sphinx builder writes `tracey.json` in its output directory. In the current schema, inspect the `artifacts`, `pending`, `occurrences`, `relationships`, `diagnostics` and source-provenance information. A definition marker range is distinct from the ordered scope fragments and occurrence source range. Native graph labels and generated data use their own locator/provenance information; partial or unavailable locations are explicit. The current legacy Git inventory contains only snapshot metadata and locally defined artifact IDs, kinds, selected titles and destinations; it is not the full diagnostic model.
+
+The versioned `.tracey.json` Tracey Interchange Format has a specified wire contract and schema, but is not yet a runtime exporter or independent validation command. See the [TIF specification](11-tracey-interchange-format.md) for the future contract. Do not mistake a schema fixture for tool output.

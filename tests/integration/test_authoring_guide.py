@@ -68,11 +68,11 @@ def test_getting_started_tutorial(site):
     site.index(source)
     model = site.model(strict=True)
     assert model.statuscode == 0, model.warnings
-    assert model.ids == {"REQ-001": "section", "TC-001": "section"}
-    assert model.edges == {("TC-001", "verifies", "REQ-001")}
+    assert model.ids == {"DEMO-REQ-001": "section", "DEMO-TC-001": "section"}
+    assert model.edges == {("DEMO-TC-001", "verifies", "DEMO-REQ-001")}
     html = site.build(strict=True)
     assert html.statuscode == 0, html.warnings
-    assert 'href="#REQ-001"' in html.html()
+    assert 'href="#DEMO-REQ-001"' in html.html()
     matrix = re.search(r"<table[^>]*tracey-matrix[^>]*>.*?</table>", html.html(), re.S)[
         0
     ]
@@ -99,3 +99,153 @@ def test_engineering_workflow_example(site):
         ("CTRL-001", "mitigates", "RISK-001"),
         ("CHG-001", "fixes", "BUG-001"),
     }
+
+
+def test_reference_covers_vocabulary_and_diagnostics():
+    """TST-15, TST-16, TST-18 (REQ-019, REQ-021): keep public reference exhaustive."""
+    from sphinx_tracey.diagnostics import SEVERITY
+    from sphinx_tracey.relationship_vocabulary import CONJUNCTIONS, LANGUAGE_PACKS
+
+    reference = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
+        encoding="utf-8"
+    )
+    for language, types in LANGUAGE_PACKS.items():
+        section = reference.split(f"({language})\n", 1)[1].split("\n### ", 1)[0]
+        for key, (forward, inverse) in types.items():
+            row = re.search(rf"^\| `{key}`\s*\|([^\n]+)$", section, re.M)[1]
+            cells = [part.strip() for part in row.split("|")]
+            assert set(cells[0].split(", ")) == set(forward)
+            assert (set(cells[1].split(", ")) if inverse else set()) == set(inverse)
+    vocabulary = reference.split("## Built-in relationship vocabulary", 1)[1].split(
+        "## Identifier allocation examples", 1
+    )[0]
+    conjunctions = set()
+    for line in vocabulary.splitlines():
+        if line.startswith("Additive conjunctions:"):
+            conjunctions.update(re.findall(r"`([^`]+)`", line))
+    assert conjunctions == set(CONJUNCTIONS)
+    diagnostics = reference.split("## Diagnostics and troubleshooting", 1)[1]
+    for code, severity in SEVERITY.items():
+        assert re.search(
+            rf"^\| `{code}`\s*\| {severity.title()}\s*\|", diagnostics, re.M
+        )
+
+
+def test_distributed_tutorial(make_site, git, tmp_path):
+    """TST-22, TST-23, TST-25 (REQ-029–REQ-035): build the documented two-project example."""
+    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
+        encoding="utf-8"
+    )
+    section = guide.split("## Distributed traceability", 1)[1].split(
+        "### Synchronization and publication", 1
+    )[0]
+    conf = re.search(r"^~~~python\n(.*?)\n~~~", section, re.M | re.S)[1]
+    system, software = re.findall(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)
+    inventory = tmp_path / "inventory.git"
+    git(tmp_path, "init", "--bare", "-b", "main", str(inventory))
+    conf = conf.replace('"/absolute/path/to/inventory.git"', repr(str(inventory)))
+
+    def project(name, source, config):
+        site = make_site(name)
+        origin = site.base / "origin.git"
+        git(site.base, "init", "--bare", "-b", "main", str(origin))
+        git(site.src, "init", "-b", "main")
+        git(site.src, "remote", "add", "origin", str(origin))
+        site.put("conf.py", config)
+        site.index(source)
+        git(site.src, "add", ".")
+        git(site.src, "commit", "-m", "Documented example")
+        git(site.src, "push", "origin", "main")
+        git(site.src, "remote", "set-head", "origin", "main")
+        result = site.build(strict=True)
+        assert result.statuscode == 0, result.warnings
+        assert "published 1 artifacts" in result.status
+        return site, result
+
+    project("system", system, conf)
+    site, result = project(
+        "software",
+        software,
+        conf.replace('"System"', '"Software"').replace("/system/", "/software/"),
+    )
+    assert 'href="https://docs.example.org/system/index.html#SYS-001"' in result.html()
+    model = site.model(strict=True)
+    assert model.edges == {("SW-001", "satisfies", "SYS-001")}
+
+
+def test_reference_extra_scopes(site):
+    """TST-06, TST-32 (REQ-003, REQ-044): verify additional reference catalog examples."""
+    ref = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
+        encoding="utf-8"
+    )
+    site.conf('extensions += ["sphinx_design"]')
+    site.put(
+        "targets.md",
+        "---\norphan: true\n---\n\n# Targets\n\n^REF-102 Target.\n\n^REF-103 Target.",
+    )
+    section = ref.split("### Grid item and grid-item card", 1)[1].split(
+        "### Other native", 1
+    )[0]
+    first, second = re.findall(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)
+    result = site.model("# Example\n\n" + first, strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert result.ids["GRID-001"] == "grid"
+    assert result.ids["CARD-001"] == "card"
+    assert result.parents["CARD-001"] == "GRID-001"
+    result = site.model("# Example\n\n" + second, strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert result.ids["ITEM-001"] == "grid-item"
+    section = ref.split("### Other native containers and admonitions", 1)[1].split(
+        "### External CSV", 1
+    )[0]
+    source = re.search(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)[1]
+    result = site.model("# Example\n\n" + source, strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert result.ids["SC-001"] == "admonition"
+    assert result.ids["SC-002"] == result.ids["SC-003"] == "paragraph"
+
+
+def test_reference_allocation_example(site, capsys):
+    """TST-11, TST-12 (REQ-008–REQ-013): run the documented multi-file allocation."""
+    from sphinx_tracey.cli import main
+
+    ref = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
+        encoding="utf-8"
+    )
+    section = ref.split("## Identifier allocation examples", 1)[1].split(
+        "## Generated views", 1
+    )[0]
+    a, b = re.findall(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)
+    site.index("# Example\n\n```{toctree}\na\nb\n```\n")
+    site.put("a.md", a)
+    site.put("b.md", b)
+    arguments = ["allocate", str(site.src)]
+    before = site.snapshot()
+    assert main([*arguments, "--dry-run"]) == 0
+    assert site.snapshot() == before
+    output = capsys.readouterr().out
+    assert "REQ-000 -> REQ-008" in output and "REQ:0000 -> REQ:0009" in output
+    assert main(arguments) == 0
+    assert site.read("a.md") == a.replace("^REQ-000", "^REQ-008").encode()
+    assert site.read("b.md") == b.replace("^REQ:0000", "^REQ:0009").encode()
+    after = site.snapshot()
+    assert main(arguments) == 0 and site.snapshot() == after
+
+
+def test_reference_generated_example(site):
+    """TST-38 (REQ-050): run the documented read-only datatemplate example."""
+    ref = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
+        encoding="utf-8"
+    )
+    section = ref.split("### Template-generated and unknown directive content", 1)[
+        1
+    ].split("### Invalid placements", 1)[0]
+    data = re.search(r"^~~~json\n(.*?)\n~~~", section, re.M | re.S)[1]
+    source = re.search(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)[1]
+    site.conf('extensions += ["sphinxcontrib.datatemplates"]')
+    site.put("data.json", data)
+    model = site.model(source, strict=True)
+    assert model.statuscode == 0, model.warnings
+    assert model.ids == {"REQ-001": "paragraph", "TC-001": "paragraph"}
+    assert model.edges == {("TC-001", "verifies", "REQ-001")}
+    assert [o["target"] for o in model.model["occurrences"]] == ["REQ-001"]
