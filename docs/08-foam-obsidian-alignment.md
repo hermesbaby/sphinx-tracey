@@ -185,4 +185,3 @@ See the [continuation ledger](06-continuation.md) for implementation and verific
 - [Obsidian: Internal links](https://obsidian.md/help/links)
 - [Obsidian: Backlinks](https://obsidian.md/help/plugins/backlinks)
 - [Choosing a Sphinx traceability extension](07-extension-comparison.md)
-
