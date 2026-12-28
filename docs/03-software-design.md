@@ -262,6 +262,10 @@ src/sphinx_tracey/
     export.py
     extension.py
     git.py
+~~~
+
+~~~text
+src/sphinx_tracey/
     inventory.py
     links.py
     locking.py
