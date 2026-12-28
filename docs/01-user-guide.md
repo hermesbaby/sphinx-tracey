@@ -644,6 +644,21 @@ The shared inventory publishes `projects/<project>/<branch>/project.tracey.json`
 
 Authoritative external relationships appear in incoming and outgoing views without duplicating an authored assertion. A stale historical target version or missing external endpoint makes the effective model incomplete; a legacy snapshot supplies identities and links but not distributed edge evidence. Offline use may warn about stale or missing snapshots; do not treat a partial model as proof of coverage. A duplicate exact ID across contributing projects is ambiguous. Use globally distinct families or identifiers, or resolve collisions with the responsible authors. The [reference](12-user-reference.md#configuration) describes settings and the [continuation](06-continuation.md) records remaining localization changes.
 
+### Selecting an inventory storage reference
+
+The storage reference syntax approved for WP-20 (ADR-024) is planned until its acceptance checks pass. Use a URL ending in `@inventory` to select an existing orphan branch in a documentation repository. Without a suffix, Tracey selects the default branch. An explicit `refs/heads/inventory` is equivalent to the bare branch suffix.
+
+~~~python
+tracey_inventory = {
+    "publish": "https://github.com/hermesbaby/sphinx-tracey.git@inventory",
+    "consume": [
+        "git+https://github.com/hermesbaby/engineering-handbook.git@inventory",
+    ],
+}
+~~~
+
+For reproducible read-only analysis, select a tag with `@refs/tags/v1.0` or a full commit hash. Place such locators only in a consumption list, not in a scalar read/write value or publication field. Initialize an orphan storage branch explicitly before configuring it; a missing ref is unavailable, not a request to create it. Ordinary Git URL prefixes remain supported, as do the equivalent VCS-prefixed forms. The inventory stores source branch snapshots in its usual directories; other files in the selected storage branch are preserved.
+
 ## Export, diagnostics and feature status
 
 ### Tracey Interchange Format
