@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 
 class InventoryConfigurationError(ValueError):
@@ -76,6 +77,22 @@ def _locator(value: object, confdir: Path) -> str:
         raise InventoryConfigurationError("invalid local inventory path") from None
 
 
+def input_identity(locator: str) -> str:
+    """Opaque identity without credentials or absolute paths in TIF."""
+    if "://" in locator:
+        parts = urlsplit(locator)
+        host = parts.hostname or ""
+        if ":" in host:
+            host = f"[{host}]"
+        if parts.port is not None:
+            host += f":{parts.port}"
+        locator = urlunsplit((parts.scheme, host, parts.path, "", ""))
+    elif not Path(locator).is_absolute() and _SCP.fullmatch(locator):
+        locator = re.sub(r"^[^@/\s:]+@", "", locator)
+        locator = re.split(r"[?#]", locator, maxsplit=1)[0]
+    return "inventory-" + hashlib.sha256(locator.encode()).hexdigest()
+
+
 @dataclass(frozen=True)
 class InventoryPlan:
     """A deterministic set of consumption locators and at most one write locator."""
@@ -108,4 +125,10 @@ class InventoryPlan:
         consumption = {_locator(reader, confdir) for reader in readers}
         if publisher is not None:
             consumption.add(publisher)
+        if len({input_identity(locator) for locator in consumption}) != len(
+            consumption
+        ):
+            raise InventoryConfigurationError(
+                "conflicting locators for the same inventory identity"
+            )
         return cls(tuple(sorted(consumption)), publisher)

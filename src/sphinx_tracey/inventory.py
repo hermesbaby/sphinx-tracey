@@ -26,7 +26,8 @@ from urllib.parse import quote, unquote, urlsplit
 from sphinx.util import logging
 
 from .diagnostics import ERROR, Diagnostic
-from .git import GitError, SourceContext, git, normalize_url, redact
+from .git import GitError, SourceContext, git, normalize_url
+from .inventory_config import input_identity
 from .locking import LockTimeout, file_lock
 from .model import External, Model
 from .provenance import repository_uri
@@ -453,32 +454,8 @@ class Synchronizer:
     selection_records: dict[str, dict] = field(default_factory=dict)
     language: str = "en"
 
-    @classmethod
-    def create(cls, app: Sphinx) -> Synchronizer:
-        url = str(app.config.tracey_inventory_url or "").strip()
-        if not url:
-            return cls("", app.config.project, None)
-        local = Path(app.confdir, url)
-        if "://" not in url and local.is_dir():
-            url = str(local.resolve())
-        self = cls(
-            url,
-            str(app.config.project),
-            SourceContext.discover(Path(app.srcdir)),
-            language=app.config.language or "en",
-        )
-        if url.startswith("-"):
-            self.report(
-                "invalid_configuration", f"tracey_inventory_url: {url!r} is no URL"
-            )
-        elif self.project in ("", "Project name not set"):
-            self.report(
-                "invalid_configuration",
-                "the inventory needs the project name; set 'project' in conf.py",
-            )
-        else:
-            self.repository = Repository(url)
-        return self
+    revision: str | None = None
+    status: str = "unavailable"
 
     def report(self, code: str, message: str) -> None:
         self.diagnostics.append(Diagnostic(code, message))
@@ -492,12 +469,21 @@ class Synchronizer:
         try:
             with file_lock(self.repository.lock):
                 revision = self.synchronize()
+                self.revision = revision
                 files = self.repository.files(revision) if revision else {}
-        except (GitError, OSError, LockTimeout) as exc:
+        except (GitError, OSError, LockTimeout):
+            self.status = "unavailable"
             self.report(
-                "inventory_unavailable", f"cannot read the inventory cache: {exc}"
+                "inventory_unavailable",
+                f"cannot read inventory cache {input_identity(self.url)}",
             )
             return []
+        if any(d.code == "inventory_stale" for d in self.diagnostics):
+            self.status = "stale"
+        elif any(d.code == "inventory_unavailable" for d in self.diagnostics):
+            self.status = "unavailable"
+        else:
+            self.status = "current" if revision else "empty"
         if self.context and not self.context.branch and not self.context.detached:
             self.report(
                 "inventory_unavailable",
@@ -514,20 +500,20 @@ class Synchronizer:
             if exc.authentication:
                 self.report(
                     "inventory_authentication",
-                    f"no access to the inventory {redact(self.url)}: {exc}",
+                    f"no access to the inventory {input_identity(self.url)}",
                 )
             revision = repository.head()
             if revision:
                 self.report(
                     "inventory_stale",
-                    f"the inventory {redact(self.url)} is not reachable; the cached "
-                    f"revision {revision[:12]} is used: {exc}",
+                    f"the inventory {input_identity(self.url)} is not reachable; the cached "
+                    f"revision {revision[:12]} is used",
                 )
             else:
                 self.report(
                     "inventory_unavailable",
-                    f"the inventory {redact(self.url)} is not reachable and not "
-                    f"cached; external artifacts are unknown: {exc}",
+                    f"the inventory {input_identity(self.url)} is not reachable and not "
+                    "cached; external artifacts are unknown",
                 )
             return revision
 
@@ -551,8 +537,7 @@ class Synchronizer:
             if self.is_foreign(snapshot):
                 self.report(
                     "inventory_conflict",
-                    f"the project name {self.project!r} is already used by the "
-                    f"repository {snapshot.repository}",
+                    f"the project name {self.project!r} is already used by another repository",
                 )
                 break
         result: list[External] = []
@@ -594,8 +579,7 @@ class Synchronizer:
                 }
                 self.report(
                     "inventory_unavailable",
-                    f"the snapshot of project {project}, branch {branch} is "
-                    f"invalid: {snapshot}",
+                    f"the snapshot of project {project}, branch {branch} is invalid",
                 )
                 continue
             self.selected[project] = snapshot
@@ -635,7 +619,10 @@ class Synchronizer:
                 if getattr(exc, "authentication", False)
                 else "inventory_unavailable"
             )
-            self.report(code, f"the inventory snapshot is not published: {exc}")
+            self.report(
+                code,
+                "the inventory snapshot is not published; check the destination and snapshot",
+            )
         else:
             if published:
                 logger.info(
@@ -707,6 +694,11 @@ class Synchronizer:
 
     def snapshot(self, app: Sphinx, model: Model) -> Snapshot:
         export = export_tif(app, model)
+        if (
+            getattr(app._tracey_inventory, "federated", False)
+            and not export["selection"]["complete"]
+        ):
+            raise TIFError("federated input evidence is incomplete")
         base = str(app.config.html_baseurl or "").rstrip("/")
         export["destinations"] = []
         if urlsplit(base).scheme in ("http", "https"):

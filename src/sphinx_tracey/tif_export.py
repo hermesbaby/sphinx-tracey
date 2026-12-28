@@ -592,7 +592,15 @@ def export_tif(app, model, *, content=False, documents=()):
         ),
     }
     inventory = getattr(app, "_tracey_inventory", None)
-    if inventory and (inventory.selected or inventory.selection_records):
+    if inventory and getattr(inventory, "input_records", []):
+        result["schemaVersion"] = 2
+        result["$schema"] = schema(2)["$id"]
+        result["selection"]["inventoryInputs"] = inventory.input_records
+    if inventory and (
+        inventory.selected
+        or inventory.selection_records
+        or result["schemaVersion"] == 2
+    ):
         enrich(
             result,
             inventory.selected,

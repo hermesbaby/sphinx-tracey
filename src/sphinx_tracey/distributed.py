@@ -81,6 +81,9 @@ def enrich(export, selected, *, include_imported=True, unavailable_projects=()):
         for p in descriptions.values()
     )
     unavailable = any(
+        i["status"] not in {"current", "empty"}
+        for i in export["selection"].get("inventoryInputs", [])
+    ) or any(
         d["code"]
         in {
             "tracey.inventory_unavailable",
@@ -91,10 +94,19 @@ def enrich(export, selected, *, include_imported=True, unavailable_projects=()):
         for d in export["diagnostics"]
     )
     for name, snapshot in sorted(selected.items()):
+        # In a federated export the project has its own input witnesses. A
+        # stale unrelated input does not make this selected project stale.
+        previous = descriptions.get(name, {})
         status = (
-            "stale"
-            if any(d["code"] == "tracey.inventory_stale" for d in export["diagnostics"])
-            else "selected"
+            previous.get("status")
+            if "inventoryInputs" in previous
+            else (
+                "stale"
+                if any(
+                    d["code"] == "tracey.inventory_stale" for d in export["diagnostics"]
+                )
+                else "selected"
+            )
         )
         description = {
             "id": name,
@@ -102,6 +114,8 @@ def enrich(export, selected, *, include_imported=True, unavailable_projects=()):
             "status": status,
             "format": "tif" if snapshot.tif is not None else "legacy",
         }
+        if "inventoryInputs" in previous:
+            description["inventoryInputs"] = previous["inventoryInputs"]
         if versions[name]:
             description["revisionId"] = versions[name]["revisionId"]
         descriptions[name] = description

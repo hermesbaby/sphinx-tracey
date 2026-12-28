@@ -916,7 +916,7 @@ Tracey requires no additional configuration for local authoring. Add `"sphinx_tr
 
 | Setting                | Default    | Purpose                                                            |
 | ---------------------- | ---------- | ------------------------------------------------------------------ |
-| `tracey_inventory_url` | `""`       | Optional shared Git repository URL or path.                        |
+| `tracey_inventory`     | `""`       | Optional Git inventory string, list or mapping.                    |
 | `tracey_vocabulary`    | `{}`       | Select packaged, file and inline YAML relationship vocabulary.     |
 | `tracey_relationships` | `{}`       | Extend typed relationship vocabulary.                              |
 | `tracey_conjunctions`  | `[]`       | Additive conjunctions in target lists.                             |
@@ -925,7 +925,7 @@ Tracey requires no additional configuration for local authoring. Add `"sphinx_tr
 | `tracey_tif_content`   | `False`    | Explicitly include scoped text in the local TIF export.            |
 | `tracey_tif_documents` | `""`       | Comma-separated Sphinx document names for an incomplete selection. |
 
-The table lists the current implemented settings. The agreed future inventory configuration, `tracey_inventory`, is not yet available; see the [planned federation interface](03-software-design.md#planned-inventory-federation-wp-20) (REQ-068, TST-54). The string shorthand retains single-inventory read/write semantics; the list shorthand is read-only, and a mapping explicitly selects optional `publish` and `consume` inputs.
+The inventory setting accepts the forms in the [federation interface](03-software-design.md#planned-inventory-federation-wp-20) (REQ-068, TST-54). The string shorthand retains single-inventory read/write semantics; the list shorthand is read-only, and a mapping explicitly selects optional `publish` and `consume` inputs. Empty string, list or mapping disables inventory access. Relative paths resolve from the configuration directory; invalid configuration, including the obsolete `tracey_inventory_url` key, prevents all inventory access.
 
 The format controls definition presentation only; use the `{id}` placeholder. It does not change exact identity or reference syntax.
 

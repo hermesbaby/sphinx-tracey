@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from myst_parser.parsers.sphinx_ import MystParser
 
@@ -13,7 +13,8 @@ from .collector import Collector, Destinations
 from .diagnostics import Diagnostic
 from .domain import ConfigurationError, TraceyDomain
 from .export import ModelBuilder
-from .inventory import Synchronizer
+from .federation import Federation
+from .inventory_config import InventoryConfigurationError, InventoryPlan
 from .links import ResolveReferences, remove_protection
 from .localization import AfterLocale, BeforeLocale
 from .parser import Parser
@@ -38,7 +39,9 @@ def register(app: Sphinx) -> None:
         app.setup_extension("myst_parser")
     app.add_source_parser(Parser, override=True)
     app.add_config_value("tracey_source_language", "", "env", frozenset({str}))
-    app.add_config_value("tracey_inventory_url", "", "", frozenset({str}))
+    app.add_config_value("tracey_inventory", "", "", frozenset({Any}))
+    # Register only to diagnose obsolete explicit configuration, including -D.
+    app.add_config_value("tracey_inventory_url", None, "", frozenset({Any}))
     app.add_config_value("tracey_relationships", {}, "env", frozenset({dict}))
     app.add_config_value("tracey_vocabulary", {}, "env", frozenset({dict}))
     app.add_config_value("_tracey_vocabulary_fingerprint", "", "env", frozenset({str}))
@@ -79,6 +82,32 @@ def check_configuration(app: Sphinx, config: Config) -> None:
         "tracey_id_format": _check_format,
     }
     app._tracey_problems = problems = []
+    app._tracey_inventory_plan = InventoryPlan((), None)
+    try:
+        if (
+            "tracey_inventory_url" in config._raw_config
+            or "tracey_inventory_url" in config.overrides
+        ):
+            raise InventoryConfigurationError(
+                "tracey_inventory_url is obsolete; use tracey_inventory"
+            )
+        app._tracey_inventory_plan = InventoryPlan.parse(
+            config.tracey_inventory, Path(app.confdir)
+        )
+        if app._tracey_inventory_plan.consume and config.project in (
+            "",
+            "Project name not set",
+        ):
+            raise InventoryConfigurationError(
+                "the inventory needs the project name; set 'project' in conf.py"
+            )
+    except InventoryConfigurationError as exc:
+        problems.append(Diagnostic("invalid_configuration", str(exc)))
+        app._tracey_inventory_plan = InventoryPlan((), None)
+    # Configuration may contain transport credentials. Keep them out of persisted
+    # Sphinx configuration and use only the application-local normalized plan.
+    config.tracey_inventory = ""
+    config.tracey_inventory_url = None
     for name, check in checks.items():
         try:
             check(getattr(config, name))
@@ -160,7 +189,7 @@ def initialize(app: Sphinx) -> None:
                     "does not know the syntax of sphinx-tracey",
                 )
             )
-    app._tracey_inventory = Synchronizer.create(app)
+    app._tracey_inventory = Federation.create(app)
     domain.external = app._tracey_inventory.load()
 
 
