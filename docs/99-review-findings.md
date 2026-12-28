@@ -214,3 +214,20 @@ Reviewed baseline: [147c357](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Corrective action and closure criteria.** Use the selected depth in findings and paths; the matrix remains a direct-edge view. Verify both observations in an actual offline browser, and preserve the independent portable-engine parity and invalid-depth behavior.
 
 **Closure evidence.** The expanded native Sphinx fixture and actual Chromium regression reproduced the false uncovered result before correction and passed after it. The independent cross-project destination fixture also passed. The correction is recorded in [corrective commit 3b238c2](https://github.com/hermesbaby/sphinx-tracey/commit/3b238c2fc9020b8d5bde4bdab4a1b84913f6f6a6). No authored facts, wire format or approved scope changed. The dedicated real-browser job passed in the [G3 implementation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52285979969); the strict HTML and PDF builds also passed. Closure was confirmed on [integrated revision c83ef2d](https://github.com/hermesbaby/sphinx-tracey/commit/c83ef2d4b8179f7aac768fa76370960dcdd7a04a), with all applicable CI passing, including all seven dedicated browser tests in [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921631) and the [documentation workflow](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921706).
+
+## Independent WP-20 federation review — 2026-12-28
+
+Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/84de7e84c2fe94828484043b407c3109d4eed57d). The reviewer examined configuration, input freshness, selection and conflict handling, TIF projection, publication authority, and verification evidence. The review found no other confirmed blocking defect, and independently confirmed that credentials passed through a configuration override were absent from the persisted Sphinx environment. The real handbook/consumer acceptance remains outstanding.
+
+### ^RF-011 — Missing remote HEAD treated as empty inventory
+
+- Severity: High (blocking).
+- Status: Corrected locally; independent corrective verification and CI pending.
+- Work package: WP-20.
+- Affected requirements and scenario: REQ-032, REQ-068; TST-54.
+
+**Finding.** A nonempty Git inventory whose symbolic HEAD points to a nonexistent branch returned no HEAD from the remote query. The reader classified it as empty, deleted the last valid cache, emitted no diagnostic and thereby permitted incomplete federation evidence to authorize publication.
+
+**Corrective action and closure criteria.** Distinguish a genuinely empty repository from a repository advertising refs without a resolvable HEAD. Preserve the cached revision and report stale evidence when available; report unavailable evidence when uncached. Both conditions shall prevent complete selection and publication. Keep the genuinely empty inventory behavior.
+
+**Verification evidence.** The new live Git/Sphinx regression failed before the correction at the missing stale diagnostic. It passed after the correction, including cached and uncached input states, retained cached revision, incomplete selection and unchanged publication/supplier refs. The existing true-empty, unavailable and offline cache fixtures passed in the same three-test focused run. Independent corrective review and all applicable CI are still required.

@@ -306,16 +306,18 @@ class Repository:
     def fetch(self) -> str | None:
         """Update the cache; return ``None`` if the inventory is still empty."""
         self.initialize()
-        output = git(
-            "ls-remote", "--symref", "--", self.url, "HEAD", cwd=self.path
-        ).decode()
-        self.branch, exists = None, False
+        output = git("ls-remote", "--symref", "--", self.url, cwd=self.path).decode()
+        self.branch, exists, has_refs = None, False, False
         for line in output.splitlines():
-            if line.startswith("ref: refs/heads/"):
+            if line.startswith("ref: refs/heads/") and line.endswith("\tHEAD"):
                 self.branch = line.split()[1].removeprefix("refs/heads/")
             elif line.endswith("\tHEAD"):
                 exists = True
+            elif "\trefs/" in line and not line.startswith("ref: "):
+                has_refs = True
         if not exists:
+            if has_refs:
+                raise GitError("Inventory has refs but no resolvable default HEAD")
             self.branch = self.branch or "main"
             if self.head():
                 git("update-ref", "-d", CACHED, cwd=self.path)

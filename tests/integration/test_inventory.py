@@ -1667,3 +1667,47 @@ def test_inventory_configuration_authority_live(
     )["selection"]["inventoryInputs"]
     assert len(inputs) == 1 and inputs[0]["publish"] is writes
     assert (hub.head() != head) is writes
+
+
+def test_federated_missing_remote_head_preserves_cache(make_site, git, tmp_path):
+    """TST-54: missing HEAD with existing refs is unavailable, not empty."""
+    supplier = Hub(tmp_path / "supplier.git", git)
+    destination = Hub(tmp_path / "destination.git", git)
+    Project(make_site, git, supplier, "A", "# T\n\n^A-001 Text.\n").build(strict=True)
+    consumer = Project(make_site, git, destination, "C", "# T\n\n^C-001 See A-001.\n")
+    config = {"publish": str(destination.path), "consume": [str(supplier.path)]}
+    consumer.site.conf(
+        f'project = "C"\ntracey_inventory = {config!r}\n'
+        'html_baseurl = "https://docs.example.org/C/"\n'
+    )
+    consumer.commit()
+    consumer.build(strict=True)
+    before = destination.head(), supplier.head()
+    git(supplier.path, "symbolic-ref", "HEAD", "refs/heads/nonexistent")
+    consumer.commit("# T\n\n^C-001 See A-001. Revised.\n")
+    result = consumer.build()
+    assert "inventory_stale" in result.codes
+    assert "https://docs.example.org/A/index.html#A-001" in result.body()
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert not model["selection"]["complete"]
+    assert sorted(i["status"] for i in model["selection"]["inventoryInputs"]) == [
+        "current",
+        "stale",
+    ]
+    assert Repository(str(supplier.path)).head() == before[1]
+    assert (destination.head(), supplier.head()) == before
+
+    (tmp_path / "cache").rename(tmp_path / "old-cache")
+    result = consumer.build()
+    assert "inventory_unavailable" in result.codes
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert not model["selection"]["complete"]
+    assert sorted(i["status"] for i in model["selection"]["inventoryInputs"]) == [
+        "current",
+        "unavailable",
+    ]
+    assert (destination.head(), supplier.head()) == before
