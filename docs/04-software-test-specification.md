@@ -180,7 +180,7 @@ Verifies REQ-066 and REQ-067. Build a strict HTML site containing multiple explo
 
 ### Directive namespace conformance for TST-20
 
-Check that the public directive registry contains exactly the six current `tracey-` names. Build independent Sphinx documents using the former names individually and require native unknown-directive diagnostics in strict builds. Existing positive fixtures shall exercise the renamed directives with the same options, output, native links and authored semantic facts; the live binder shall exercise all six under the new prefix.
+Check that the public directive registry contains exactly the six specified names, each using the `tracey-` prefix. Check that corresponding names outside the Tracey namespace produce native unknown-directive diagnostics in independent strict Sphinx builds. Verify supported options, output, native links and preservation of authored semantic facts for each directive in independent positive fixtures. Exercise all six directives in the live binder.
 
 ### Authoring-guide conformance for TST-14–TST-20
 
