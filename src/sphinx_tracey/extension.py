@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -39,6 +40,8 @@ def register(app: Sphinx) -> None:
     app.add_config_value("tracey_source_language", "", "env", frozenset({str}))
     app.add_config_value("tracey_inventory_url", "", "", frozenset({str}))
     app.add_config_value("tracey_relationships", {}, "env", frozenset({dict}))
+    app.add_config_value("tracey_vocabulary", {}, "env", frozenset({dict}))
+    app.add_config_value("_tracey_vocabulary_fingerprint", "", "env", frozenset({str}))
     app.add_config_value("tracey_conjunctions", [], "env", frozenset({list, tuple}))
     app.add_config_value("tracey_constraints", [], "", frozenset({list, tuple}))
     app.add_config_value("tracey_id_format", "[{id}]", "env", frozenset({str}))
@@ -70,7 +73,7 @@ def check_configuration(app: Sphinx, config: Config) -> None:
     from .relationships import Vocabulary
 
     checks = {
-        "tracey_relationships": lambda v: Vocabulary.create(v),
+        "tracey_relationships": lambda v: Vocabulary.create(v, include_builtin=False),
         "tracey_conjunctions": lambda v: Vocabulary.create(None, v),
         "tracey_constraints": lambda v: [Constraint.create(spec) for spec in v],
         "tracey_id_format": _check_format,
@@ -82,6 +85,36 @@ def check_configuration(app: Sphinx, config: Config) -> None:
         except (ConfigurationError, TypeError, AttributeError) as exc:
             problems.append(Diagnostic("invalid_configuration", f"{name}: {exc}"))
             config[name] = config.values[name].default
+    # Resolve resource bytes before Sphinx compares the cached environment
+    # configuration. A resource edit must invalidate collected typed claims.
+    app._tracey_vocabulary_sources = {}
+    try:
+        vocabulary = Vocabulary.from_resources(
+            config.tracey_vocabulary,
+            Path(app.confdir),
+            config.tracey_relationships,
+            config.tracey_conjunctions,
+            snapshots=app._tracey_vocabulary_sources,
+        )
+    except (ConfigurationError, TypeError, AttributeError) as exc:
+        problems.append(
+            Diagnostic("invalid_configuration", f"tracey_vocabulary: {exc}")
+        )
+        # Do not silently restore disabled defaults on resource failure.
+        vocabulary = Vocabulary.create(
+            conjunctions=config.tracey_conjunctions, include_builtin=False
+        )
+    app._tracey_vocabulary = vocabulary
+    fingerprint = (
+        sorted(vocabulary.phrases.items()),
+        sorted(
+            (key, sorted(map(repr, pairs))) for key, pairs in vocabulary.pairs.items()
+        ),
+        vocabulary.separator.pattern,
+    )
+    config["_tracey_vocabulary_fingerprint"] = hashlib.sha256(
+        repr(fingerprint).encode("utf-8")
+    ).hexdigest()
     static = str(Path(__file__).parent / "static")
     if static not in config.html_static_path:
         config.html_static_path.append(static)

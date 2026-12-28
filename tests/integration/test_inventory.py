@@ -1081,3 +1081,18 @@ def test_distributed_independent_analysis(project, hub):
     result = Analysis(load(exported.out / "project.tracey.json")).query(query)
     assert result["status"] == "unknown"
     assert assess(result, Decimal(0)) == "unknown"
+
+
+def test_vocabulary_resource_publication(project, hub):
+    """TST-51 (REQ-064): uncommitted vocabulary cannot publish authored claims."""
+    p = project("Vocabulary", "# Title\n\n^REQ-1 One. Supports REQ-2.\n\n^REQ-2 Two.\n")
+    with (p.root / "conf.py").open("a", encoding="utf-8") as file:
+        file.write('\ntracey_vocabulary = {"files": ["custom.yaml"]}\n')
+    p.site.put("custom.yaml", "relationships: supports\n")
+    p.commit()
+    assert p.build(strict=True).statuscode == 0
+    before = hub.head()
+    p.site.put("custom.yaml", "relationships: enables\n")
+    result = p.build()
+    assert "is not committed" in result.status
+    assert hub.head() == before

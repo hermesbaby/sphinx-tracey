@@ -1,180 +1,194 @@
-"""Built-in authoring vocabulary, independent of Sphinx output language (REQ-019).
-
-Every entry lists explicit forward and inverse aliases for one canonical key.
-Do not infer inflections or free-form prose; the grammar in relationships.py
-checks complete declarations and validates normalized phrase collisions.
-"""
+"""Common YAML relationship resource loader (REQ-019, REQ-064, ADR-020)."""
 
 from __future__ import annotations
 
-Aliases = tuple[tuple[str, ...], tuple[str, ...]]
+import hashlib
+import json
+from functools import cache
+from importlib.resources import files
+from itertools import product
+from pathlib import Path
 
-LANGUAGE_PACKS: dict[str, dict[str, Aliases]] = {
-    "en": {
-        "see": (("see", "see also"), ()),
-        "satisfies": (("satisfies",), ("is satisfied by", "satisfied by")),
-        "verifies": (("verifies",), ("is verified by", "verified by")),
-        "implements": (("implements",), ("is implemented by", "implemented by")),
-        "depends-on": (("depends on",), ("is required by", "required by")),
-        "supersedes": (("supersedes",), ("is superseded by", "superseded by")),
-        "derives-from": (("derives from", "is derived from"), ("is the basis for",)),
-        "validates": (("validates",), ("is validated by", "validated by")),
-        "mitigates": (("mitigates",), ("is mitigated by", "mitigated by")),
-        "evaluates": (("evaluates",), ("is evaluated by", "evaluated by")),
-        "evidences": (("evidences",), ("is evidenced by", "evidenced by")),
-        "results-from": (("results from",), ("results in",)),
-        "justifies": (("justifies",), ("is justified by", "justified by")),
-        "affects": (("affects",), ("is affected by", "affected by")),
-        "addresses": (("addresses",), ("is addressed by", "addressed by")),
-        "fixes": (("fixes",), ("is fixed by", "fixed by")),
-        "solves": (("solves",), ("is solved by", "solved by")),
-        "resolves": (("resolves",), ("is resolved by", "resolved by")),
-    },
-    "de": {
-        "see": (("siehe", "siehe auch"), ()),
-        "satisfies": (
-            ("erfüllt",),
-            (
-                "wird erfüllt durch",
-                "wird erfüllt von",
-                "ist erfüllt durch",
-                "erfüllt durch",
+import yaml
+from jsonschema import Draft202012Validator
+from referencing import Registry
+
+
+class ConfigurationError(ValueError):
+    """A Tracey setting or vocabulary resource is invalid."""
+
+
+class _Loader(yaml.SafeLoader):
+    def compose_node(self, parent, index):
+        # Resource files are data, not recursive graphs or alias expansion.
+        if self.check_event(yaml.AliasEvent):
+            raise ConfigurationError(
+                "YAML aliases are not supported in vocabulary resources"
+            )
+        return super().compose_node(parent, index)
+
+    def construct_mapping(self, node, deep=False):
+        result = {}
+        for key_node, value_node in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if not isinstance(key, str):
+                raise ConfigurationError("YAML vocabulary mapping keys must be strings")
+            if key in result:
+                raise ConfigurationError(f"duplicate YAML key {key!r}")
+            result[key] = self.construct_object(value_node, deep=deep)
+        return result
+
+
+@cache
+def vocabulary_schema():
+    data = json.loads(
+        files("sphinx_tracey")
+        .joinpath("schemas/vocabulary-1.schema.json")
+        .read_text(encoding="utf-8")
+    )
+    Draft202012Validator.check_schema(data)
+    return data
+
+
+def read_vocabulary(text, origin):
+    """Parse safe YAML and validate independently of Sphinx or remote schemas."""
+    try:
+        data = yaml.load(text, Loader=_Loader)
+        error = next(
+            Draft202012Validator(vocabulary_schema(), registry=Registry()).iter_errors(
+                data
             ),
-        ),
-        "verifies": (
-            ("verifiziert", "prüft"),
-            (
-                "wird verifiziert durch",
-                "verifiziert durch",
-                "wird geprüft durch",
-                "geprüft durch",
-            ),
-        ),
-        "implements": (
-            ("implementiert",),
-            ("wird implementiert durch", "implementiert durch"),
-        ),
-        "depends-on": (
-            ("hängt ab von",),
-            ("wird benötigt von", "wird benötigt durch", "benötigt von"),
-        ),
-        "supersedes": (("ersetzt",), ("wird ersetzt durch", "ersetzt durch")),
-        "derives-from": (
-            ("leitet sich ab von", "ist abgeleitet von", "wird abgeleitet aus"),
-            ("ist Grundlage für", "dient als Grundlage für"),
-        ),
-        "validates": (("validiert",), ("wird validiert durch", "validiert durch")),
-        "mitigates": (
-            ("mindert", "reduziert"),
-            ("wird gemindert durch", "wird reduziert durch"),
-        ),
-        "evaluates": (
-            ("bewertet", "evaluiert"),
-            ("wird bewertet durch", "wird evaluiert durch"),
-        ),
-        "evidences": (("belegt",), ("wird belegt durch", "ist belegt durch")),
-        "results-from": (("resultiert aus", "ergibt sich aus"), ("führt zu",)),
-        "justifies": (
-            ("begründet", "rechtfertigt"),
-            ("wird begründet durch", "wird gerechtfertigt durch"),
-        ),
-        "affects": (
-            ("betrifft", "beeinflusst"),
-            ("ist betroffen von", "wird beeinflusst durch"),
-        ),
-        "addresses": (("adressiert",), ("wird adressiert durch",)),
-        "fixes": (("behebt",), ("wird behoben durch", "behoben durch")),
-        "solves": (("löst",), ("wird gelöst durch", "gelöst durch")),
-        "resolves": (("klärt",), ("wird geklärt durch", "geklärt durch")),
-    },
-    "fr": {
-        "see": (("voir", "voir aussi"), ()),
-        "satisfies": (("satisfait",), ("est satisfait par", "est satisfaite par")),
-        "verifies": (("vérifie",), ("est vérifié par", "est vérifiée par")),
-        "implements": (("implémente",), ("est implémenté par", "est implémentée par")),
-        "depends-on": (("dépend de",), ("est requis par", "est requise par")),
-        "supersedes": (("remplace",), ("est remplacé par", "est remplacée par")),
-        "derives-from": (("découle de", "dérive de"), ("sert de base à",)),
-        "validates": (("valide",), ("est validé par", "est validée par")),
-        "mitigates": (("atténue",), ("est atténué par", "est atténuée par")),
-        "evaluates": (("évalue",), ("est évalué par", "est évaluée par")),
-        "evidences": (("atteste",), ("est attesté par", "est attestée par")),
-        "results-from": (("résulte de",), ("donne lieu à",)),
-        "justifies": (("justifie",), ("est justifié par", "est justifiée par")),
-        "affects": (("affecte",), ("est affecté par", "est affectée par")),
-        "addresses": (("traite",), ("est traité par", "est traitée par")),
-        "fixes": (("corrige",), ("est corrigé par", "est corrigée par")),
-        "solves": (("résout",), ("est résolu par", "est résolue par")),
-        "resolves": (("règle",), ("est réglé par", "est réglée par")),
-    },
-    "es": {
-        "see": (("véase", "véase también", "ver", "ver también"), ()),
-        "satisfies": (("satisface",), ("es satisfecho por", "es satisfecha por")),
-        "verifies": (("verifica",), ("es verificado por", "es verificada por")),
-        "implements": (("implementa",), ("es implementado por", "es implementada por")),
-        "depends-on": (("depende de",), ("es requerido por", "es requerida por")),
-        "supersedes": (
-            ("reemplaza", "sustituye"),
-            (
-                "es reemplazado por",
-                "es reemplazada por",
-                "es sustituido por",
-                "es sustituida por",
-            ),
-        ),
-        "derives-from": (("se deriva de",), ("sirve de base para",)),
-        "validates": (("valida",), ("es validado por", "es validada por")),
-        "mitigates": (("mitiga",), ("es mitigado por", "es mitigada por")),
-        "evaluates": (("evalúa",), ("es evaluado por", "es evaluada por")),
-        "evidences": (
-            ("aporta evidencia de",),
-            ("está respaldado por", "está respaldada por"),
-        ),
-        "results-from": (("resulta de",), ("da lugar a",)),
-        "justifies": (("justifica",), ("es justificado por", "es justificada por")),
-        "affects": (("afecta",), ("es afectado por", "es afectada por")),
-        "addresses": (("aborda",), ("es abordado por", "es abordada por")),
-        "fixes": (("corrige",), ("es corregido por", "es corregida por")),
-        "solves": (("soluciona",), ("es solucionado por", "es solucionada por")),
-        "resolves": (("resuelve",), ("es resuelto por", "es resuelta por")),
-    },
-    "it": {
-        "see": (("vedi", "vedi anche"), ()),
-        "satisfies": (("soddisfa",), ("è soddisfatto da", "è soddisfatta da")),
-        "verifies": (("verifica",), ("è verificato da", "è verificata da")),
-        "implements": (("implementa",), ("è implementato da", "è implementata da")),
-        "depends-on": (("dipende da",), ("è richiesto da", "è richiesta da")),
-        "supersedes": (("sostituisce",), ("è sostituito da", "è sostituita da")),
-        "derives-from": (("deriva da",), ("è alla base di",)),
-        "validates": (("valida",), ("è validato da", "è validata da")),
-        "mitigates": (("mitiga",), ("è mitigato da", "è mitigata da")),
-        "evaluates": (("valuta",), ("è valutato da", "è valutata da")),
-        "evidences": (("attesta",), ("è attestato da", "è attestata da")),
-        "results-from": (("risulta da",), ("dà luogo a",)),
-        "justifies": (("giustifica",), ("è giustificato da", "è giustificata da")),
-        "affects": (("influisce su",), ("è influenzato da", "è influenzata da")),
-        "addresses": (("affronta",), ("è affrontato da", "è affrontata da")),
-        "fixes": (("corregge",), ("è corretto da", "è corretta da")),
-        "solves": (("fornisce una soluzione a",), ("trova soluzione in",)),
-        "resolves": (("risolve",), ("è risolto da", "è risolta da")),
-    },
+            None,
+        )
+        if error is not None:
+            raise ConfigurationError(f"{error.json_path}: {error.message}")
+    except (yaml.YAMLError, ConfigurationError, RecursionError) as exc:
+        raise ConfigurationError(f"{origin}: {exc}") from exc
+    return data["relationships"]
+
+
+def _list(value):
+    return [value] if isinstance(value, str) else value
+
+
+def normalize(relationships):
+    """Normalize scalar, sequence, and mapping declarations into legacy shape."""
+    if isinstance(relationships, str):
+        relationships = [relationships]
+    if isinstance(relationships, list):
+        relationships = dict.fromkeys(relationships)
+    result = {}
+    for key, definition in relationships.items():
+        spec = definition or {}
+        entry = {}
+        for direction in ("forward", "inverse", "neutral"):
+            if direction not in spec:
+                if direction == "forward":
+                    entry[direction] = [key]
+                continue
+            aliases = spec[direction]
+            groups = aliases.values() if isinstance(aliases, dict) else [aliases]
+            entry[direction] = list(
+                dict.fromkeys(phrase for group in groups for phrase in _list(group))
+            )
+        if "families" in spec:
+            pairs = spec["families"]
+            if isinstance(pairs, dict):
+                pairs = [pairs]
+            entry["families"] = sorted(
+                {
+                    pair
+                    for group in pairs
+                    for pair in product(_list(group["source"]), _list(group["target"]))
+                }
+            )
+        result[key] = entry
+    return result
+
+
+def _builtins():
+    resource = files("sphinx_tracey").joinpath("vocabulary/builtin.yaml")
+    return read_vocabulary(resource.read_text(encoding="utf-8"), "built-in vocabulary")
+
+
+_BUILTIN_DATA = _builtins()
+BUILTIN = {
+    key: {direction: tuple(phrases) for direction, phrases in spec.items()}
+    for key, spec in normalize(_BUILTIN_DATA).items()
 }
-
-
-# Shared phrases such as Spanish/Italian "verifica" are one alias, not duplicate
-# registrations. Keep conflicting directions/types separate for validation.
-def builtin_vocabulary() -> dict[str, dict[str, tuple[str, ...]]]:
-    combined: dict[str, dict[str, tuple[str, ...]]] = {}
-    for pack in LANGUAGE_PACKS.values():
-        for key, aliases in pack.items():
-            entry = combined.setdefault(key, {})
-            for direction, phrases in zip(("forward", "inverse"), aliases, strict=True):
-                if phrases:
-                    entry[direction] = tuple(
-                        dict.fromkeys((*entry.get(direction, ()), *phrases))
-                    )
-    return combined
-
-
-BUILTIN = builtin_vocabulary()
+# Derived compatibility projection for documentation, analysis and test consumers.
+LANGUAGE_PACKS = {
+    lang: {
+        key: tuple(
+            tuple(spec.get(direction, {}).get(lang, ()))
+            for direction in ("forward", "inverse")
+        )
+        for key, spec in _BUILTIN_DATA.items()
+    }
+    for lang in ("en", "de", "fr", "es", "it")
+}
 CONJUNCTIONS = ("and", "und", "et", "y", "e", "ed")
+
+
+def builtin_vocabulary():
+    return {key: dict(spec) for key, spec in BUILTIN.items()}
+
+
+def load_resources(settings, confdir: Path, snapshots=None):
+    """Load selected sources; merge aliases, reject conflicting family pairs."""
+    if not isinstance(settings, dict) or set(settings) - {"builtin", "files", "inline"}:
+        raise ConfigurationError(
+            "tracey_vocabulary must map builtin, files and/or inline"
+        )
+    builtin = settings.get("builtin", True)
+    paths = settings.get("files", [])
+    inline = settings.get("inline", "")
+    if (
+        not isinstance(builtin, bool)
+        or not isinstance(paths, list)
+        or not all(isinstance(p, str) and p.strip() for p in paths)
+        or not isinstance(inline, str)
+    ):
+        raise ConfigurationError(
+            "expected builtin boolean, files list of paths, inline YAML string"
+        )
+    resources = [("built-in vocabulary", normalize(_BUILTIN_DATA))] if builtin else []
+    for path in sorted(paths):
+        try:
+            file = (confdir / path).resolve()
+            data = file.read_bytes()
+            if snapshots is not None:
+                snapshots[file] = hashlib.sha256(data).hexdigest()
+            resources.append(
+                (
+                    path,
+                    normalize(read_vocabulary(data.decode("utf-8"), path)),
+                )
+            )
+        except (OSError, UnicodeError) as exc:
+            raise ConfigurationError(f"{path}: {exc}") from exc
+    if inline.strip():
+        resources.append(
+            (
+                "inline vocabulary",
+                normalize(read_vocabulary(inline, "inline vocabulary")),
+            )
+        )
+    merged = {}
+    origins = {}
+    for origin, resource in resources:
+        for key, spec in resource.items():
+            entry = merged.setdefault(key, {})
+            for direction, values in spec.items():
+                if direction == "families":
+                    if direction in entry and set(entry[direction]) != set(values):
+                        raise ConfigurationError(
+                            f"{origin}: conflicting families for {key!r} from {origins[key]}"
+                        )
+                    entry[direction] = values
+                    origins[key] = origin
+                else:
+                    entry[direction] = list(
+                        dict.fromkeys([*entry.get(direction, ()), *values])
+                    )
+    return merged

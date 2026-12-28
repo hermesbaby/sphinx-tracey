@@ -85,7 +85,7 @@ The following decisions describe the agreed future architectural direction. They
 
 | ID     | Decision and rationale                                                                                                                        | Architecture decision |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| ^DD-23 | Discovered relationship types are registered in the effective model on their first valid explicit occurrence, with claim provenance retained. | ADR-008, ADR-009      |
+| ^DD-23 | Explicit vocabulary types are collected before parsing; authored typed claims retain canonical direction and occurrence provenance.           | ADR-008, ADR-009      |
 | ^DD-24 | Standalone evaluation reuses the versioned model export and distinguishes model validity from the result of an evaluation.                    | ADR-010               |
 | ^DD-25 | Selection and evaluation are parameterized at the point of use via directives and CLI arguments, with shared vocabulary and semantics.        | ADR-008, ADR-011      |
 | ^DD-26 | Derived reports and generated views remain outside authored semantic inputs and provide explicit trace coverage and failure outcomes.         | ADR-010, ADR-011      |
@@ -126,7 +126,7 @@ Accepted as architectural direction for evolution. **Context:** requiring teams 
 
 ### ^ADR-009 — Discover relationship types while preserving explicit semantic claims
 
-Accepted as architectural direction for evolution, extending rather than overturning ADR-004. **Context:** the existing controlled vocabulary is reliable but pre-registration of every additional type creates unnecessary configuration. **Decision:** A relationship type is discovered and registered on its first valid explicitly declared occurrence, without a separate global type list. An eligible declaration must make the intended type and direction unambiguous; ordinary prose, bare references, unqualified table headings and graphical topology cannot establish typed claims. **Alternatives:** require all types in configuration; interpret arbitrary text using heuristics or AI. **Consequences:** an emergent model can grow with the documents, while the declaration grammar, canonical identity, inverse mapping, ambiguity diagnostics, external conflicts and incremental/parallel convergence require explicit design and verification. The existing vocabulary remains governed by the current baseline until the extension is specified and approved. See DD-23.
+Accepted as architectural direction for evolution, refined by ADR-020 for the resource-based vocabulary interface, extending rather than overturning ADR-004. **Context:** the existing controlled vocabulary is reliable but pre-registration of every additional type creates unnecessary configuration. **Decision:** The effective vocabulary is discovered from explicit vocabulary declarations; a typed edge is registered on its first valid authored claim, without a mandatory global type list. An eligible declaration must make the intended type and direction unambiguous; ordinary prose, bare references, unqualified table headings and graphical topology cannot establish typed claims. **Alternatives:** require all types in configuration; interpret arbitrary text using heuristics or AI. **Consequences:** an emergent model can grow with the documents, while the declaration grammar, canonical identity, inverse mapping, ambiguity diagnostics, external conflicts and incremental/parallel convergence require explicit design and verification. ADR-020 specifies the approved vocabulary resource interface. See DD-23.
 
 ### ^ADR-010 — Portable semantic model independent of presentation
 
@@ -190,62 +190,48 @@ Accepted architectural direction. **Context:** structural validity does not esta
 
 ### ^ADR-020 — One declarative relationship vocabulary for built-in and authored types
 
-Accepted architectural direction, 2026-12-28 (WP-14). **Context:** The built-in relationship vocabulary is maintained in Python language packs, while additional types currently require configuration. ADR-008 and ADR-009 favor local explicit declarations over mandatory project-wide configuration. A separate grammar or vocabulary implementation for each origin would duplicate canonicalization, language handling, direction and validation rules.
+Accepted, 2026-12-28 (WP-14). **Context:** The built-in relationship vocabulary was maintained in Python language packs, while additional types required configuration. ADR-008 and ADR-009 prefer explicit semantic declarations to uncontrolled inference. Separate formats for built-in and authored vocabulary duplicate canonicalization, language handling, direction and validation rules.
 
-**Decision:** The design uses one declarative relationship vocabulary model, with the same YAML representation for package-provided built-in definitions and optional author-provided definitions in Markdown frontmatter under the namespace `tracey.relationships`. A package resource is the authoritative source of the built-in relationship vocabulary. Built-in and authored entries enter the same normalization, validation and effective-vocabulary assembly pipeline; the existing optional Python configuration is adapted into that model rather than becoming another semantic engine. The authoring format is independent of the internal model and the TIF wire representation. A vocabulary declaration establishes the meaning of a predicate, not an artifact, reference occurrence or relationship edge. Only eligible authored claims establish edges.
+**Decision:** One declarative YAML model represents built-in and project relationship definitions. A packaged resource is the authoritative source of the built-in relationship vocabulary. A versioned JSON Schema Draft 2020-12 governs structural validation; a shared semantic normalizer and validator enforce alias and direction consistency. The optional Sphinx setting `tracey_vocabulary` accepts a Boolean `builtin` (default true), `files` (default empty list of paths relative to the Sphinx configuration directory), and `inline` (default empty YAML string). The built-in resource needs no configuration and can be excluded completely. Existing `tracey_relationships` dictionaries remain compatible through the shared semantic validator. Conjunctions remain independently configured; generic references remain reserved.
 
-The design supports progressively richer definitions: a canonical type alone (its key is the default forward predicate), explicitly specified forward and inverse predicates, optional neutral predicates, optional language annotations, and optional directed family pairs. The terminology is consistent with the derived families in REQ-006 and with the existing canonical source/target model for relationships. Family restrictions are expressed using `source` and `target` rather than the grammatical subject and object, which switch for inverse predicates. Family restrictions remain optional; the declaration neither creates a family nor changes identity discovery. Neutral predicates require an unambiguous orientation under the applicable constraints. Explicit aliases are not supplemented by an implicit canonical-key alias when the forward vocabulary is supplied.
+Vocabulary is declared independently of Markdown content. This decision refines ADR-009: discover the effective set of explicitly declared vocabulary types before parsing documents, and register actual relationship claims only on eligible authored occurrences. No automatic discovery from arbitrary prose or table headings, no Markdown frontmatter vocabulary, no mandatory catalog and no magical filename tokens. A vocabulary declaration is not an artifact, occurrence or edge.
 
-An illustrative Markdown frontmatter declaration (candidate syntax):
+A project configuration can select independent resources and inline definitions:
 
-~~~yaml
----
-tracey:
-  relationships:
-    supports:
-      forward:
-        en: [supports, provides support for]
-        de: unterstützt
-      inverse:
-        en: is supported by
-        de: wird unterstützt durch
-      families:
-        - source: [REQ, DESIGN]
-          target: STK
-        - source: TST
-          target: REQ
----
+~~~python
+tracey_vocabulary = {
+    "builtin": False,
+    "files": ["vocabulary/systems.yaml"],
+    "inline": """
+relationships: supports
+""",
+}
 ~~~
 
-Each candidate family-pair entry describes the Cartesian product of its source and target family selections; separate entries express separate allowed combinations. Scalar values and lists are shorthand for the same model. Language codes are optional; source-language context is available through the existing resolution described in ADR-013. Language annotations must not make relationship recognition depend on the requested Sphinx output language.
-
-An illustrative excerpt of the packaged YAML vocabulary, using the existing aliases for two of the five built-in languages:
+The packaged and custom resources share the same root structure without a Markdown-specific namespace. The following illustrates a custom resource:
 
 ~~~yaml
-tracey:
-  relationships:
-    verifies:
-      forward:
-        en: verifies
-        de: [verifiziert, prüft]
-      inverse:
-        en: [is verified by, verified by]
-        de:
-          - wird verifiziert durch
-          - verifiziert durch
-          - wird geprüft durch
-          - geprüft durch
-    see:
-      forward:
-        en: [see, see also]
-        de: [siehe, siehe auch]
+schemaVersion: "1.0"
+relationships:
+  supports:
+    forward:
+      en: [supports, provides support for]
+      de: unterstützt
+    inverse:
+      en: is supported by
+      de: wird unterstützt durch
+    families:
+      - source: [REQ, DESIGN]
+        target: STK
+      - source: TST
+        target: REQ
 ~~~
 
-The packaged resource requires neither Markdown delimiters nor family restrictions. The full migration retains every existing canonical type and accepted forward/inverse phrase in all five languages, without adding default restrictions, artificial inverse predicates or inferred aliases. The reserved generic reference type remains distinct from typed predicates. Additive conjunctions are independent of the relationship definitions and retain their existing behavior.
+A scalar type, sequence of types or null-valued mapping entry supplies its key as a default forward predicate. A mapping with no forward entry also supplies that default; explicit forward entries do not implicitly add the key. Predicates accept scalar, sequence or language-code mapping; language annotations never filter recognition by output language. Optional family entries describe the Cartesian product of canonical source and target selections, not grammatical subject and object. Separate entries express separate allowed pairs. A neutral predicate requires exactly one permitted orientation. Restrictions do not create families or change identity discovery. Aliases consolidate additively; identical family restrictions consolidate, while differing explicit restrictions for the same key are an error. Missing restrictions contribute no override. Conflicting normalized aliases are errors, never last-resource-wins.
 
-**Alternatives considered:** retain hard-coded built-in language packs alongside a separate frontmatter schema (duplication and drift); require a project-level catalog or executable Python declarations (unnecessary burden and coupling to Sphinx); infer types and directions from arbitrary prose (incompatible with explicit semantic claims). A standalone user vocabulary file remains a possible additional input to the same model, not a prerequisite for authoring.
+**Alternatives considered:** hard-coded language packs and a separate frontmatter schema (duplication and drift); document frontmatter (coupled vocabulary scope, order and incremental discovery); magic built-in token mixed with paths (ambiguous); arbitrary prose inference (incompatible with explicit claims). Dedicated files and an inline YAML string use the same schema; the existing Python configuration is retained for compatibility, not a second new authoring format.
 
-**Consequences:** The resource can be reviewed and evolved as data, and the same schema and normalizer can be tested independently of Sphinx. The migration needs exact vocabulary-equivalence regression tests, installed-distribution resource tests, compatibility tests for existing configuration, and validation of malformed declarations, alias collisions, inverse and neutral direction, and family constraints. The built-in vocabulary remains available without project configuration. Authored declarations must preserve provenance and converge deterministically across document ordering, incremental and parallel builds. Before implementation, WP-14 resolves the exact shorthand grammar, language fallback, document/project scope, consolidation and conflicting declarations (particularly family restrictions and external snapshots), and the relationship-type lifecycle after declarations or usages disappear. The examples describe the architectural direction, not a frozen public syntax or implemented functionality. See REQ-019, ADR-004, ADR-008, ADR-009, ADR-013 and DD-23.
+**Consequences:** Migration preserves all existing aliases, types, directions and conjunctions by default. Safe YAML loading rejects duplicate keys, aliases, unsafe tags and invalid structures; schema resolution is local. The vocabulary is prepared before source collection; effective changes invalidate cached documents. Resource ordering does not resolve semantic conflicts. Missing or invalid resources emit a model-invalid configuration diagnostic; disabled defaults are not silently restored. Files used to publish an inventory must be committed with the source revision. Verify vocabulary regression, schema and package resources, compatibility, incremental and parallel builds, and directed constraints. See REQ-019, REQ-064, TST-51, ADR-004, ADR-008, ADR-009, ADR-013 and DD-23.
 
 ### Interchange contract refinements (WP-08)
 
@@ -255,7 +241,7 @@ The inventory port filters authoritative local facts before serialization, keeps
 
 ## 5. Public interfaces and candidate internal organization
 
-Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. The implemented optional inventory setting is `tracey_inventory_url`, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. The implemented optional configuration keys also include `tracey_relationships`, `tracey_conjunctions`, `tracey_constraints` and `tracey_id_format`. Defaults are registered in extension.py; complete public interface freeze and compatibility remain open under OD-08.
+Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. The implemented optional inventory setting is `tracey_inventory_url`, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. The implemented optional configuration keys also include `tracey_vocabulary`, `tracey_relationships`, `tracey_conjunctions`, `tracey_constraints` and `tracey_id_format`. Defaults are registered in extension.py; complete public interface freeze and compatibility remain open under OD-08.
 
 Implemented directives: trace-next-id, trace-index, trace-list, trace-matrix. Common filtering by family, qualifier/ID pattern, document path, scope, within/exclude-within and deterministic sorting. Matrix selects row/column families and direction; incoming means edge from column to row. Empty results readable, generated hyperlinks excluded from occurrence collection. External objects need provenance and a destination if available. Machine-readable model exports deterministic ordering and schema version; failure policy must not claim validity if errors affected semantics.
 

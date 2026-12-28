@@ -917,6 +917,7 @@ Tracey requires no additional configuration for local authoring. Add `"sphinx_tr
 | Setting                | Default    | Purpose                                                            |
 | ---------------------- | ---------- | ------------------------------------------------------------------ |
 | `tracey_inventory_url` | `""`       | Optional shared Git repository URL or path.                        |
+| `tracey_vocabulary`    | `{}`       | Select packaged, file and inline YAML relationship vocabulary.     |
 | `tracey_relationships` | `{}`       | Extend typed relationship vocabulary.                              |
 | `tracey_conjunctions`  | `[]`       | Additive conjunctions in target lists.                             |
 | `tracey_constraints`   | `[]`       | Relationship-count checks.                                         |
@@ -932,7 +933,19 @@ tracey_id_format = "({id})"
 
 A definition authored as `^REQ-001` displays as `(REQ-001)` instead of `[REQ-001]`. The bare reference `REQ-001` still resolves to the same artifact.
 
-`tracey_relationships` maps canonical types to dictionaries of `forward`, `inverse`, `neutral` phrases and optional `families` (allowed source/target pairs). Built-in aliases remain enabled; conflicting phrases are rejected. `tracey_conjunctions` adds phrases without replacing the built-in conjunctions. See the relationship examples in the guide.
+The optional `tracey_vocabulary` dictionary accepts `builtin` (Boolean, default true), `files` (list of YAML paths relative to the configuration directory, default empty) and `inline` (YAML string, default empty). These options can be combined. Disabling the built-in relationship vocabulary does not disable generic references or additive conjunctions.
+
+~~~python
+tracey_vocabulary = {
+    "builtin": False,
+    "files": ["custom.yaml"],
+    "inline": "relationships: enables",
+}
+~~~
+
+A vocabulary file contains a `relationships` root property, with optional `schemaVersion: "1.0"`. Use the [version 1 vocabulary schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/vocabulary-1.schema.json) in a YAML-capable editor. The schema is also shipped in the package. Tracey accepts scalar or list shorthand and full mappings with optional `forward`, `inverse`, `neutral` and `families` keys. Directional aliases can use scalar, list or language-code mappings; family restrictions use `source` and `target` selections. The canonical key is the default forward alias if no forward value is supplied. Conflicting aliases or differing explicit family restrictions are rejected, not overridden by file order. Vocabulary files are configuration resources, not Markdown frontmatter or sources of relationship edges.
+
+The existing `tracey_relationships` Python dictionary remains supported as an additive compatibility interface; its family pairs retain the `(source, target)` tuple syntax. The same semantic conflict checks apply. `tracey_conjunctions` adds phrases without replacing the built-in conjunctions.
 
 `tracey_constraints` is a list of dictionaries. Each includes `family`; options are `direction` (default `incoming`), `type` (default `references`), `min` (default 1), `max` (default no upper bound), and `severity` (default `warning`, alternatively `error`). Each counts unique direct relationships for the selected locally defined artifacts. Use strict Sphinx builds to fail on warnings as well. This does not execute tests or prove compliance.
 

@@ -381,19 +381,23 @@ REQ-001 è verificata da TC-001.
 
 All four declarations describe the same canonical edge, with separate authored evidence. The [complete built-in type and phrase reference](12-user-reference.md#built-in-relationship-vocabulary) lists the accepted aliases. See has forward vocabulary only. Generic bare references and structural containment remain separate. Use the same keys in views, constraints and exports.
 
-For other languages or organization-specific terms, extend the vocabulary in Sphinx configuration:
+For other languages or organization-specific terms, extend the vocabulary with inline YAML in Sphinx configuration:
 
 ~~~python
-tracey_relationships = {
-    "verifies": {
-        "forward": ["verifieert"],
-        "inverse": ["wordt geverifieerd door"],
-    },
+tracey_vocabulary = {
+    "inline": """
+relationships:
+  verifies:
+    forward:
+      nl: verifieert
+    inverse:
+      nl: wordt geverifieerd door
+""",
 }
 tracey_conjunctions = ["en"]
 ~~~
 
-This adds Dutch phrases and the additive conjunction without changing built-in aliases. Additional types and optional `families` pairs can also be configured. Conflicting assignments of the same phrase are rejected. Only explicitly listed forms are recognized; arbitrary inflection, disjunction, negation and free-form language inference are not supported. Adding a trace is not proof of verification success or conformity.
+This adds Dutch phrases and the additive conjunction without changing built-in aliases. To load reusable definitions from disk, set `tracey_vocabulary = {"files": ["vocabulary.yaml"]}` and place that YAML file beside the configuration. Files contain the same YAML structure as the inline string. The packaged vocabulary is enabled by default; set `"builtin": False` in the same dictionary to start with a custom vocabulary. See the [configuration reference](12-user-reference.md#configuration). Additional types and optional `families` pairs can also be configured. Conflicting assignments of the same phrase are rejected. Only explicitly listed forms are recognized; arbitrary inflection, disjunction, negation and free-form language inference are not supported. Adding a trace is not proof of verification success or conformity.
 
 ## Engineering workflows
 
@@ -437,14 +441,17 @@ Create `conf.py`:
 extensions = ["sphinx_tracey"]
 project = "Verification example"
 myst_enable_extensions = ["deflist"]
-tracey_relationships = {
-    "reviews": {
-        "forward": ["reviews"],
-        "inverse": ["is reviewed by"],
-        "neutral": ["Review link"],
-        "families": [("AUDIT", "REQ")],
-    },
-    "verifies": {"families": [("TC", "REQ")]},
+tracey_vocabulary = {
+    "inline": """
+relationships:
+  reviews:
+    forward: reviews
+    inverse: is reviewed by
+    neutral: Review link
+    families: {source: AUDIT, target: REQ}
+  verifies:
+    families: {source: TC, target: REQ}
+""",
 }
 tracey_constraints = [
     {"family": "REQ", "direction": "incoming", "type": "verifies", "min": 1},

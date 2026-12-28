@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.packaging
 def test_wheel_and_sdist_metadata_agree(tmp_path):
-    """TST-30, TST-42 (REQ-038, REQ-039, REQ-054): packaged metadata and schema."""
+    """TST-30, TST-42, TST-51 (REQ-038, REQ-039, REQ-054, REQ-064): packaged metadata and schema."""
     if not shutil.which("uv") or not (ROOT / ".git").exists():
         pytest.skip("needs uv and a Git checkout")
     clone = tmp_path / "clone"
@@ -48,6 +48,11 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
             archive.read("sphinx_tracey/schemas/tif-1.schema.json")
             == (ROOT / "src/sphinx_tracey/schemas/tif-1.schema.json").read_bytes()
         )
+        for path in ("schemas/vocabulary-1.schema.json", "vocabulary/builtin.yaml"):
+            assert (
+                archive.read(f"sphinx_tracey/{path}")
+                == (ROOT / "src/sphinx_tracey" / path).read_bytes()
+            )
         assert "Requires-Dist: uv" not in str(wheel_metadata)
     with tarfile.open(sdist) as archive:
         (name,) = [n for n in archive.getnames() if re.fullmatch(r"[^/]+/PKG-INFO", n)]
@@ -61,6 +66,16 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
             archive.extractfile(schema_name).read()
             == (ROOT / "src/sphinx_tracey/schemas/tif-1.schema.json").read_bytes()
         )
+        for path in ("schemas/vocabulary-1.schema.json", "vocabulary/builtin.yaml"):
+            (name,) = [
+                n
+                for n in archive.getnames()
+                if n.endswith(f"/src/sphinx_tracey/{path}")
+            ]
+            assert (
+                archive.extractfile(name).read()
+                == (ROOT / "src/sphinx_tracey" / path).read_bytes()
+            )
     assert wheel_metadata["Version"] == sdist_metadata["Version"] == "2026.12.5.1"
 
     # A commit after the release has a development version.
