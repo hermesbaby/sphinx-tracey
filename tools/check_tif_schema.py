@@ -1,4 +1,4 @@
-"""Independent Draft 2020-12 conformance probe for TST-42 (REQ-054).
+"""Independent Draft 2020-12 conformance probe for TST-42/TST-54 (REQ-054/REQ-068).
 
 Run in the separate environment pinned by tif-schema-requirements.txt.
 This checks the schema and fixtures, not a production TIF reader or writer.
@@ -131,6 +131,103 @@ def check():
             assert raw[start : start + length] == fragment["text"].encode("utf-8")
     print(
         "Draft 2020-12 schema; 3 valid profiles, 26 rejection cases, exact byte witnesses passed."
+    )
+
+    # Build witnesses from the hand-authored raw fixture, not the production
+    # exporter or loader. Validate both versions in this separate environment.
+    v2_schema = read(SCHEMA.with_name("tif-2.schema.json"))
+    Draft202012Validator.check_schema(v2_schema)
+    v2 = Draft202012Validator(v2_schema)
+    federation = deepcopy(reference)
+    federation.update(schemaVersion=2, **{"$schema": v2_schema["$id"]})
+    first, second = "inventory-" + "1" * 64, "inventory-" + "2" * 64
+    selection = federation["selection"]
+    selection["inventoryInputs"] = [
+        {"id": first, "status": "current", "revisionId": "b" * 40, "publish": True},
+        {"id": second, "status": "empty", "publish": False},
+    ]
+    selection["externalProjects"] = [
+        {
+            "id": "supplier",
+            "status": "selected",
+            "branch": "main",
+            "format": "tif",
+            "inventoryInputs": [first],
+        }
+    ]
+    v2.validate(federation)
+    assert not validator.is_valid(federation)
+    assert not v2.is_valid(reference)
+    incomplete = deepcopy(federation)
+    incomplete["selection"]["complete"] = False
+    incomplete["selection"]["inventoryInputs"][0]["status"] = "stale"
+    incomplete["selection"]["externalProjects"][0]["status"] = "stale"
+    incomplete["validity"] = "unknown"
+    v2.validate(incomplete)
+
+    validator = v2
+    rejected(
+        federation,
+        [
+            ("missing inputs", lambda v: v["selection"].pop("inventoryInputs")),
+            ("empty input list", lambda v: v["selection"].update(inventoryInputs=[])),
+            (
+                "bad input identity",
+                lambda v: v["selection"]["inventoryInputs"][0].update(
+                    id="https://example.invalid"
+                ),
+            ),
+            (
+                "missing revision",
+                lambda v: v["selection"]["inventoryInputs"][0].pop("revisionId"),
+            ),
+            (
+                "nonimmutable revision",
+                lambda v: v["selection"]["inventoryInputs"][0].update(
+                    revisionId="HEAD"
+                ),
+            ),
+            (
+                "empty with revision",
+                lambda v: v["selection"]["inventoryInputs"][1].update(
+                    revisionId="c" * 40
+                ),
+            ),
+            (
+                "invalid state",
+                lambda v: v["selection"]["inventoryInputs"][0].update(status="valid"),
+            ),
+            (
+                "missing authority flag",
+                lambda v: v["selection"]["inventoryInputs"][0].pop("publish"),
+            ),
+            (
+                "locator leak",
+                lambda v: v["selection"]["inventoryInputs"][0].update(
+                    locator="https://user:secret@example.invalid"
+                ),
+            ),
+            (
+                "missing project witnesses",
+                lambda v: v["selection"]["externalProjects"][0].pop("inventoryInputs"),
+            ),
+            (
+                "duplicate project witnesses",
+                lambda v: v["selection"]["externalProjects"][0].update(
+                    inventoryInputs=[first, first]
+                ),
+            ),
+            (
+                "invalid project witness",
+                lambda v: v["selection"]["externalProjects"][0].update(
+                    inventoryInputs=["HEAD"]
+                ),
+            ),
+            ("v1 discriminator", lambda v: v.update(schemaVersion=1)),
+        ],
+    )
+    print(
+        "TIF-2: 2 valid states, 13 structural rejection cases, cross-version rejection passed."
     )
 
 

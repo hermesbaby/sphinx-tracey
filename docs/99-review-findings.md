@@ -231,3 +231,16 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Corrective action and closure criteria.** Distinguish a genuinely empty repository from a repository advertising refs without a resolvable HEAD. Preserve the cached revision and report stale evidence when available; report unavailable evidence when uncached. Both conditions shall prevent complete selection and publication. Keep the genuinely empty inventory behavior.
 
 **Verification evidence.** The new live Git/Sphinx regression failed before the correction at the missing stale diagnostic. It passed after the correction, including cached and uncached input states, retained cached revision, incomplete selection and unchanged publication/supplier refs. The existing true-empty, unavailable and offline cache fixtures passed in the same three-test focused run. Independent corrective review and all applicable CI are still required.
+
+### ^RF-012 — Independent schema verification omitted TIF-2
+
+- Severity: Medium.
+- Status: Corrected locally; independent corrective verification and CI pending.
+- Work package: WP-20.
+- Affected requirement and scenario: REQ-068; TST-54.
+
+**Finding.** The separately pinned schema-conformance CI environment exercised only TIF-1. The existing TIF-2 semantic-reader and schema tests ran in the production test environment, so successful independent schema CI did not establish version-2 conformance.
+
+**Corrective action and closure criteria.** Extend the independent raw-schema probe without importing the production reader or writer. Exercise a complete federated configuration, incomplete stale evidence, structural negatives for input provenance and selected-project witnesses, and rejection across schema versions. Retain the semantic reader checks for cross-record invariants and all TIF-1 checks.
+
+**Verification evidence.** The local standalone checker accepted two version-2 states, rejected 13 structural mutations and rejected each version against the other schema; all three version-1 profiles, 26 rejection cases and byte witnesses still passed. The separately pinned CI job and independent corrective review remain pending.
