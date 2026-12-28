@@ -19,7 +19,7 @@ The name reflects the purpose of engineering traceability: follow the relationsh
 
 **DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support artifact authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
-Status: active implementation and verification, not yet release accepted. The approved Release 1 baseline includes 68 requirements, 55 test scenarios and 25 architectural decisions; G1 through G3 are closed and G3b is open. Core inventory federation and snapshot namespace are integrated; the Engineering Handbook transition and production readiness remain open. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
+Status: active implementation and verification, not yet release accepted. The approved Release 1 baseline includes 68 requirements, 55 test scenarios and 25 architectural decisions; G1 through G3 are closed. Inventory federation, the snapshot namespace and the Engineering Handbook transition are integrated and independently verified; G3b awaits final integrated CI. Production readiness remains open. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
 
 ## Documentation
 
