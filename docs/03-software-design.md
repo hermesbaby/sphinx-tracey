@@ -188,6 +188,65 @@ Accepted architectural direction extending ADR-003. **Context:** the former trac
 
 Accepted architectural direction. **Context:** structural validity does not establish graph, provenance or scope consistency. **Decision:** TIF validation uses its versioned JSON Schema plus a standalone semantic validator on the same core model. It exposes meaningful diagnostics through the CLI and an optional SARIF export. Input is untrusted data, and resource retrieval remains explicit. **Consequences:** define compatibility, completeness and failed-validation status; require independent schema and cross-project semantic acceptance fixtures. See ADR-011 and ADR-012.
 
+### ^ADR-020 — One declarative relationship vocabulary for built-in and authored types
+
+Accepted architectural direction, 2026-12-28 (WP-14). **Context:** The built-in relationship vocabulary is maintained in Python language packs, while additional types currently require configuration. ADR-008 and ADR-009 favor local explicit declarations over mandatory project-wide configuration. A separate grammar or vocabulary implementation for each origin would duplicate canonicalization, language handling, direction and validation rules.
+
+**Decision:** The design uses one declarative relationship vocabulary model, with the same YAML representation for package-provided built-in definitions and optional author-provided definitions in Markdown frontmatter under the namespace `tracey.relationships`. A package resource is the authoritative source of the built-in relationship vocabulary. Built-in and authored entries enter the same normalization, validation and effective-vocabulary assembly pipeline; the existing optional Python configuration is adapted into that model rather than becoming another semantic engine. The authoring format is independent of the internal model and the TIF wire representation. A vocabulary declaration establishes the meaning of a predicate, not an artifact, reference occurrence or relationship edge. Only eligible authored claims establish edges.
+
+The design supports progressively richer definitions: a canonical type alone (its key is the default forward predicate), explicitly specified forward and inverse predicates, optional neutral predicates, optional language annotations, and optional directed family pairs. The terminology is consistent with the derived families in REQ-006 and with the existing canonical source/target model for relationships. Family restrictions are expressed using `source` and `target` rather than the grammatical subject and object, which switch for inverse predicates. Family restrictions remain optional; the declaration neither creates a family nor changes identity discovery. Neutral predicates require an unambiguous orientation under the applicable constraints. Explicit aliases are not supplemented by an implicit canonical-key alias when the forward vocabulary is supplied.
+
+An illustrative Markdown frontmatter declaration (candidate syntax):
+
+~~~yaml
+---
+tracey:
+  relationships:
+    supports:
+      forward:
+        en: [supports, provides support for]
+        de: unterstützt
+      inverse:
+        en: is supported by
+        de: wird unterstützt durch
+      families:
+        - source: [REQ, DESIGN]
+          target: STK
+        - source: TST
+          target: REQ
+---
+~~~
+
+Each candidate family-pair entry describes the Cartesian product of its source and target family selections; separate entries express separate allowed combinations. Scalar values and lists are shorthand for the same model. Language codes are optional; source-language context is available through the existing resolution described in ADR-013. Language annotations must not make relationship recognition depend on the requested Sphinx output language.
+
+An illustrative excerpt of the packaged YAML vocabulary, using the existing aliases for two of the five built-in languages:
+
+~~~yaml
+tracey:
+  relationships:
+    verifies:
+      forward:
+        en: verifies
+        de: [verifiziert, prüft]
+      inverse:
+        en: [is verified by, verified by]
+        de:
+          - wird verifiziert durch
+          - verifiziert durch
+          - wird geprüft durch
+          - geprüft durch
+    see:
+      forward:
+        en: [see, see also]
+        de: [siehe, siehe auch]
+~~~
+
+The packaged resource requires neither Markdown delimiters nor family restrictions. The full migration retains every existing canonical type and accepted forward/inverse phrase in all five languages, without adding default restrictions, artificial inverse predicates or inferred aliases. The reserved generic reference type remains distinct from typed predicates. Additive conjunctions are independent of the relationship definitions and retain their existing behavior.
+
+**Alternatives considered:** retain hard-coded built-in language packs alongside a separate frontmatter schema (duplication and drift); require a project-level catalog or executable Python declarations (unnecessary burden and coupling to Sphinx); infer types and directions from arbitrary prose (incompatible with explicit semantic claims). A standalone user vocabulary file remains a possible additional input to the same model, not a prerequisite for authoring.
+
+**Consequences:** The resource can be reviewed and evolved as data, and the same schema and normalizer can be tested independently of Sphinx. The migration needs exact vocabulary-equivalence regression tests, installed-distribution resource tests, compatibility tests for existing configuration, and validation of malformed declarations, alias collisions, inverse and neutral direction, and family constraints. The built-in vocabulary remains available without project configuration. Authored declarations must preserve provenance and converge deterministically across document ordering, incremental and parallel builds. Before implementation, WP-14 resolves the exact shorthand grammar, language fallback, document/project scope, consolidation and conflicting declarations (particularly family restrictions and external snapshots), and the relationship-type lifecycle after declarations or usages disappear. The examples describe the architectural direction, not a frozen public syntax or implemented functionality. See REQ-019, ADR-004, ADR-008, ADR-009, ADR-013 and DD-23.
+
 ### Interchange contract refinements (WP-08)
 
 The [normative TIF wire contract](11-tracey-interchange-format.md) refines ADR-014 through ADR-019 for REQ-054 through REQ-060. The schema is a package resource, with a value-level format/version discriminator and closed record shapes. Keep collection (physical byte witnesses, scope/placement/ownership), graph evaluation, interchange projection, structural and semantic validation, and publication as distinct components. WP-09 produces authoritative fragments and markers while retaining the legacy renderer/allocator contract. WP-10 consumes those facts and the existing semantic model rather than re-reading mutable sources or reconstructing a doctree. Schema and semantic validation are reusable outside Sphinx; no network, Git or Sphinx dependency is required to validate a TIF file structurally. Explicit source verification is a separate capability.
