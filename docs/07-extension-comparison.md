@@ -277,7 +277,7 @@ The following opportunities were identified in the comparison. They are **candid
 
 A semantic diff could identify added and retired artifacts, modified contents, changed relationships, lost coverage and potentially affected downstream artifacts instead of merely comparing Markdown lines. A coverage policy could check stakeholder-to-system refinement, allocation to components, software verification and risk-control traceability. Keep actual verification success distinct from the presence of a relationship.
 
-Any adoption must be worked through the [development methodology](00-c-development-methodology.md), approved requirements and design decisions, and objective verification. It should preserve the document-centric design philosophy unless the product owner explicitly decides otherwise.
+Any adoption must be worked through the [development methodology](00-a-engineering-handbook/02-methodology.md), approved requirements and design decisions, and objective verification. It should preserve the document-centric design philosophy unless the product owner explicitly decides otherwise.
 
 For the architectural direction, compatibility criteria and candidate-feature design, see the [evolution strategy](09-evolution-strategy.md).
 

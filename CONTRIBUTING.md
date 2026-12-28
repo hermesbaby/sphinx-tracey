@@ -1,9 +1,9 @@
 # Contributing to sphinx-tracey
 
-Start with the [development methodology](docs/00-c-development-methodology.md),
+Start with the [development methodology](docs/00-a-engineering-handbook/02-methodology.md),
 the common workflow and Definition of Done for human and AI contributors.
 Read the [specification binder](docs/index.md) and the [continuation checklist](docs/06-continuation.md).
-The [standards framework](docs/00-a-standards-and-conformance.md), [quality objectives](docs/00-b-quality-management.md) and [tool assurance](docs/00-d-tool-assurance.md) complement the methodology.
+The [Tracey engineering tailoring](docs/00-b-engineering-tailoring.md) records supplementary obligations. The [standards framework](docs/00-b-engineering-tailoring.md#standards-and-conformance), [quality objectives](docs/00-b-engineering-tailoring.md#quality-management) and [tool assurance](docs/00-b-engineering-tailoring.md#tool-assurance) complement the methodology.
 AI contributors shall also follow [AGENTS.md](AGENTS.md).
 
 ## Development workflow
@@ -47,7 +47,7 @@ uv run --locked sphinx-build -M latexpdf docs docs/_build -W --keep-going
 ```
 
 The documentation CI uses the locked environment and both Tracey and Filetree. Since Filetree is not yet available from the package registry, install the exact revision in requirements-dogfood.txt after `uv sync --locked` with `uv pip install --no-deps -r requirements-dogfood.txt`. Run the full tests using `uv run --no-sync pytest` and documentation builds with `TRACEY_DOCS_DOGFOOD=1` (set the equivalent environment variable in PowerShell). An intermediate local native toctree fallback is not full dogfood acceptance.
-For every new or materially changed Tracey directive, add a meaningful, live invocation to the project documentation in the same increment. Verify the actual rendered result in HTML and PDF, including specified omission for builder-specific directives, and keep independent fixtures. A fenced example is not dogfooding. See the [directive dogfooding gate](docs/00-c-development-methodology.md#directive-dogfooding).
+For every new or materially changed Tracey directive, add a meaningful, live invocation to the project documentation in the same increment. Verify the actual rendered result in HTML and PDF, including specified omission for builder-specific directives, and keep independent fixtures. A fenced example is not dogfooding. See the [directive dogfooding gate](docs/00-b-engineering-tailoring.md#directive-dogfooding).
 
 CI checks are non-mutating, path-filtered, and must pass for the affected change.
 

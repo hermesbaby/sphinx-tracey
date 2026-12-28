@@ -184,6 +184,6 @@ Optional attributes and constraints must preserve natural document authoring. Ex
 
 ## Adoption process
 
-Use the [development methodology](00-c-development-methodology.md) and continue to maintain requirements, design decisions, test scenarios and executable tests together. Architecture decisions record the rationale and boundaries; detailed design choices describe how they may be realized; candidate capabilities remain subject to product-owner prioritization and acceptance criteria. No candidate becomes a first-release requirement merely by appearing here.
+Use the [development methodology](00-a-engineering-handbook/02-methodology.md) and continue to maintain requirements, design decisions, test scenarios and executable tests together. Architecture decisions record the rationale and boundaries; detailed design choices describe how they may be realized; candidate capabilities remain subject to product-owner prioritization and acceptance criteria. No candidate becomes a first-release requirement merely by appearing here.
 
 Start with representative fixtures for discovery, reporting, coverage and shared query semantics. Test unknown or conflicting relationship declarations, repeated discovery, removal and incremental/parallel equivalence; report validity, schema versions and external provenance; empty selections, directional coverage, duplicate edges and invalid reports; CLI exit status and equality with document views. Review actual HTML/PDF views and verify that reports and evaluations are deterministic independently of the presentation builder.

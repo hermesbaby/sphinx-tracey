@@ -23,10 +23,8 @@ Status: active implementation and verification, not yet release accepted. The ap
 
 ## Documentation
 
-- [Standards and conformance](00-a-standards-and-conformance.md): applicable references, tailoring, assessment and adoption roadmap.
-- [Quality management](00-b-quality-management.md): product quality objectives and evidence.
-- [Development methodology](00-c-development-methodology.md): the incremental engineering workflow, feasibility experiments, feedback paths and Definition of Done.
-- [Tool assurance](00-d-tool-assurance.md): intended use, failure modes and version-specific evidence.
+- [Engineering Handbook](00-a-engineering-handbook/index.md): common philosophy, methodology, standards, conventions, technology profiles and playbooks.
+- [Tracey engineering tailoring](00-b-engineering-tailoring.md): exact project obligations, standards selection, quality and tool assurance, technology and documentation infrastructure.
 - [User guide](01-user-guide.md): tutorials, authoring patterns and engineering workflows.
 - [User reference](12-user-reference.md): structural syntax examples, CLI, configuration, directives, relationship vocabulary and diagnostics.
 - [Software requirements](02-software-requirements.md): normative behavior, decision tables and acceptance conditions.
@@ -52,10 +50,8 @@ The project follows the documentation organization of [sphinx-filetree](https://
 ~~~{toctree}
 :hidden:
 
-00-a-standards-and-conformance
-00-b-quality-management
-00-c-development-methodology
-00-d-tool-assurance
+00-a-engineering-handbook/index
+00-b-engineering-tailoring
 01-user-guide
 12-user-reference
 02-software-requirements
