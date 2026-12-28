@@ -28,7 +28,7 @@ uv sync --locked
 npm ci
 ```
 
-Run the applicable non-mutating checks before integration. The recovered earlier implementation has explicitly recorded strict expected failures for outstanding current-baseline acceptance coverage in tests/unit/test_traceability.py. The release gate runs the full suite with `--runxfail`, so those gaps prevent publication. Do not remove or suppress other failing checks.
+Run the applicable non-mutating checks before integration. The traceability completeness assertions in tests/unit/test_traceability.py require every defined requirement and scenario to be traced; no outstanding gaps are declared. The release gate runs the full suite with `--runxfail` to prevent masked failures. Do not remove or suppress other failing checks.
 
 ```bash
 npm run lint:markdown

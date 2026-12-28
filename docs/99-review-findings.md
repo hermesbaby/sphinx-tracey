@@ -175,7 +175,7 @@ Reviewed baseline: [ca91447](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-008 — Persisted report data schema version
 
 - Severity: Medium.
-- Status: Corrected; CI pending.
+- Status: Closed.
 - Work package: WP-13.
 - Affected requirement and scenario: REQ-037, REQ-063; TST-50.
 
@@ -183,4 +183,34 @@ Reviewed baseline: [ca91447](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action and closure criteria.** Increment the persisted data versions. Exercise a real Sphinx cache with the earlier version and absent slot; verify that an unchanged source tree builds without manual cache removal. Preserve existing incremental behavior.
 
-**Closure evidence.** The local regression reproduced the missing-slot failure before the correction and passed after the environment/domain version increase. Full CI verification remains pending.
+**Closure evidence.** The local regression reproduced the missing-slot failure before the correction and passed after the environment/domain version increase. The same cache regression passed on the reviewed main revision `147c357`; Linux and Windows [implementation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52280304456) and strict [documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52280304871) passed. The local G3 review reran the old-cache fixture successfully.
+
+## Independent G3 review — 2026-12-28
+
+Reviewed baseline: [147c357](https://github.com/hermesbaby/sphinx-tracey/commit/147c35766583e065e62cbb0ee9d5aa103b8510c9). Scope: WP-13 through WP-15, REQ-061–REQ-067, TST-49–TST-53, relevant architecture, user documentation, runtime and independent regression evidence. The review found no further WP-13 defect. The cross-project explorer destination probe verified the local and selected external project links; ambiguous identities are excluded by the registry rather than given another project's link.
+
+### ^RF-009 — Equivalent family restrictions conflict
+
+- Severity: Medium.
+- Status: Resolved; corrective CI pending.
+- Work package: WP-14.
+- Affected requirement and scenario: REQ-006, REQ-064; TST-51; ADR-020.
+
+**Finding.** Two YAML resources declaring the same directed pair with source `SYS-REQ` and `SYS.REQ` respectively were rejected as incompatible. These spellings name the same numbered family. The YAML/legacy configuration composition had the same raw-string comparison.
+
+**Corrective action and closure criteria.** Compare directed pairs using the existing family grammar in both composition paths, preserving case, segment boundaries and orientation. Equivalent delimiter spellings shall compose; reversed pairs remain disallowed and genuinely different restrictions conflict.
+
+**Closure evidence.** The new independent fixture failed before the correction and passed afterward; all 13 vocabulary-resource and domain-example unit tests passed. The correction is recorded in [corrective commit a0a0b96](https://github.com/hermesbaby/sphinx-tracey/commit/a0a0b9679aeb34f619a09a9a4ad3317fa58f6103). The existing conflict and reversed-orientation negative controls remain unchanged.
+
+### ^RF-010 — Explorer findings ignore the selected maximum depth
+
+- Severity: Medium.
+- Status: Resolved; corrective CI pending.
+- Work package: WP-15.
+- Affected requirement and scenario: REQ-062, REQ-067; TST-53; ADR-011.
+
+**Finding.** Given a two-hop path from a test case through a software requirement to a system requirement, the explorer's findings view reported the test case uncovered even with maximum depth two, while the path view reported full coverage. The findings view always requested a single hop.
+
+**Corrective action and closure criteria.** Use the selected depth in findings and paths; the matrix remains a direct-edge view. Verify both observations in an actual offline browser, and preserve the independent portable-engine parity and invalid-depth behavior.
+
+**Closure evidence.** The expanded native Sphinx fixture and actual Chromium regression reproduced the false uncovered result before correction and passed after it. The independent cross-project destination fixture also passed. The correction is recorded in [corrective commit 3b238c2](https://github.com/hermesbaby/sphinx-tracey/commit/3b238c2fc9020b8d5bde4bdab4a1b84913f6f6a6). No authored facts, wire format or approved scope changed.
