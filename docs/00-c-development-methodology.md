@@ -4,6 +4,8 @@
 
 The [standards and conformance](00-a-standards-and-conformance.md) framework explains the selected engineering references and assessment strategy; [quality management](00-b-quality-management.md) and [tool assurance](00-d-tool-assurance.md) identify complementary quality and confidence objectives. Assess relevant impacts within the existing workflow; planned conformance objectives do not change the approved release baseline.
 
+The [Engineering Handbook creation plan](14-engineering-handbook-creation.md) records how this methodology is to be generalized for the HermesBaby ecosystem while preserving Tracey-specific obligations. Until the planned migration is accepted, this document remains the applicable methodology for Tracey.
+
 ## Development workflow
 
 The preferred progression applies to each coherent development increment, not to the whole product as a one-pass waterfall. Solid arrows show the preferred progression. Dashed arrows show representative feedback paths when discoveries or failures require revisiting an earlier activity.

@@ -40,6 +40,7 @@ Status: active implementation and verification, not yet release accepted. The cu
 - [Traceability explorer](10-traceability-explorer.md): proposed HTML exploration, backlinks, orphan findings, CLI access and explicitly deferred or rejected Foam-inspired features.
 - [Tracey Interchange Format](11-tracey-interchange-format.md): independent JSON schema, source and build provenance, optional scoped content, unified distributed inventory and engineering standards.
 - [Domain-specific vocabularies](13-domain-vocabularies.md): reusable relationship resources, engineering family models and compliance-profile boundaries.
+- [Engineering Handbook creation](14-engineering-handbook-creation.md): shared engineering guidance, tailoring, extraction plan, licensing and one-way traceability.
 - [Review findings](99-review-findings.md): persistent independent review findings, corrective actions, dispositions and verification evidence.
 
 ## Document conventions
@@ -68,5 +69,6 @@ The project follows the documentation organization of [sphinx-filetree](https://
 10-traceability-explorer
 11-tracey-interchange-format
 13-domain-vocabularies
+14-engineering-handbook-creation
 99-review-findings
 ~~~
