@@ -182,7 +182,7 @@ Every current requirement is listed below, with the corresponding specified scen
 
 ### Scenario and evidence review
 
-The scenario groups below account for all 54 scenarios. Existing executable tests cite the scenario IDs in test docstrings; the trace regression independently checks their existence. Use the [reviewed tests tree](https://github.com/hermesbaby/sphinx-tracey/tree/90c2ec7242adf2c9d1e2364365e0348ca758b74a/tests) and the named executable fixtures and compare against the **entire** scenario specification, including its negative and boundary cases.
+The scenario groups below account for all 55 scenarios. Existing executable tests cite the scenario IDs in test docstrings; the trace regression independently checks their existence. Use the [reviewed tests tree](https://github.com/hermesbaby/sphinx-tracey/tree/90c2ec7242adf2c9d1e2364365e0348ca758b74a/tests) and the named executable fixtures and compare against the **entire** scenario specification, including its negative and boundary cases.
 
 | Scenarios     | Executable evidence / location                                             | Disposition                                                   |
 | ------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -211,7 +211,7 @@ The scenario groups below account for all 54 scenarios. Existing executable test
 | TST-52        | `test_domain_vocabulary_examples.py`, packaging and binder builds          | Traced; examples and diagram verification                     |
 | TST-53        | `test_explorer.py`, `explorer_browser.cjs`                                 | Traced; browser CI passed on reviewed baseline                |
 | TST-54        | Disposable federated inventory and real handbook/consumer fixtures         | G3b: unit and live fixtures pass; full verification pending   |
-| TST-55        | Namespaced snapshots and unrelated Git content                             | G3b: WP-23 verification pending                               |
+| TST-55        | Namespaced snapshots and unrelated Git content                             | G3b: local and independent tests pass; CI pending             |
 
 ### Feasibility and risk review
 
@@ -355,7 +355,7 @@ WP-21 — Engineering Handbook preparation (planned). Generalize and reorganize 
 
 WP-22 — Engineering Handbook extraction (planned; depends on accepted WP-21 and working WP-20 and WP-23). Move the reviewed handbook into its independent repository, apply MIT to executable sources and CC BY-SA 4.0 to non-code handbook content, rename Tracey's tailoring document, and verify independent publication, read-only consumer access, cross-repository references, and retention of product obligations and evidence. Record exact revisions, rights/attribution, strict builds and acceptance evidence according to the [creation plan](14-engineering-handbook-creation.md). No release or publication of Tracey is authorized by this entry.
 
-WP-23 — Inventory snapshot namespace (open; REQ-030, ADR-025, TST-55). Adopt the fixed `.tracey/snapshots/` root before handbook extraction. Confine discovery and publication to encoded project/source-branch paths, preserve unrelated repository contents, and retain legacy-format reading within the new namespace only. Verify the layout and isolation with disposable Git repositories, independent review and CI before integration. No automatic migration of the old pre-release root.
+WP-23 — Inventory snapshot namespace (implemented and independently reviewed; CI pending; REQ-030, ADR-025, TST-55). Adopt the fixed `.tracey/snapshots/` root before handbook extraction. Confine discovery and publication to encoded project/source-branch paths, preserve unrelated repository contents, and retain legacy-format reading within the new namespace only. Verify the layout and isolation with disposable Git repositories, independent review and CI before integration. No automatic migration of the old pre-release root.
 
 **G3b — Inventory federation and Engineering Handbook: open (2026-12-28).** This additional gate is authorized before WP-16 through WP-19. G3 remains accepted for its original scope. WP-20 and WP-21 can proceed independently; WP-23 builds on WP-20; WP-22 requires all three. Close G3b only after the following acceptance criteria are met:
 
@@ -545,3 +545,7 @@ The full local non-PDF unit and inventory regression passed 524 tests (two PDF c
 ### WP-20 integration and WP-23 allocation
 
 The independently reviewed RF-014 corrective implementation and final documentation refinement at [953057d](https://github.com/hermesbaby/sphinx-tracey/commit/953057dec08d544ff80b104705bf0515f44c9136) passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52323333108), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52323333039) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52323332926); [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52323161858) passed on the unchanged Python sources. The merge [574053c](https://github.com/hermesbaby/sphinx-tracey/commit/574053c32434587d4bcbc70e7a7c5d3cd3e74439) has the identical tested tree and preserves both parents. This is implementation integration, not G3b acceptance. The product owner allocated WP-23 to G3b before handbook extraction.
+
+### WP-23 implementation and independent review
+
+The TST-55 red test demonstrated that the old root was incorrectly discovered. After the namespace change, the new Git fixture passed, including encoded path, matching-branch destination and byte preservation controls. The complete non-PDF inventory and trace regression passed 93 tests, with two PDF cases deselected locally for the CI toolchain. Independent review of the identical [implementation tree](https://github.com/hermesbaby/sphinx-tracey/commit/a25eaa65a670ef35c341c8d51d45eab9a5eeb0cf) found no blocking or significant nonblocking findings and reran eight focused tests successfully in an isolated archive. The strict dogfood tracey builder also succeeded. The [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52326233343), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52326233451), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52326233449) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52326233396) workflows provide the integration evidence; the gate remains open until applicable checks and actual handbook dogfood pass.
