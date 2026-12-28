@@ -356,6 +356,8 @@ Branch/project path segments use reversible safe encoding; slash-containing bran
 
 The inventory adapter synchronizes automatically from validated cache/remote. It selects a match by source branch name, then default branch per project. It never merges artifact sets across snapshots. On failure it uses the cache and marks stale/unavailable state. Publishing uses a complete validated, clean committed source snapshot, not dirty local text. Ordinary builds are source-read-only; automatic inventory publication is a separate external side effect when configured and eligibility holds. An invalid build never publishes. Publication uses atomic Git commits against the fetched inventory head. The adapter re-fetches, detects competing changes to the same project/branch, merges unrelated updates safely and never force-pushes. It rejects stale source revision overwrites; if ancestry cannot be safely established, it diagnoses rather than guesses. Failure preserves the previous valid snapshot. Retry policy, credential handling, cache location/revision and schema migration require EXP-06. Publication does not send source contents beyond the necessary inventory fields.
 
+(planned-inventory-federation-wp-20)=
+
 #### Planned inventory federation (WP-20)
 
 The following design elaborates ADR-023 and defines the agreed target configuration interface; it is not implemented yet. One setting, `tracey_inventory`, replaces the URL-specific setting when this enhancement is adopted. The value determines explicit consumption and publication permissions as follows.

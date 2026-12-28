@@ -44,9 +44,12 @@
   \vspace{8mm}\TraceyRule{TraceyMetal}
   \vfill
   {\fontsize{27}{32}\selectfont\bfseries\TraceyTitle}\par\vspace{5pt}
-  {\large User Guide and Reference, Requirements,\par
-  Architecture and Detailed Design, Test Specification,\par
-  Technical Feasibility and Development Plan}\par\vspace{12pt}
+  % One paragraph with controlled leading and explicit line breaks. Keep the
+  % paragraph terminator inside the font group so the final baseline is equal.
+  {\fontsize{12}{17}\selectfont
+  User Guide and Reference, Requirements,\\
+  Architecture and Detailed Design, Test Specification,\\
+  Technical Feasibility and Development Plan\par}\vspace{12pt}
   {\color{TraceyOrange}\rule{17mm}{1.6pt}}\par\vspace{12pt}
   {\large\bfseries Version: \TraceyVersion}\par\vspace{6pt}
   {\normalsize\TraceyAuthor}\par
