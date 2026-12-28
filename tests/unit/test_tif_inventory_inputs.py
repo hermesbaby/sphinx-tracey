@@ -111,3 +111,17 @@ def test_reject_newline_terminated_inventory_hashes(model, field):
         inputs[0][field] += "\n"
     with pytest.raises(TIFError):
         validate(model)
+
+
+def test_pinned_input_provenance(model):
+    """TST-54: a pinned input witnesses its exact commit and is read-only."""
+    input_record = model["selection"]["inventoryInputs"][0]
+    input_record.update(ref="b" * 40, publish=False)
+    validate(model)
+    input_record["publish"] = True
+    with pytest.raises(TIFError):
+        validate(model)
+    input_record["publish"] = False
+    input_record["revisionId"] = "c" * 40
+    with pytest.raises(TIFError):
+        validate(model)

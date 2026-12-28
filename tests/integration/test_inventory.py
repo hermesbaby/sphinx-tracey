@@ -1711,3 +1711,86 @@ def test_federated_missing_remote_head_preserves_cache(make_site, git, tmp_path)
         "unavailable",
     ]
     assert (destination.head(), supplier.head()) == before
+
+
+def test_selected_storage_branch_and_immutable_inventory_pins(make_site, git, tmp_path):
+    """TST-54: publish on an orphan branch, retain contents and read pinned commits."""
+    hub = Hub(tmp_path / "hub.git", git)
+    project = Project(make_site, git, hub, "P", "# T\n\n^P-001 Original.\n")
+    # Bootstrap an independent storage commit containing unrelated content.
+    repo = Repository(str(hub.path))
+    repo.initialize()
+    initial = repo.commit(None, "README.md", b"Keep me\n", "Bootstrap inventory")
+    git(repo.path, "push", str(hub.path), f"{initial}:refs/heads/inventory")
+    url = hub.path.as_uri()
+    project.site.conf(
+        f'project = "P"\ntracey_inventory = {url + "@inventory"!r}\n'
+        'html_baseurl = "https://docs.example.org/P/"\n'
+    )
+    default = project.commit()
+    git(project.root, "push", str(hub.path), "main")
+    assert project.build(strict=True).statuscode == 0
+    assert git(project.root, "rev-parse", "HEAD") == default
+    assert git(project.root, "status", "--porcelain") == ""
+    published = git(hub.path, "rev-parse", "inventory")
+    assert published != initial
+    assert git(hub.path, "rev-parse", "main") == default
+    assert git(hub.path, "show", "inventory:README.md") == "Keep me"
+    assert git(hub.path, "show", f"inventory:{tif_path('P', 'main')}")
+    git(
+        hub.path,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "tag",
+        "-a",
+        "baseline",
+        "-m",
+        "Pinned",
+        published,
+    )
+    project.branch("feature/example")
+    feature = project.commit("# T\n\n^P-002 Revised.\n")
+    git(project.root, "push", str(hub.path), "feature/example")
+    project.build(strict=True)
+    assert git(hub.path, "rev-parse", "feature/example") == feature
+    assert git(project.root, "rev-parse", "HEAD") == feature
+    assert git(project.root, "status", "--porcelain") == ""
+    updated = git(hub.path, "rev-parse", "inventory")
+    assert updated != published
+    assert git(hub.path, "show", f"inventory:{tif_path('P', 'feature/example')}")
+    assert git(hub.path, "show", f"inventory:{tif_path('P', 'main')}")
+    # Separate branch of the same repository must not reuse the inventory cache.
+    git(hub.path, "branch", "other", initial)
+    assert Repository(url + "@inventory").path != Repository(url + "@other").path
+    assert Repository(url + "@other").fetch() == initial
+
+    consumer = Project(make_site, git, hub, "C", "# T\n\n^C-001 See P-001.\n")
+    for selector in ("refs/tags/baseline", published):
+        consumer.site.conf(
+            f'project = "C"\ntracey_inventory = {[url + "@" + selector]!r}\n'
+        )
+        result = consumer.build(strict=True)
+        assert "#P-001" in result.body()
+        model = json.loads(
+            (consumer.build("tracey").out / "project.tracey.json").read_text()
+        )
+        record = model["selection"]["inventoryInputs"][0]
+        assert record["ref"] == selector
+        assert record["revisionId"] == published and not record["publish"]
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {url + "@missing"!r}\n')
+    assert "inventory_unavailable" in consumer.build().codes
+    assert git(hub.path, "rev-parse", "inventory") == updated
+    assert git(hub.path, "rev-parse", "main") == default
+    assert "refs/heads/missing" not in git(hub.path, "for-each-ref")
+    # A formerly reachable storage branch is stale, never an empty inventory.
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {[url + "@inventory"]!r}\n')
+    consumer.build(strict=True)
+    git(hub.path, "branch", "-D", "inventory")
+    assert "inventory_stale" in consumer.build().codes
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert model["selection"]["inventoryInputs"][0]["revisionId"] == updated
+    assert not model["selection"]["complete"]

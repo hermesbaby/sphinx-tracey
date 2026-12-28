@@ -165,6 +165,13 @@ def check():
     incomplete["validity"] = "unknown"
     v2.validate(incomplete)
 
+    pinned = deepcopy(federation)
+    pinned["selection"]["inventoryInputs"][0].update(ref="b" * 40, publish=False)
+    v2.validate(pinned)
+    branch = deepcopy(federation)
+    branch["selection"]["inventoryInputs"][0].update(ref="refs/heads/inventory")
+    v2.validate(branch)
+
     validator = v2
     rejected(
         federation,
@@ -225,6 +232,16 @@ def check():
             ),
             ("v1 discriminator", lambda v: v.update(schemaVersion=1)),
             (
+                "bad ref provenance",
+                lambda v: v["selection"]["inventoryInputs"][0].update(ref="HEAD"),
+            ),
+            (
+                "newline ref provenance",
+                lambda v: v["selection"]["inventoryInputs"][0].update(
+                    ref="b" * 40 + "\n"
+                ),
+            ),
+            (
                 "newline input identity",
                 lambda v: v["selection"]["inventoryInputs"][0].update(id=first + "\n"),
             ),
@@ -243,7 +260,7 @@ def check():
         ],
     )
     print(
-        "TIF-2: 2 valid states, 16 structural rejection cases, cross-version rejection passed."
+        "TIF-2: 4 valid states, 18 structural rejection cases, cross-version rejection passed."
     )
 
 

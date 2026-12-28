@@ -1536,6 +1536,10 @@
           "type": "string",
           "minLength": 1
         },
+        "ref": {
+          "type": "string",
+          "pattern": "^(?:refs/(?:heads|tags)/[^\\s]+|[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])"
+        },
         "publish": {
           "type": "boolean"
         }

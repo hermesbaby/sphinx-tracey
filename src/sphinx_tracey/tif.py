@@ -16,6 +16,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry
 
 from .diagnostics import UNSAFE
+from .inventory_config import InventoryConfigurationError, canonical_ref
 from .sources import source_codec
 from .syntax import parse_identifier
 
@@ -241,6 +242,24 @@ def _validate_inventory_inputs(model, selected):
             all(item["status"] in {"current", "empty"} for item in inputs.values()),
             "unavailable inventory input marked complete",
         )
+    for item in inputs.values():
+        ref = item.get("ref")
+        if ref is None:
+            continue
+        try:
+            _require(canonical_ref(ref) == ref, "noncanonical inventory storage ref")
+        except InventoryConfigurationError as exc:
+            raise TIFError("invalid inventory storage ref") from exc
+        _require(item["status"] != "empty", "explicit inventory ref cannot be empty")
+        branch = ref.startswith("refs/heads/")
+        _require(branch or not item["publish"], "pinned inventory cannot publish")
+        if "branch" in item:
+            _require(
+                branch and ref == "refs/heads/" + item["branch"],
+                "inventory branch/ref mismatch",
+            )
+        if not ref.startswith("refs/") and "revisionId" in item:
+            _require(ref == item["revisionId"], "inventory commit pin mismatch")
     for record in selected.values():
         witnesses = record["inventoryInputs"]
         _require(set(witnesses) <= set(inputs), "unknown inventory input witness")

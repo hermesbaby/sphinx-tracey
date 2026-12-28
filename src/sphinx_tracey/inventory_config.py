@@ -28,6 +28,53 @@ _TRANSPORTS = {
 _SCP = re.compile(r"(?:[^@/\s:]+@)?(?:\[[^\]]+\]|[^/\s:]+):.+\Z")
 
 
+def canonical_ref(value: str) -> str:
+    """Return a full branch/tag ref or full commit hash, without guessing."""
+    if re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", value):
+        return value.lower()
+    if value.startswith("refs/"):
+        if not value.startswith(("refs/heads/", "refs/tags/")):
+            raise InventoryConfigurationError("invalid inventory storage reference")
+        name = value.split("/", 2)[2]
+    else:
+        name = value
+        value = "refs/heads/" + value
+    if (
+        not name
+        or name.startswith("-")
+        or name.endswith(".")
+        or ".." in name
+        or "@{" in name
+        or "@" in name
+        or any(
+            c.isspace() or ord(c) < 32 or ord(c) == 127 or c in "~^:?*[\\#%"
+            for c in name
+        )
+        or any(
+            not part or part.startswith(".") or part.endswith(".lock")
+            for part in name.split("/")
+        )
+    ):
+        raise InventoryConfigurationError("invalid inventory storage reference")
+    return value
+
+
+def split_locator(locator: str) -> tuple[str, str | None]:
+    """Separate the VCS suffix from a URL path, never from its authority."""
+    if "://" not in locator:
+        return locator, None
+    parts = urlsplit(locator)
+    scheme = parts.scheme.removeprefix("git+")
+    path, marker, suffix = parts.path.partition("@")
+    if marker:
+        if not path or path == "/" or parts.query or parts.fragment:
+            raise InventoryConfigurationError("invalid inventory storage reference")
+        ref = canonical_ref(suffix)
+    else:
+        ref = None
+    return urlunsplit((scheme, parts.netloc, path, parts.query, parts.fragment)), ref
+
+
 def _locator(value: object, confdir: Path) -> str:
     if not isinstance(value, str) or not value.strip():
         raise InventoryConfigurationError("inventory locators must be nonblank strings")
@@ -38,7 +85,8 @@ def _locator(value: object, confdir: Path) -> str:
         raise InventoryConfigurationError("invalid inventory locator")
     if "://" in value:
         try:
-            parts = urlsplit(value)
+            url, ref = split_locator(value)
+            parts = urlsplit(url)
             if parts.scheme not in _TRANSPORTS:
                 raise ValueError
             if parts.scheme == "file":
@@ -54,7 +102,7 @@ def _locator(value: object, confdir: Path) -> str:
                 raise ValueError
         except ValueError:
             raise InventoryConfigurationError("invalid inventory URL") from None
-        return value
+        return url + ("@" + ref if ref else "")
     # Git's remote-helper form can execute an arbitrary helper. Do not pass it on.
     if re.match(r"^[^/\\:\s]+::", value) and not re.fullmatch(
         r"(?:[^@/\s:]+@)?\[[0-9a-fA-F:.%]+\]:.+", value
@@ -79,6 +127,7 @@ def _locator(value: object, confdir: Path) -> str:
 
 def input_identity(locator: str) -> str:
     """Opaque identity without credentials or absolute paths in TIF."""
+    locator, ref = split_locator(locator)
     if "://" in locator:
         parts = urlsplit(locator)
         host = parts.hostname or ""
@@ -90,6 +139,8 @@ def input_identity(locator: str) -> str:
     elif not Path(locator).is_absolute() and _SCP.fullmatch(locator):
         locator = re.sub(r"^[^@/\s:]+@", "", locator)
         locator = re.split(r"[?#]", locator, maxsplit=1)[0]
+    if ref:
+        locator += "\0" + ref
     return "inventory-" + hashlib.sha256(locator.encode()).hexdigest()
 
 
@@ -124,6 +175,11 @@ class InventoryPlan:
             )
         consumption = {_locator(reader, confdir) for reader in readers}
         if publisher is not None:
+            _, ref = split_locator(publisher)
+            if ref is not None and not ref.startswith("refs/heads/"):
+                raise InventoryConfigurationError(
+                    "inventory tag or commit is read-only"
+                )
             consumption.add(publisher)
         if len({input_identity(locator) for locator in consumption}) != len(
             consumption

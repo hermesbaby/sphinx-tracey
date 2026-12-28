@@ -46,7 +46,11 @@ class Federation:
     def federated(self) -> bool:
         # The scalar and equivalent publication-only mapping retain the former
         # single-inventory policy, including offline local allocation previews.
-        return bool(self.inputs) and (self.plan.publish is None or len(self.inputs) > 1)
+        return bool(self.inputs) and (
+            self.plan.publish is None
+            or len(self.inputs) > 1
+            or any(child.repository.ref for child in self.inputs.values())
+        )
 
     def load(self):
         self.diagnostics = []
@@ -63,6 +67,8 @@ class Federation:
                 "status": child.status,
                 "publish": locator == self.plan.publish,
             }
+            if child.repository.ref:
+                record["ref"] = child.repository.ref
             if child.revision:
                 record["revisionId"] = child.revision
             if child.repository.branch and child.status == "current":

@@ -222,7 +222,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-011 — Missing remote HEAD treated as empty inventory
 
 - Severity: High (blocking).
-- Status: Corrected locally; independent corrective verification and CI pending.
+- Status: Closed.
 - Work package: WP-20.
 - Affected requirements and scenario: REQ-032, REQ-068; TST-54.
 
@@ -235,7 +235,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-012 — Independent schema verification omitted TIF-2
 
 - Severity: Medium.
-- Status: Corrected locally; independent corrective verification and CI pending.
+- Status: Closed.
 - Work package: WP-20.
 - Affected requirement and scenario: REQ-068; TST-54.
 
@@ -248,7 +248,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-013 — Newline-terminated TIF-2 input hashes
 
 - Severity: Medium.
-- Status: Corrected locally; independent corrective verification and CI pending.
+- Status: Closed.
 - Work package: WP-20.
 - Affected requirement and scenario: REQ-068; TST-54.
 
@@ -257,3 +257,5 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Corrective action and closure criteria.** Require the actual end of the string for the federation identity, input revision and selected-project witness hash patterns. Exercise the reader and independent raw-schema checker with terminal-newline mutations. Keep the existing valid SHA-1 and SHA-256 forms and the TIF-1 contract. Review the inherited TIF hash constraints separately during integrated verification.
 
 **Verification evidence.** Two of the focused semantic-reader cases failed before the corrective change. All 14 version-2 reader tests passed afterward. The independent-schema script passed two valid version-2 states, 16 structural rejection cases, cross-version rejection and all original version-1 cases locally.
+
+**Corrective acceptance (RF-011 through RF-013).** Independent review reran the malformed-HEAD controls, the pinned independent schema runner and all 14 version-2 reader tests using isolated archives of the corresponding corrections. The combined exact corrective revision [5ac1a77](https://github.com/hermesbaby/sphinx-tracey/commit/5ac1a7708f6d6785f8f2d7d4408184e366ef1898) passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762274), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762268), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762303) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762207). This closes the individual findings, not the expanded WP-20 scope or G3b acceptance.

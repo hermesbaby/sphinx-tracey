@@ -27,7 +27,7 @@ from sphinx.util import logging
 
 from .diagnostics import ERROR, Diagnostic
 from .git import GitError, SourceContext, git, normalize_url
-from .inventory_config import input_identity
+from .inventory_config import input_identity, split_locator
 from .locking import LockTimeout, file_lock
 from .model import External, Model
 from .provenance import repository_uri
@@ -279,8 +279,9 @@ class Repository:
     """The cached inventory repository."""
 
     def __init__(self, url: str, cache: Path | None = None) -> None:
-        self.url = url
-        key = hashlib.sha256(url.encode()).hexdigest()[:20]
+        self.url, self.ref = split_locator(url)
+        key_material = self.url + ("\0" + self.ref if self.ref else "")
+        key = hashlib.sha256(key_material.encode()).hexdigest()[:20]
         self.path = (cache or cache_directory()) / f"{key}.git"
         self.lock = self.path.with_suffix(".lock")
         self.branch: str | None = None
@@ -306,6 +307,8 @@ class Repository:
     def fetch(self) -> str | None:
         """Update the cache; return ``None`` if the inventory is still empty."""
         self.initialize()
+        if self.ref is not None:
+            return self.fetch_selected()
         output = git("ls-remote", "--symref", "--", self.url, cwd=self.path).decode()
         self.branch, exists, has_refs = None, False, False
         for line in output.splitlines():
@@ -335,6 +338,37 @@ class Repository:
             cwd=self.path,
         )
         return self.head()
+
+    def fetch_selected(self) -> str:
+        """Fetch the exact storage ref without overwriting a valid cache on failure."""
+        ref = self.ref
+        self.branch = (
+            ref.removeprefix("refs/heads/") if ref.startswith("refs/heads/") else None
+        )
+        temporary = CACHED + "-candidate"
+        try:
+            git(
+                "fetch",
+                "--quiet",
+                "--no-tags",
+                "--depth=1",
+                "--no-write-fetch-head",
+                "--",
+                self.url,
+                f"+{ref}:{temporary}",
+                cwd=self.path,
+            )
+            revision = (
+                git("rev-parse", "--verify", f"{temporary}^{{commit}}", cwd=self.path)
+                .decode()
+                .strip()
+            )
+            if not ref.startswith("refs/") and revision != ref:
+                raise GitError("Inventory commit selector did not match fetched commit")
+            git("update-ref", CACHED, revision, cwd=self.path)
+            return revision
+        finally:
+            git("update-ref", "-d", temporary, cwd=self.path)
 
     def files(self, revision: str) -> dict[str, bytes]:
         """Return the snapshot files of a revision."""
@@ -439,6 +473,8 @@ class Repository:
 
     def push(self, revision: str) -> None:
         """Push without force, so that a competing update is never lost."""
+        if self.ref is not None and not self.ref.startswith("refs/heads/"):
+            raise GitError("Inventory tag or commit is read-only")
         git(
             "push",
             "--quiet",
