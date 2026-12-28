@@ -31,6 +31,14 @@ if (
         "Full dogfooding requires the locked sphinx-filetree dependency"
     )
 extensions.append("sphinx_tracey")
+# The handbook is consumed read-only; a disposable local inventory can be
+# supplied explicitly for independent verification.
+tracey_inventory = [
+    os.environ.get(
+        "TRACEY_HANDBOOK_INVENTORY",
+        "https://github.com/hermesbaby/engineering-handbook.git@inventory",
+    )
+]
 tracey_constraints = [{"family": "REQ", "type": "verifies"}]
 root_doc = "index"
 exclude_patterns = [
