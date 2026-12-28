@@ -1667,3 +1667,154 @@ def test_inventory_configuration_authority_live(
     )["selection"]["inventoryInputs"]
     assert len(inputs) == 1 and inputs[0]["publish"] is writes
     assert (hub.head() != head) is writes
+
+
+def test_federated_missing_remote_head_preserves_cache(make_site, git, tmp_path):
+    """TST-54: missing HEAD with existing refs is unavailable, not empty."""
+    supplier = Hub(tmp_path / "supplier.git", git)
+    destination = Hub(tmp_path / "destination.git", git)
+    Project(make_site, git, supplier, "A", "# T\n\n^A-001 Text.\n").build(strict=True)
+    consumer = Project(make_site, git, destination, "C", "# T\n\n^C-001 See A-001.\n")
+    config = {"publish": str(destination.path), "consume": [str(supplier.path)]}
+    consumer.site.conf(
+        f'project = "C"\ntracey_inventory = {config!r}\n'
+        'html_baseurl = "https://docs.example.org/C/"\n'
+    )
+    consumer.commit()
+    consumer.build(strict=True)
+    before = destination.head(), supplier.head()
+    git(supplier.path, "symbolic-ref", "HEAD", "refs/heads/nonexistent")
+    consumer.commit("# T\n\n^C-001 See A-001. Revised.\n")
+    result = consumer.build()
+    assert "inventory_stale" in result.codes
+    assert "https://docs.example.org/A/index.html#A-001" in result.body()
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert not model["selection"]["complete"]
+    assert sorted(i["status"] for i in model["selection"]["inventoryInputs"]) == [
+        "current",
+        "stale",
+    ]
+    assert Repository(str(supplier.path)).head() == before[1]
+    assert (destination.head(), supplier.head()) == before
+
+    (tmp_path / "cache").rename(tmp_path / "old-cache")
+    result = consumer.build()
+    assert "inventory_unavailable" in result.codes
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert not model["selection"]["complete"]
+    assert sorted(i["status"] for i in model["selection"]["inventoryInputs"]) == [
+        "current",
+        "unavailable",
+    ]
+    assert (destination.head(), supplier.head()) == before
+
+
+def test_selected_storage_branch_and_immutable_inventory_pins(make_site, git, tmp_path):
+    """TST-54: publish on an orphan branch, retain contents and read pinned commits."""
+    hub = Hub(tmp_path / "hub.git", git)
+    project = Project(make_site, git, hub, "P", "# T\n\n^P-001 Original.\n")
+    # Bootstrap an independent storage commit containing unrelated content.
+    repo = Repository(str(hub.path))
+    repo.initialize()
+    initial = repo.commit(None, "README.md", b"Keep me\n", "Bootstrap inventory")
+    git(repo.path, "push", str(hub.path), f"{initial}:refs/heads/inventory")
+    url = hub.path.as_uri()
+    project.site.conf(
+        f'project = "P"\ntracey_inventory = {url + "@inventory"!r}\n'
+        'html_baseurl = "https://docs.example.org/P/"\n'
+    )
+    default = project.commit()
+    git(project.root, "push", str(hub.path), "main")
+    assert project.build(strict=True).statuscode == 0
+    assert git(project.root, "rev-parse", "HEAD") == default
+    assert git(project.root, "status", "--porcelain") == ""
+    published = git(hub.path, "rev-parse", "inventory")
+    assert published != initial
+    assert git(hub.path, "rev-parse", "main") == default
+    assert git(hub.path, "show", "inventory:README.md") == "Keep me"
+    assert git(hub.path, "show", f"inventory:{tif_path('P', 'main')}")
+    git(
+        hub.path,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "tag",
+        "-a",
+        "baseline",
+        "-m",
+        "Pinned",
+        published,
+    )
+    project.branch("feature/example")
+    feature = project.commit("# T\n\n^P-002 Revised.\n")
+    git(project.root, "push", str(hub.path), "feature/example")
+    project.build(strict=True)
+    assert git(hub.path, "rev-parse", "feature/example") == feature
+    assert git(project.root, "rev-parse", "HEAD") == feature
+    assert git(project.root, "status", "--porcelain") == ""
+    updated = git(hub.path, "rev-parse", "inventory")
+    assert updated != published
+    assert git(hub.path, "show", f"inventory:{tif_path('P', 'feature/example')}")
+    assert git(hub.path, "show", f"inventory:{tif_path('P', 'main')}")
+    # Separate branch of the same repository must not reuse the inventory cache.
+    git(hub.path, "branch", "other", initial)
+    assert Repository(url + "@inventory").path != Repository(url + "@other").path
+    assert Repository(url + "@other").fetch() == initial
+
+    consumer = Project(make_site, git, hub, "C", "# T\n\n^C-001 See P-001.\n")
+    for selector in ("refs/tags/baseline", published):
+        consumer.site.conf(
+            f'project = "C"\ntracey_inventory = {[url + "@" + selector]!r}\n'
+        )
+        result = consumer.build(strict=True)
+        assert "#P-001" in result.body()
+        model = json.loads(
+            (consumer.build("tracey").out / "project.tracey.json").read_text()
+        )
+        record = model["selection"]["inventoryInputs"][0]
+        assert record["ref"] == selector
+        assert record["revisionId"] == published and not record["publish"]
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {url + "@missing"!r}\n')
+    assert "inventory_unavailable" in consumer.build().codes
+    assert git(hub.path, "rev-parse", "inventory") == updated
+    assert git(hub.path, "rev-parse", "main") == default
+    assert "refs/heads/missing" not in git(hub.path, "for-each-ref")
+    # A formerly reachable storage branch is stale, never an empty inventory.
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {[url + "@inventory"]!r}\n')
+    consumer.build(strict=True)
+    git(hub.path, "branch", "-D", "inventory")
+    assert "inventory_stale" in consumer.build().codes
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert model["selection"]["inventoryInputs"][0]["revisionId"] == updated
+    assert not model["selection"]["complete"]
+
+
+def test_selected_storage_branch_cannot_be_recreated_after_fetch(git, tmp_path):
+    """TST-54: branch deletion between fetch and push cannot recreate it."""
+    from sphinx_tracey.git import GitError
+
+    hub = Hub(tmp_path / "hub.git", git)
+    bootstrap = Repository(str(hub.path))
+    bootstrap.initialize()
+    old = bootstrap.commit(None, "README.md", b"Original", "Initialize")
+    git(bootstrap.path, "push", str(hub.path), f"{old}:refs/heads/inventory")
+    git(bootstrap.path, "push", str(hub.path), f"{old}:refs/heads/main")
+    selected = Repository(hub.path.as_uri() + "@inventory")
+    assert selected.fetch() == old
+    new = selected.commit(old, "README.md", b"Updated", "Update")
+    unrelated = selected.commit(None, "README.md", b"Unsafe", "Unrelated")
+    with pytest.raises(GitError):
+        selected.push(unrelated)
+    assert git(hub.path, "rev-parse", "inventory") == old
+    git(hub.path, "branch", "-D", "inventory")
+    with pytest.raises(GitError):
+        selected.push(new)
+    assert "refs/heads/inventory" not in git(hub.path, "for-each-ref")
+    assert hub.head() == old

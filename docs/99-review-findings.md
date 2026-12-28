@@ -214,3 +214,61 @@ Reviewed baseline: [147c357](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Corrective action and closure criteria.** Use the selected depth in findings and paths; the matrix remains a direct-edge view. Verify both observations in an actual offline browser, and preserve the independent portable-engine parity and invalid-depth behavior.
 
 **Closure evidence.** The expanded native Sphinx fixture and actual Chromium regression reproduced the false uncovered result before correction and passed after it. The independent cross-project destination fixture also passed. The correction is recorded in [corrective commit 3b238c2](https://github.com/hermesbaby/sphinx-tracey/commit/3b238c2fc9020b8d5bde4bdab4a1b84913f6f6a6). No authored facts, wire format or approved scope changed. The dedicated real-browser job passed in the [G3 implementation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52285979969); the strict HTML and PDF builds also passed. Closure was confirmed on [integrated revision c83ef2d](https://github.com/hermesbaby/sphinx-tracey/commit/c83ef2d4b8179f7aac768fa76370960dcdd7a04a), with all applicable CI passing, including all seven dedicated browser tests in [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921631) and the [documentation workflow](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921706).
+
+## Independent WP-20 federation review — 2026-12-28
+
+Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/84de7e84c2fe94828484043b407c3109d4eed57d). The reviewer examined configuration, input freshness, selection and conflict handling, TIF projection, publication authority, and verification evidence. The review found no other confirmed blocking defect, and independently confirmed that credentials passed through a configuration override were absent from the persisted Sphinx environment. The real handbook/consumer acceptance remains outstanding.
+
+### ^RF-011 — Missing remote HEAD treated as empty inventory
+
+- Severity: High (blocking).
+- Status: Closed.
+- Work package: WP-20.
+- Affected requirements and scenario: REQ-032, REQ-068; TST-54.
+
+**Finding.** A nonempty Git inventory whose symbolic HEAD points to a nonexistent branch returned no HEAD from the remote query. The reader classified it as empty, deleted the last valid cache, emitted no diagnostic and thereby permitted incomplete federation evidence to authorize publication.
+
+**Corrective action and closure criteria.** Distinguish a genuinely empty repository from a repository advertising refs without a resolvable HEAD. Preserve the cached revision and report stale evidence when available; report unavailable evidence when uncached. Both conditions shall prevent complete selection and publication. Keep the genuinely empty inventory behavior.
+
+**Verification evidence.** The new live Git/Sphinx regression failed before the correction at the missing stale diagnostic. It passed after the correction, including cached and uncached input states, retained cached revision, incomplete selection and unchanged publication/supplier refs. The existing true-empty, unavailable and offline cache fixtures passed in the same three-test focused run. Independent corrective review and all applicable CI are still required.
+
+### ^RF-012 — Independent schema verification omitted TIF-2
+
+- Severity: Medium.
+- Status: Closed.
+- Work package: WP-20.
+- Affected requirement and scenario: REQ-068; TST-54.
+
+**Finding.** The separately pinned schema-conformance CI environment exercised only TIF-1. The existing TIF-2 semantic-reader and schema tests ran in the production test environment, so successful independent schema CI did not establish version-2 conformance.
+
+**Corrective action and closure criteria.** Extend the independent raw-schema probe without importing the production reader or writer. Exercise a complete federated configuration, incomplete stale evidence, structural negatives for input provenance and selected-project witnesses, and rejection across schema versions. Retain the semantic reader checks for cross-record invariants and all TIF-1 checks.
+
+**Verification evidence.** The local standalone checker accepted two version-2 states, rejected 13 structural mutations and rejected each version against the other schema; all three version-1 profiles, 26 rejection cases and byte witnesses still passed. The separately pinned CI job and independent corrective review remain pending.
+
+### ^RF-013 — Newline-terminated TIF-2 input hashes
+
+- Severity: Medium.
+- Status: Closed.
+- Work package: WP-20.
+- Affected requirement and scenario: REQ-068; TST-54.
+
+**Finding.** The schema patterns used the regular-expression end anchor, which may match immediately before a terminal newline. The production reader accepted an inventory identity or immutable inventory revision whose advertised hash included a trailing newline.
+
+**Corrective action and closure criteria.** Require the actual end of the string for the federation identity, input revision and selected-project witness hash patterns. Exercise the reader and independent raw-schema checker with terminal-newline mutations. Keep the existing valid SHA-1 and SHA-256 forms and the TIF-1 contract. Review the inherited TIF hash constraints separately during integrated verification.
+
+**Verification evidence.** Two of the focused semantic-reader cases failed before the corrective change. All 14 version-2 reader tests passed afterward. The independent-schema script passed two valid version-2 states, 16 structural rejection cases, cross-version rejection and all original version-1 cases locally.
+
+**Corrective acceptance (RF-011 through RF-013).** Independent review reran the malformed-HEAD controls, the pinned independent schema runner and all 14 version-2 reader tests using isolated archives of the corresponding corrections. The combined exact corrective revision [5ac1a77](https://github.com/hermesbaby/sphinx-tracey/commit/5ac1a7708f6d6785f8f2d7d4408184e366ef1898) passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762274), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762268), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762303) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762207). This closes the individual findings, not the expanded WP-20 scope or G3b acceptance.
+
+### ^RF-014 — Concurrent deletion of an explicit inventory branch
+
+- Severity: High (blocking).
+- Status: Corrected locally; independent corrective verification and CI pending.
+- Work package: WP-20.
+- Affected requirement, decision and scenario: REQ-068, ADR-024, TST-54.
+
+**Finding.** Independent review of the storage-ref increment demonstrated that a normal push could recreate an explicitly selected branch deleted after a successful fetch.
+
+**Corrective action and closure criteria.** Guard publication with a compare-and-swap lease for the exact fetched storage branch head, independently requiring the candidate to have that fetched commit as its sole parent. Reject concurrent deletion and non-fast-forward candidates. Retain the original default-branch bootstrap behavior.
+
+**Verification evidence.** The new disposable Git regression failed before correction because the branch was recreated. Both focused cases passed after correction: normal explicit storage publication and refusal of an unrelated candidate or deletion between fetch and push. The target ref is derived directly from the configured selector. Independent corrective review and CI remain required.

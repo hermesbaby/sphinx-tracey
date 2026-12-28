@@ -96,3 +96,32 @@ def test_projection_order_independent(model):
     reordered = deepcopy(model)
     reordered["selection"]["inventoryInputs"].reverse()
     assert semantic_projection(model) == semantic_projection(reordered)
+
+
+@pytest.mark.parametrize("field", ["id", "revisionId", "witness"])
+def test_reject_newline_terminated_inventory_hashes(model, field):
+    """TST-54: input identities and revision hashes must be exact."""
+    inputs = model["selection"]["inventoryInputs"]
+    if field == "witness":
+        inputs[0]["id"] += "\n"
+        model["selection"]["externalProjects"] = [
+            {"id": "supplier", "status": "invalid", "inventoryInputs": [INPUT + "\n"]}
+        ]
+    else:
+        inputs[0][field] += "\n"
+    with pytest.raises(TIFError):
+        validate(model)
+
+
+def test_pinned_input_provenance(model):
+    """TST-54: a pinned input witnesses its exact commit and is read-only."""
+    input_record = model["selection"]["inventoryInputs"][0]
+    input_record.update(ref="b" * 40, publish=False)
+    validate(model)
+    input_record["publish"] = True
+    with pytest.raises(TIFError):
+        validate(model)
+    input_record["publish"] = False
+    input_record["revisionId"] = "c" * 40
+    with pytest.raises(TIFError):
+        validate(model)

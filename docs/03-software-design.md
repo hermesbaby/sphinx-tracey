@@ -249,6 +249,16 @@ Accepted, 2026-12-28. **Context:** Sphinx directives share a registration namesp
 
 Accepted architectural direction for REQ-068 in G3b, 2026-12-28; implementation and verification proceed in WP-20. **Context:** The Engineering Handbook may be shared by independent projects without depending on their specifications. A consumer may also import a private company inventory or a supplier inventory. A single shared Git repository couples ownership, authorization and publication lifecycles. **Decision:** Compose independently synchronized, explicitly selected inventories into one effective read model and designate at most one repository as the publication target. Expose one configuration setting with a scalar shorthand for one read/write inventory, a sequence shorthand for read-only federation, and a mapping for explicit consumption and optional publication. Normalize these forms into one internal read set and optional write destination. Use the existing Git/TIF adapter and snapshot-selection policy for each input; introduce a federation coordinator rather than separate semantic engines. **Alternatives:** One shared repository for all participants couples permissions; unrestricted publication to every configured inventory risks leakage; selecting a publication destination by list position creates an implicit, order-sensitive write permission; separate settings add configuration surface without improving the normalized model; automatic traversal of upstream inventories creates implicit dependencies and access attempts. **Consequences:** Inputs can be read-only and independently unavailable, and a handbook can publish without importing downstream specifications. As with the present model, reverse analysis is possible only over the data explicitly available to the consumer. Exact identity, local-fact publication and fail-closed validation remain essential. TST-54 defines acceptance.
 
+### ^ADR-024 — VCS-style inventory storage reference selection
+
+Accepted, 2026-12-28; implementation and verification are part of WP-20. **Context:** A project may store its inventory on an orphan branch of the same Git repository as its source documents. Other users may need to consume a frozen baseline. The storage reference is not the source branch carried by an individual snapshot.
+
+**Decision:** Extend locator strings with the familiar [pip VCS URL](https://pip.pypa.io/en/stable/topics/vcs-support/) separator `@`, after the repository URL path, not in the authority. Accept optional `git+` prefixes for supported Git transport URLs. Preserve the existing string, list and mapping permission forms. With no suffix, discover the default branch. A bare suffix designates a branch; normalize it with the explicit `refs/heads/` form. Only explicit `refs/tags/` and full 40- or 64-digit hexadecimal commit selectors pin a read-only input; there is no branch/tag guessing. Use `file://` or `git+file://` for selected local repository paths; plain filesystem paths remain literal. SSH user information and scp-style host separators are not revision delimiters. Percent-encoded URL path characters are not delimiters. Reject invalid or ambiguous selectors, remote helper syntax, and a tag/commit in a scalar write form or mapping publication field before any repository access.
+
+**Alternatives:** Nested locator mappings add another configuration grammar; a colon conflicts with transport, port and scp syntax; separate configuration variables cannot naturally associate each reference with its inventory; implicit tag/branch fallback makes the write destination ambiguous. A separate inventory repository remains supported but is not mandatory.
+
+**Consequences:** Normalize the transport URL and reference independently; cache and credential-free input identity include the canonical selector. For a requested branch or tag, fetch only its exact ref; for a commit, fetch that exact object if the server allows it and verify its type and identity. Tag objects are resolved to their commit. A missing explicit branch is a failure even on an empty repository: initialize an intended orphan branch administratively before configuring Tracey. Never fall back to the default branch or create an explicit missing storage branch. Existing default-branch empty-repository initialization remains unchanged. Push only the configured storage branch with a compare-and-swap guard on its fetched head, retaining unrelated tree contents and refs. A valid candidate has the exact fetched commit as its sole parent; use a lease for the expected ref solely to refuse deletion or concurrent change, never to permit a non-fast-forward overwrite. Include the requested selector and witnessed commit in local TIF-2 provenance; continue publishing the reference-only TIF-1 projection. See REQ-068 and TST-54.
+
 ### Interchange contract refinements (WP-08)
 
 The [normative TIF wire contract](11-tracey-interchange-format.md) refines ADR-014 through ADR-019 for REQ-054 through REQ-060. The schema is a package resource, with a value-level format/version discriminator and closed record shapes. Keep collection (physical byte witnesses, scope/placement/ownership), graph evaluation, interchange projection, structural and semantic validation, and publication as distinct components. WP-09 produces authoritative fragments and markers while retaining the legacy renderer/allocator contract. WP-10 consumes those facts and the existing semantic model rather than re-reading mutable sources or reconstructing a doctree. Schema and semantic validation are reusable outside Sphinx; no network, Git or Sphinx dependency is required to validate a TIF file structurally. Explicit source verification is a separate capability.
@@ -343,7 +353,7 @@ RapidFuzz (MIT) is the selected library. Similarity compares case-preserving exa
 
 ### 6.4 Git inventory
 
-Proposed storage shape on inventory default branch:
+Storage shape on the selected inventory branch or read-only commit (ADR-024):
 
 ~~~text
 projects/
@@ -393,7 +403,7 @@ A mapping may omit either key; an omitted `publish` means no publication, and an
 
 Normalize configuration into a read set of validated locators and one optional write locator. A pure configuration component first validates the supported string, list and dictionary shapes and built-in Git transport or local-path syntax; relative paths resolve from the project configuration directory, and duplicate normalized locators are removed. A locator containing control bytes, an option-like leading hyphen, a malformed transport URL or an explicit external Git remote helper is invalid. The subsequent repository synchronization resolves remote identities; configuration normalization itself does not contact Git. Error details must not include supplied locator secrets. The scalar creates both; the list creates only the read set; the mapping creates the union of explicitly consumed locators and the optional publication locator. Deduplicate repeated locators, including the publication locator repeated in `consume`, without changing the designated write destination. List order never chooses a publication target or resolves identity conflicts. Validate the full shape and locators before contacting any repository, reporting invalid configuration without fetching or publishing, rather than silently accepting a subset. Resolve repository identities while synchronizing and retain the existing snapshot conflict policy. No input form grants write access beyond its designated publication repository; actual Git authorization and the existing publication eligibility checks still apply.
 
-The implementation before WP-20 uses `tracey_inventory_url`; the Release 1 interface uses `tracey_inventory` instead. Because there is no published production release, the implementation will not maintain a second read/write configuration alias. Detect explicitly supplied obsolete settings during configuration validation and report an invalid-configuration diagnostic with the replacement name, without synchronizing, allocating from external data or publishing. Do not silently interpret the obsolete setting as disabled or combine the two settings. Migrate the existing tests, examples and dependent configurations to the scalar shorthand, retaining independent obsolete-setting negative controls. Optional revision pinning remains a separate feasibility question.
+The implementation before WP-20 uses `tracey_inventory_url`; the Release 1 interface uses `tracey_inventory` instead. Because there is no published production release, the implementation will not maintain a second read/write configuration alias. Detect explicitly supplied obsolete settings during configuration validation and report an invalid-configuration diagnostic with the replacement name, without synchronizing, allocating from external data or publishing. Do not silently interpret the obsolete setting as disabled or combine the two settings. Migrate the existing tests, examples and dependent configurations to the scalar shorthand, retaining independent obsolete-setting negative controls. Storage-ref selection and read-only revision pinning follow ADR-024.
 
 ~~~text
   Handbook inventory       Supplier inventory
@@ -405,6 +415,18 @@ The implementation before WP-20 uses `tracey_inventory_url`; the Release 1 inter
                   Effective model
                        |
               Local source collection
+~~~
+
+Storage-ref examples (ADR-024), including a product consuming the handbook's orphan branch and publishing to its own:
+
+~~~python
+tracey_inventory = {
+    "publish": "https://github.com/hermesbaby/sphinx-tracey.git@inventory",
+    "consume": [
+        "git+https://github.com/hermesbaby/engineering-handbook.git@inventory",
+        "https://git.example/supplier.git@refs/tags/v1.0",
+    ],
+}
 ~~~
 
 The federation coordinator obtains an isolated cache and validated inventory revision for each configured source. It applies the existing matching-branch/default-branch selection within each repository and never falls back for an individual missing artifact. Identical authoritative snapshots of the same project/branch/revision and semantic content can be deduplicated while retaining all input provenance; reordering set-like TIF records does not constitute a conflict, whereas differing destination records or ordered scope fragments are not identical; conflicting selected snapshots of one project identity are diagnosed rather than merged or resolved by ordering. Different projects with identical full identifiers or competing numbered-family slots are conflicts under the existing registry rules. No project-qualified authoring syntax or transitive upstream discovery is introduced by this design.
