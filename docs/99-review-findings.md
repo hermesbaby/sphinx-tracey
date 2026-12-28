@@ -1,6 +1,6 @@
 # Review findings
 
-This register retains independent engineering review findings, their dispositions, corrective actions and verification evidence. The [development methodology](00-development-methodology.md) defines the workflow. The [continuation ledger](06-continuation.md) tracks work-package and release-gate status; this register is the detailed source of truth for individual findings.
+This register retains independent engineering review findings, their dispositions, corrective actions and verification evidence. The [development methodology](00-c-development-methodology.md) defines the workflow. The [continuation ledger](06-continuation.md) tracks work-package and release-gate status; this register is the detailed source of truth for individual findings.
 
 Each finding has a permanent identifier in the RF family. Allocate a new identifier for a new finding; never reuse an identifier or delete a closed finding. Historical review-local identifiers in earlier evidence remain unchanged and do not belong to this register.
 

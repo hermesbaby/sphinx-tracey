@@ -2,6 +2,8 @@
 
 **DR;TL:** Develop specification-driven, test-driven increments. Elicit requirements, elaborate design (including optional risk-driven feasibility experiments), specify tests and user-facing behavior, implement in small TDD cycles, verify and integrate. Correct defects at their source and keep the specification binder consistent. Apply the same methodology to human and AI contributors.
 
+The [standards and conformance](00-a-standards-and-conformance.md) framework explains the selected engineering references and assessment strategy; [quality management](00-b-quality-management.md) and [tool assurance](00-d-tool-assurance.md) identify complementary quality and confidence objectives. Assess relevant impacts within the existing workflow; planned conformance objectives do not change the approved release baseline.
+
 ## Development workflow
 
 The preferred progression applies to each coherent development increment, not to the whole product as a one-pass waterfall. Solid arrows show the preferred progression. Dashed arrows show representative feedback paths when discoveries or failures require revisiting an earlier activity.

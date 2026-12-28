@@ -154,4 +154,4 @@ Foam can continue to serve its knowledge-management use cases on the same Markdo
 - Can the shared analysis contract be implemented in browser and CLI ports without divergent results?
 - How should the explorer expose invalid, incomplete and unavailable external information while preserving useful local navigation?
 
-Apply the [development methodology](00-development-methodology.md) and formal requirements, design and verification process to the selected increment. None of these candidates changes the current release acceptance baseline.
+Apply the [development methodology](00-c-development-methodology.md) and formal requirements, design and verification process to the selected increment. None of these candidates changes the current release acceptance baseline.
