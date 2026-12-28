@@ -263,7 +263,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-014 — Concurrent deletion of an explicit inventory branch
 
 - Severity: High (blocking).
-- Status: Corrected locally; independent corrective verification and CI pending.
+- Status: Closed.
 - Work package: WP-20.
 - Affected requirement, decision and scenario: REQ-068, ADR-024, TST-54.
 
@@ -271,4 +271,4 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action and closure criteria.** Guard publication with a compare-and-swap lease for the exact fetched storage branch head, independently requiring the candidate to have that fetched commit as its sole parent. Reject concurrent deletion and non-fast-forward candidates. Retain the original default-branch bootstrap behavior.
 
-**Verification evidence.** The new disposable Git regression failed before correction because the branch was recreated. Both focused cases passed after correction: normal explicit storage publication and refusal of an unrelated candidate or deletion between fetch and push. The target ref is derived directly from the configured selector. Independent corrective review and CI remain required.
+**Verification evidence.** The new disposable Git regression failed before correction because the branch was recreated. Both focused cases passed after correction: normal explicit storage publication and refusal of an unrelated candidate or deletion between fetch and push. The target ref is derived directly from the configured selector. Independent corrective review reproduced the four focused cases and inspected the exact-parent guard. The final [implementation workflow](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52323333108) passed; see the WP-20 integration evidence in the continuation.

@@ -259,6 +259,16 @@ Accepted, 2026-12-28; implementation and verification are part of WP-20. **Conte
 
 **Consequences:** Normalize the transport URL and reference independently; cache and credential-free input identity include the canonical selector. For a requested branch or tag, fetch only its exact ref; for a commit, fetch that exact object if the server allows it and verify its type and identity. Tag objects are resolved to their commit. A missing explicit branch is a failure even on an empty repository: initialize an intended orphan branch administratively before configuring Tracey. Never fall back to the default branch or create an explicit missing storage branch. Existing default-branch empty-repository initialization remains unchanged. Push only the configured storage branch with a compare-and-swap guard on its fetched head, retaining unrelated tree contents and refs. A valid candidate has the exact fetched commit as its sole parent; use a lease for the expected ref solely to refuse deletion or concurrent change, never to permit a non-fast-forward overwrite. Include the requested selector and witnessed commit in local TIF-2 provenance; continue publishing the reference-only TIF-1 projection. See REQ-068 and TST-54.
 
+### ^ADR-025 — Namespaced inventory snapshots
+
+Accepted for Release 1 with WP-23. **Context:** A Git inventory may share a repository or storage branch with unrelated content. The generic `projects/` root does not identify ownership or distinguish generated snapshots from other project content.
+
+**Decision:** Reserve `.tracey/snapshots/` as the fixed inventory namespace, with encoded project and source branch segments and the canonical `project.tracey.json` filename. Read and write only the specified snapshot paths in that namespace. Preserve unrelated repository entries, including siblings of `snapshots/` under `.tracey/`. The legacy `snapshot.json` format remains readable and migratable within the new namespace only.
+
+**Alternatives:** A generic `projects/` root is ambiguous; a configurable root adds settings, compatibility obligations and inconsistent discovery. A dual-root reader introduces ambiguous precedence and potentially imports unrelated data. As no production release exists, the old root is not read or migrated automatically. Existing development inventories require explicit relocation or republication before adoption. No unrelated entries are removed.
+
+**Consequences:** No change to encoding, branch selection, storage-ref configuration or TIF wire contracts. REQ-030 and TST-55 specify and verify the layout; WP-22 uses this namespace.
+
 ### Interchange contract refinements (WP-08)
 
 The [normative TIF wire contract](11-tracey-interchange-format.md) refines ADR-014 through ADR-019 for REQ-054 through REQ-060. The schema is a package resource, with a value-level format/version discriminator and closed record shapes. Keep collection (physical byte witnesses, scope/placement/ownership), graph evaluation, interchange projection, structural and semantic validation, and publication as distinct components. WP-09 produces authoritative fragments and markers while retaining the legacy renderer/allocator contract. WP-10 consumes those facts and the existing semantic model rather than re-reading mutable sources or reconstructing a doctree. Schema and semantic validation are reusable outside Sphinx; no network, Git or Sphinx dependency is required to validate a TIF file structurally. Explicit source verification is a separate capability.
@@ -353,16 +363,17 @@ RapidFuzz (MIT) is the selected library. Similarity compares case-preserving exa
 
 ### 6.4 Git inventory
 
-Storage shape on the selected inventory branch or read-only commit (ADR-024):
+Storage shape on the selected inventory branch or read-only commit (ADR-024, ADR-025):
 
 ~~~text
-projects/
-    <encoded-project-key>/
-        <encoded-source-branch>/
-            project.tracey.json
+.tracey/
+    snapshots/
+        <encoded-project-key>/
+            <encoded-source-branch>/
+                project.tracey.json
 ~~~
 
-Branch/project path segments use reversible safe encoding; slash-containing branches are not path traversal. The inventory derives project name from standard Sphinx project metadata and detects different source repository provenance reusing one project key. It derives the current branch and remote default branch via Git; detached CI checkouts must establish the actual source branch through trustworthy CI/Git context, or warn and avoid publication if ambiguous. The inventory adapter does not invent a branch. The TIF snapshot includes project metadata, branch/default branch, committed source revision, portable source repository provenance, exact exported identities, physical scope facts, authored occurrences, canonical relationships and destinations if known. Legacy snapshots remain readable during migration but cannot establish full distributed evidence. Publication destinations should use native Sphinx publication settings such as html_baseurl where valid; absence is diagnosed when an external hyperlink is needed, not filled with a guessed host. Scope/content transclusion is not promised.
+Branch/project path segments use reversible safe encoding; slash-containing branches are not path traversal. The inventory derives project name from standard Sphinx project metadata and detects different source repository provenance reusing one project key. It derives the current branch and remote default branch via Git; detached CI checkouts must establish the actual source branch through trustworthy CI/Git context, or warn and avoid publication if ambiguous. The inventory adapter does not invent a branch. The TIF snapshot includes project metadata, branch/default branch, committed source revision, portable source repository provenance, exact exported identities, physical scope facts, authored occurrences, canonical relationships and destinations if known. Legacy snapshots in the new namespace remain readable during format migration but cannot establish full distributed evidence. Publication destinations should use native Sphinx publication settings such as html_baseurl where valid; absence is diagnosed when an external hyperlink is needed, not filled with a guessed host. Scope/content transclusion is not promised.
 
 The inventory adapter synchronizes automatically from validated cache/remote. It selects a match by source branch name, then default branch per project. It never merges artifact sets across snapshots. On failure it uses the cache and marks stale/unavailable state. Publishing uses a complete validated, clean committed source snapshot, not dirty local text. Ordinary builds are source-read-only; automatic inventory publication is a separate external side effect when configured and eligibility holds. An invalid build never publishes. Publication uses atomic Git commits against the fetched inventory head. The adapter re-fetches, detects competing changes to the same project/branch, merges unrelated updates safely and never force-pushes. It rejects stale source revision overwrites; if ancestry cannot be safely established, it diagnoses rather than guesses. Failure preserves the previous valid snapshot. Retry policy, credential handling, cache location/revision and schema migration require EXP-06. Publication does not send source contents beyond the necessary inventory fields.
 

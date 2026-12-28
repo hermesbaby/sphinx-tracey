@@ -8,6 +8,7 @@ import threading
 
 import pytest
 
+from sphinx_tracey.git import git as raw_git
 from sphinx_tracey.git import normalize_url, redact
 from sphinx_tracey.inventory import (
     Repository,
@@ -106,7 +107,7 @@ def test_publication_and_external_links(project, hub):
     producer = project("sys.tem", "# T\n\n## Login ^SYS-001\n\n^SYS-002 secret text\n")
     result = producer.build(strict=True)
     assert result.warnings == "" and "published 2 artifacts" in result.status
-    assert hub.files() == ["projects/sys%2Etem/main/project.tracey.json"]
+    assert hub.files() == [".tracey/snapshots/sys%2Etem/main/project.tracey.json"]
     snapshot = hub.snapshot("sys.tem")
     assert snapshot["versionControlProvenance"][0]["revisionId"] == producer.git(
         producer.root, "rev-parse", "HEAD"
@@ -141,6 +142,46 @@ def test_publication_and_external_links(project, hub):
     assert hub.ids("Software") == ["SW-001"]
 
 
+def test_inventory_snapshot_namespace(make_site, git, hub, tmp_path):
+    """TST-55 (REQ-030, ADR-025): fixed namespace and unrelated content."""
+    other = Hub(tmp_path / "old.git", git)
+    legacy = Project(make_site, git, other, "Old", "# T\n\n^OLD-1 x\n")
+    legacy.build(strict=True)
+    old_bytes = json.dumps(other.snapshot("Old")).encode()
+    repo = Repository(str(hub.path), tmp_path / "namespace-seed")
+    parent = repo.fetch()
+    unrelated = {
+        "README.md": b"Keep root\n",
+        ".tracey/README.md": b"Keep sibling\n",
+        "projects/Old/main/project.tracey.json": old_bytes,
+    }
+    for path, data in unrelated.items():
+        parent = repo.commit(parent, path, data, "Seed unrelated content")
+    repo.push(parent)
+    reader = Project(make_site, git, hub, "Reader", "# T\n\n^OLD-2 OLD-1\n")
+    result = reader.build()
+    assert "OLD-1 is not defined" in result.warnings
+    assert "https://docs.example.org/Old/" not in result.body()
+
+    producer = Project(make_site, git, hub, "sys.tem", "# T\n\n^SYS-1 x\n")
+    producer.branch("feature/a.b")
+    assert producer.build(strict=True).warnings == ""
+    expected = ".tracey/snapshots/sys%2Etem/feature%2Fa%2Eb/project.tracey.json"
+    assert expected in hub.files()
+    reader.branch("feature/a.b")
+    reader.commit("# T\n\n^R-1 SYS-1\n")
+    result = reader.build(strict=True)
+    assert 'href="https://docs.example.org/sys.tem/index.html#SYS-1"' in result.body()
+    for path, data in unrelated.items():
+        assert raw_git("show", f"main:{path}", cwd=hub.path) == data
+    assert set(hub.files()) == {
+        *unrelated,
+        expected,
+        ".tracey/snapshots/Reader/main/project.tracey.json",
+        ".tracey/snapshots/Reader/feature%2Fa%2Eb/project.tracey.json",
+    }
+
+
 def test_identical_snapshots_are_not_committed_again(project, hub):
     """TST-25 (REQ-033)."""
     producer = project("P", "# T\n\n^P-1 x\n")
@@ -157,7 +198,7 @@ def test_branches(project, hub):
     producer.branch("feature/a.b")
     producer.commit("# T\n\n^P-1 x\n\n^P-3 x\n")
     producer.build()
-    assert "projects/P/feature%2Fa%2Eb/project.tracey.json" in hub.files()
+    assert ".tracey/snapshots/P/feature%2Fa%2Eb/project.tracey.json" in hub.files()
 
     consumer = project("C", "# T\n\n^C-1 P-1 P-2 P-3\n")
     assert consumer.build().warnings.count("P-3 is not defined") == 1
@@ -184,7 +225,7 @@ def test_global_ambiguity(project, hub):
     result = consumer.build()
     assert result.codes == ["3:inventory_conflict", "5:duplicate_number"]
     assert 'href="#P-1"' not in result.body()
-    assert hub.files() == ["projects/P/main/project.tracey.json"]
+    assert hub.files() == [".tracey/snapshots/P/main/project.tracey.json"]
 
 
 def test_missing_destination(project, hub):
@@ -553,7 +594,7 @@ def test_tif_reader_prefers_matching_branch_and_format(project, hub):
         )
     )
     head = hub_repo.fetch()
-    tif_path = "projects/example/main/project.tracey.json"
+    tif_path = ".tracey/snapshots/example/main/project.tracey.json"
     raw = (
         Path(__file__).parents[1] / "fixtures/tif/inventory.tracey.json"
     ).read_bytes()
@@ -614,10 +655,12 @@ def test_migrate_legacy_atomically(project, hub):
     old_head = hub.head()
     result = producer.build(strict=True)
     assert result.statuscode == 0, result.warnings
-    assert hub.files() == ["projects/P/main/project.tracey.json"]
+    assert hub.files() == [".tracey/snapshots/P/main/project.tracey.json"]
     assert producer.git(hub.path, "rev-parse", "HEAD^") == old_head
     model = json.loads(
-        producer.git(hub.path, "show", "HEAD:projects/P/main/project.tracey.json")
+        producer.git(
+            hub.path, "show", "HEAD:.tracey/snapshots/P/main/project.tracey.json"
+        )
     )
     assert model["purpose"] == "inventory"
     assert "Private content" not in json.dumps(model)

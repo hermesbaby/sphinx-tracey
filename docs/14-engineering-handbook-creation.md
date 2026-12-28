@@ -2,7 +2,7 @@
 
 **DR;TL:** HermesBaby will maintain a shared Engineering Handbook for the engineering of its tools and components. Tracey's specification binder is the initial source. Generalize the existing engineering material in place, preserving Tracey's full engineering precision and obligations, then extract the shared material into its own repository. Each project records its tailoring and owns its product specification and evidence. The handbook never depends on its consumers.
 
-Status: the direction, repository name, target structure and licensing policy are agreed (2026-12-28). Preparation and extraction are planned in WP-21 and WP-22; inventory federation is planned in WP-20. This chapter is a transition plan and decision record, not the handbook itself or a declaration that extraction or federation is complete.
+Status: the direction, repository name, target structure and licensing policy are agreed (2026-12-28). Preparation and extraction are planned in WP-21 and WP-22; inventory federation and snapshot namespace are allocated to WP-20 and WP-23. This chapter is a transition plan and decision record, not the handbook itself or a declaration that extraction or federation is complete.
 
 ## Purpose and scope
 
@@ -147,7 +147,7 @@ hermesbaby/sphinx-tracey/
 ```{figure} _figures/handbook-transition.svg
 :alt: The existing binder is generalized in place during the preparation work package, inventory federation is developed in parallel, and extraction follows both.
 
-Preparation precedes extraction; federation and preparation can proceed independently.
+Preparation precedes extraction; federation and preparation can proceed independently. The snapshot namespace is a prerequisite for extraction.
 ```
 
 ### Preparation baseline and section map
@@ -208,7 +208,7 @@ Independent ownership and publication; arrows point from a reader to the invento
 
 The existing single Git inventory mechanism enables cross-document traceability, but sharing one publication repository for unrelated projects couples permissions and lifecycles. The federation allocated to G3b in REQ-068, ADR-023 and TST-54 separates explicit read inputs from at most one publication destination. The target `tracey_inventory` setting accepts a single string for read/write, a list of strings for read-only federation, or a mapping with explicit `consume` and optional `publish`. The WP-20 implementation uses this interface; its acceptance remains subject to the G3b verification gate.
 
-Use a preinitialized orphan `inventory` branch in the handbook repository as its publication destination, with `https://github.com/hermesbaby/engineering-handbook.git@inventory` (ADR-024). This keeps generated inventory history separate from authored sources while preserving the independent publication and consumption relationship. This usage is planned for WP-22 after storage-ref verification in WP-20.
+Use a preinitialized orphan `inventory` branch in the handbook repository as its publication destination, with `https://github.com/hermesbaby/engineering-handbook.git@inventory` (ADR-024). Store snapshots under `.tracey/snapshots/` (ADR-025). This keeps generated inventory history separate from authored sources while preserving the independent publication and consumption relationship. This usage is planned for WP-22 after storage-ref verification in WP-20.
 
 For the handbook, use only its own publication destination. A project can consume the handbook and publish to its own destination. An independent analysis context may explicitly consume both for backlinks or cross-project quality queries. No automatic upstream discovery, private-to-public data propagation, write to consumption-only inventories, or implicit reverse authored dependency is permitted. Cross-inventory conflicts, access failures and incomplete evidence follow the proposed federation design; they cannot establish successful global verification.
 
@@ -247,7 +247,7 @@ The detailed inventory alternatives and exact interface semantics are maintained
 
 **WP-21 — Engineering Handbook preparation:** Classify and map all candidate material; establish the temporary structure and project tailoring; make the BATS applicability assessment; review reusable figures, existing engineering obligations, references and licensing scope. Demonstrate semantic and trace preservation with independent review and strict rendered documentation. Record remaining questions, approved scope changes and exact revision evidence. The prepared binder must be self-contained before extraction.
 
-**WP-22 — Engineering Handbook extraction:** Requires accepted WP-21 and working federation from WP-20 for cross-repository traceability. Establish the standalone handbook with its licenses, source history/attribution and independent build; migrate the reviewed content and rename tailoring as planned. Verify consumer and handbook builds, one-way access, independent publication, external references, backlinks in a separate context and preserved product obligations. Record exact repositories, revisions, test results and outputs. G3b allocates these work packages to Release 1; the gate remains open until their completion and verification. G3 acceptance for its original scope remains unchanged.
+**WP-22 — Engineering Handbook extraction:** Requires accepted WP-21 and working federation and snapshot namespace from WP-20 and WP-23 for cross-repository traceability. Establish the standalone handbook with its licenses, source history/attribution and independent build; migrate the reviewed content and rename tailoring as planned. Verify consumer and handbook builds, one-way access, independent publication, external references, backlinks in a separate context and preserved product obligations. Record exact repositories, revisions, test results and outputs. G3b allocates these work packages to Release 1; the gate remains open until their completion and verification. G3 acceptance for its original scope remains unchanged.
 
 The [continuation ledger](06-continuation.md) owns work-package status. Update it with factual evidence as progress is made.
 

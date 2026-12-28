@@ -3,9 +3,9 @@
 Each project stores one snapshot per source branch in a directory of the
 inventory repository (REQ-030, REQ-059, DD-11, DD-12, ADR-003)::
 
-    projects/<project>/<branch>/project.tracey.json
+    .tracey/snapshots/<project>/<branch>/project.tracey.json
 
-Legacy snapshot.json files remain readable until atomically migrated.
+Legacy snapshot.json files in this namespace remain readable until atomically migrated.
 All operations use a bare cache repository, so that branch names never become
 paths of the local file system (RSK-009).
 """
@@ -42,6 +42,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+SNAPSHOT_ROOT = ".tracey/snapshots"
 SCHEMA_VERSION = 1
 CACHED = "refs/tracey/inventory"
 ATTEMPTS = 5
@@ -56,11 +57,11 @@ def encode(name: str) -> str:
 
 def snapshot_path(project: str, branch: str) -> str:
     """Legacy path, retained for reader compatibility and migrations."""
-    return f"projects/{encode(project)}/{encode(branch)}/snapshot.json"
+    return f"{SNAPSHOT_ROOT}/{encode(project)}/{encode(branch)}/snapshot.json"
 
 
 def tif_path(project: str, branch: str) -> str:
-    return f"projects/{encode(project)}/{encode(branch)}/project.tracey.json"
+    return f"{SNAPSHOT_ROOT}/{encode(project)}/{encode(branch)}/project.tracey.json"
 
 
 class SnapshotError(ValueError):
@@ -373,7 +374,14 @@ class Repository:
     def files(self, revision: str) -> dict[str, bytes]:
         """Return the snapshot files of a revision."""
         listing = git(
-            "ls-tree", "-r", "-t", "-z", revision, "--", "projects/", cwd=self.path
+            "ls-tree",
+            "-r",
+            "-t",
+            "-z",
+            revision,
+            "--",
+            f"{SNAPSHOT_ROOT}/",
+            cwd=self.path,
         )
         blobs = {}
         result = {}
@@ -382,8 +390,10 @@ class Repository:
                 meta, name = entry.split(b"\t", 1)
                 mode, kind, digest = meta.split()
                 path = name.decode(errors="replace")
-                if path.count("/") == 3 and path.endswith(
-                    ("/snapshot.json", "/project.tracey.json")
+                if (
+                    path.startswith(f"{SNAPSHOT_ROOT}/")
+                    and path.count("/") == 4
+                    and path.endswith(("/snapshot.json", "/project.tracey.json"))
                 ):
                     if kind == b"blob" and mode in (b"100644", b"100755"):
                         blobs[path] = digest
@@ -587,7 +597,7 @@ class Synchronizer:
             files.items(),
             key=lambda item: (item[0].endswith("/project.tracey.json"), item[0]),
         ):
-            project, branch = (unquote(part) for part in path.split("/")[1:3])
+            project, branch = (unquote(part) for part in path.rsplit("/", 3)[1:3])
             try:
                 snapshot: Snapshot | SnapshotError = Snapshot.parse(data, path)
             except SnapshotError as exc:
