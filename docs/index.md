@@ -6,6 +6,17 @@ Pronounced *“Sphinx, trace why!”*
 
 The name reflects the purpose of engineering traceability: follow the relationships between artifacts to understand why a requirement exists, why a design decision was made, or why a test is necessary. Traceability should be a natural part of writing engineering documentation, not a separate bureaucratic exercise.
 
+(project-philosophy)=
+
+## Philosophy of sphinx-tracey
+
+- Natural-language documentation
+- Minimal configuration for ordinary usage
+- Flexible, configurable semantics for advanced usage
+- No mandatory engineering methodology
+- Domain-independent implementation
+- Machine-readable, analyzable traceability
+
 **DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support artifact authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
 Status: active implementation and verification, not yet release accepted. The current baseline includes 60 requirements, 48 test scenarios, and 19 architectural decisions; the Release 1 scope and G1 are approved, with detailed new-feature requirements refined in the scheduled work packages. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
@@ -25,6 +36,7 @@ Status: active implementation and verification, not yet release accepted. The cu
 - [Evolution strategy](09-evolution-strategy.md): configuration-light discovery, portable analysis, quality gates and future enhancements.
 - [Traceability explorer](10-traceability-explorer.md): proposed HTML exploration, backlinks, orphan findings, CLI access and explicitly deferred or rejected Foam-inspired features.
 - [Tracey Interchange Format](11-tracey-interchange-format.md): independent JSON schema, source and build provenance, optional scoped content, unified distributed inventory and engineering standards.
+- [Domain-specific vocabularies](13-domain-vocabularies.md): reusable relationship resources, engineering family models and compliance-profile boundaries.
 - [Review findings](99-review-findings.md): persistent independent review findings, corrective actions, dispositions and verification evidence.
 
 ## Document conventions
@@ -49,5 +61,6 @@ The project follows the documentation organization of [sphinx-filetree](https://
 09-evolution-strategy
 10-traceability-explorer
 11-tracey-interchange-format
+13-domain-vocabularies
 99-review-findings
 ~~~

@@ -1,0 +1,21 @@
+# Illustrative, optional relationship resource. Not an official standard.
+schemaVersion: '1.0'
+relationships:
+  refines-system:
+    forward: refines system requirement
+    inverse: is refined by software requirement
+    families:
+      source: SWR
+      target: SYS
+  satisfies-system:
+    forward: satisfies system requirement
+    inverse: is satisfied by system architecture
+    families:
+      source: SAR
+      target: SYS
+  verifies-system:
+    forward: verifies system requirement
+    inverse: is verified by system test
+    families:
+      source: SVT
+      target: SYS

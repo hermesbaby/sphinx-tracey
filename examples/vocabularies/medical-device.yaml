@@ -1,0 +1,21 @@
+# Illustrative, optional relationship resource. Not an official standard.
+schemaVersion: '1.0'
+relationships:
+  addresses-gspr:
+    forward: addresses GSPR
+    inverse: is addressed by requirement
+    families:
+      source: SWR
+      target: GSPR
+  realizes-control:
+    forward: realizes risk control
+    inverse: is realized by requirement
+    families:
+      source: SWR
+      target: RCM
+  substantiates:
+    forward: substantiates
+    inverse: is substantiated by
+    families:
+      source: EVD
+      target: CLM
