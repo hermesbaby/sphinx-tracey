@@ -70,6 +70,10 @@ def test_references_are_defined():
 # The separate exact-gap regression prevents any other loss of coverage.
 OUTSTANDING_REQUIREMENTS = set()
 OUTSTANDING_SCENARIOS = set()
+# Explicitly specified future work, not allocated to the approved release baseline.
+# Once scheduled for a release, remove the corresponding entries and require coverage.
+PLANNED_REQUIREMENTS = {"REQ-068"}
+PLANNED_SCENARIOS = {"TST-54"}
 
 
 def implemented_items() -> set[str]:
@@ -84,18 +88,27 @@ def implemented_items() -> set[str]:
 def test_integration_gap_is_exact():
     requirements = {item for item in defined() if item.startswith("REQ")}
     scenarios = {item for item in defined() if item.startswith("TST")}
-    assert scenarios - cited_test_items() == OUTSTANDING_SCENARIOS
-    assert requirements - cited_test_items() == OUTSTANDING_REQUIREMENTS
-    assert requirements - implemented_items() == OUTSTANDING_REQUIREMENTS
+    assert PLANNED_REQUIREMENTS <= requirements
+    assert PLANNED_SCENARIOS <= scenarios
+    assert scenarios - cited_test_items() == OUTSTANDING_SCENARIOS | PLANNED_SCENARIOS
+    assert (
+        requirements - cited_test_items()
+        == OUTSTANDING_REQUIREMENTS | PLANNED_REQUIREMENTS
+    )
+    assert (
+        requirements - implemented_items()
+        == OUTSTANDING_REQUIREMENTS | PLANNED_REQUIREMENTS
+    )
 
 
 def test_every_test_case_is_automated():
     """TST-29 (REQ-040)."""
-    assert {item for item in defined() if item.startswith("TST")} <= cited_test_items()
+    scenarios = {item for item in defined() if item.startswith("TST")}
+    assert scenarios - PLANNED_SCENARIOS <= cited_test_items()
 
 
 def test_every_requirement_is_implemented_and_tested():
     """TST-29 (REQ-040)."""
     requirements = {item for item in defined() if item.startswith("REQ")}
-    assert requirements <= cited_test_items()
-    assert requirements <= implemented_items()
+    assert requirements - PLANNED_REQUIREMENTS <= cited_test_items()
+    assert requirements - PLANNED_REQUIREMENTS <= implemented_items()

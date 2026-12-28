@@ -245,6 +245,10 @@ Accepted. **Context:** Domain-specific engineering terminology and permitted fam
 
 Accepted, 2026-12-28. **Context:** Sphinx directives share a registration namespace. Directive names need to be recognizable, discoverable and unlikely to collide with other extensions. **Decision:** All Tracey directives use the `tracey-` prefix, consistent with the `tracey_` configuration namespace and `tracey` builder name. Artifact identifiers, families, relationship vocabulary and natural-language authoring remain independent of the product namespace. **Alternatives:** Unprefixed names or a generic traceability prefix are less distinctive and increase the risk of namespace collisions. **Consequences:** Each public directive has a single, recognizable name identifying its providing extension. This convention applies to all Tracey directives regardless of their function or supported output builders. See REQ-023 and TST-20.
 
+### ^ADR-023 — Federated consumption and a single publication inventory
+
+Proposed design for REQ-068; implementation and release allocation are pending in WP-20. **Context:** The Engineering Handbook may be shared by independent projects without depending on their specifications. A consumer may also import a private company inventory or a supplier inventory. A single shared Git repository couples ownership, authorization and publication lifecycles. **Decision proposed:** Compose independently synchronized, explicitly selected inventories into one effective read model and designate at most one repository as the publication target. Use the existing Git/TIF adapter and snapshot-selection policy for each input; introduce a federation coordinator rather than separate semantic engines. **Alternatives:** One shared repository for all participants couples permissions; unrestricted publication to every configured inventory risks leakage; automatic traversal of upstream inventories creates implicit dependencies and access attempts. **Consequences:** Inputs can be read-only and independently unavailable, and a handbook can publish without importing downstream specifications. As with the present model, reverse analysis is possible only over the data explicitly available to the consumer. Exact identity, local-fact publication and fail-closed validation remain essential. TST-54 defines proposed acceptance.
+
 ### Interchange contract refinements (WP-08)
 
 The [normative TIF wire contract](11-tracey-interchange-format.md) refines ADR-014 through ADR-019 for REQ-054 through REQ-060. The schema is a package resource, with a value-level format/version discriminator and closed record shapes. Keep collection (physical byte witnesses, scope/placement/ownership), graph evaluation, interchange projection, structural and semantic validation, and publication as distinct components. WP-09 produces authoritative fragments and markers while retaining the legacy renderer/allocator contract. WP-10 consumes those facts and the existing semantic model rather than re-reading mutable sources or reconstructing a doctree. Schema and semantic validation are reusable outside Sphinx; no network, Git or Sphinx dependency is required to validate a TIF file structurally. Explicit source verification is a separate capability.
@@ -351,6 +355,39 @@ projects/
 Branch/project path segments use reversible safe encoding; slash-containing branches are not path traversal. The inventory derives project name from standard Sphinx project metadata and detects different source repository provenance reusing one project key. It derives the current branch and remote default branch via Git; detached CI checkouts must establish the actual source branch through trustworthy CI/Git context, or warn and avoid publication if ambiguous. The inventory adapter does not invent a branch. The TIF snapshot includes project metadata, branch/default branch, committed source revision, portable source repository provenance, exact exported identities, physical scope facts, authored occurrences, canonical relationships and destinations if known. Legacy snapshots remain readable during migration but cannot establish full distributed evidence. Publication destinations should use native Sphinx publication settings such as html_baseurl where valid; absence is diagnosed when an external hyperlink is needed, not filled with a guessed host. Scope/content transclusion is not promised.
 
 The inventory adapter synchronizes automatically from validated cache/remote. It selects a match by source branch name, then default branch per project. It never merges artifact sets across snapshots. On failure it uses the cache and marks stale/unavailable state. Publishing uses a complete validated, clean committed source snapshot, not dirty local text. Ordinary builds are source-read-only; automatic inventory publication is a separate external side effect when configured and eligibility holds. An invalid build never publishes. Publication uses atomic Git commits against the fetched inventory head. The adapter re-fetches, detects competing changes to the same project/branch, merges unrelated updates safely and never force-pushes. It rejects stale source revision overwrites; if ancestry cannot be safely established, it diagnoses rather than guesses. Failure preserves the previous valid snapshot. Retry policy, credential handling, cache location/revision and schema migration require EXP-06. Publication does not send source contents beyond the necessary inventory fields.
+
+#### Planned inventory federation (WP-20)
+
+The following design elaborates ADR-023 and is not an implemented interface. Keep the existing `tracey_inventory_url` scalar as the optional read/write inventory. Add a candidate optional `tracey_import_inventory_urls` sequence of Git URLs or local repository paths for consumption-only inputs, empty by default. The publication destination also contributes snapshots to the effective read model, as today. Setting only the import sequence enables read-only federation; leaving both settings empty retains the local-only mode. Validate input types, repository identities and duplicate locators before synchronization. The final configuration spelling and optional explicit revision pinning are subject to interface and feasibility review before implementation.
+
+~~~python
+# Proposed configuration: private product inventory plus read-only sources.
+tracey_inventory_url = "https://git.example/product-inventory.git"
+tracey_import_inventory_urls = [
+    "https://git.example/handbook-inventory.git",
+    "https://git.example/supplier-inventory.git",
+]
+~~~
+
+~~~text
+  Handbook inventory       Supplier inventory
+           |                       |
+           +---- read-only --------+
+                       |
+             Federation coordinator <--> Product inventory
+                       |                  (read and publish)
+                  Effective model
+                       |
+              Local source collection
+~~~
+
+The federation coordinator obtains an isolated cache and validated inventory revision for each configured source. It applies the existing matching-branch/default-branch selection within each repository and never falls back for an individual missing artifact. Identical authoritative snapshots of the same project/branch/revision and semantic content can be deduplicated while retaining all input provenance; conflicting selected snapshots of one project identity are diagnosed rather than merged or resolved by ordering. Different projects with identical full identifiers or competing numbered-family slots are conflicts under the existing registry rules. No project-qualified authoring syntax or transitive upstream discovery is introduced by this design.
+
+The coordinator assembles one deterministic effective model before collection and allocation. Changes to the configured source set, selected inventory revisions, branch selections or availability invalidate the affected cached model; clean, incremental and parallel builds must agree. Each input retains its own validation and freshness state, including stale-cache use. In federated mode, incomplete or invalid external evidence does not establish a successful global quality gate or safe global allocation/publication; local-only diagnostics and previews remain possible. The existing single-inventory behavior does not change. No external reference may cause an implicit fetch from an unconfigured repository.
+
+The publication adapter accepts an explicit destination and the validated authoritative-local TIF projection only. Never invoke a write/push path against a consumption-only source, including on failure or retry. Imported definitions and edges are not republished. Authored local edges to external targets retain endpoint and source-revision provenance; published metadata can reveal identifiers, project identities and reference destinations, so a private consumer requires a suitably private destination. No credentials enter stored provenance, diagnostics or published data. Record each selected input's credential-free locator/identity, immutable inventory revision, selected source revision, branch and availability in the build evidence. Assess whether the existing TIF provenance records suffice; any required wire change receives a versioned schema and independent validation, not an undocumented extension. Do not fetch an upstream inventory merely because its identity is present in imported provenance.
+
+For the Engineering Handbook example, the handbook publishes its own snapshot and configures no consumer imports. A product configures the handbook as consumption-only and can publish its own snapshot separately. The handbook build neither requests nor requires that product inventory. A separate analysis consumer may explicitly select both to derive backlinks, without modifying either source or creating reverse authored dependencies. Scoped implementation includes configuration, synchronization, registry composition, invalidation, allocation and publication safety; use isolated Git fixtures and meaningful cross-repository dogfooding as specified by TST-54.
 
 ### 6.5 Sphinx lifecycle
 

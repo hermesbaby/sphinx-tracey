@@ -359,6 +359,10 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 
 The explorer and automatic relationship-type discovery are approved for Release 1; multiple-level projections, semantic diff and additional adapters are later ideas. Native MCP, placeholder artifacts, artifact transclusion, mandatory project-wide catalogs, general note management and 2D node-edge explorer rendering are not planned. Spreadsheet semantics, arbitrary NLP, graphical source write-back and certification claims remain excluded from the current requirements.
 
+### Future work — release allocation pending
+
+WP-20 — Federated Git inventories (planned; REQ-068, ADR-023, TST-54). The need is recorded and the architecture is proposed, not implemented. Confirm release allocation with the product owner before adding it to an acceptance baseline. Refine the public configuration and immutable input provenance, assess TIF compatibility and independently test cache isolation, conflicts, partial failures, safe allocation/publication and single-inventory equivalence. Implement using the normal feasibility and red/green/refactor workflow and dogfood using the Engineering Handbook with a one-way consumer dependency. Update the user guide and reference to describe the actual interface before acceptance. No existing G3/G4 obligation is removed or deemed passed by this entry.
+
 ### Integration and next step
 
 WP-08 specification increment (REQ-054–REQ-060, TST-42–TST-48): the version-specific Draft 2020-12 schema defines the independent wire format; the binder fixes Unicode-code-point coordinates, original-byte provenance, fragment and scope states, content digest framing, explicit validity/completeness, semantic invariants, privacy projection and read-first migration. Three positive fixture profiles, 26 structural rejection cases and independent UTF-8/CRLF byte witnesses pass using the separate pinned JSON Schema validator. The package schema is included in distribution checks. Runtime requirements are explicitly outstanding and remain strict release gates; no directive behavior or existing export/inventory writer changed. WP-09 uses this contract next.

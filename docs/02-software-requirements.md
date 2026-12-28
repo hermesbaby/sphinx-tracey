@@ -215,6 +215,13 @@ The [TIF wire contract](11-tracey-interchange-format.md) specifies the normative
 ^REQ-067
 : The explorer shall provide type/direction/maximum-depth filters and explainable direct and multi-hop paths, coverage, uncovered and orphan observations consistent with REQ-062. Browser evaluation shall be observational, never declare passed verification or replace independent CI gates. The explorer shall safely render untrusted text and URI metadata, support multiple independent instances, offline HTML use, non-root document links, keyboard controls and incremental updates. It shall avoid network dependencies, node-edge diagrams, placeholder artifacts and content transclusion.
 
+## Planned inventory federation — release allocation pending
+
+The following requirement is a requested enhancement outside the currently approved Release 1 baseline. Its implementation and release allocation remain open in WP-20. The existing inventory requirements remain applicable to the current single-inventory interface; no existing release gate is waived.
+
+^REQ-068
+: Tracey shall support a set of independently managed Git inventories as semantic inputs to one documentation project, with zero or one explicitly designated publication inventory. Tracey shall permit consumption without publication and shall not write to consumption-only repositories or discover, fetch or require unconfigured inventories transitively. It shall resolve authored references against the local model and all selected external snapshots deterministically, preserving existing exact identifier and numbered-slot uniqueness, branch selection, provenance and diagnostics. Conflicting snapshots or identifiers shall not be silently selected by configuration order. Tracey shall preserve the distinction between local authoritative facts and imported facts, publish only the existing reference-only local projection to the designated destination, and disclose neither credentials nor imported facts. A stale, invalid or unavailable input shall remain observable and shall not establish complete verification evidence. A project with only the existing single-inventory URL configured shall retain its current behavior; a project without inventory configuration shall remain independent of Git inventories.
+
 ## Syntax and boundaries
 
 ~~~ebnf

@@ -624,6 +624,8 @@ Commit the Software sources and build HTML in the same way. The System identifie
 
 ### Synchronization and publication
 
+The current interface configures one shared Git inventory. Multiple independent consumption-only inventories and an optional publication inventory are planned under REQ-068 and WP-20; they are not supported by this interface yet. See the [proposed design](03-software-design.md#planned-inventory-federation-wp-20).
+
 A configured inventory URL identifies a Git repository. The extension discovers the current project's branch and selects one snapshot per external project: matching branch if present, otherwise the external project's default branch. Missing artifacts do not fall back within another snapshot. A committed, successfully validated source revision can publish its snapshot; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs. Offline builds may use cache with a warning or proceed with local data. No force-push or implicit renumbering occurs.
 
 The current publisher runs after successful `html` and `dirhtml` builds, with a known source branch and default branch of `origin`. It refuses publication for errors, pending definitions, relevant uncommitted sources or warnings in a strict build. The `tracey` builder and allocation command do not publish snapshots. Git read/write permissions and ordinary Git authentication apply; use a credential helper or SSH credentials, not secrets embedded in configuration.
