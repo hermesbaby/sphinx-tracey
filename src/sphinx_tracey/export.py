@@ -208,7 +208,7 @@ def dumps(data: Any) -> str:
 
 
 class ModelBuilder(Builder):
-    """Write ``tracey.json`` and nothing else: ``sphinx-build -b tracey``."""
+    """Write the TIF index and diagnostic model without rendering documents."""
 
     name = "tracey"
     format = ""
