@@ -592,7 +592,15 @@ def export_tif(app, model, *, content=False, documents=()):
         ),
     }
     inventory = getattr(app, "_tracey_inventory", None)
-    if inventory and (inventory.selected or inventory.selection_records):
+    if inventory and getattr(inventory, "input_records", []):
+        result["schemaVersion"] = 2
+        result["$schema"] = schema(2)["$id"]
+        result["selection"]["inventoryInputs"] = inventory.input_records
+    if inventory and (
+        inventory.selected
+        or inventory.selection_records
+        or result["schemaVersion"] == 2
+    ):
         enrich(
             result,
             inventory.selected,
@@ -613,6 +621,10 @@ def inventory_projection(export):
         or export["contentProfile"] != "reference-only"
         or export["selection"]["kind"] != "project"
         or export["validity"] == "invalid"
+        or any(
+            item["status"] not in {"current", "empty"}
+            for item in export["selection"].get("inventoryInputs", [])
+        )
         or export["pending"]
         or any(s["state"] != "committed" for s in export["sources"])
         or any(
@@ -631,6 +643,12 @@ def inventory_projection(export):
     project = result["project"]["id"]
     result.pop("build", None)
     result["purpose"] = "inventory"
+    # The local federation input graph must never be published to another repository.
+    result["schemaVersion"] = 1
+    result["$schema"] = schema(1)["$id"]
+    result["selection"].pop("inventoryInputs", None)
+    for selected in result["selection"]["externalProjects"]:
+        selected.pop("inventoryInputs", None)
     result["validity"] = "valid"
     result["selection"]["complete"] = True
     result["artifacts"] = [

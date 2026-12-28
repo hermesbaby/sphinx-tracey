@@ -127,6 +127,14 @@ def _allocate(
             "allocation_conflict",
             "nothing was changed; correct these definitions first",
         )
+    if getattr(app._tracey_inventory, "federated", False):
+        from .tif_export import export_tif
+
+        if not export_tif(app, model)["selection"]["complete"]:
+            raise AllocationError(
+                "allocation_conflict",
+                "federated inventory evidence is incomplete; nothing was changed",
+            )
     for item in model.diagnostics:
         if item.code.startswith("inventory_"):
             print(f"warning: {item.text} [tracey.{item.code}]", file=sys.stderr)

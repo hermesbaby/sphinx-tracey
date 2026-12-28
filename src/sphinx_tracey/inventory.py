@@ -26,12 +26,13 @@ from urllib.parse import quote, unquote, urlsplit
 from sphinx.util import logging
 
 from .diagnostics import ERROR, Diagnostic
-from .git import GitError, SourceContext, git, normalize_url, redact
+from .git import GitError, SourceContext, git, normalize_url
+from .inventory_config import input_identity, split_locator
 from .locking import LockTimeout, file_lock
 from .model import External, Model
 from .provenance import repository_uri
 from .syntax import natural_key, parse_identifier
-from .tif import TIFError, safe_uri, semantic_projection
+from .tif import TIFError, canonical_records, safe_uri, semantic_projection
 from .tif import dumps as dump_tif
 from .tif import loads as load_tif
 from .tif_export import export_tif, inventory_projection
@@ -156,6 +157,12 @@ class Snapshot:
             for a in self.artifacts
         )
 
+    def equivalent(self, other: Snapshot) -> bool:
+        """Compare complete publications, respecting the TIF set ordering rules."""
+        if self.tif is not None and other.tif is not None:
+            return canonical_records(self.tif) == canonical_records(other.tif)
+        return self.dumps() == other.dumps()
+
     def reconcile(self, prior: Snapshot) -> Snapshot:
         """Merge only presentation destinations of the identical authored model."""
         if self.tif is None or prior.tif is None or self.commit != prior.commit:
@@ -272,8 +279,9 @@ class Repository:
     """The cached inventory repository."""
 
     def __init__(self, url: str, cache: Path | None = None) -> None:
-        self.url = url
-        key = hashlib.sha256(url.encode()).hexdigest()[:20]
+        self.url, self.ref = split_locator(url)
+        key_material = self.url + ("\0" + self.ref if self.ref else "")
+        key = hashlib.sha256(key_material.encode()).hexdigest()[:20]
         self.path = (cache or cache_directory()) / f"{key}.git"
         self.lock = self.path.with_suffix(".lock")
         self.branch: str | None = None
@@ -299,16 +307,20 @@ class Repository:
     def fetch(self) -> str | None:
         """Update the cache; return ``None`` if the inventory is still empty."""
         self.initialize()
-        output = git(
-            "ls-remote", "--symref", "--", self.url, "HEAD", cwd=self.path
-        ).decode()
-        self.branch, exists = None, False
+        if self.ref is not None:
+            return self.fetch_selected()
+        output = git("ls-remote", "--symref", "--", self.url, cwd=self.path).decode()
+        self.branch, exists, has_refs = None, False, False
         for line in output.splitlines():
-            if line.startswith("ref: refs/heads/"):
+            if line.startswith("ref: refs/heads/") and line.endswith("\tHEAD"):
                 self.branch = line.split()[1].removeprefix("refs/heads/")
             elif line.endswith("\tHEAD"):
                 exists = True
+            elif "\trefs/" in line and not line.startswith("ref: "):
+                has_refs = True
         if not exists:
+            if has_refs:
+                raise GitError("Inventory has refs but no resolvable default HEAD")
             self.branch = self.branch or "main"
             if self.head():
                 git("update-ref", "-d", CACHED, cwd=self.path)
@@ -326,6 +338,37 @@ class Repository:
             cwd=self.path,
         )
         return self.head()
+
+    def fetch_selected(self) -> str:
+        """Fetch the exact storage ref without overwriting a valid cache on failure."""
+        ref = self.ref
+        self.branch = (
+            ref.removeprefix("refs/heads/") if ref.startswith("refs/heads/") else None
+        )
+        temporary = CACHED + "-candidate"
+        try:
+            git(
+                "fetch",
+                "--quiet",
+                "--no-tags",
+                "--depth=1",
+                "--no-write-fetch-head",
+                "--",
+                self.url,
+                f"+{ref}:{temporary}",
+                cwd=self.path,
+            )
+            revision = (
+                git("rev-parse", "--verify", f"{temporary}^{{commit}}", cwd=self.path)
+                .decode()
+                .strip()
+            )
+            if not ref.startswith("refs/") and revision != ref:
+                raise GitError("Inventory commit selector did not match fetched commit")
+            git("update-ref", CACHED, revision, cwd=self.path)
+            return revision
+        finally:
+            git("update-ref", "-d", temporary, cwd=self.path)
 
     def files(self, revision: str) -> dict[str, bytes]:
         """Return the snapshot files of a revision."""
@@ -430,12 +473,31 @@ class Repository:
 
     def push(self, revision: str) -> None:
         """Push without force, so that a competing update is never lost."""
+        options = []
+        if self.ref is not None:
+            if not self.ref.startswith("refs/heads/"):
+                raise GitError("Inventory tag or commit is read-only")
+            expected = self.head()
+            parents = (
+                git("rev-list", "--parents", "-n", "1", revision, cwd=self.path)
+                .decode()
+                .split()
+            )
+            if not expected or parents != [revision, expected]:
+                raise GitError(
+                    "Inventory update must directly extend the fetched revision"
+                )
+            # A normal push can recreate a branch deleted after fetch. The explicit
+            # lease is a compare-and-swap guard, not permission for non-FF history:
+            # the candidate is independently required to have the expected sole parent.
+            options.append(f"--force-with-lease={self.ref}:{expected}")
         git(
             "push",
             "--quiet",
+            *options,
             "--",
             self.url,
-            f"{revision}:refs/heads/{self.branch}",
+            f"{revision}:{self.ref or f'refs/heads/{self.branch}'}",
             cwd=self.path,
         )
 
@@ -453,32 +515,8 @@ class Synchronizer:
     selection_records: dict[str, dict] = field(default_factory=dict)
     language: str = "en"
 
-    @classmethod
-    def create(cls, app: Sphinx) -> Synchronizer:
-        url = str(app.config.tracey_inventory_url or "").strip()
-        if not url:
-            return cls("", app.config.project, None)
-        local = Path(app.confdir, url)
-        if "://" not in url and local.is_dir():
-            url = str(local.resolve())
-        self = cls(
-            url,
-            str(app.config.project),
-            SourceContext.discover(Path(app.srcdir)),
-            language=app.config.language or "en",
-        )
-        if url.startswith("-"):
-            self.report(
-                "invalid_configuration", f"tracey_inventory_url: {url!r} is no URL"
-            )
-        elif self.project in ("", "Project name not set"):
-            self.report(
-                "invalid_configuration",
-                "the inventory needs the project name; set 'project' in conf.py",
-            )
-        else:
-            self.repository = Repository(url)
-        return self
+    revision: str | None = None
+    status: str = "unavailable"
 
     def report(self, code: str, message: str) -> None:
         self.diagnostics.append(Diagnostic(code, message))
@@ -492,12 +530,21 @@ class Synchronizer:
         try:
             with file_lock(self.repository.lock):
                 revision = self.synchronize()
+                self.revision = revision
                 files = self.repository.files(revision) if revision else {}
-        except (GitError, OSError, LockTimeout) as exc:
+        except (GitError, OSError, LockTimeout):
+            self.status = "unavailable"
             self.report(
-                "inventory_unavailable", f"cannot read the inventory cache: {exc}"
+                "inventory_unavailable",
+                f"cannot read inventory cache {input_identity(self.url)}",
             )
             return []
+        if any(d.code == "inventory_stale" for d in self.diagnostics):
+            self.status = "stale"
+        elif any(d.code == "inventory_unavailable" for d in self.diagnostics):
+            self.status = "unavailable"
+        else:
+            self.status = "current" if revision else "empty"
         if self.context and not self.context.branch and not self.context.detached:
             self.report(
                 "inventory_unavailable",
@@ -514,20 +561,20 @@ class Synchronizer:
             if exc.authentication:
                 self.report(
                     "inventory_authentication",
-                    f"no access to the inventory {redact(self.url)}: {exc}",
+                    f"no access to the inventory {input_identity(self.url)}",
                 )
             revision = repository.head()
             if revision:
                 self.report(
                     "inventory_stale",
-                    f"the inventory {redact(self.url)} is not reachable; the cached "
-                    f"revision {revision[:12]} is used: {exc}",
+                    f"the inventory {input_identity(self.url)} is not reachable; the cached "
+                    f"revision {revision[:12]} is used",
                 )
             else:
                 self.report(
                     "inventory_unavailable",
-                    f"the inventory {redact(self.url)} is not reachable and not "
-                    f"cached; external artifacts are unknown: {exc}",
+                    f"the inventory {input_identity(self.url)} is not reachable and not "
+                    "cached; external artifacts are unknown",
                 )
             return revision
 
@@ -551,8 +598,7 @@ class Synchronizer:
             if self.is_foreign(snapshot):
                 self.report(
                     "inventory_conflict",
-                    f"the project name {self.project!r} is already used by the "
-                    f"repository {snapshot.repository}",
+                    f"the project name {self.project!r} is already used by another repository",
                 )
                 break
         result: list[External] = []
@@ -594,8 +640,7 @@ class Synchronizer:
                 }
                 self.report(
                     "inventory_unavailable",
-                    f"the snapshot of project {project}, branch {branch} is "
-                    f"invalid: {snapshot}",
+                    f"the snapshot of project {project}, branch {branch} is invalid",
                 )
                 continue
             self.selected[project] = snapshot
@@ -635,7 +680,10 @@ class Synchronizer:
                 if getattr(exc, "authentication", False)
                 else "inventory_unavailable"
             )
-            self.report(code, f"the inventory snapshot is not published: {exc}")
+            self.report(
+                code,
+                "the inventory snapshot is not published; check the destination and snapshot",
+            )
         else:
             if published:
                 logger.info(
@@ -707,6 +755,11 @@ class Synchronizer:
 
     def snapshot(self, app: Sphinx, model: Model) -> Snapshot:
         export = export_tif(app, model)
+        if (
+            getattr(app._tracey_inventory, "federated", False)
+            and not export["selection"]["complete"]
+        ):
+            raise TIFError("federated input evidence is incomplete")
         base = str(app.config.html_baseurl or "").rstrip("/")
         export["destinations"] = []
         if urlsplit(base).scheme in ("http", "https"):

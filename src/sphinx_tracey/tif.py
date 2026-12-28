@@ -1,4 +1,4 @@
-"""Independent, offline TIF-1 reader and semantic checks (REQ-054, REQ-060)."""
+"""Independent, offline TIF reader and semantic checks (REQ-054, REQ-060)."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry
 
 from .diagnostics import UNSAFE
+from .inventory_config import InventoryConfigurationError, canonical_ref
 from .sources import source_codec
 from .syntax import parse_identifier
 
@@ -24,11 +25,13 @@ class TIFError(ValueError):
     """The interchange file violates its structural or semantic contract."""
 
 
-@lru_cache(maxsize=1)
-def schema():
+@lru_cache(maxsize=2)
+def schema(version=1):
+    if type(version) is not int or version not in (1, 2):
+        raise TIFError("unsupported TIF schema version")
     data = json.loads(
         files("sphinx_tracey")
-        .joinpath("schemas/tif-1.schema.json")
+        .joinpath(f"schemas/tif-{version}.schema.json")
         .read_text(encoding="utf-8")
     )
     Draft202012Validator.check_schema(data)
@@ -226,11 +229,62 @@ def _scope(scope, sources):
             )
 
 
+def _validate_inventory_inputs(model, selected):
+    inputs = unique(
+        model["selection"]["inventoryInputs"], lambda x: x["id"], "inventory input"
+    )
+    _require(
+        sum(item["publish"] for item in inputs.values()) <= 1,
+        "multiple inventory publication targets",
+    )
+    if model["selection"]["complete"]:
+        _require(
+            all(item["status"] in {"current", "empty"} for item in inputs.values()),
+            "unavailable inventory input marked complete",
+        )
+    for item in inputs.values():
+        ref = item.get("ref")
+        if ref is None:
+            continue
+        try:
+            _require(canonical_ref(ref) == ref, "noncanonical inventory storage ref")
+        except InventoryConfigurationError as exc:
+            raise TIFError("invalid inventory storage ref") from exc
+        _require(item["status"] != "empty", "explicit inventory ref cannot be empty")
+        branch = ref.startswith("refs/heads/")
+        _require(branch or not item["publish"], "pinned inventory cannot publish")
+        if "branch" in item:
+            _require(
+                branch and ref == "refs/heads/" + item["branch"],
+                "inventory branch/ref mismatch",
+            )
+        if not ref.startswith("refs/") and "revisionId" in item:
+            _require(ref == item["revisionId"], "inventory commit pin mismatch")
+    for record in selected.values():
+        witnesses = record["inventoryInputs"]
+        _require(set(witnesses) <= set(inputs), "unknown inventory input witness")
+        statuses = {inputs[key]["status"] for key in witnesses}
+        if record["status"] == "selected":
+            _require(
+                "current" in statuses and statuses <= {"current", "stale"},
+                "selected project lacks a current inventory witness",
+            )
+        if record["status"] == "stale":
+            _require(
+                statuses == {"stale"},
+                "stale project has inconsistent inventory witnesses",
+            )
+
+
 def validate(model: dict) -> None:
     """Reject malformed or internally contradictory records, not honest invalid models."""
     # No retrieval callback: even a malicious reference cannot initiate network access.
     error = next(
-        Draft202012Validator(schema(), registry=Registry()).iter_errors(model), None
+        Draft202012Validator(
+            schema(model.get("schemaVersion") if isinstance(model, dict) else None),
+            registry=Registry(),
+        ).iter_errors(model),
+        None,
     )
     if error is not None:
         raise TIFError(f"schema at {error.json_path}: {error.message}")
@@ -239,6 +293,8 @@ def validate(model: dict) -> None:
         model["selection"]["externalProjects"], lambda x: x["id"], "selected project"
     )
     _require(project not in selected, "self selection")
+    if model["schemaVersion"] == 2:
+        _validate_inventory_inputs(model, selected)
     repos = unique(model["versionControlProvenance"], lambda x: x["id"], "repository")
     for repo in repos.values():
         _require(
@@ -530,6 +586,15 @@ def semantic_projection(model: Mapping) -> dict:
             evidence.pop("phrase", None)
     for diagnostic in output["diagnostics"]:
         diagnostic.pop("message", None)
+    return _sort_record_sets(output)
+
+
+def canonical_records(model: Mapping) -> dict:
+    """Compare complete TIF records without treating set order as a difference."""
+    return _sort_record_sets(deepcopy(dict(model)))
+
+
+def _sort_record_sets(output: dict) -> dict:
     # Record arrays are sets by contract; scope fragments and placements are ordered.
     output["versionControlProvenance"].sort(key=lambda r: r["id"])
     output["sources"].sort(key=lambda r: r["id"])
@@ -545,7 +610,13 @@ def semantic_projection(model: Mapping) -> dict:
             key=lambda e: (e["declaringProject"], e["occurrence"], e["direction"])
         )
     output["diagnostics"].sort(key=dumps)
+    if "destinations" in output:
+        output["destinations"].sort(key=dumps)
     output["selection"]["externalProjects"].sort(key=lambda s: s["id"])
+    if "inventoryInputs" in output["selection"]:
+        output["selection"]["inventoryInputs"].sort(key=lambda item: item["id"])
+        for selected in output["selection"]["externalProjects"]:
+            selected["inventoryInputs"].sort()
     if "documents" in output["selection"]:
         output["selection"]["documents"].sort()
     return output

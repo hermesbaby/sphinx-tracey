@@ -75,7 +75,7 @@ Tracey enables MyST itself. If your project already explicitly enables MyST, kee
 extensions = ["myst_parser", "sphinx_tracey"]
 ~~~
 
-Most projects need no Tracey-specific configuration. To participate in distributed traceability, configure the Git inventory URL (configuration key `tracey_inventory_url`). Project identity is derived from standard Sphinx project metadata; no separately configured project or branch is required.
+Most projects need no Tracey-specific configuration. To participate in distributed traceability, configure the Git inventory URL (configuration key `tracey_inventory`). Project identity is derived from standard Sphinx project metadata; no separately configured project or branch is required.
 
 ## Definitions and references
 
@@ -586,7 +586,7 @@ Create two independent Sphinx source repositories, each with a configured `origi
 ~~~python
 extensions = ["sphinx_tracey"]
 project = "System"
-tracey_inventory_url = "/absolute/path/to/inventory.git"
+tracey_inventory = "/absolute/path/to/inventory.git"
 html_baseurl = "https://docs.example.org/system/"
 ~~~
 
@@ -618,11 +618,23 @@ Satisfies SYS-001.
 ```
 ~~~
 
-Commit the Software sources and build HTML in the same way. The System identifier resolves from the inventory and links to the System documentation's published destination. The Software snapshot includes its own local artifacts. A project with only read access can consume snapshots but cannot publish them; Tracey reports publication failures.
+Commit the Software sources and build HTML in the same way. The System identifier resolves from the inventory and links to the System documentation's published destination. The Software snapshot includes its own local artifacts. For a project that should only consume snapshots, use a list containing the inventory locator instead of the scalar. Tracey never attempts publication to a consumption-only inventory.
 
 ### Synchronization and publication
 
-The current interface configures one shared Git inventory. The planned federation interface under REQ-068 and WP-20 uses one setting, `tracey_inventory`: a string consumes and publishes to one repository, a list consumes without publishing, and a mapping specifies an optional publication destination and additional consumption-only repositories. These forms are not implemented yet. See the [target configuration design](03-software-design.md#planned-inventory-federation-wp-20).
+The `tracey_inventory` setting controls read inputs and publication authority. A string consumes and publishes to one repository. A list consumes without publishing, even if it contains just one locator. A mapping separates the publication destination from additional consumption-only repositories:
+
+~~~python
+tracey_inventory = {
+    "publish": "https://git.example/product-inventory.git",
+    "consume": [
+        "https://git.example/handbook-inventory.git",
+        "https://git.example/supplier-inventory.git",
+    ],
+}
+~~~
+
+The publication repository is also consumed. Never configure a downstream consumer as an input just to publish upstream documentation; reverse relationships are available in the context that consumes both sides. Omit the setting for local-only builds. Replace the obsolete `tracey_inventory_url` key, rather than specifying both. See the [configuration design](03-software-design.md#planned-inventory-federation-wp-20).
 
 A configured inventory URL identifies a Git repository. The extension discovers the current project's branch and selects one snapshot per external project: matching branch if present, otherwise the external project's default branch. Missing artifacts do not fall back within another snapshot. A committed, successfully validated source revision can publish its snapshot; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs. Offline builds may use cache with a warning or proceed with local data. No force-push or implicit renumbering occurs.
 
@@ -632,11 +644,28 @@ The shared inventory publishes `projects/<project>/<branch>/project.tracey.json`
 
 Authoritative external relationships appear in incoming and outgoing views without duplicating an authored assertion. A stale historical target version or missing external endpoint makes the effective model incomplete; a legacy snapshot supplies identities and links but not distributed edge evidence. Offline use may warn about stale or missing snapshots; do not treat a partial model as proof of coverage. A duplicate exact ID across contributing projects is ambiguous. Use globally distinct families or identifiers, or resolve collisions with the responsible authors. The [reference](12-user-reference.md#configuration) describes settings and the [continuation](06-continuation.md) records remaining localization changes.
 
+(selecting-an-inventory-storage-reference)=
+
+### Selecting an inventory storage reference
+
+The storage reference syntax (ADR-024) is implemented in the WP-20 development increment; independent and integration acceptance remain pending. Use a URL ending in `@inventory` to select an existing orphan branch in a documentation repository. Without a suffix, Tracey selects the default branch. An explicit `refs/heads/inventory` is equivalent to the bare branch suffix.
+
+~~~python
+tracey_inventory = {
+    "publish": "https://github.com/hermesbaby/sphinx-tracey.git@inventory",
+    "consume": [
+        "git+https://github.com/hermesbaby/engineering-handbook.git@inventory",
+    ],
+}
+~~~
+
+For read-only analysis, select a tag with `@refs/tags/v1.0` or a full commit hash. Tags may move; use a full commit hash for an immutable baseline. Place such locators only in a consumption list, not in a scalar read/write value or publication field. Initialize an orphan storage branch explicitly before configuring it; a missing ref is unavailable, not a request to create it. Ordinary Git URL prefixes remain supported, as do the equivalent VCS-prefixed forms. The inventory stores source branch snapshots in its usual directories; other files in the selected storage branch are preserved.
+
 ## Export, diagnostics and feature status
 
 ### Tracey Interchange Format
 
-The independent format uses the suffix `.tracey.json` and a bundled version-specific [JSON Schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json). Its format discriminator distinguishes it from the existing `tracey.json` export. It describes identity, direct relationships, evidence, scope fragments and exact source revision information. Coordinates are one-based Unicode-code-point line/column ranges with an exclusive end; byte coordinates count the original physical file bytes. A detached definition marker remains distinct from the artifact's scope. Generated, dirty, native-locator and unavailable sources are labeled rather than given fictitious positions. Reference-only export is the default; scoped text is included only by explicit request. An automatic Git inventory snapshot is an even stricter content-free projection. A filtered or incomplete model cannot establish complete project coverage.
+The independent format uses the suffix `.tracey.json` and a bundled version-specific [JSON Schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json). Configured inventory inputs are recorded in version 2 local exports, with immutable inventory revisions and freshness status. Automatic inventories continue to publish version 1 without input metadata. Its format discriminator distinguishes it from the existing `tracey.json` export. It describes identity, direct relationships, evidence, scope fragments and exact source revision information. Coordinates are one-based Unicode-code-point line/column ranges with an exclusive end; byte coordinates count the original physical file bytes. A detached definition marker remains distinct from the artifact's scope. Generated, dirty, native-locator and unavailable sources are labeled rather than given fictitious positions. Reference-only export is the default; scoped text is included only by explicit request. An automatic Git inventory snapshot is an even stricter content-free projection. A filtered or incomplete model cannot establish complete project coverage.
 
 The `tracey` builder writes `project.tracey.json` alongside the compatible diagnostic `tracey.json`. For example:
 

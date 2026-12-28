@@ -27,7 +27,7 @@ class Project:
         self.git, self.hub, self.name = git, hub, name
         self.site = make_site(name)
         self.site.conf(
-            f'project = "{name}"\ntracey_inventory_url = {str(hub.path)!r}\n'
+            f'project = "{name}"\ntracey_inventory = {str(hub.path)!r}\n'
             f'html_baseurl = "https://docs.example.org/{name}/"\n'
         )
         self.site.index(text)
@@ -190,7 +190,7 @@ def test_global_ambiguity(project, hub):
 def test_missing_destination(project, hub):
     """TST-23 (REQ-035)."""
     producer = project("P", "# T\n\n^P-1 x\n")
-    producer.site.conf(f'project = "P"\ntracey_inventory_url = {str(hub.path)!r}\n')
+    producer.site.conf(f'project = "P"\ntracey_inventory = {str(hub.path)!r}\n')
     producer.commit()
     producer.build()
     result = project("C", "# T\n\n^C-1 P-1\n").build()
@@ -481,8 +481,8 @@ def test_repository_identity():
 @pytest.mark.parametrize(
     ("setting", "code"),
     [
-        ('tracey_inventory_url = "--upload-pack=x"', "invalid_configuration"),
-        ('tracey_inventory_url = "https://127.0.0.1:1/x.git"', "inventory_unavailable"),
+        ('tracey_inventory = "--upload-pack=x"', "invalid_configuration"),
+        ('tracey_inventory = "https://127.0.0.1:1/x.git"', "inventory_unavailable"),
     ],
 )
 def test_unusable_url(site, git, setting, code):
@@ -1028,7 +1028,12 @@ def test_invalid_declared_default_is_not_an_absent_snapshot(project, hub):
     assert "inventory_unavailable" in result.codes
     model = load(result.out / "project.tracey.json")
     assert model["selection"]["externalProjects"] == [
-        {"id": "P", "branch": "main", "status": "invalid"}
+        {
+            "id": "P",
+            "branch": "main",
+            "status": "invalid",
+            "inventoryInputs": [model["selection"]["inventoryInputs"][0]["id"]],
+        }
     ]
     assert not model["selection"]["complete"]
     assert "REQ-002" not in result.ids
@@ -1121,3 +1126,695 @@ def test_explorer_distributed_destinations(project):
         ): "https://docs.example.org/Requirements/index.html#REQ-001",
         ("Tests", "TC-001"): "#TC-001",
     }
+
+
+def test_federated_read_only_consumption(make_site, git, tmp_path):
+    """TST-54 (REQ-068): two independent inventories resolve without publication."""
+    handbook = Hub(tmp_path / "handbook.git", git)
+    supplier = Hub(tmp_path / "supplier.git", git)
+    for inventory, name, identifier in (
+        (handbook, "Handbook", "GUIDE-001"),
+        (supplier, "Supplier", "SUP-001"),
+    ):
+        producer = Project(
+            make_site, git, inventory, name, f"# T\n\n^{identifier} text\n"
+        )
+        producer.site.conf(
+            f'project = "{name}"\ntracey_inventory = {str(inventory.path)!r}\n'
+            f'html_baseurl = "https://docs.example.org/{name}/"\n'
+        )
+        producer.commit()
+        producer.build(strict=True)
+        assert inventory.ids(name) == [identifier]
+    before = handbook.head(), supplier.head()
+    consumer = Project(
+        make_site,
+        git,
+        handbook,
+        "Product",
+        "# T\n\n^REQ-001 Uses GUIDE-001 and SUP-001.\n",
+    )
+    consumer.site.conf(
+        'project = "Product"\n'
+        f"tracey_inventory = {[str(handbook.path), str(supplier.path)]!r}\n"
+        'html_baseurl = "https://docs.example.org/Product/"\n'
+    )
+    consumer.commit()
+    result = consumer.build(strict=True)
+    assert (
+        'href="https://docs.example.org/Handbook/index.html#GUIDE-001"' in result.body()
+    )
+    assert (
+        'href="https://docs.example.org/Supplier/index.html#SUP-001"' in result.body()
+    )
+    assert (handbook.head(), supplier.head()) == before
+    model = json.loads(
+        (consumer.build("tracey", strict=True).out / "project.tracey.json").read_text()
+    )
+    assert model["schemaVersion"] == 2
+    inputs = model["selection"]["inventoryInputs"]
+    assert {i["revisionId"] for i in inputs} == set(before)
+    assert all(i["status"] == "current" and not i["publish"] for i in inputs)
+    external = model["selection"]["externalProjects"]
+    assert {p["id"] for p in external} == {"Handbook", "Supplier"}
+    assert {w for p in external for w in p["inventoryInputs"]} == {
+        i["id"] for i in inputs
+    }
+    assert model["selection"]["complete"]
+
+
+@pytest.mark.parametrize(
+    "obsolete", [None, "", "https://example.invalid/inventory.git"]
+)
+@pytest.mark.parametrize("with_new", [False, True])
+def test_obsolete_inventory_setting_rejected_before_access(
+    site, monkeypatch, obsolete, with_new
+):
+    """TST-54 (REQ-068): obsolete configuration fails closed, not as disabled."""
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("invalid configuration accessed an inventory")
+
+    monkeypatch.setattr(Repository, "fetch", forbidden)
+    site.conf(
+        f"tracey_inventory_url = {obsolete!r}\n"
+        + ("tracey_inventory = []\n" if with_new else "")
+    )
+    site.index("# T\n\n^REQ-001 text\n")
+    result = site.build()
+    assert "invalid_configuration" in result.codes
+    assert "tracey_inventory" in result.warnings
+
+
+@pytest.mark.parametrize(
+    "value", [None, {"publish": "valid.git", "consume": [7]}, ["--upload-pack=x"]]
+)
+def test_invalid_federation_has_no_access(site, monkeypatch, value):
+    """TST-54 (REQ-068): total configuration validation occurs before access."""
+    monkeypatch.setattr(
+        Repository, "fetch", lambda *a: pytest.fail("unexpected Git access")
+    )
+    site.conf(f"tracey_inventory = {value!r}\n")
+    site.index("# T\n\n^REQ-001 text\n")
+    assert "invalid_configuration" in site.build().codes
+
+
+def test_federated_publication_isolated_and_stale_fail_closed(make_site, git, tmp_path):
+    """TST-54: publish local authority only, and refuse partial federation."""
+    handbook = Hub(tmp_path / "handbook.git", git)
+    supplier = Hub(tmp_path / "supplier.git", git)
+    product = Hub(tmp_path / "product.git", git)
+    for inventory, name, identifier in (
+        (handbook, "Handbook", "GUIDE-001"),
+        (supplier, "Supplier", "SUP-001"),
+    ):
+        Project(make_site, git, inventory, name, f"# T\n\n^{identifier} text\n").build(
+            strict=True
+        )
+    before = handbook.head(), supplier.head()
+    consumer = Project(
+        make_site,
+        git,
+        product,
+        "Product",
+        "# T\n\n^REQ-001 Satisfies GUIDE-001 and SUP-001.\n",
+    )
+    config = {
+        "publish": str(product.path),
+        "consume": [str(handbook.path), str(supplier.path)],
+    }
+    consumer.site.conf(
+        f'project = "Product"\ntracey_inventory = {config!r}\n'
+        'html_baseurl = "https://docs.example.org/Product/"\n'
+    )
+    consumer.commit()
+    consumer.build(strict=True)
+    assert (handbook.head(), supplier.head()) == before
+    published = product.snapshot("Product")
+    assert published["schemaVersion"] == 1
+    assert "inventoryInputs" not in json.dumps(published)
+    assert product.ids("Product") == ["REQ-001"]
+    assert {edge["target"]["id"] for edge in published["relationships"]} == {
+        "GUIDE-001",
+        "SUP-001",
+    }
+    product_before = product.head()
+    shutil.move(str(supplier.path), str(tmp_path / "offline.git"))
+    consumer.commit("# T\n\n^REQ-001 Satisfies GUIDE-001 and SUP-001. Revised.\n")
+    consumer.build()
+    assert product.head() == product_before
+    assert handbook.head() == before[0]
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert not model["selection"]["complete"]
+    assert {p["id"]: p["status"] for p in model["selection"]["externalProjects"]} == {
+        "Handbook": "selected",
+        "Supplier": "stale",
+    }
+
+
+def test_federated_duplicate_and_conflicting_snapshots(make_site, git, tmp_path):
+    """TST-54: identical snapshots retain all witnesses; conflicts have no winner."""
+    first = Hub(tmp_path / "first.git", git)
+    second = Hub(tmp_path / "second.git", git)
+    producer = Project(make_site, git, first, "Handbook", "# T\n\n^GUIDE-001 text\n")
+    producer.build(strict=True)
+    git(
+        second.path,
+        "fetch",
+        "--quiet",
+        str(first.path),
+        "refs/heads/main:refs/heads/main",
+    )
+    consumer = Project(make_site, git, first, "Product", "# T\n\nSee GUIDE-001.\n")
+    config = [str(first.path), str(second.path)]
+    consumer.site.conf(f'project = "Product"\ntracey_inventory = {config!r}\n')
+    consumer.commit()
+
+    def model():
+        return json.loads(
+            (consumer.build("tracey").out / "project.tracey.json").read_text()
+        )
+
+    selected = model()["selection"]["externalProjects"]
+    assert len(selected) == 1 and selected[0]["status"] == "selected"
+    assert len(selected[0]["inventoryInputs"]) == 2
+    producer.site.conf(
+        f'project = "Handbook"\ntracey_inventory = {str(second.path)!r}\n'
+        'html_baseurl = "https://docs.example.org/Handbook/"\n'
+    )
+    producer.commit("# T\n\n^GUIDE-001 changed\n")
+    producer.build(strict=True)
+    result = consumer.build()
+    assert "inventory_conflict" in result.codes
+    assert (
+        'href="https://docs.example.org/Handbook/index.html#GUIDE-001"'
+        not in result.body()
+    )
+    selection = model()["selection"]
+    assert not selection["complete"]
+    assert selection["externalProjects"][0]["status"] == "invalid"
+    consumer.site.conf(f'project = "Product"\ntracey_inventory = {config[::-1]!r}\n')
+    assert model()["selection"] == selection
+
+
+def test_federated_allocation_and_input_changes(make_site, git, tmp_path):
+    """TST-54: all current inputs reserve slots; stale inputs block edits."""
+    from sphinx_tracey import cli
+
+    first = Hub(tmp_path / "first.git", git)
+    second = Hub(tmp_path / "second.git", git)
+    Project(make_site, git, first, "A", "# T\n\n^X-0041 Text.\n").build(strict=True)
+    Project(make_site, git, second, "B", "# T\n\n^X-0099 Text.\n").build(strict=True)
+    consumer = Project(make_site, git, first, "C", "# T\n\n^X-000 Text.\n")
+    config = [str(first.path), str(second.path)]
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {config!r}\n')
+    consumer.commit()
+    head = first.head(), second.head()
+    assert cli.main(["allocate", str(consumer.root)]) == 0
+    assert b"^X-0100" in consumer.site.read()
+    assert (first.head(), second.head()) == head
+    consumer.commit("# T\n\n^C-001 X-0041 and X-0099.\n")
+    assert consumer.build(strict=True).statuscode == 0
+    # Change the input set without clearing Sphinx's cached environment.
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {[str(first.path)]!r}\n')
+    result = consumer.build()
+    assert "X-0099 is not defined" in result.warnings
+    assert "#X-0041" in result.body() and "#X-0099" not in result.body()
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {config!r}\n')
+    assert consumer.build(strict=True, jobs=2).statuscode == 0
+    shutil.move(str(second.path), str(tmp_path / "offline.git"))
+    consumer.commit("# T\n\n^X-000 Text.\n")
+    before = consumer.site.read()
+    assert cli.main(["allocate", str(consumer.root)]) != 0
+    assert cli.main(["allocate", "--dry-run", str(consumer.root)]) != 0
+    assert consumer.site.read() == before and first.head() == head[0]
+
+
+def test_federated_one_way_analysis_and_no_transitive_access(
+    make_site, git, tmp_path, monkeypatch
+):
+    """TST-54: explicit analysis inputs, no reverse or transitive fetches."""
+    from sphinx_tracey.analysis import Analysis, Query, Selection
+    from sphinx_tracey.tif import load, semantic_projection
+
+    handbook = Hub(tmp_path / "handbook.git", git)
+    product = Hub(tmp_path / "product.git", git)
+    guide = Project(make_site, git, handbook, "Handbook", "# T\n\n^GUIDE-001 Rule.\n")
+    item = Project(
+        make_site, git, product, "Product", "# T\n\n^REQ-001 Satisfies GUIDE-001.\n"
+    )
+    item.site.conf(
+        'project = "Product"\n'
+        f'tracey_inventory = {{"publish": {str(product.path)!r}, "consume": [{str(handbook.path)!r}]}}\n'
+        'html_baseurl = "https://docs.example.org/Product/"\n'
+    )
+    item.commit()
+    fetched = []
+    original = Repository.fetch
+
+    def track(repo):
+        fetched.append(repo.url)
+        return original(repo)
+
+    monkeypatch.setattr(Repository, "fetch", track)
+    # The upstream project publishes independently, before the product exists.
+    guide.build(strict=True)
+    assert set(fetched) == {str(handbook.path)}
+    guide_head = handbook.head()
+    fetched.clear()
+    item.build(strict=True)
+    assert set(fetched) == {str(handbook.path), str(product.path)}
+    assert handbook.head() == guide_head
+    product_head = product.head()
+    analyst = Project(make_site, git, product, "Analyst", "# T\n\nAnalysis context.\n")
+    analyst.site.conf(
+        f'project = "Analyst"\ntracey_inventory = {[str(product.path)]!r}\n'
+    )
+    analyst.commit()
+    fetched.clear()
+    partial = load(analyst.build("tracey").out / "project.tracey.json")
+    assert set(fetched) == {str(product.path)}
+    assert not partial["selection"]["complete"]
+    assert {a["identity"]["id"] for a in partial["artifacts"]} == {"REQ-001"}
+    inputs = [str(handbook.path), str(product.path)]
+    analyst.site.conf(f'project = "Analyst"\ntracey_inventory = {inputs!r}\n')
+    analyst.commit()
+    fetched.clear()
+    full = load(analyst.build("tracey", strict=True).out / "project.tracey.json")
+    assert set(fetched) == set(inputs)
+    query = Query(
+        Selection(ids=("GUIDE-001",)),
+        Selection(ids=("REQ-001",)),
+        types=("satisfies",),
+        direction="backward",
+    )
+    report = Analysis(full).query(query)
+    assert report["status"] == "complete" and len(report["paths"]) == 1
+    assert (
+        report["paths"][0]["steps"][0]["evidence"][0]["declaringProject"] == "Product"
+    )
+    clean = load(
+        analyst.build("tracey", strict=True, fresh=True, jobs=2).out
+        / "project.tracey.json"
+    )
+    assert semantic_projection(full) == semantic_projection(clean)
+    assert (handbook.head(), product.head()) == (guide_head, product_head)
+
+
+def test_federated_branch_selection_and_global_collisions(make_site, git, tmp_path):
+    """TST-54: independent fallback and global exact/numbered-slot conflicts."""
+    first = Hub(tmp_path / "first.git", git)
+    second = Hub(tmp_path / "second.git", git)
+    a = Project(make_site, git, first, "A", "# T\n\n^A-001 Default.\n")
+    a.build(strict=True)
+    a.branch("feature")
+    a.commit("# T\n\n^A-002 Matching.\n\n^SHARED-001 Text.\n\n^X-001 Text.\n")
+    a.build(strict=True)
+    b = Project(
+        make_site,
+        git,
+        second,
+        "B",
+        "# T\n\n^B-001 Default.\n\n^SHARED-001 Text.\n\n^X_1 Text.\n",
+    )
+    b.build(strict=True)
+    consumer = Project(
+        make_site, git, first, "C", "# T\n\nSee A-001, A-002, B-001 and SHARED-001.\n"
+    )
+    consumer.site.conf(
+        f'project = "C"\ntracey_inventory = {[str(second.path), str(first.path)]!r}\n'
+    )
+    consumer.commit()
+    consumer.branch("feature")
+    before = first.head(), second.head()
+    result = consumer.build()
+    assert {"inventory_conflict", "duplicate_number"} <= set(result.codes)
+    assert "A-001 is not defined" in result.warnings
+    assert "#A-002" in result.body() and "#B-001" in result.body()
+    assert "#SHARED-001" not in result.body()
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert model["validity"] == "invalid" and not model["selection"]["complete"]
+    assert {p["id"]: p["branch"] for p in model["selection"]["externalProjects"]} == {
+        "A": "feature",
+        "B": "main",
+    }
+    assert (first.head(), second.head()) == before
+
+
+def test_federated_unavailable_empty_and_invalid_inputs(
+    make_site, git, tmp_path, monkeypatch
+):
+    """TST-54: failed inputs remain distinct and cannot authorize publication."""
+    from sphinx_tracey.git import GitError
+
+    current = Hub(tmp_path / "current.git", git)
+    empty = Hub(tmp_path / "empty.git", git)
+    invalid = Hub(tmp_path / "invalid.git", git)
+    destination = Hub(tmp_path / "destination.git", git)
+    Project(make_site, git, current, "A", "# T\n\n^A-001 Text.\n").build(strict=True)
+    Project(make_site, git, invalid, "B", "# T\n\n^B-001 Text.\n").build(strict=True)
+    repo = Repository(str(invalid.path))
+    repo.push(repo.commit(repo.fetch(), tif_path("B", "main"), b"{}", "Invalid"))
+    secret_locator = "https://user:example-secret@example.invalid/inventory.git"
+    consumer = Project(make_site, git, destination, "C", "# T\n\n^C-001 See A-001.\n")
+    config = {
+        "publish": str(destination.path),
+        "consume": [
+            str(current.path),
+            str(empty.path),
+            str(invalid.path),
+            secret_locator,
+        ],
+    }
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {config!r}\n')
+    consumer.commit()
+    original = Repository.fetch
+
+    def fetch(repo):
+        if repo.url == secret_locator:
+            raise GitError("Authentication failed for " + secret_locator)
+        return original(repo)
+
+    monkeypatch.setattr(Repository, "fetch", fetch)
+    before = current.head(), invalid.head()
+    result = consumer.build()
+    assert {"inventory_unavailable", "inventory_authentication"} <= set(result.codes)
+    assert "example-secret" not in result.warnings
+    assert "#A-001" in result.body()
+    model_text = (consumer.build("tracey").out / "project.tracey.json").read_text()
+    assert "example-secret" not in model_text and secret_locator not in model_text
+    model = json.loads(model_text)
+    assert not model["selection"]["complete"]
+    assert sorted(i["status"] for i in model["selection"]["inventoryInputs"]) == [
+        "current",
+        "current",
+        "empty",
+        "empty",
+        "unavailable",
+    ]
+    assert {p["id"]: p["status"] for p in model["selection"]["externalProjects"]} == {
+        "A": "selected",
+        "B": "invalid",
+    }
+    assert (current.head(), invalid.head()) == before
+    assert destination.files() == [] and empty.files() == []
+
+
+def test_federated_equivalent_wire_order(make_site, git, tmp_path):
+    """TST-54: equivalent set-like TIF records do not create a conflict."""
+    from sphinx_tracey.tif import dumps, validate
+
+    first = Hub(tmp_path / "first.git", git)
+    second = Hub(tmp_path / "second.git", git)
+    producer = Project(
+        make_site,
+        git,
+        first,
+        "P",
+        "# T\n\n^REQ-001 Text.\n\n^REQ-002 Satisfies REQ-001. See REQ-001.\n",
+    )
+    producer.build(strict=True)
+    data = first.snapshot("P")
+    for key in ("artifacts", "occurrences", "destinations"):
+        assert len(data[key]) > 1
+        data[key].reverse()
+    validate(data)
+    other = Repository(str(second.path))
+    other.push(
+        other.commit(
+            other.fetch(),
+            tif_path("P", "main"),
+            dumps(data).encode(),
+            "Equivalent ordering",
+        )
+    )
+    consumer = Project(
+        make_site, git, first, "C", "# T\n\n^C-001 See REQ-001 and REQ-002.\n"
+    )
+    consumer.site.conf(
+        f'project = "C"\ntracey_inventory = {[str(first.path), str(second.path)]!r}\n'
+    )
+    consumer.commit()
+    assert consumer.build(strict=True).statuscode == 0
+    model = json.loads(
+        (consumer.build("tracey", strict=True).out / "project.tracey.json").read_text()
+    )
+    assert model["selection"]["complete"]
+    selected = model["selection"]["externalProjects"]
+    assert len(selected) == 1 and len(selected[0]["inventoryInputs"]) == 2
+    # Destination changes are not merely a reordering of the same publication.
+    data["destinations"][0]["uri"] = "https://docs.example.org/other.html#REQ-001"
+    validate(data)
+    other.push(
+        other.commit(
+            other.fetch(),
+            tif_path("P", "main"),
+            dumps(data).encode(),
+            "Different destination",
+        )
+    )
+    assert "inventory_conflict" in consumer.build().codes
+
+
+@pytest.mark.pdf
+def test_federated_two_inventory_compiled_pdf(make_site, git, tmp_path, require_pdf):
+    """TST-54: two independent inputs yield actual external PDF URI annotations."""
+    from pypdf import PdfReader
+    from test_rendering import compile_pdf
+
+    first = Hub(tmp_path / "first.git", git)
+    second = Hub(tmp_path / "second.git", git)
+    Project(make_site, git, first, "A", "# T\n\n^A-001 Text.\n").build(strict=True)
+    Project(make_site, git, second, "B", "# T\n\n^B-001 Text.\n").build(strict=True)
+    consumer = Project(
+        make_site, git, first, "C", "# T\n\n^C-001 See A-001 and B-001.\n"
+    )
+    consumer.site.conf(
+        f'project = "C"\ntracey_inventory = {[str(first.path), str(second.path)]!r}\n'
+    )
+    consumer.commit()
+    before = first.head(), second.head()
+    result = consumer.build("latex", strict=True)
+    assert result.statuscode == 0, result.warnings
+    tex = next(result.out.glob("*.tex"))
+    reader = PdfReader(compile_pdf(result.out, tex.stem))
+    actions = [
+        ref.get_object().get("/A") for p in reader.pages for ref in p.get("/Annots", [])
+    ]
+    assert {
+        "https://docs.example.org/A/index.html#A-001",
+        "https://docs.example.org/B/index.html#B-001",
+    } <= {a.get("/URI") for a in actions if a and a.get("/URI")}
+    assert (first.head(), second.head()) == before
+
+
+@pytest.mark.parametrize("value", ["omitted", "", [], {}, {"consume": []}])
+def test_disabled_inventory_live(site, monkeypatch, value):
+    """TST-54: disabled forms cause no Git-inventory access in a live build."""
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("disabled configuration accessed an inventory")
+
+    monkeypatch.setattr(Repository, "fetch", forbidden)
+    monkeypatch.setattr(Repository, "push", forbidden)
+    if value != "omitted":
+        site.conf(f"tracey_inventory = {value!r}\n")
+    site.index("# T\n\n^REQ-001 Local fact.\n")
+    model = json.loads(
+        (site.build("tracey", strict=True).out / "project.tracey.json").read_text()
+    )
+    assert model["schemaVersion"] == 1
+    assert "inventoryInputs" not in model["selection"]
+    assert site.build(strict=True).statuscode == 0
+
+
+@pytest.mark.parametrize(
+    "kind", ["list", "consume-only", "publish-only", "repeated-publish"]
+)
+def test_inventory_configuration_authority_live(
+    make_site, git, tmp_path, monkeypatch, kind
+):
+    """TST-54: one normalized input, only explicit forms write."""
+    hub = Hub(tmp_path / "hub.git", git)
+    producer = Project(make_site, git, hub, "P", "# T\n\n^P-001 Text.\n")
+    producer.build(strict=True)
+    head = hub.head()
+    consumer = Project(make_site, git, hub, "C", "# T\n\n^C-001 Satisfies P-001.\n")
+    locator = str(hub.path)
+    value = {
+        "list": [locator],
+        "consume-only": {"consume": [locator]},
+        "publish-only": {"publish": locator},
+        "repeated-publish": {"publish": locator, "consume": [locator, locator]},
+    }[kind]
+    consumer.site.conf(
+        f'project = "C"\ntracey_inventory = {value!r}\n'
+        'html_baseurl = "https://docs.example.org/C/"\n'
+    )
+    consumer.commit()
+    writes = kind in {"publish-only", "repeated-publish"}
+    if not writes:
+        monkeypatch.setattr(
+            Repository, "push", lambda *a: pytest.fail("read-only input was pushed")
+        )
+    assert consumer.build(strict=True).statuscode == 0
+    inputs = json.loads(
+        (consumer.build("tracey", strict=True).out / "project.tracey.json").read_text()
+    )["selection"]["inventoryInputs"]
+    assert len(inputs) == 1 and inputs[0]["publish"] is writes
+    assert (hub.head() != head) is writes
+
+
+def test_federated_missing_remote_head_preserves_cache(make_site, git, tmp_path):
+    """TST-54: missing HEAD with existing refs is unavailable, not empty."""
+    supplier = Hub(tmp_path / "supplier.git", git)
+    destination = Hub(tmp_path / "destination.git", git)
+    Project(make_site, git, supplier, "A", "# T\n\n^A-001 Text.\n").build(strict=True)
+    consumer = Project(make_site, git, destination, "C", "# T\n\n^C-001 See A-001.\n")
+    config = {"publish": str(destination.path), "consume": [str(supplier.path)]}
+    consumer.site.conf(
+        f'project = "C"\ntracey_inventory = {config!r}\n'
+        'html_baseurl = "https://docs.example.org/C/"\n'
+    )
+    consumer.commit()
+    consumer.build(strict=True)
+    before = destination.head(), supplier.head()
+    git(supplier.path, "symbolic-ref", "HEAD", "refs/heads/nonexistent")
+    consumer.commit("# T\n\n^C-001 See A-001. Revised.\n")
+    result = consumer.build()
+    assert "inventory_stale" in result.codes
+    assert "https://docs.example.org/A/index.html#A-001" in result.body()
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert not model["selection"]["complete"]
+    assert sorted(i["status"] for i in model["selection"]["inventoryInputs"]) == [
+        "current",
+        "stale",
+    ]
+    assert Repository(str(supplier.path)).head() == before[1]
+    assert (destination.head(), supplier.head()) == before
+
+    (tmp_path / "cache").rename(tmp_path / "old-cache")
+    result = consumer.build()
+    assert "inventory_unavailable" in result.codes
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert not model["selection"]["complete"]
+    assert sorted(i["status"] for i in model["selection"]["inventoryInputs"]) == [
+        "current",
+        "unavailable",
+    ]
+    assert (destination.head(), supplier.head()) == before
+
+
+def test_selected_storage_branch_and_immutable_inventory_pins(make_site, git, tmp_path):
+    """TST-54: publish on an orphan branch, retain contents and read pinned commits."""
+    hub = Hub(tmp_path / "hub.git", git)
+    project = Project(make_site, git, hub, "P", "# T\n\n^P-001 Original.\n")
+    # Bootstrap an independent storage commit containing unrelated content.
+    repo = Repository(str(hub.path))
+    repo.initialize()
+    initial = repo.commit(None, "README.md", b"Keep me\n", "Bootstrap inventory")
+    git(repo.path, "push", str(hub.path), f"{initial}:refs/heads/inventory")
+    url = hub.path.as_uri()
+    project.site.conf(
+        f'project = "P"\ntracey_inventory = {url + "@inventory"!r}\n'
+        'html_baseurl = "https://docs.example.org/P/"\n'
+    )
+    default = project.commit()
+    git(project.root, "push", str(hub.path), "main")
+    assert project.build(strict=True).statuscode == 0
+    assert git(project.root, "rev-parse", "HEAD") == default
+    assert git(project.root, "status", "--porcelain") == ""
+    published = git(hub.path, "rev-parse", "inventory")
+    assert published != initial
+    assert git(hub.path, "rev-parse", "main") == default
+    assert git(hub.path, "show", "inventory:README.md") == "Keep me"
+    assert git(hub.path, "show", f"inventory:{tif_path('P', 'main')}")
+    git(
+        hub.path,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "tag",
+        "-a",
+        "baseline",
+        "-m",
+        "Pinned",
+        published,
+    )
+    project.branch("feature/example")
+    feature = project.commit("# T\n\n^P-002 Revised.\n")
+    git(project.root, "push", str(hub.path), "feature/example")
+    project.build(strict=True)
+    assert git(hub.path, "rev-parse", "feature/example") == feature
+    assert git(project.root, "rev-parse", "HEAD") == feature
+    assert git(project.root, "status", "--porcelain") == ""
+    updated = git(hub.path, "rev-parse", "inventory")
+    assert updated != published
+    assert git(hub.path, "show", f"inventory:{tif_path('P', 'feature/example')}")
+    assert git(hub.path, "show", f"inventory:{tif_path('P', 'main')}")
+    # Separate branch of the same repository must not reuse the inventory cache.
+    git(hub.path, "branch", "other", initial)
+    assert Repository(url + "@inventory").path != Repository(url + "@other").path
+    assert Repository(url + "@other").fetch() == initial
+
+    consumer = Project(make_site, git, hub, "C", "# T\n\n^C-001 See P-001.\n")
+    for selector in ("refs/tags/baseline", published):
+        consumer.site.conf(
+            f'project = "C"\ntracey_inventory = {[url + "@" + selector]!r}\n'
+        )
+        result = consumer.build(strict=True)
+        assert "#P-001" in result.body()
+        model = json.loads(
+            (consumer.build("tracey").out / "project.tracey.json").read_text()
+        )
+        record = model["selection"]["inventoryInputs"][0]
+        assert record["ref"] == selector
+        assert record["revisionId"] == published and not record["publish"]
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {url + "@missing"!r}\n')
+    assert "inventory_unavailable" in consumer.build().codes
+    assert git(hub.path, "rev-parse", "inventory") == updated
+    assert git(hub.path, "rev-parse", "main") == default
+    assert "refs/heads/missing" not in git(hub.path, "for-each-ref")
+    # A formerly reachable storage branch is stale, never an empty inventory.
+    consumer.site.conf(f'project = "C"\ntracey_inventory = {[url + "@inventory"]!r}\n')
+    consumer.build(strict=True)
+    git(hub.path, "branch", "-D", "inventory")
+    assert "inventory_stale" in consumer.build().codes
+    model = json.loads(
+        (consumer.build("tracey").out / "project.tracey.json").read_text()
+    )
+    assert model["selection"]["inventoryInputs"][0]["revisionId"] == updated
+    assert not model["selection"]["complete"]
+
+
+def test_selected_storage_branch_cannot_be_recreated_after_fetch(git, tmp_path):
+    """TST-54: branch deletion between fetch and push cannot recreate it."""
+    from sphinx_tracey.git import GitError
+
+    hub = Hub(tmp_path / "hub.git", git)
+    bootstrap = Repository(str(hub.path))
+    bootstrap.initialize()
+    old = bootstrap.commit(None, "README.md", b"Original", "Initialize")
+    git(bootstrap.path, "push", str(hub.path), f"{old}:refs/heads/inventory")
+    git(bootstrap.path, "push", str(hub.path), f"{old}:refs/heads/main")
+    selected = Repository(hub.path.as_uri() + "@inventory")
+    assert selected.fetch() == old
+    new = selected.commit(old, "README.md", b"Updated", "Update")
+    unrelated = selected.commit(None, "README.md", b"Unsafe", "Unrelated")
+    with pytest.raises(GitError):
+        selected.push(unrelated)
+    assert git(hub.path, "rev-parse", "inventory") == old
+    git(hub.path, "branch", "-D", "inventory")
+    with pytest.raises(GitError):
+        selected.push(new)
+    assert "refs/heads/inventory" not in git(hub.path, "for-each-ref")
+    assert hub.head() == old
