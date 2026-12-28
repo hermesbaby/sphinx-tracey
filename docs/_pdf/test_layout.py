@@ -499,3 +499,46 @@ def test_adaptive_figures_compiled(tmp_path, papersize, geometry):
             for page in pdf.pages
             for annotation in page.get("/Annots", [])
         )
+
+
+def test_adaptive_plantuml_figure(tmp_path):
+    """The native PlantUML visitor's generated image enters the adaptive float."""
+    import shutil
+    import sys
+    from pathlib import Path
+
+    if not shutil.which("plantuml"):
+        pytest.skip("PlantUML fixture requires the native renderer")
+    source = tmp_path / "source"
+    source.mkdir()
+    output = tmp_path / "latex"
+    pdf_support = Path(__file__).resolve().parent
+    (source / "conf.py").write_text(
+        f"import sys\nsys.path.insert(0, {str(pdf_support.parent)!r})\n"
+        "from _pdf.figures import AdaptiveFigureTranslator\n"
+        "project = 'UML fixture'\nextensions = ['myst_parser', 'sphinxcontrib.plantuml']\n"
+        "plantuml_latex_output_format = 'png'\n"
+        "latex_documents = [('index', 'fixture.tex', 'Fixture', 'Test', 'howto')]\n"
+        "latex_elements = {'figure_align': '!htb'}\n"
+        "def setup(app):\n    app.set_translator('latex', AdaptiveFigureTranslator)\n",
+        encoding="utf-8",
+    )
+    uml = "@startuml\nclass Source\nclass Target\nSource --> Target\n@enduml\n"
+    (source / "index.md").write_text(
+        "# UML fixture\n\n"
+        "```{uml}\n:caption: Native caption.\n\n" + uml + "```\n\n"
+        "```{uml}\n\n" + uml + "```\n",
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        [sys.executable, "-m", "sphinx", "-W", "-b", "latex", str(source), str(output)],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    tex = (output / "fixture.tex").read_text(encoding="utf-8")
+    assert tex.count(r"\begin{figure}[htbp]") == 1
+    assert tex.count(r"\begin{AdaptiveFigureGraphic}") == 1
+    assert tex.count(r"\begin{AdaptiveFigureCaption}") == 1
+    assert r"\sphinxincludegraphics[width=" not in tex
+    assert r"\caption{Native caption.}" in tex
