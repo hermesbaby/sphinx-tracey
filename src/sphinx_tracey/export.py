@@ -107,34 +107,34 @@ def export_model(model: Model, project: str) -> dict[str, Any]:
     ``valid`` is false if errors affected the semantics; the model then
     contains only the unaffected part.
     """
-    artifacts = []
-    for artifact in model.artifacts.values():
-        identifier = artifact.identifier
+    items = []
+    for trace_item in model.items.values():
+        identifier = trace_item.identifier
         entry: dict[str, Any] = {
-            "id": artifact.id,
+            "id": trace_item.id,
             "family": list(identifier.family.segments),
             "number": identifier.number,
-            "title": artifact.title,
-            "parent": artifact.parent,
+            "title": trace_item.title,
+            "parent": trace_item.parent,
         }
-        if artifact.definition:
-            entry |= _definition(artifact.definition)
+        if trace_item.definition:
+            entry |= _definition(trace_item.definition)
         else:
-            external = artifact.external
+            external = trace_item.external
             entry |= {
                 "project": external.project,
                 "branch": external.branch,
                 "uri": external.uri,
                 "scope": {"kind": external.kind, "line": None},
             }
-        artifacts.append(entry)
+        items.append(entry)
     return {
         "schema_version": SCHEMA_VERSION,
         "project": project,
         "valid": not (
             model.unsafe or any(d.severity == ERROR for d in model.diagnostics)
         ),
-        "artifacts": artifacts,
+        "items": items,
         "sourceProvenance": model.source_provenance,
         "pending": [{"id": item.id, **_definition(item)} for item in model.pending],
         "occurrences": [
@@ -208,12 +208,12 @@ def dumps(data: Any) -> str:
 
 
 class ModelBuilder(Builder):
-    """Write ``tracey.json`` and nothing else: ``sphinx-build -b tracey``."""
+    """Write the TIF index and diagnostic model without rendering documents."""
 
     name = "tracey"
     format = ""
     epilog = (
-        "The traceability models are in %(outdir)s/project.tracey.json and tracey.json."
+        "The traceability models are in %(outdir)s/index.tracey.json and tracey.json."
     )
     allow_parallel = True
 
@@ -249,6 +249,6 @@ class ModelBuilder(Builder):
         result = export_tif(
             self.app, model, content=self.config.tracey_tif_content, documents=documents
         )
-        Path(self.outdir, "project.tracey.json").write_text(
+        Path(self.outdir, "index.tracey.json").write_text(
             tif_dumps(result), encoding="utf-8", newline="\n"
         )

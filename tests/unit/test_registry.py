@@ -100,7 +100,7 @@ def test_uniqueness(corpus):
     corpus.define("TC-001", doc="b")
     model = corpus.build()
     assert codes(model) == ["duplicate_number", "similar_family", "duplicate_id"]
-    assert set(model.artifacts) == {"REQ-001", "REQ_001", "req-001"}
+    assert set(model.items) == {"REQ-001", "REQ_001", "req-001"}
     assert model.ambiguous == {"TC-001"}
 
 
@@ -135,7 +135,7 @@ def test_reference_classification(corpus):
         "undefined_reference": "REQ-009 is not defined; did you mean REQ-002?",
         "potential_typo": "RQE-002 is not a reference; did you mean REQ-002?",
     }
-    family = model.artifacts["REQ-002"].identifier.family
+    family = model.items["REQ-002"].identifier.family
     assert model.slots[family] == {2, 9}
     assert "REQ_002 is not defined; did you mean REQ-002?" in [
         d.message for d in model.diagnostics
@@ -147,7 +147,7 @@ def test_pending_requests_are_no_targets(corpus):
     corpus.define("REQ-000", "REQ-000", "REQ-005")
     model = corpus.build()
     assert sorted(codes(model)) == ["pending_allocation", *["undefined_reference"] * 2]
-    assert not model.artifacts and len(model.pending) == 1
+    assert not model.items and len(model.pending) == 1
     assert next(iter(model.slots.values())) == {5}
 
 
@@ -163,7 +163,7 @@ def test_ownership(corpus):
         ("SYS-1", "references", "X-1"),
         ("SYS-2", "references", "X-2"),
     }
-    assert model.artifacts["SYS-2"].parent == "SYS-1"
+    assert model.items["SYS-2"].parent == "SYS-1"
     assert [o.owner for o in model.occurrences] == ["SYS-1", "SYS-2", None]
 
 
@@ -241,7 +241,7 @@ def test_allowed_graphs(corpus):
     model = corpus.build()
     assert codes(model) == []
     assert ("REQ-001", "references", "REQ-001") in model.edges
-    assert max(model.slots[model.artifacts["REQ-001"].identifier.family]) == 7
+    assert max(model.slots[model.items["REQ-001"].identifier.family]) == 7
 
 
 def test_constraints(corpus):
@@ -285,7 +285,7 @@ def external(text, project="other", uri="https://x.org/#a"):
     return External(text, project, "main", "section", "Title", uri)
 
 
-def test_external_artifacts(corpus):
+def test_external_items(corpus):
     """TST-23 (REQ-005, REQ-009, REQ-031, REQ-035): one global identity space."""
     corpus.define("REQ-001", "EXT-001", "EXT-002", "EXT-003", "DUP-001")
     corpus.define("LOC-001")

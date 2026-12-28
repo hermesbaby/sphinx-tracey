@@ -7,7 +7,7 @@ import pytest
 from sphinx_tracey.analysis import Analysis, Query, Selection, assess
 
 
-def artifact(project, text):
+def trace_item(project, text):
     return {
         "identity": {"project": project, "id": text},
         "scope": {"kind": "paragraph"},
@@ -37,7 +37,7 @@ def graph():
         "selection": {"complete": True, "kind": "project"},
         "validity": "valid",
         "purpose": "export",
-        "artifacts": [artifact(*k) for k in (a, b, c, d, e, ("Q", "REQ-001"))],
+        "items": [trace_item(*k) for k in (a, b, c, d, e, ("Q", "REQ-001"))],
         "relationships": [
             edge(b, a, "satisfies"),
             edge(d, a, "satisfies"),

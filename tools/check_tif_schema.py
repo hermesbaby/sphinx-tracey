@@ -58,23 +58,23 @@ def check():
             ),
             (
                 "zero column",
-                lambda v: v["artifacts"][0]["marker"]["region"].update(startColumn=0),
+                lambda v: v["items"][0]["marker"]["region"].update(startColumn=0),
             ),
             (
                 "unpaired bytes",
-                lambda v: v["artifacts"][0]["marker"]["region"].pop("byteLength"),
+                lambda v: v["items"][0]["marker"]["region"].pop("byteLength"),
             ),
             (
                 "missing end",
-                lambda v: v["artifacts"][0]["marker"]["region"].pop("endLine"),
+                lambda v: v["items"][0]["marker"]["region"].pop("endLine"),
             ),
             (
                 "empty exact scope",
-                lambda v: v["artifacts"][0]["scope"].update(fragments=[]),
+                lambda v: v["items"][0]["scope"].update(fragments=[]),
             ),
             (
                 "content leak",
-                lambda v: v["artifacts"][0]["scope"]["fragments"][0].update(
+                lambda v: v["items"][0]["scope"]["fragments"][0].update(
                     text="secret", textKind="authored"
                 ),
             ),
@@ -96,7 +96,7 @@ def check():
             ("dirty source", lambda v: v["sources"][0].update(state="modified")),
             ("invalid model", lambda v: v.update(validity="invalid")),
             ("pending allocation", lambda v: v["pending"].append({})),
-            ("title leak", lambda v: v["artifacts"][0].update(title="secret")),
+            ("title leak", lambda v: v["items"][0].update(title="secret")),
             (
                 "evidence leak",
                 lambda v: v["relationships"][0]["evidence"][0].update(phrase="secret"),
@@ -124,8 +124,8 @@ def check():
     assert hashlib.sha256(raw).hexdigest() == reference["sources"][0]["sha256"]
     assert len(raw) == reference["sources"][0]["byteLength"]
     assert b"\r\n" in raw
-    for artifact in content["artifacts"]:
-        for fragment in artifact["scope"]["fragments"]:
+    for trace_item in content["items"]:
+        for fragment in trace_item["scope"]["fragments"]:
             region = fragment["location"]["region"]
             start, length = region["byteOffset"], region["byteLength"]
             assert raw[start : start + length] == fragment["text"].encode("utf-8")

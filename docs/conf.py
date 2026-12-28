@@ -37,7 +37,7 @@ extensions.append("sphinx_tracey")
 tracey_inventory = [
     os.environ.get(
         "TRACEY_HANDBOOK_INVENTORY",
-        "https://github.com/hermesbaby/engineering-handbook.git@c59aba79f8048a3cab3337c16f45de44bed476de",
+        "https://github.com/hermesbaby/engineering-handbook.git@3c995297f14a5731e02326b7876a56074c538745",
     )
 ]
 # CI dogfood may additionally publish to a disposable, local bare repository.

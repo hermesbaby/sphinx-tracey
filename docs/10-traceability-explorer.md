@@ -8,12 +8,12 @@ Design discussion, 2026-12-27. The product owner's direction and explicit exclus
 
 | Topic                      | Direction                                                                                                         |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| A and B: graph exploration | Explore artifacts through tables, cards, trees, matrices and relationship navigation, not a 2D node-edge diagram. |
+| A and B: graph exploration | Explore items through tables, cards, trees, matrices and relationship navigation, not a 2D node-edge diagram.     |
 | C: backlinks               | Derive incoming and outgoing connections inside the explorer.                                                     |
 | D: orphan detection        | Provide explicit findings and optional quality criteria.                                                          |
-| E: placeholders            | Reject placeholder artifacts; retain unresolved-reference diagnostics.                                            |
+| E: placeholders            | Reject placeholder items; retain unresolved-reference diagnostics.                                                |
 | F: graph queries and CLI   | Support independent model queries and threshold evaluation via the CLI.                                           |
-| G: artifact embedding      | Do not pursue artifact transclusion.                                                                              |
+| G: item embedding          | Do not pursue item transclusion.                                                                                  |
 | H: AI-agent access         | Use the same CLI as human engineers and CI; no native MCP server.                                                 |
 | Multi-level projections    | Defer document/project-level aggregate projections as a later idea.                                               |
 
@@ -28,21 +28,21 @@ A large engineering knowledge graph rendered as a node-edge diagram can become d
 Representative use cases:
 
 - Find a requirement by identifier, title, family, source document or project.
-- Open an artifact and inspect its known properties, scope kind, containment, incoming and outgoing relationships, authored occurrences and evidence.
-- Follow a relationship to another artifact and return to the previous selection; navigate to the native rendered destination or available source location.
-- Inspect an artifact hierarchy, a list of matching artifacts, or a matrix of explicitly selected relationship types and directions.
-- Find isolated artifacts, missing required connections, unresolved references, ambiguous references, pending allocations and relevant diagnostics.
+- Open an item and inspect its known properties, scope kind, containment, incoming and outgoing relationships, authored occurrences and evidence.
+- Follow a relationship to another item and return to the previous selection; navigate to the native rendered destination or available source location.
+- Inspect an item hierarchy, a list of matching items, or a matrix of explicitly selected relationship types and directions.
+- Find isolated items, missing required connections, unresolved references, ambiguous references, pending allocations and relevant diagnostics.
 - Filter and sort a large model and progressively narrow a selection without changing project-wide configuration.
 - Inspect direct relationships or request bounded multi-hop exploration with an explainable path; a path never creates an authored edge or proves transitive satisfaction.
 
 ### Candidate views
 
-- **Artifact catalog:** sortable/filterable table or cards with ID, title, family, document, scope and project/branch when known.
-- **Artifact detail:** known metadata, links to authored documentation, containment, direct incoming and outgoing relationships, matching occurrences and evidence.
+- **Item catalog:** sortable/filterable table or cards with ID, title, family, document, scope and project/branch when known.
+- **Item detail:** known metadata, links to authored documentation, containment, direct incoming and outgoing relationships, matching occurrences and evidence.
 - **Tree view:** group by project, document, family or actual structural containment. Group membership is not a traceability claim. The tree view does not invent hierarchy from relationship topology.
-- **Relationship table:** source, canonical type, target, occurrence count and provenance; filter by direction relative to a selected artifact.
-- **Traceability matrix:** selectable row/column artifact sets and relationship type/direction, with clickable cells, visible denominator and uncovered set. A populated verification cell denotes a declared trace, not successful verification execution.
-- **Findings:** isolated artifacts, missing connections, unresolved/ambiguous references, pending allocation and diagnostics, with navigation to the authored evidence where available.
+- **Relationship table:** source, canonical type, target, occurrence count and provenance; filter by direction relative to a selected item.
+- **Traceability matrix:** selectable row/column item sets and relationship type/direction, with clickable cells, visible denominator and uncovered set. A populated verification cell denotes a declared trace, not successful verification execution.
+- **Findings:** isolated items, missing connections, unresolved/ambiguous references, pending allocation and diagnostics, with navigation to the authored evidence where available.
 
 The explorer populates filters from automatically discovered families, types and other available metadata. No global explorer configuration or author annotations should be needed for a useful default view. Presentation options may be supplied locally if desired. The behavior for empty selections, sorting, selected project/branch and incomplete models needs an explicit definition. User interface state is transient; it never edits the documents or inventory.
 
@@ -50,23 +50,23 @@ The [Tracey Interchange Format direction](11-tracey-interchange-format.md) exten
 
 ### Backlinks
 
-The explorer indexes both incoming and outgoing adjacency using the canonical directed edges. For the selected artifact, a relationship authored in either active or inverse form appears once in its canonical direction with all recorded evidence. Incoming relationships are the reverse view of the same edges, not independently authored or stored semantic claims. Where an inverse display label is known, it may aid readability; otherwise use the canonical relationship label and explicit direction. Do not invent inverse types.
+The explorer indexes both incoming and outgoing adjacency using the canonical directed edges. For the selected item, a relationship authored in either active or inverse form appears once in its canonical direction with all recorded evidence. Incoming relationships are the reverse view of the same edges, not independently authored or stored semantic claims. Where an inverse display label is known, it may aid readability; otherwise use the canonical relationship label and explicit direction. Do not invent inverse types.
 
-The explorer displays direct evidence occurrences separately, including resolved mentions without an artifact owner, if available. The definition of an orphan must not confuse no artifact-owned edge with no mentions anywhere. External references and missing destinations should remain distinguishable; do not fabricate external backlinks that are absent from the model.
+The explorer displays direct evidence occurrences separately, including resolved mentions without an item owner, if available. The definition of an orphan must not confuse no item-owned edge with no mentions anywhere. External references and missing destinations should remain distinguishable; do not fabricate external backlinks that are absent from the model.
 
 ### Orphans and missing traces
 
-An isolated artifact has no incident resolved engineering relationship in the selected effective model (with a declared policy for self-edges). Additional useful views include no incoming edges, no outgoing edges and missing connections of a selected type between selected artifact sets. Structural containment alone is not a relationship.
+An isolated item has no incident resolved engineering relationship in the selected effective model (with a declared policy for self-edges). Additional useful views include no incoming edges, no outgoing edges and missing connections of a selected type between selected item sets. Structural containment alone is not a relationship.
 
-These are findings, not automatically defects. A root requirement or other intentionally isolated artifact may be legitimate. Differentiate isolation in the complete available model from isolation within a filtered view, and report when external information is unavailable. Use explicit CLI thresholds or local evaluation criteria for CI failure; a valid empty selection must not silently imply perfect coverage.
+These are findings, not automatically defects. A root requirement or other intentionally isolated item may be legitimate. Differentiate isolation in the complete available model from isolation within a filtered view, and report when external information is unavailable. Use explicit CLI thresholds or local evaluation criteria for CI failure; a valid empty selection must not silently imply perfect coverage.
 
-Unresolved references are not future artifacts. The explorer displays their real authored occurrences and diagnostics, never creating placeholder nodes or treating them as resolved relationships. Pending identifiers likewise remain pending allocation requests, not completed artifacts. Preserve existing strict-build behavior.
+Unresolved references are not future items. The explorer displays their real authored occurrences and diagnostics, never creating placeholder nodes or treating them as resolved relationships. Pending identifiers likewise remain pending allocation requests, not completed items. Preserve existing strict-build behavior.
 
 ## Deployment and architecture
 
 ### One model, two presentation forms
 
-The Tracey builder writes the versioned TIF export containing artifacts, relationships, occurrences, pending requests, diagnostics and source provenance. The default reference-only profile excludes authored scope text. The unified inventory supplies selected external relationship evidence when available. The explorer should disclose these limitations instead of simulating unavailable content, destinations or external edges.
+The Tracey builder writes the versioned TIF export containing items, relationships, occurrences, pending requests, diagnostics and source provenance. The default reference-only profile excludes authored scope text. The unified inventory supplies selected external relationship evidence when available. The explorer should disclose these limitations instead of simulating unavailable content, destinations or external edges.
 
 The HTML template, JavaScript and CSS could be shipped as package resources. The explorer consumes the same canonical export contract as the independent CLI; it does not parse the source or acquire its own inventory. Two deployment forms are worth investigating:
 
@@ -97,7 +97,7 @@ The implemented directive accepts optional initial view, family, project and can
 
 | Output                                | Candidate behavior                                                                     |
 | ------------------------------------- | -------------------------------------------------------------------------------------- |
-| Sphinx HTML                           | Render the requested explorer in the documentation, with native artifact destinations. |
+| Sphinx HTML                           | Render the requested explorer in the documentation, with native item destinations.     |
 | LaTeX/PDF and other non-HTML builders | Skip the interactive explorer without substituting a 2D graph.                         |
 | Tracey model builder                  | Export the model as usual; never render the explorer as source.                        |
 | Standalone HTML (optional)            | Generate an offline, single-file viewer of a supplied model snapshot.                  |
@@ -112,7 +112,7 @@ Test offline standalone behavior, safe rendering of unusual authored text, data 
 
 ## CLI queries and AI agents
 
-Extend the independent CLI reader discussed in the evolution strategy. It can expose artifact discovery, incoming/outgoing connections, orphan findings, bounded traversal, coverage checks and machine-readable outputs from a supplied model snapshot. The CLI should follow the Typer preference and shared analysis interfaces in ADR-012. Its arguments select what is needed; no separate global query configuration is required.
+Extend the independent CLI reader discussed in the evolution strategy. It can expose item discovery, incoming/outgoing connections, orphan findings, bounded traversal, coverage checks and machine-readable outputs from a supplied model snapshot. The CLI should follow the Typer preference and shared analysis interfaces in ADR-012. Its arguments select what is needed; no separate global query configuration is required.
 
 The standalone validation, query and check commands are implemented. The following additional illustrative command names are not implemented or frozen:
 
@@ -123,21 +123,21 @@ sphinx-tracey impact tracey.json REQ-001 --depth 3
 sphinx-tracey check tracey.json --max-unresolved 0
 ```
 
-AI agents with terminal access should use the same commands as engineers and CI. A native MCP server is unnecessary and not planned. If additional content access becomes useful, consider an explicitly defined artifact-scope retrieval operation; the current model does not provide complete scoped content. This does not imply artifact embedding in rendered documents. Keep all existing source-editing safeguards and separate read-only query operations from explicit allocation.
+AI agents with terminal access should use the same commands as engineers and CI. A native MCP server is unnecessary and not planned. If additional content access becomes useful, consider an explicitly defined item-scope retrieval operation; the current model does not provide complete scoped content. This does not imply item embedding in rendered documents. Keep all existing source-editing safeguards and separate read-only query operations from explicit allocation.
 
 ## Deferred idea: multiple levels of projection
 
-A future extension could aggregate existing artifact relationships to document-level or project-level views, allowing drill-down to underlying authored edges. Use tables, trees or matrices for the aggregation rather than requiring a 2D graph visual. A grouped relationship is an analytical projection, not an authored trace. Full cross-project traversal would require adequate relationship data beyond the current artifact inventory; do not claim remote completeness from external identities alone.
+A future extension could aggregate existing item relationships to document-level or project-level views, allowing drill-down to underlying authored edges. Use tables, trees or matrices for the aggregation rather than requiring a 2D graph visual. A grouped relationship is an analytical projection, not an authored trace. Full cross-project traversal would require adequate relationship data beyond the current item inventory; do not claim remote completeness from external identities alone.
 
-Consider this after artifact-level exploration and shared query semantics are established. No implementation commitment.
+Consider this after item-level exploration and shared query semantics are established. No implementation commitment.
 
 ## Exclusions
 
 To preserve Tracey's philosophy, do not introduce:
 
-- Placeholder artifacts for unresolved references or automatically created engineering content.
-- Artifact transclusion or embed directives as a feature of this evolution; no demonstrated added value justifies duplicating or projecting authored content into other locations.
-- Mandatory wikilinks, frontmatter, per-artifact schemas, one file per artifact, or additional manually maintained inverse relationship declarations.
+- Placeholder items for unresolved references or automatically created engineering content.
+- Item transclusion or embed directives as a feature of this evolution; no demonstrated added value justifies duplicating or projecting authored content into other locations.
+- Mandatory wikilinks, frontmatter, per-item schemas, one file per item, or additional manually maintained inverse relationship declarations.
 - A separate editable knowledge database or a second semantic extraction engine.
 - Mandatory graph configuration, automatic typed engineering claims inferred from arbitrary prose or similarity, or treating structural containment as a trace.
 - A general-purpose note-taking system, daily notes, note templates or general tagging as core Tracey features.
@@ -149,12 +149,12 @@ Foam can continue to serve its knowledge-management use cases on the same Markdo
 ## Next discussion and feasibility questions
 
 - Should the first increment be the embedded Sphinx HTML explorer, the portable standalone form, or a common viewer with both entry points?
-- Which artifact metadata and native destination information are needed in the versioned export?
+- Which item metadata and native destination information are needed in the versioned export?
 - Which views, filters, backlink/occurrence distinctions, orphan policies and matrix interactions form the first useful increment?
 - Can the shared analysis contract be implemented in browser and CLI ports without divergent results?
 - How should the explorer expose invalid, incomplete and unavailable external information while preserving useful local navigation?
 
-Apply the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/399319ca8138d0d37b02e48a7a08c656aa0a1064/docs/02-methodology.md) and formal requirements, design and verification process to the selected increment. None of these candidates changes the current release acceptance baseline.
+Apply the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/957badd77b9b6864a54fa077cf23e9757a5ab197/docs/02-methodology.md) and formal requirements, design and verification process to the selected increment. None of these candidates changes the current release acceptance baseline.
 
 ## Live explorer
 

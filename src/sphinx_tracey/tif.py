@@ -361,50 +361,46 @@ def validate(model: dict) -> None:
                 "location belongs to another project's repository",
             )
 
-    artifacts = unique(
-        model["artifacts"], lambda a: identity(a["identity"]), "artifact identity"
-    )
+    items = unique(model["items"], lambda a: identity(a["identity"]), "item identity")
     id_names, slots = set(), set()
-    for key, artifact in artifacts.items():
+    for key, trace_item in items.items():
         owner, id_ = key
         identifier = parse_identifier(id_)
         _require(
             identifier is not None and not identifier.pending,
-            "invalid artifact identifier",
+            "invalid item identifier",
         )
+        _require(owner == project or owner in selected, "item project is not selected")
         _require(
-            owner == project or owner in selected, "artifact project is not selected"
+            owner != project or "document" in trace_item, "local item lacks document"
         )
-        _require(
-            owner != project or "document" in artifact, "local artifact lacks document"
-        )
-        if "document" in artifact:
-            _require(safe_relative(artifact["document"]), "unsafe artifact document")
+        if "document" in trace_item:
+            _require(safe_relative(trace_item["document"]), "unsafe item document")
         if model["validity"] == "valid":
-            _require(id_ not in id_names, "globally ambiguous artifact ID")
+            _require(id_ not in id_names, "globally ambiguous item ID")
             if identifier.number is not None:
                 slot = identifier.family, identifier.number
                 _require(slot not in slots, "duplicate numeric slot")
                 slots.add(slot)
         id_names.add(id_)
-        _scope(artifact["scope"], sources)
-        check_author_sources(artifact, owner)
+        _scope(trace_item["scope"], sources)
+        check_author_sources(trace_item, owner)
         if model["purpose"] == "inventory":
-            _require(owner == project, "imported artifact in inventory")
+            _require(owner == project, "imported item in inventory")
         chain = {key}
-        parent = artifact.get("parent")
+        parent = trace_item.get("parent")
         while parent:
             p = identity(parent)
             _require(
-                p in artifacts and p not in chain and p[0] == owner,
+                p in items and p not in chain and p[0] == owner,
                 "invalid or cyclic containment",
             )
             _require(
-                artifacts[p].get("document") == artifact.get("document"),
+                items[p].get("document") == trace_item.get("document"),
                 "parent in different document",
             )
             chain.add(p)
-            parent = artifacts[p].get("parent")
+            parent = items[p].get("parent")
     for pending in model["pending"]:
         identifier = parse_identifier(pending["id"])
         _require(
@@ -419,13 +415,13 @@ def validate(model: dict) -> None:
     def endpoint(ref):
         key = identity(ref)
         _require(
-            key in artifacts
+            key in items
             or (
                 model["purpose"] == "inventory"
                 and key[0] in selected
                 and key[0] != project
             ),
-            "unknown artifact endpoint",
+            "unknown item endpoint",
         )
         return key
 
@@ -537,11 +533,11 @@ def validate(model: dict) -> None:
             )
     destinations = unique(
         model["destinations"],
-        lambda d: (identity(d["artifact"]), d["language"], d["builder"]),
+        lambda d: (identity(d["item"]), d["language"], d["builder"]),
         "destination",
     )
     for destination in destinations.values():
-        endpoint(destination["artifact"])
+        endpoint(destination["item"])
         _require(safe_uri(destination["uri"]), "unsafe destination URI")
     if model["validity"] == "valid":
         _require(
@@ -572,10 +568,10 @@ def semantic_projection(model: Mapping) -> dict:
     output = deepcopy(dict(model))
     for key in ("build", "destinations", "contentProfile"):
         output.pop(key, None)
-    for artifact in [*output["artifacts"], *output["pending"]]:
-        artifact.pop("title", None)
-        artifact["scope"].pop("contentSha256", None)
-        for fragment in artifact["scope"]["fragments"]:
+    for trace_item in [*output["items"], *output["pending"]]:
+        trace_item.pop("title", None)
+        trace_item["scope"].pop("contentSha256", None)
+        for fragment in trace_item["scope"]["fragments"]:
             fragment.pop("text", None)
             fragment.pop("textKind", None)
     for item in output["relationshipTypes"]:
@@ -598,7 +594,7 @@ def _sort_record_sets(output: dict) -> dict:
     # Record arrays are sets by contract; scope fragments and placements are ordered.
     output["versionControlProvenance"].sort(key=lambda r: r["id"])
     output["sources"].sort(key=lambda r: r["id"])
-    output["artifacts"].sort(key=lambda a: identity(a["identity"]))
+    output["items"].sort(key=lambda a: identity(a["identity"]))
     output["pending"].sort(key=lambda p: (p["id"], p["document"], dumps(p["marker"])))
     output["occurrences"].sort(key=lambda o: o["id"])
     output["relationshipTypes"].sort(key=lambda t: t["key"])
@@ -697,8 +693,8 @@ def verify_source_bytes(model: dict, root: Path) -> dict[str, str]:
                 inspect(child)
 
     inspect(model)
-    for artifact in [*model["artifacts"], *model["pending"]]:
-        scope = artifact["scope"]
+    for trace_item in [*model["items"], *model["pending"]]:
+        scope = trace_item["scope"]
         pieces = []
         for fragment in scope["fragments"]:
             loc = fragment["location"]

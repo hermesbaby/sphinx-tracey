@@ -1,9 +1,9 @@
-"""Exchange artifacts between projects through a Git repository.
+"""Exchange items between projects through a Git repository.
 
 Each project stores one snapshot per source branch in a directory of the
 inventory repository (REQ-030, REQ-059, DD-11, DD-12, ADR-003)::
 
-    .tracey/snapshots/<project>/<branch>/project.tracey.json
+    .tracey/snapshots/<project>/<branch>/index.tracey.json
 
 Legacy snapshot.json files in this namespace remain readable until atomically migrated.
 All operations use a bare cache repository, so that branch names never become
@@ -61,7 +61,7 @@ def snapshot_path(project: str, branch: str) -> str:
 
 
 def tif_path(project: str, branch: str) -> str:
-    return f"{SNAPSHOT_ROOT}/{encode(project)}/{encode(branch)}/project.tracey.json"
+    return f"{SNAPSHOT_ROOT}/{encode(project)}/{encode(branch)}/index.tracey.json"
 
 
 class SnapshotError(ValueError):
@@ -70,7 +70,7 @@ class SnapshotError(ValueError):
 
 @dataclass(frozen=True)
 class Snapshot:
-    """The published artifacts of one project and branch."""
+    """The published items of one project and branch."""
 
     project: str
     branch: str
@@ -78,7 +78,7 @@ class Snapshot:
     commit: str
     committed: str
     repository: str | None
-    artifacts: tuple[External, ...]
+    items: tuple[External, ...]
     tif: dict | None = None
 
     @classmethod
@@ -105,11 +105,11 @@ class Snapshot:
                 for r in content["versionControlProvenance"]
                 if r["id"] == meta["sourceRepository"]
             )
-            artifacts = tuple(
+            items = tuple(
                 External(
                     a["identity"]["id"], project, branch, a["scope"]["kind"], "", None
                 )
-                for a in content["artifacts"]
+                for a in content["items"]
             )
             snapshot = cls(
                 project,
@@ -118,11 +118,11 @@ class Snapshot:
                 revision["revisionId"],
                 "",
                 normalize_url(revision["repositoryUri"]),
-                artifacts,
+                items,
                 content,
             )
             return replace(
-                snapshot, artifacts=snapshot.for_language(meta["sourceLanguage"])
+                snapshot, items=snapshot.for_language(meta["sourceLanguage"])
             )
         except SnapshotError:
             raise
@@ -139,7 +139,7 @@ class Snapshot:
     def for_language(self, language: str) -> tuple[External, ...]:
         """Resolve links in the requested language, then the authored language."""
         if self.tif is None:
-            return self.artifacts
+            return self.items
         destinations = {}
         source = self.tif["project"]["sourceLanguage"]
         for d in self.tif["destinations"]:
@@ -150,12 +150,11 @@ class Snapshot:
             if d["language"] not in (language, source):
                 continue
             rank = (d["language"] == language, d["builder"] == "html")
-            key = d["artifact"]["id"]
+            key = d["item"]["id"]
             if key not in destinations or rank > destinations[key][0]:
                 destinations[key] = (rank, d["uri"])
         return tuple(
-            replace(a, uri=destinations.get(a.id, (None, None))[1])
-            for a in self.artifacts
+            replace(a, uri=destinations.get(a.id, (None, None))[1]) for a in self.items
         )
 
     def equivalent(self, other: Snapshot) -> bool:
@@ -183,8 +182,8 @@ class Snapshot:
         merged = {}
         for d in (*prior.tif["destinations"], *self.tif["destinations"]):
             key = (
-                d["artifact"]["project"],
-                d["artifact"]["id"],
+                d["item"]["project"],
+                d["item"]["id"],
                 d["language"],
                 d["builder"],
             )
@@ -200,7 +199,7 @@ class Snapshot:
     @classmethod
     def parse(cls, data: bytes, path: str) -> Snapshot:
         """Validate foreign data completely before it is used."""
-        if path.endswith("/project.tracey.json"):
+        if path.endswith("/index.tracey.json"):
             return cls.parse_tif(data, path)
         try:
             content = json.loads(data)
@@ -218,8 +217,8 @@ class Snapshot:
             project, branch = texts[:2]
             if snapshot_path(project, branch) != path:
                 raise SnapshotError("project and branch contradict the path")
-            artifacts = []
-            for item in content["artifacts"]:
+            items = []
+            for item in content["artifacts"]:  # Legacy snapshot wire key
                 identifier = parse_identifier(item["id"])
                 if identifier is None or identifier.pending:
                     raise SnapshotError(f"invalid identifier {item['id']!r}")
@@ -228,7 +227,7 @@ class Snapshot:
                     not safe_uri(uri) or urlsplit(uri).scheme not in ("http", "https")
                 ):
                     raise SnapshotError(f"invalid destination {uri!r}")
-                artifacts.append(
+                items.append(
                     External(
                         item["id"],
                         project,
@@ -242,9 +241,9 @@ class Snapshot:
             raise
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             raise SnapshotError(f"{type(exc).__name__}: {exc}") from exc
-        if len({a.id for a in artifacts}) != len(artifacts):
+        if len({a.id for a in items}) != len(items):
             raise SnapshotError("duplicate identifiers")
-        return cls(*texts, repository, tuple(artifacts))
+        return cls(*texts, repository, tuple(items))
 
     def dumps(self) -> bytes:
         """Serialize without source contents that no consumer needs."""
@@ -258,9 +257,9 @@ class Snapshot:
             "commit": self.commit,
             "committed": self.committed,
             "repository": self.repository,
-            "artifacts": [
+            "artifacts": [  # Legacy snapshot wire key
                 {"id": a.id, "kind": a.kind, "title": a.title, "uri": a.uri}
-                for a in sorted(self.artifacts, key=lambda a: natural_key(a.id))
+                for a in sorted(self.items, key=lambda a: natural_key(a.id))
             ],
         }
         return (json.dumps(content, ensure_ascii=False, indent=1) + "\n").encode()
@@ -393,7 +392,7 @@ class Repository:
                 if (
                     path.startswith(f"{SNAPSHOT_ROOT}/")
                     and path.count("/") == 4
-                    and path.endswith(("/snapshot.json", "/project.tracey.json"))
+                    and path.endswith(("/snapshot.json", "/index.tracey.json"))
                 ):
                     if kind == b"blob" and mode in (b"100644", b"100755"):
                         blobs[path] = digest
@@ -534,7 +533,7 @@ class Synchronizer:
     # Reading (REQ-030 to REQ-032)
 
     def load(self) -> list[External]:
-        """Synchronize and return the selected artifacts of the other projects."""
+        """Synchronize and return the selected items of the other projects."""
         if self.repository is None:
             return []
         try:
@@ -584,7 +583,7 @@ class Synchronizer:
                 self.report(
                     "inventory_unavailable",
                     f"the inventory {input_identity(self.url)} is not reachable and not "
-                    "cached; external artifacts are unknown",
+                    "cached; external items are unknown",
                 )
             return revision
 
@@ -595,7 +594,7 @@ class Synchronizer:
         projects: dict[str, dict[str, Snapshot | SnapshotError]] = {}
         for path, data in sorted(
             files.items(),
-            key=lambda item: (item[0].endswith("/project.tracey.json"), item[0]),
+            key=lambda item: (item[0].endswith("/index.tracey.json"), item[0]),
         ):
             project, branch = (unquote(part) for part in path.rsplit("/", 3)[1:3])
             try:
@@ -697,8 +696,8 @@ class Synchronizer:
         else:
             if published:
                 logger.info(
-                    "tracey: published %s artifacts of %s, branch %s, commit %s",
-                    len(snapshot.artifacts),
+                    "tracey: published %s items of %s, branch %s, commit %s",
+                    len(snapshot.items),
                     snapshot.project,
                     snapshot.branch,
                     snapshot.commit[:12],
@@ -773,15 +772,15 @@ class Synchronizer:
         base = str(app.config.html_baseurl or "").rstrip("/")
         export["destinations"] = []
         if urlsplit(base).scheme in ("http", "https"):
-            for artifact in model.artifacts.values():
-                item = artifact.definition
+            for trace_item in model.items.values():
+                item = trace_item.definition
                 if item is not None:
                     uri = f"{base}/{app.builder.get_target_uri(item.docname)}#{item.anchor}"
                     if not safe_uri(uri):
                         continue
                     export["destinations"].append(
                         {
-                            "artifact": {"project": self.project, "id": item.id},
+                            "item": {"project": self.project, "id": item.id},
                             "language": app.config.language or "en",
                             "builder": app.builder.name,
                             "uri": uri,
@@ -845,7 +844,7 @@ class Synchronizer:
                     # An unknown source revision cannot be safely overwritten.
                     if name in (
                         path,
-                        path.removesuffix("project.tracey.json") + "snapshot.json",
+                        path.removesuffix("index.tracey.json") + "snapshot.json",
                     ):
                         self.report(
                             "inventory_conflict",
@@ -857,7 +856,7 @@ class Synchronizer:
             return False  # Reported while reading.
         prior_by_path = dict(previous)
         current = prior_by_path.get(path) or prior_by_path.get(
-            path.removesuffix("project.tracey.json") + "snapshot.json"
+            path.removesuffix("index.tracey.json") + "snapshot.json"
         )
         if (
             current is None

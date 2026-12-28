@@ -143,7 +143,7 @@ def test_native_inventories(book):
     assert {"req-002", "fig-001", "tc-001"} <= set(inventory["std:label"])
     # Native labels cannot distinguish case, therefore neither is offered.
     assert "req-001" not in inventory["std:label"]
-    assert {"REQ-001", "req-001", "REQ:003"} <= set(inventory["tracey:artifact"])
+    assert {"REQ-001", "req-001", "REQ:003"} <= set(inventory["tracey:item"])
 
 
 def test_native_documents_are_unchanged(make_site):
@@ -412,7 +412,7 @@ def test_views(site):
     assert result.warnings == ""
     tables = re.findall(r"<table.*?</table>", result.body(), re.DOTALL)
     assert cells(tables[0]) == [
-        ["Family", "Next ID", "Last ID", "Artifacts"],
+        ["Family", "Next ID", "Last ID", "Items"],
         ["REQ", "REQ-011", "REQ-010", "2"],
         ["TC", "TC-2", "TC-1", "1"],
     ]
@@ -447,8 +447,8 @@ def test_views(site):
         ["REQ-2", "×", "1"],
         ["Total", "1", "1"],
     ]
-    assert "No matching artifacts." in result.body()
-    assert "Unknown artifact XYZ-1." in result.body()
+    assert "No matching items." in result.body()
+    assert "Unknown item XYZ-1." in result.body()
     model = site.model()
     assert len(model.model["occurrences"]) == 4
     assert model.model["valid"] is True
@@ -468,7 +468,7 @@ def test_next_id_at_numerical_limit(site, reserved_by_reference):
     assert result.statuscode == 0
     table = re.search(r"<table.*?</table>", result.body(), re.DOTALL).group()
     assert cells(table) == [
-        ["Family", "Next ID", "Last ID", "Artifacts"],
+        ["Family", "Next ID", "Last ID", "Items"],
         [
             "REQ",
             "Exhausted",
@@ -779,7 +779,7 @@ def test_translation_identifier_diagnostics(site):
     )
     site.conf('language = "en"\nlocale_dirs = ["_locales"]\n')
     original = semantic_projection(
-        load(site.model(strict=True).out / "project.tracey.json")
+        load(site.model(strict=True).out / "index.tracey.json")
     )
     catalog = Catalog(locale="de")
     catalog.add("Translation audit ^DOC-001", "Übersetzungsprüfung ^DOC-001")
@@ -794,7 +794,7 @@ def test_translation_identifier_diagnostics(site):
     for spelling in ("REQ-001", "req-001", "TC-001", "NEW-000"):
         assert spelling in result.warnings
     localized = site.model(overrides={"language": "de"})
-    assert semantic_projection(load(localized.out / "project.tracey.json")) == original
+    assert semantic_projection(load(localized.out / "index.tracey.json")) == original
 
 
 @pytest.mark.pdf
@@ -854,7 +854,7 @@ def test_localized_catalog_refresh_and_parallel(site):
     )
     site.conf('language = "en"\nlocale_dirs = ["_locales"]\ngettext_compact = False\n')
     original = semantic_projection(
-        load(site.model(strict=True).out / "project.tracey.json")
+        load(site.model(strict=True).out / "index.tracey.json")
     )
 
     def catalog(message):
@@ -875,7 +875,7 @@ def test_localized_catalog_refresh_and_parallel(site):
     assert "Prüft" in localized.body("test")
     assert (
         semantic_projection(
-            load(site.model(strict=True, **opts).out / "project.tracey.json")
+            load(site.model(strict=True, **opts).out / "index.tracey.json")
         )
         == original
     )

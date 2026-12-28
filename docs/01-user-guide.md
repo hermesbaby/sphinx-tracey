@@ -61,13 +61,13 @@ Open `_build/html/index.html` in a browser. The definition caret is replaced by 
 Illustrative source and rendered result. The exact typography depends on the Sphinx theme.
 ~~~
 
-To inspect the underlying model, run `sphinx-build -b tracey -W . _build/tracey` and open `_build/tracey/tracey.json`. It records the two artifacts, the verification relationship, its authored evidence and any diagnostics. The matrix and hyperlinks are generated output, not additional evidence.
+To inspect the underlying model, run `sphinx-build -b tracey -W . _build/tracey` and open `_build/tracey/tracey.json`. It records the two items, the verification relationship, its authored evidence and any diagnostics. The matrix and hyperlinks are generated output, not additional evidence.
 
 This tutorial uses implemented functionality. For reproducible development of Tracey itself, follow the locked setup in [CONTRIBUTING.md](https://github.com/hermesbaby/sphinx-tracey/blob/main/CONTRIBUTING.md). The [continuation](06-continuation.md) records acceptance evidence and outstanding release gates.
 
 ## Purpose and workflow
 
-Tracey supports requirements, decisions, risks, test cases, work orders and arbitrary engineering artifacts. It does not interpret prose as engineering evidence or certify regulatory compliance. Authors continue to use Markdown, Git, Sphinx and their usual editors. Foam and Obsidian share the trailing-anchor convention for some blocks; Tracey's leading anchors, section scope, table rows, wider grammar and bare references deliberately extend that convention. No full wikilink interoperability is promised.
+Tracey supports requirements, decisions, risks, test cases, work orders and arbitrary engineering items. It does not interpret prose as engineering evidence or certify regulatory compliance. Authors continue to use Markdown, Git, Sphinx and their usual editors. Foam and Obsidian share the trailing-anchor convention for some blocks; Tracey's leading anchors, section scope, table rows, wider grammar and bare references deliberately extend that convention. No full wikilink interoperability is promised.
 
 Tracey enables MyST itself. If your project already explicitly enables MyST, keep it before Tracey:
 
@@ -93,7 +93,7 @@ Case matters. `REQ-001` is different from `req-001`. A misspelling produces an a
 
 ### Structural scopes
 
-An identifier labels the entire native structural element, not just the line containing the marker. In nested elements, the nearest identified artifact owns the eligible references.
+An identifier labels the entire native structural element, not just the line containing the marker. In nested elements, the nearest identified item owns the eligible references.
 
 ~~~{figure} _figures/guide-scope.drawio.svg
 :alt: A section contains two independently identified paragraphs, each owning its own reference; structural containment creates no semantic edge.
@@ -108,7 +108,7 @@ the operator before measurement.
 The system shall log failed attempts. ^REQ-002
 ~~~
 
-Both examples identify whole paragraphs. Blank lines separate paragraphs. Two source lines without a blank line are not two artifacts. Use separate paragraphs or list items.
+Both examples identify whole paragraphs. Blank lines separate paragraphs. Two source lines without a blank line are not two items. Use separate paragraphs or list items.
 
 ~~~markdown
 ## Authentication ^REQ-001
@@ -122,7 +122,7 @@ Prevent unauthorized access.
 ## Next topic
 ~~~
 
-`REQ-001` encompasses the section including subordinate sections, figures and tables; the next equal or higher heading ends it. Nesting does not create engineering traces. If a nested artifact is independently identified, its references belong to that most-specific artifact.
+`REQ-001` encompasses the section including subordinate sections, figures and tables; the next equal or higher heading ends it. Nesting does not create engineering traces. If a nested item is independently identified, its references belong to that most-specific item.
 
 ~~~markdown
 - ^SC-001 Camera subsystem
@@ -155,7 +155,7 @@ Row anchors belong at the outer boundary of the first or last cell; a middle col
 ^HW-001
 ~~~
 
-This identifies the whole table, independently of any row artifacts. For a figure, listing or admonition, the caption/title may identify the whole structured element. Native MyST containers may explicitly delimit multi-block content. The full scope table is normative in the requirements.
+This identifies the whole table, independently of any row items. For a figure, listing or admonition, the caption/title may identify the whole structured element. Native MyST containers may explicitly delimit multi-block content. The full scope table is normative in the requirements.
 
 ### Definition lists
 
@@ -190,9 +190,9 @@ MyST list-table and table directives use the same row/caption rules as pipe tabl
 :::
 ~~~
 
-Inline and incorporated local external CSV tables have the same artifact semantics, including safe allocation in the actual CSV cells. No Excel/XLSX or other spreadsheet contents participate in Tracey. Within eval-rst, authored reStructuredText uses the same Tracey syntax and structural rules; native protected constructs remain protected.
+Inline and incorporated local external CSV tables have the same item semantics, including safe allocation in the actual CSV cells. No Excel/XLSX or other spreadsheet contents participate in Tracey. Within eval-rst, authored reStructuredText uses the same Tracey syntax and structural rules; native protected constructs remain protected.
 
-Supported standard containers, glossary entries and Sphinx Design containers can themselves be identified. For instance, a card title can identify the whole card; a glossary term identifies the entire entry including alternative terms and its definition. Internal independently identified paragraphs or nested containers own their own references. Backtick and enabled colon fences behave equivalently. Unknown directive wrappers do not become artifact scopes automatically, although compatible parsed content remains eligible. See the normative compatibility matrix.
+Supported standard containers, glossary entries and Sphinx Design containers can themselves be identified. For instance, a card title can identify the whole card; a glossary term identifies the entire entry including alternative terms and its definition. Internal independently identified paragraphs or nested containers own their own references. Backtick and enabled colon fences behave equivalently. Unknown directive wrappers do not become item scopes automatically, although compatible parsed content remains eligible. See the normative compatibility matrix.
 
 (figures-and-diagrams-references-only)=
 
@@ -210,7 +210,7 @@ ControlPC --> CameraController : IF-001
 ```
 ~~~
 
-The graphical source is strictly read-only and reference-only. Tracey neither defines artifacts nor allocates IDs inside diagram labels, never changes graphical sources, and does not infer a typed link from a drawn arrow or a label. Ordinary code/listings and unrelated unused files remain protected or excluded.
+The graphical source is strictly read-only and reference-only. Tracey neither defines items nor allocates IDs inside diagram labels, never changes graphical sources, and does not infer a typed link from a drawn arrow or a label. Ordinary code/listings and unrelated unused files remain protected or excluded.
 
 The authored document figure caption can still identify the figure:
 
@@ -239,7 +239,7 @@ The system shall authenticate.
 Another paragraph.
 ~~~
 
-The embedded anchor and detached paragraph anchor are invalid. A caret inside a linking expression, code, math, comment, literal context or graphical source does not define an artifact. A diagram caret token is not reinterpreted as a bare reference. A single physical newline inside a paragraph does not create another scope. For Setext headings, put the identifier at the end or beginning of the heading text; unsupported or ambiguous marker placement warns.
+The embedded anchor and detached paragraph anchor are invalid. A caret inside a linking expression, code, math, comment, literal context or graphical source does not define an item. A diagram caret token is not reinterpreted as a bare reference. A single physical newline inside a paragraph does not create another scope. For Setext headings, put the identifier at the end or beginning of the heading text; unsupported or ambiguous marker placement warns.
 
 ## Identifier families and allocation
 
@@ -265,7 +265,7 @@ Tracey collects the authored semantics before translation. A translated phrase d
 
 ### Generic references, typed relationships and containment
 
-Use an exact bare identifier anywhere in eligible authored text to refer to another artifact. A generic reference records a mention (canonical type `references` when the resolved occurrence has an owner). A typed relationship makes an explicit engineering claim, such as verification or mitigation. Structural containment merely records which artifact contains another; it creates neither a typed nor a generic edge by itself.
+Use an exact bare identifier anywhere in eligible authored text to refer to another item. A generic reference records a mention (canonical type `references` when the resolved occurrence has an owner). A typed relationship makes an explicit engineering claim, such as verification or mitigation. Structural containment merely records which item contains another; it creates neither a typed nor a generic edge by itself.
 
 For example, the following are different claims:
 
@@ -281,7 +281,7 @@ The first mention is generic; the second line declares two `verifies` edges; the
 
 ### Subjects and canonical direction
 
-The nearest identified structural scope supplies the implicit subject. Alternatively, name an explicit subject, even when it differs from the surrounding artifact. The occurrence still belongs to the innermost structural scope.
+The nearest identified structural scope supplies the implicit subject. Alternatively, name an explicit subject, even when it differs from the surrounding item. The occurrence still belongs to the innermost structural scope.
 
 These three forms assert the same canonical edge, from the test case to the requirement:
 
@@ -303,11 +303,11 @@ One canonical relationship, multiple authored declarations.
 
 An inverse phrase reverses the written endpoints. Tracey stores only the canonical direction and retains each authored declaration as evidence, not three separate canonical edges. Predicate phrases are case-insensitive; identifiers are case-sensitive.
 
-When a configured neutral phrase does not establish a direction, an allowed source/target family pair must determine exactly one orientation. Otherwise Tracey reports ambiguity. Family names are inferred from artifact definitions; neither test nor requirement semantics follow from the ID prefix alone.
+When a configured neutral phrase does not establish a direction, an allowed source/target family pair must determine exactly one orientation. Otherwise Tracey reports ambiguity. Family names are inferred from item definitions; neither test nor requirement semantics follow from the ID prefix alone.
 
 ### Built-in relationship vocabulary
 
-All five authoring languages work together, independently of the output language. Use the canonical key in views, constraints and exports. The [complete vocabulary reference](12-user-reference.md#built-in-relationship-vocabulary) contains all accepted forward and inverse phrases, their engineering meanings, and additive conjunctions. The built-in types impose no artifact family semantics.
+All five authoring languages work together, independently of the output language. Use the canonical key in views, constraints and exports. The [complete vocabulary reference](12-user-reference.md#built-in-relationship-vocabulary) contains all accepted forward and inverse phrases, their engineering meanings, and additive conjunctions. The built-in types impose no item family semantics.
 
 ### Declaring multiple targets
 
@@ -330,7 +330,7 @@ A complete controlled declaration is recognized as a sentence within ordinary pr
 : This is the text. It may have some more sentences. Verified by TST-001.
 ~~~
 
-The whole definition-list entry is the artifact; the term supplies the title and the definition contains the description and relationship. The passive declaration makes the test case the canonical source and the requirement the target of `verifies`. Enable MyST's `deflist` extension for this syntax.
+The whole definition-list entry is the item; the term supplies the title and the definition contains the description and relationship. The passive declaration makes the test case the canonical source and the requirement the target of `verifies`. Enable MyST's `deflist` extension for this syntax.
 
 This is equivalent to a complete declaration on its own source line, and a soft line break within a complete declaration can wrap its predicate or target list. Use clear sentence punctuation; clauses, quotations, interrogatives, alternatives and qualifiers are not positive claims. Tracey conservatively avoids splitting inside identifiers, decimal numbers, common abbreviations and quoted or parenthesized text. If boundaries are ambiguous, use a separate paragraph. A typed column still requires a complete cell declaration or bare target list. See the requirements for the exact rules.
 
@@ -349,7 +349,7 @@ Use multiple predicate columns for different relationship types. Empty relations
 
 #### Relationship-only tables
 
-When the artifacts are already defined elsewhere, REQ-053 allows a bare identifier in the first cell to supply the subject of recognized relationship columns:
+When the items are already defined elsewhere, REQ-053 allows a bare identifier in the first cell to supply the subject of recognized relationship columns:
 
 ~~~markdown
 | ID     | Verifies         |
@@ -358,9 +358,9 @@ When the artifacts are already defined elsewhere, REQ-053 allows a bare identifi
 | TC-002 | REQ-003          |
 ~~~
 
-This declares three direct verification relationships without creating new artifact definitions. Multiple recognized predicate columns and inverse headers work the same way. The first cell must contain exactly one bare identifier; its heading need not be ID. The subject and targets must resolve to existing artifacts. Ordinary non-relationship columns keep their normal reference semantics. No additional configuration is needed.
+This declares three direct verification relationships without creating new item definitions. Multiple recognized predicate columns and inverse headers work the same way. The first cell must contain exactly one bare identifier; its heading need not be ID. The subject and targets must resolve to existing items. Ordinary non-relationship columns keep their normal reference semantics. No additional configuration is needed.
 
-The first cell is an ordinary reference, not a new structural scope. A numbered subject that cannot be resolved is diagnosed; a single unnumbered word is a subject only if the registry recognizes it as an artifact, so ordinary labels retain their existing behavior.
+The first cell is an ordinary reference, not a new structural scope. A numbered subject that cannot be resolved is diagnosed; a single unnumbered word is a subject only if the registry recognizes it as an item, so ordinary labels retain their existing behavior.
 
 This document uses the same syntax to refer to existing verification scenarios and requirements:
 
@@ -401,7 +401,7 @@ This adds Dutch phrases and the additive conjunction without changing built-in a
 
 ## Engineering workflows
 
-A traceable design begins with the engineering claims you need to make, not with a centrally configured artifact metamodel. Start with a need, refine it into requirements, document realization and decisions, and describe how the requirements are verified. The following independent example uses ordinary heading and paragraph scopes; every identifier is defined exactly once.
+A traceable design begins with the engineering claims you need to make, not with a centrally configured item metamodel. Start with a need, refine it into requirements, document realization and decisions, and describe how the requirements are verified. The following independent example uses ordinary heading and paragraph scopes; every identifier is defined exactly once.
 
 ~~~markdown
 # Access control design
@@ -427,9 +427,9 @@ A traceable design begins with the engineering claims you need to make, not with
 ^CHG-001 Correct logging on rejection. Fixes BUG-001.
 ~~~
 
-The named artifacts and controlled sentences express direct engineering claims. A test definition does not show that the test was run; a risk control declaration does not prove that the control is effective. Use separate evidence artifacts or your existing test and risk records to substantiate those claims. These patterns support traceability in systems and software engineering and risk management; they do not certify compliance with a process assessment or regulatory standard.
+The named items and controlled sentences express direct engineering claims. A test definition does not show that the test was run; a risk control declaration does not prove that the control is effective. Use separate evidence items or your existing test and risk records to substantiate those claims. These patterns support traceability in systems and software engineering and risk management; they do not certify compliance with a process assessment or regulatory standard.
 
-Use incoming and outgoing views to inspect links before a change. If a changed requirement has no directly linked verification artifact, add or correct the authored relationship only if it reflects a real verification plan. Use a multi-hop report or CLI query to follow further direct relationships.
+Use incoming and outgoing views to inspect links before a change. If a changed requirement has no directly linked verification item, add or correct the authored relationship only if it reflects a real verification plan. Use a multi-hop report or CLI query to follow further direct relationships.
 
 ### A complete verification and review example
 
@@ -514,9 +514,9 @@ sphinx-build -b html -W . _build/html
 sphinx-build -b tracey -W . _build/tracey
 ~~~
 
-The index lists incoming verification relationships for each requirement. The matrix has requirements as rows and tests as columns: three marked cells, with one and two incoming verification relationships respectively. A repeated declaration of the same source/type/target adds evidence, not another edge or an additional coverage count. The neutral review heading has exactly one valid orientation because the configured pair is AUDIT to REQ. The generic rationale mention is independent of that review relationship. The document section contains the requirements but does not add semantic containment edges. Open `_build/tracey/tracey.json` to inspect `artifacts`, `occurrences`, `relationships` and `diagnostics`.
+The index lists incoming verification relationships for each requirement. The matrix has requirements as rows and tests as columns: three marked cells, with one and two incoming verification relationships respectively. A repeated declaration of the same source/type/target adds evidence, not another edge or an additional coverage count. The neutral review heading has exactly one valid orientation because the configured pair is AUDIT to REQ. The generic rationale mention is independent of that review relationship. The document section contains the requirements but does not add semantic containment edges. Open `_build/tracey/tracey.json` to inspect `items`, `occurrences`, `relationships` and `diagnostics`.
 
-The coverage rule is optional and project-specific. It counts unique direct relationships of the selected type for locally defined artifacts in the configured numbered family. By default the direction is incoming, the type is `references`, the minimum is one, and severity is warning. Use `max` for an upper bound and `"severity": "error"` when specifying a stricter project policy in Python configuration. An absent `max` means no upper bound. Changing the content to remove all verification declarations targeting the second requirement makes the constraint fail; a generic mention of that requirement or an indirect path does not satisfy the rule. A strict build treats warnings as failures as well. This is a declared-link completeness check, not an execution or compliance certificate.
+The coverage rule is optional and project-specific. It counts unique direct relationships of the selected type for locally defined items in the configured numbered family. By default the direction is incoming, the type is `references`, the minimum is one, and severity is warning. Use `max` for an upper bound and `"severity": "error"` when specifying a stricter project policy in Python configuration. An absent `max` means no upper bound. Changing the content to remove all verification declarations targeting the second requirement makes the constraint fail; a generic mention of that requirement or an indirect path does not satisfy the rule. A strict build treats warnings as failures as well. This is a declared-link completeness check, not an execution or compliance certificate.
 
 ### Using generated relationship views
 
@@ -524,16 +524,16 @@ All Tracey directives use the `tracey-` prefix. The following directives work wi
 
 | Directive        | Purpose                                                               |
 | ---------------- | --------------------------------------------------------------------- |
-| `tracey-index`   | Table of selected artifacts, with optional incoming/outgoing links.   |
-| `tracey-list`    | Compact linked artifact list.                                         |
-| `tracey-matrix`  | Direct edges between two sets of numbered artifact families.          |
+| `tracey-index`   | Table of selected items, with optional incoming/outgoing links.       |
+| `tracey-list`    | Compact linked item list.                                             |
+| `tracey-matrix`  | Direct edges between two sets of numbered item families.              |
 | `tracey-next-id` | Next available number per numbered family (not an allocation action). |
 
-For index and list views, filter by `:family:`, `:id:` (glob patterns), `:document:` (Sphinx document names or glob patterns without file extensions), `:scope:`, `:within:` or `:exclude-within:`. The latter two select descendants of an identified artifact, not the artifact itself. Use `:sort: id` (default natural identifier order) or `:sort: document` and `:external:` to include external inventory artifacts. For an index, `:columns:` accepts `id`, `title`, `document`, `family`, `scope`, `outgoing`, `incoming` and `provenance`; the last column exposes graphical occurrence locations. The optional `:type:` filter selects relationship keys for incoming/outgoing links, not artifacts.
+For index and list views, filter by `:family:`, `:id:` (glob patterns), `:document:` (Sphinx document names or glob patterns without file extensions), `:scope:`, `:within:` or `:exclude-within:`. The latter two select descendants of an identified item, not the item itself. Use `:sort: id` (default natural identifier order) or `:sort: document` and `:external:` to include external inventory items. For an index, `:columns:` accepts `id`, `title`, `document`, `family`, `scope`, `outgoing`, `incoming` and `provenance`; the last column exposes graphical occurrence locations. The optional `:type:` filter selects relationship keys for incoming/outgoing links, not items.
 
 For a matrix, specify `:rows:` and `:columns:` as comma-separated family names. Row filters (except `:family:`) follow the index/list options; column selection uses the column families and external-visibility flag. `:direction: outgoing` (default) counts row-to-column edges; incoming counts column-to-row edges. `:type:` limits matching edges. An intersection mark means at least one selected direct relationship exists, with totals counting marked cells. No matrix cell or generated link constitutes new authored evidence. The multi-hop reports and standalone CLI quality gates use the same direct-edge evidence. The HTML explorer offers interactive, read-only navigation over the same effective model.
 
-For more examples with real project artifacts, inspect the generated views in the [continuation](06-continuation.md) under Live binder navigation.
+For more examples with real project items, inspect the generated views in the [continuation](06-continuation.md) under Live binder navigation.
 
 ### Troubleshooting authored relationships
 
@@ -546,14 +546,14 @@ For more examples with real project artifacts, inspect the generated views in th
 | `relationship_conflict`                    | Check the typed header, written predicate direction and configured canonical family pair.             |
 | `invalid_relationship_cell`                | Use a complete declaration, bare full target IDs joined additively, or an empty cell.                 |
 | `constraint_violation`                     | Inspect incoming/outgoing links of the selected direct type; correct missing or excess declarations.  |
-| External artifact resolves but cannot link | Check published destinations and the selected project/branch snapshot; do not invent URLs.            |
+| External item resolves but cannot link     | Check published destinations and the selected project/branch snapshot; do not invent URLs.            |
 
-An unsafe or rejected declaration may leave resolved generic occurrences but cannot create the claimed typed edge. Unknown unrelated text does not become an artifact or edge; a similar identifier is only a suggestion. The JSON diagnostics and authored occurrence evidence help identify the source, and strict Sphinx builds surface the corresponding native diagnostics. Do not suppress a relationship error to make a quality gate appear successful.
+An unsafe or rejected declaration may leave resolved generic occurrences but cannot create the claimed typed edge. Unknown unrelated text does not become an item or edge; a similar identifier is only a suggestion. The JSON diagnostics and authored occurrence evidence help identify the source, and strict Sphinx builds surface the corresponding native diagnostics. Do not suppress a relationship error to make a quality gate appear successful.
 
 ## Recommended authoring practices
 
-- Use stable, meaningful identifiers. Define each artifact once and keep its identity when moving or renaming files or headings. Choose globally distinct identifiers when distributing projects.
-- Prefer definition lists for short ID-and-description records, tables for records with multiple attributes, headings for substantial artifacts, and list items for naturally hierarchical collections. Use the structure that reads naturally without Tracey.
+- Use stable, meaningful identifiers. Define each item once and keep its identity when moving or renaming files or headings. Choose globally distinct identifiers when distributing projects.
+- Prefer definition lists for short ID-and-description records, tables for records with multiple attributes, headings for substantial items, and list items for naturally hierarchical collections. Use the structure that reads naturally without Tracey.
 - Write an explicit controlled relationship when making an engineering claim; use a bare reference for a contextual mention. Structural containment is not an engineering relationship.
 - Keep evidence, test execution and conclusions distinct from declared links. A coverage constraint can check declared-link completeness but cannot certify engineering evidence.
 - Keep the authored document as the source of truth. Generate matrices, indexes and reports; do not copy rendered output back as independent evidence.
@@ -565,7 +565,7 @@ The [user reference](12-user-reference.md) provides the complete examples for sy
 
 ## Data-driven documentation
 
-Tracey supports a bounded native [sphinxcontrib.datatemplates](https://pypi.org/project/sphinxcontrib.datatemplates/) integration. Eligible content rendered from templates and data may contain completed artifact definitions, bare references and typed relationships just like native document structures. Only the incorporated result is inspected, not unused data fields or template source. Data and templates are read-only to Tracey; use completed IDs in rendered definitions, because zero-suffix allocation cannot write back through a template. Tracey's own generated indexes and diagram reference-only rules remain unchanged. The supported versions and exact integration behavior are recorded by EXP-12 and the continuation ledger. If a Python data module changes while cached by a persistent Sphinx process, restart Sphinx. Tracey rejects stale semantic observations rather than reloading or independently executing the module. Separate normal Sphinx CLI builds observe changed local module files.
+Tracey supports a bounded native [sphinxcontrib.datatemplates](https://pypi.org/project/sphinxcontrib.datatemplates/) integration. Eligible content rendered from templates and data may contain completed item definitions, bare references and typed relationships just like native document structures. Only the incorporated result is inspected, not unused data fields or template source. Data and templates are read-only to Tracey; use completed IDs in rendered definitions, because zero-suffix allocation cannot write back through a template. Tracey's own generated indexes and diagram reference-only rules remain unchanged. The supported versions and exact integration behavior are recorded by EXP-12 and the continuation ledger. If a Python data module changes while cached by a persistent Sphinx process, restart Sphinx. Tracey rejects stale semantic observations rather than reloading or independently executing the module. Separate normal Sphinx CLI builds observe changed local module files.
 
 (distributed-traceability)=
 
@@ -618,7 +618,7 @@ Satisfies SYS-001.
 ```
 ~~~
 
-Commit the Software sources and build HTML in the same way. The System identifier resolves from the inventory and links to the System documentation's published destination. The Software snapshot includes its own local artifacts. For a project that should only consume snapshots, use a list containing the inventory locator instead of the scalar. Tracey never attempts publication to a consumption-only inventory.
+Commit the Software sources and build HTML in the same way. The System identifier resolves from the inventory and links to the System documentation's published destination. The Software snapshot includes its own local items. For a project that should only consume snapshots, use a list containing the inventory locator instead of the scalar. Tracey never attempts publication to a consumption-only inventory.
 
 ### Synchronization and publication
 
@@ -636,11 +636,11 @@ tracey_inventory = {
 
 The publication repository is also consumed. Never configure a downstream consumer as an input just to publish upstream documentation; reverse relationships are available in the context that consumes both sides. Omit the setting for local-only builds. Replace the obsolete `tracey_inventory_url` key, rather than specifying both. See the [configuration design](03-software-design.md#planned-inventory-federation-wp-20).
 
-A configured inventory URL identifies a Git repository. The extension discovers the current project's branch and selects one snapshot per external project: matching branch if present, otherwise the external project's default branch. Missing artifacts do not fall back within another snapshot. A committed, successfully validated source revision can publish its snapshot; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs. Offline builds may use cache with a warning or proceed with local data. No force-push or implicit renumbering occurs.
+A configured inventory URL identifies a Git repository. The extension discovers the current project's branch and selects one snapshot per external project: matching branch if present, otherwise the external project's default branch. Missing items do not fall back within another snapshot. A committed, successfully validated source revision can publish its snapshot; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs. Offline builds may use cache with a warning or proceed with local data. No force-push or implicit renumbering occurs.
 
 The current publisher runs after successful `html` and `dirhtml` builds, with a known source branch and default branch of `origin`. It refuses publication for errors, pending definitions, relevant uncommitted sources or warnings in a strict build. The `tracey` builder and allocation command do not publish snapshots. Git read/write permissions and ordinary Git authentication apply; use a credential helper or SSH credentials, not secrets embedded in configuration.
 
-The shared inventory publishes `.tracey/snapshots/<project>/<branch>/project.tracey.json` using the reference-only TIF contract. Other repository content is allowed and preserved; only the namespaced snapshot paths are discovered. Existing pre-release inventories under `projects/` must be explicitly relocated or republished; Tracey does not read or delete that old location. It requires a portable source repository URL and byte-identical committed sources (disable Git checkout text conversion or set appropriate attributes if necessary). Upgrade readers before migrating publishers: the new reader recognizes legacy `snapshot.json`, but a present TIF snapshot takes precedence even if invalid. Automatic publication excludes scoped text, titles, evidence phrases, diagnostics messages and imported facts. Give the inventory the same access classification as the shared metadata: project, branch, revision, identifiers, scope kinds and documentation URLs may be visible to inventory readers. Use a disposable inventory when experimenting.
+The shared inventory publishes `.tracey/snapshots/<project>/<branch>/index.tracey.json` using the reference-only TIF contract. Other repository content is allowed and preserved; only the namespaced snapshot paths are discovered. Existing pre-release inventories under `projects/` must be explicitly relocated or republished; Tracey does not read or delete that old location. It requires a portable source repository URL and byte-identical committed sources (disable Git checkout text conversion or set appropriate attributes if necessary). Upgrade readers before migrating publishers: the new reader recognizes legacy `snapshot.json`, but a present TIF snapshot takes precedence even if invalid. Automatic publication excludes scoped text, titles, evidence phrases, diagnostics messages and imported facts. Give the inventory the same access classification as the shared metadata: project, branch, revision, identifiers, scope kinds and documentation URLs may be visible to inventory readers. Use a disposable inventory when experimenting.
 
 Authoritative external relationships appear in incoming and outgoing views without duplicating an authored assertion. A stale historical target version or missing external endpoint makes the effective model incomplete; a legacy snapshot supplies identities and links but not distributed edge evidence. Offline use may warn about stale or missing snapshots; do not treat a partial model as proof of coverage. A duplicate exact ID across contributing projects is ambiguous. Use globally distinct families or identifiers, or resolve collisions with the responsible authors. The [reference](12-user-reference.md#configuration) describes settings and the [continuation](06-continuation.md) records remaining localization changes.
 
@@ -665,9 +665,9 @@ For read-only analysis, select a tag with `@refs/tags/v1.0` or a full commit has
 
 ### Tracey Interchange Format
 
-The independent format uses the suffix `.tracey.json` and a bundled version-specific [JSON Schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json). Configured inventory inputs are recorded in version 2 local exports, with immutable inventory revisions and freshness status. Automatic inventories continue to publish version 1 without input metadata. Its format discriminator distinguishes it from the existing `tracey.json` export. It describes identity, direct relationships, evidence, scope fragments and exact source revision information. Coordinates are one-based Unicode-code-point line/column ranges with an exclusive end; byte coordinates count the original physical file bytes. A detached definition marker remains distinct from the artifact's scope. Generated, dirty, native-locator and unavailable sources are labeled rather than given fictitious positions. Reference-only export is the default; scoped text is included only by explicit request. An automatic Git inventory snapshot is an even stricter content-free projection. A filtered or incomplete model cannot establish complete project coverage.
+The independent format uses the suffix `.tracey.json` and a bundled version-specific [JSON Schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json). Configured inventory inputs are recorded in version 2 local exports, with immutable inventory revisions and freshness status. Automatic inventories continue to publish version 1 without input metadata. Its format discriminator distinguishes it from the existing `tracey.json` export. It describes identity, direct relationships, evidence, scope fragments and exact source revision information. Coordinates are one-based Unicode-code-point line/column ranges with an exclusive end; byte coordinates count the original physical file bytes. A detached definition marker remains distinct from the item's scope. Generated, dirty, native-locator and unavailable sources are labeled rather than given fictitious positions. Reference-only export is the default; scoped text is included only by explicit request. An automatic Git inventory snapshot is an even stricter content-free projection. A filtered or incomplete model cannot establish complete project coverage.
 
-The `tracey` builder writes `project.tracey.json` alongside the compatible diagnostic `tracey.json`. For example:
+The `tracey` builder writes `index.tracey.json` alongside the separate diagnostic `tracey.json`. For example:
 
 ~~~bash
 sphinx-build -b tracey docs _build/tracey
@@ -704,12 +704,12 @@ Build a TIF export and inspect it independently of Sphinx:
 
 ~~~bash
 sphinx-build -b tracey docs _build/tracey
-sphinx-tracey validate _build/tracey/project.tracey.json
-sphinx-tracey query _build/tracey/project.tracey.json --source SYS --target TC --relationship satisfies --relationship verifies --direction backward --max-depth 2 --format json
-sphinx-tracey check _build/tracey/project.tracey.json --source SYS --target TC --relationship satisfies --relationship verifies --direction backward --max-depth 2 --min-coverage 100
+sphinx-tracey validate _build/tracey/index.tracey.json
+sphinx-tracey query _build/tracey/index.tracey.json --source SYS --target TC --relationship satisfies --relationship verifies --direction backward --max-depth 2 --format json
+sphinx-tracey check _build/tracey/index.tracey.json --source SYS --target TC --relationship satisfies --relationship verifies --direction backward --max-depth 2 --min-coverage 100
 ~~~
 
-The query reports covered and uncovered source artifacts, orphan sources and one deterministic shortest path per reachable target. The check returns 0 for a satisfied criterion, 1 for an evaluated failure and 2 for invalid or indeterminate evidence. An empty selection or partial export cannot pass the quality gate. The optional JSON format provides structured output for CI consumers.
+The query reports covered and uncovered source items, orphan sources and one deterministic shortest path per reachable target. The check returns 0 for a satisfied criterion, 1 for an evaluated failure and 2 for invalid or indeterminate evidence. An empty selection or partial export cannot pass the quality gate. The optional JSON format provides structured output for CI consumers.
 
 The same query is available in a Sphinx report:
 
@@ -724,7 +724,7 @@ The same query is available in a Sphinx report:
 ```
 ~~~
 
-A strict build fails if the optional threshold is false or indeterminate. The report links to source, target and path artifacts in HTML and PDF. For complete syntax see the [user reference](12-user-reference.md). No analysis edits authored sources or creates edges; coverage indicates trace connectivity, not test execution or verification success. The HTML explorer offers interactive, read-only navigation over the same effective model.
+A strict build fails if the optional threshold is false or indeterminate. The report links to source, target and path items in HTML and PDF. For complete syntax see the [user reference](12-user-reference.md). No analysis edits authored sources or creates edges; coverage indicates trace connectivity, not test execution or verification success. The HTML explorer offers interactive, read-only navigation over the same effective model.
 
 ### Interactive HTML explorer
 

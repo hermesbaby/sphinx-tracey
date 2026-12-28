@@ -49,13 +49,13 @@ Authored documents and incorporated resources
        quality evaluation   tables, matrices, charts
 ```
 
-The same query and analysis engine serves both consumers. The report is derived, not a second source of truth. Rendered views and generated artifacts must never reenter discovery as authored evidence.
+The same query and analysis engine serves both consumers. The report is derived, not a second source of truth. Rendered views and generated items must never reenter discovery as authored evidence.
 
 Architecture decisions ADR-008 through ADR-012 establish this direction. DD-23 through DD-26 describe initial design consequences. Exact public interfaces, data schemas, relation discovery grammar and release scope remain to be elicited and verified.
 
 ## Discover the engineering information model
 
-Artifact families already emerge from identified document scopes. Extend that principle to relationship claims: construct the effective vocabulary from explicitly selected resources without mandatory project configuration, then register eligible typed claims using the canonical vocabulary types. Discovery must be deterministic across file ordering, clean/incremental builds and parallel workers, including selected external snapshots.
+Item families already emerge from identified document scopes. Extend that principle to relationship claims: construct the effective vocabulary from explicitly selected resources without mandatory project configuration, then register eligible typed claims using the canonical vocabulary types. Discovery must be deterministic across file ordering, clean/incremental builds and parallel workers, including selected external snapshots.
 
 The current supported vocabulary already makes examples like this unambiguous:
 
@@ -68,7 +68,7 @@ The current supported vocabulary already makes examples like this unambiguous:
 
 ADR-020 establishes a common declarative relationship vocabulary for the packaged default resource, optional dedicated YAML files and optional inline YAML. It replaces the earlier candidate of first-use declaration directly in Markdown. Authors can add types without editing Python vocabulary code or creating a mandatory global catalog. Explicit mappings establish canonical identity, inverse direction, multilingual aliases and optional family constraints. The vocabulary itself contributes no relationship edges. Unqualified columns, free-form prose and graphical topology do not create typed claims; removing an authored claim removes its edge when no other evidence remains. Removing a selected vocabulary type removes its recognition in the local authored model. Existing configured extensions remain compatible.
 
-Optional discovery of artifact attribute names and values is another candidate. For example, an ordinary table may already contain status, safety classification or priority. Reuse explicitly identifiable native structures instead of mandatory custom artifact containers. Do not infer the meaning, type or allowed values of ordinary columns without a reliable convention. Family-specific schemas and dynamic values are later candidates, not prerequisites for authoring.
+Optional discovery of item attribute names and values is another candidate. For example, an ordinary table may already contain status, safety classification or priority. Reuse explicitly identifiable native structures instead of mandatory custom item containers. Do not infer the meaning, type or allowed values of ordinary columns without a reliable convention. Family-specific schemas and dynamic values are later candidates, not prerequisites for authoring.
 
 ## Builder-independent reporting
 
@@ -101,9 +101,9 @@ sphinx-tracey check model.json \
 Illustrative output:
 
 ```text
-Source artifacts:          120
-Covered artifacts:         117
-Uncovered artifacts:         3
+Source items:          120
+Covered items:         117
+Uncovered items:         3
 Coverage:                97.5%
 Required coverage:      100.0%
 FAIL
@@ -111,13 +111,13 @@ FAIL
 
 Proposed exit-code contract: zero means the criterion is satisfied; one means a valid evaluation did not satisfy it; two means invalid arguments, incompatible or invalid report, or inability to perform the evaluation. Machine-readable evaluation output is an additional candidate. Exact exit codes and multiple-check composition require verification.
 
-Coverage counts unique source artifacts with at least one qualifying target, not the number of occurrences or edges. Explicitly select relationship type and direction, artifact sets, project/branch scope and (for multi-hop analysis) allowed path semantics. Compare exact values before display rounding. Report the numerator, denominator and uncovered set. Distinguish an empty selection from complete coverage; missing data or failed evaluation must not pass silently. Define how unresolved edges and cached or external information affect a criterion.
+Coverage counts unique source items with at least one qualifying target, not the number of occurrences or edges. Explicitly select relationship type and direction, item sets, project/branch scope and (for multi-hop analysis) allowed path semantics. Compare exact values before display rounding. Report the numerator, denominator and uncovered set. Distinguish an empty selection from complete coverage; missing data or failed evaluation must not pass silently. Define how unresolved edges and cached or external information affect a criterion.
 
 A verification relationship is evidence of a declared trace, not evidence that a test passed. Actual execution metrics require authoritative test results with their own provenance.
 
 ## Locally parameterized document views
 
-Following the flexible Melexis approach, request a report where it is needed in the document. Options on a directive describe the selection, traversal and presentation without adding global settings or annotations to every artifact. Specialized markup for a generated view is acceptable: it is not specialized markup for the original engineering information.
+Following the flexible Melexis approach, request a report where it is needed in the document. Options on a directive describe the selection, traversal and presentation without adding global settings or annotations to every item. Specialized markup for a generated view is acceptable: it is not specialized markup for the original engineering information.
 
 Illustrative matrix and list syntax, not the current guaranteed interface:
 
@@ -142,7 +142,7 @@ Illustrative matrix and list syntax, not the current guaranteed interface:
 ```
 ````
 
-CLI options and directive arguments share the same selection vocabulary and semantics. Shared concepts include source and target selection, relationship type/direction, traversal depth/path, uncovered artifacts, sorting and minimum coverage. A presentation directive may have view-specific options, while the independent reader may have machine-output and exit-status options. Reuse current directives and their semantics where possible; review compatibility before changing public names. Do not introduce a proprietary query language until actual use cases justify it.
+CLI options and directive arguments share the same selection vocabulary and semantics. Shared concepts include source and target selection, relationship type/direction, traversal depth/path, uncovered items, sorting and minimum coverage. A presentation directive may have view-specific options, while the independent reader may have machine-output and exit-status options. Reuse current directives and their semantics where possible; review compatibility before changing public names. Do not introduce a proprietary query language until actual use cases justify it.
 
 An optional document-local coverage check could use the common evaluator and report a Sphinx diagnostic; CI thresholds can instead be defined entirely by command-line arguments without modifying the engineering documents. The interactive HTML explorer is elaborated in the [traceability explorer concept](10-traceability-explorer.md). It should use tables, cards, trees and matrices rather than 2D node-edge diagrams; the example directive is only a candidate.
 
@@ -168,22 +168,22 @@ The following opportunities should be evaluated for value, feasibility and philo
 
 Approved on-demand multi-hop analysis through CLI, Sphinx directives and HTML explorer shall find explicable paths through existing direct edges, not create new authored relationships or claim transitive satisfaction. The proposed interactive explorer provides direct and multi-hop navigation through tables, cards, trees and matrices, not generated 2D node-edge diagrams. Derived displays remain outside input discovery. Existing read-only extraction from authored drawings is unaffected.
 
-Semantic diff should compare compatible model snapshots: added, changed or retired artifacts; changed direct relationships; newly uncovered artifacts; and potentially impacted downstream artifacts. Distinguish changed content from mere source movement or formatting, and an impact candidate from a proven defect. Preserve revision and branch provenance. Do not silently compare incomplete or incompatible snapshots.
+Semantic diff should compare compatible model snapshots: added, changed or retired items; changed direct relationships; newly uncovered items; and potentially impacted downstream items. Distinguish changed content from mere source movement or formatting, and an impact candidate from a proven defect. Preserve revision and branch provenance. Do not silently compare incomplete or incompatible snapshots.
 
 Optional attributes and constraints must preserve natural document authoring. External integrations should consume authoritative information with provenance; prefer a portable interface or companion adapter over managing third-party ALM systems. Never duplicate actual test outcomes in authored documents merely to make them queryable.
 
 ## Approaches to avoid
 
-- Mandatory dedicated artifact directives, manually registered families or relationship-type lists, and universal metadata schemas.
-- Repeating per-artifact information in configuration files or a separate editable database.
+- Mandatory dedicated item directives, manually registered families or relationship-type lists, and universal metadata schemas.
+- Repeating per-item information in configuration files or a separate editable database.
 - Automatic engineering claims from arbitrary prose, ordinary table headers, nesting or graphical topology.
 - Independent, inconsistent implementations of the same filter or coverage rule in views and the CLI.
 - Including generated views in the semantic input, causing self-reinforcing or duplicate traces.
 - Large collections of built-in external connectors or general project management features unrelated to Tracey's purpose.
-- Placeholder artifacts for unresolved references, artifact transclusion and an AI-specific MCP server; see the [Foam-inspired evolution decisions](10-traceability-explorer.md).
+- Placeholder items for unresolved references, item transclusion and an AI-specific MCP server; see the [Foam-inspired evolution decisions](10-traceability-explorer.md).
 
 ## Adoption process
 
-Use the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/399319ca8138d0d37b02e48a7a08c656aa0a1064/docs/02-methodology.md) and continue to maintain requirements, design decisions, test scenarios and executable tests together. Architecture decisions record the rationale and boundaries; detailed design choices describe how they may be realized; candidate capabilities remain subject to product-owner prioritization and acceptance criteria. No candidate becomes a first-release requirement merely by appearing here.
+Use the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/957badd77b9b6864a54fa077cf23e9757a5ab197/docs/02-methodology.md) and continue to maintain requirements, design decisions, test scenarios and executable tests together. Architecture decisions record the rationale and boundaries; detailed design choices describe how they may be realized; candidate capabilities remain subject to product-owner prioritization and acceptance criteria. No candidate becomes a first-release requirement merely by appearing here.
 
 Start with representative fixtures for discovery, reporting, coverage and shared query semantics. Test unknown or conflicting relationship declarations, repeated discovery, removal and incremental/parallel equivalence; report validity, schema versions and external provenance; empty selections, directional coverage, duplicate edges and invalid reports; CLI exit status and equality with document views. Review actual HTML/PDF views and verify that reports and evaluations are deterministic independently of the presentation builder.

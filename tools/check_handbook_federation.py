@@ -51,7 +51,7 @@ def main(root, model_path):
     expected_path = (
         ".tracey/snapshots/sphinx-tracey/"
         + quote(branch, safe="").replace(".", "%2E")
-        + "/project.tracey.json"
+        + "/index.tracey.json"
     )
     with tempfile.TemporaryDirectory() as directory:
         temp = Path(directory)
@@ -84,9 +84,9 @@ def main(root, model_path):
             "engineering-handbook"
         }
         assert all(
-            a["identity"]["project"] == "sphinx-tracey" for a in producer["artifacts"]
+            a["identity"]["project"] == "sphinx-tracey" for a in producer["items"]
         )
-        assert "TAIL-001" in {a["identity"]["id"] for a in producer["artifacts"]}
+        assert "TAIL-001" in {a["identity"]["id"] for a in producer["items"]}
 
         verify_analysis(temp, inventory, head, branch, env)
         print("Verified actual product publication.")
@@ -123,7 +123,7 @@ def verify_analysis(temp, inventory, head, branch, env):
     git(analysis, "commit", "-m", "Independent analysis context")
     env.pop("TRACEY_DOCS_VERIFICATION_INVENTORY", None)
     build(analysis, temp / "analysis-model", "tracey", env)
-    combined_path = temp / "analysis-model" / "project.tracey.json"
+    combined_path = temp / "analysis-model" / "index.tracey.json"
     combined = load(combined_path)
     assert combined["validity"] == "valid" and combined["selection"]["complete"]
     assert {p["id"] for p in combined["selection"]["externalProjects"]} == {

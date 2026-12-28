@@ -6,7 +6,7 @@
 <text x="155.0" y="167" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">exact source revisions</text>
 <rect x="380" y="78" width="240" height="116" rx="12" fill="#FFFFFF" stroke="#426B6E" stroke-width="2"/>
 <text x="500.0" y="110" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">Semantic model</text>
-<text x="500.0" y="140" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Artifacts • scopes</text>
+<text x="500.0" y="140" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Items • scopes</text>
 <text x="500.0" y="167" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#382C29" font-weight="400" text-anchor="middle">Relationships • evidence</text>
 <rect x="725" y="78" width="240" height="116" rx="12" fill="#CF6B3B" stroke="#CF6B3B" stroke-width="2"/>
 <text x="845.0" y="110" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#FFFFFF" font-weight="700" text-anchor="middle">.tracey.json</text>

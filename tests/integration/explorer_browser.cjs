@@ -21,12 +21,12 @@ const { pathToFileURL } = require("node:url");
     const destination=first.locator(".tx-detail").getByRole("link",{name:"Open documentation"});
     assert.equal(await destination.getAttribute("href"),"../index.html#REQ-001");
     await first.getByLabel("Search",{exact:true}).fill("not found");
-    assert.match(await first.locator(".tx-output").innerText(),/0 matching artifacts/);
-    assert.match(await second.locator(".tx-output").innerText(),/1 matching artifacts/);
+    assert.match(await first.locator(".tx-output").innerText(),/0 matching items/);
+    assert.match(await second.locator(".tx-output").innerText(),/1 matching items/);
     await first.getByRole("button",{name:"Reset filters"}).click();
     for(const view of ["cards","tree","relationships","matrix","findings","paths","table"]) {
       await first.getByLabel("View",{exact:true}).selectOption(view);
-      assert.match(await first.locator(".tx-output").innerText(),/3 matching artifacts/);
+      assert.match(await first.locator(".tx-output").innerText(),/3 matching items/);
     }
     await first.getByLabel("View",{exact:true}).selectOption("paths");
     await first.getByLabel("Family",{exact:true}).selectOption("REQ");

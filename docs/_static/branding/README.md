@@ -2,7 +2,7 @@
 
 ![sphinx-tracey logo](sphinx-tracey-logo.svg)
 
-The approved B3.2 design represents docs-as-code engineering traceability: two equally sized documents contain three orange caret-marked information chunks, with traces both within and across documents. The motif identifies artifacts rather than documents as the units of traceability.
+The approved B3.2 design represents docs-as-code engineering traceability: two equally sized documents contain three orange caret-marked information chunks, with traces both within and across documents. The motif identifies items rather than documents as the units of traceability.
 
 ## Assets
 
@@ -27,7 +27,7 @@ Follow the [HermesBaby visual identity](https://github.com/hermesbaby/.github/bl
 
 The master is a 200 × 200 square canvas with a transparent background. Each document is 88 × 104 units before outlines, with a folded upper-right corner. The overall outlined motif measures 192 × 160 units (1.20 : 1). Preserve those proportions when displaying or exporting the artwork; do not stretch it. The shorter-document alternative was not selected.
 
-The simplified favicon preserves both documents, the three orange artifacts and their shared trace. The 16-pixel source omits the caret and text marks to keep the silhouette legible. The monochrome variant uses a single charcoal ink and transparent cutouts.
+The simplified favicon preserves both documents, the three orange items and their shared trace. The 16-pixel source omits the caret and text marks to keep the silhouette legible. The monochrome variant uses a single charcoal ink and transparent cutouts.
 
 The SVG files are authoritative. Regenerate the 1024-pixel PNG from the master and the ICO frames from the favicon sources (16 pixels from the dedicated source, larger sizes from the simplified SVG) after any authorized artwork change. Preserve transparency, license metadata in the PNG and the ICO license sidecar. Inkscape can rasterize each source at its intended square dimensions; combine the six favicon rasters into the ICO without resampling the dedicated 16-pixel frame.
 

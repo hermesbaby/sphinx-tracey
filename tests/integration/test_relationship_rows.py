@@ -1,4 +1,4 @@
-"""Relationship-only tables are independent of artifact definitions."""
+"""Relationship-only tables are independent of item definitions."""
 
 import pytest
 
@@ -28,8 +28,8 @@ EXPECTED = {
 
 def test_relationship_only_forward_cross_document(site):
     """TST-41 (REQ-053): links, forward resolution and three precise edges."""
-    site.index("# Relationships\n\n" + TABLE + "\n```{toctree}\nartifacts\n```\n")
-    site.put("artifacts.md", "# Existing artifacts\n" + DEFINITIONS)
+    site.index("# Relationships\n\n" + TABLE + "\n```{toctree}\nitems\n```\n")
+    site.put("items.md", "# Existing items\n" + DEFINITIONS)
     html = site.build(strict=True)
     result = site.build("tracey", strict=True)
     assert html.statuscode == 0, html.warnings
@@ -38,7 +38,7 @@ def test_relationship_only_forward_cross_document(site):
     assert result.ids == dict.fromkeys(
         ("TC-001", "TC-002", "REQ-001", "REQ-002", "REQ-003"), "paragraph"
     )
-    assert "artifacts.html#TC-001" in html.body()
+    assert "items.html#TC-001" in html.body()
     for edge in result.model["relationships"]:
         evidence = edge["evidence"][0]
         assert evidence["subject_location"]["path"] == "index.md"
@@ -57,8 +57,8 @@ def test_relationship_only_forward_cross_document(site):
         site.build("tracey", name="parallel", jobs=2, strict=True).model == result.model
     )
     site.put(
-        "artifacts.md",
-        "# Existing artifacts\n" + DEFINITIONS.replace("First test.", "Edited test."),
+        "items.md",
+        "# Existing items\n" + DEFINITIONS.replace("First test.", "Edited test."),
     )
     site.equals_clean(site.build(strict=True))
     site.equals_clean(site.build("tracey", strict=True), "tracey")
@@ -72,7 +72,7 @@ def test_relationship_only_mixed(site):
         + """
 ## Relationships ^DOC-001
 
-| Artifact | Verifies | Est vérifié par | Notes |
+| Item | Verifies | Est vérifié par | Notes |
 | --- | --- | --- | --- |
 | TC-001 | REQ-001 and REQ-002 | | REQ-003 |
 | REQ-001 | | TC-001 | |
@@ -179,7 +179,7 @@ def test_relationship_only_singleton_neutral_and_ordinary_columns(site):
     result = site.model(
         "# Table\n\n"
         + DEFINITIONS
-        + "\n^CHECK An unnumbered artifact.\n\n"
+        + "\n^CHECK An unnumbered item.\n\n"
         + """| Item | Verification | Validates | Notes |
 | --- | --- | --- | --- |
 | TC-001 | REQ-001 | REQ-002 | REQ-003 |
@@ -228,8 +228,8 @@ def test_relationship_only_pdf_links(site):
             pytest.fail("TinyTeX required")
         pytest.skip("needs latexmk and pdflatex")
 
-    site.index("# Relationships\n\n" + TABLE + "\n```{toctree}\nartifacts\n```\n")
-    site.put("artifacts.md", "# Existing artifacts\n" + DEFINITIONS)
+    site.index("# Relationships\n\n" + TABLE + "\n```{toctree}\nitems\n```\n")
+    site.put("items.md", "# Existing items\n" + DEFINITIONS)
     result = site.build("latex", strict=True)
     assert result.statuscode == 0, result.warnings
     reader = PdfReader(compile_pdf(result.out, "fixture"))
@@ -242,7 +242,7 @@ def test_relationship_only_pdf_links(site):
     }
     for identifier in ("TC-001", "TC-002", "REQ-001", "REQ-002", "REQ-003"):
         match = re.search(
-            rf"\\newlabel\{{artifacts:{identifier}\}}\{{\{{.*?\}}\{{\d+\}}\{{.*?\}}\{{([^{{}}]+)\}}\{{\}}\}}",
+            rf"\\newlabel\{{items:{identifier}\}}\{{\{{.*?\}}\{{\d+\}}\{{.*?\}}\{{([^{{}}]+)\}}\{{\}}\}}",
             aux,
         )
         assert match and match[1] in reader.named_destinations

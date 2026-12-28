@@ -421,14 +421,14 @@ def test_scope_content(site, body, kind, members, owned):
     assert set(result.ids) == {"SC-001", *refs(range(1, 9))}
 
     # Independently enumerate the original physical scope's witnesses.
-    artifact = next(a for a in result.model["artifacts"] if a["id"] == "SC-001")
-    assert artifact["scope"]["status"] == "exact", artifact["scope"]
+    trace_item = next(a for a in result.model["items"] if a["id"] == "SC-001")
+    assert trace_item["scope"]["status"] == "exact", trace_item["scope"]
     raw_scope = b"".join(
         site.read(f["path"])[
             f["region"]["byteOffset"] : f["region"]["byteOffset"]
             + f["region"]["byteLength"]
         ]
-        for f in artifact["scope"]["fragments"]
+        for f in trace_item["scope"]["fragments"]
     )
     assert re.findall(rb"REF-10[1-8]", raw_scope) == [r.encode() for r in refs(members)]
     for o in result.model["occurrences"]:
@@ -773,7 +773,7 @@ def test_grid_item_detached_membership(site, syntax):
     assert result.model["diagnostics"] == []
     assert result.statuscode == 0, result.warnings
     assert result.warnings == ""
-    definition = next(a for a in result.model["artifacts"] if a["id"] == "SC-001")
+    definition = next(a for a in result.model["items"] if a["id"] == "SC-001")
     assert definition["placement"] == "detached"
     assert definition["location"]["line"] == next(
         i for i, line in enumerate(source.splitlines(), 1) if "^SC-001" in line

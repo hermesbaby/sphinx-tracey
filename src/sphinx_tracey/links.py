@@ -36,27 +36,27 @@ class Linker:
         self.docname = docname
 
     def link(self, text: str, docname: str | None = None) -> nodes.Node:
-        """Return a link to an artifact, or its visible identifier."""
-        artifact = self.model.artifacts.get(text)
+        """Return a link to an item, or its visible identifier."""
+        trace_item = self.model.items.get(text)
         content = nodes.inline(text, text, classes=["tracey-ref"])
-        if artifact is None:
+        if trace_item is None:
             content["classes"].append("tracey-undefined")
             return content
-        external = artifact.external
+        external = trace_item.external
         if external:
             if not external.uri:
                 return content
             title = (
-                f"{artifact.title} ({external.project})"
-                if artifact.title
+                f"{trace_item.title} ({external.project})"
+                if trace_item.title
                 else external.project
             )
             return nodes.reference(
                 "", "", content, internal=False, refuri=external.uri, reftitle=title
             )
-        target = artifact.definition
+        target = trace_item.definition
         return self.page(
-            target.docname, target.anchor, content, artifact.title, docname
+            target.docname, target.anchor, content, trace_item.title, docname
         )
 
     def page(
@@ -139,4 +139,4 @@ class ResolveReferences(SphinxPostTransform):
 
     @staticmethod
     def is_reference(word: str, linker: Linker) -> bool:
-        return word in linker.model.artifacts or word in linker.model.unresolved
+        return word in linker.model.items or word in linker.model.unresolved

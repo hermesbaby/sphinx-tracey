@@ -25,9 +25,9 @@ Each module owns distinct canonical relationship keys so all supplied examples c
 
 ## Reading the UML models
 
-Each class represents an illustrative identifier family, not a software class or an individual artifact. An arrow points from canonical source to canonical target and its label is the canonical relationship key. An inverse phrase expresses the same oriented edge. Neither the class diagram nor its YAML creates artifact identities, occurrences or edges. Families are discovered from actual definitions in documents; the YAML only restricts allowed endpoint families. No multiplicity or mandatory link is implied. The models intentionally show small subsets rather than reproducing the standards' full semantics.
+Each class represents an illustrative identifier family, not a software class or an individual item. An arrow points from canonical source to canonical target and its label is the canonical relationship key. An inverse phrase expresses the same oriented edge. Neither the class diagram nor its YAML creates item identities, occurrences or edges. Families are discovered from actual definitions in documents; the YAML only restricts allowed endpoint families. No multiplicity or mandatory link is implied. The models intentionally show small subsets rather than reproducing the standards' full semantics.
 
-For instance, using the medical-device resource, the following Markdown declares two artifacts and an explicit typed relationship:
+For instance, using the medical-device resource, the following Markdown declares two items and an explicit typed relationship:
 
 ~~~markdown
 ^RCM-001 Measurement plausibility control.

@@ -54,10 +54,10 @@
     "build": {
       "$ref": "#/$defs/build"
     },
-    "artifacts": {
+    "items": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/artifact"
+        "$ref": "#/$defs/item"
       }
     },
     "pending": {
@@ -108,7 +108,7 @@
     "validity",
     "versionControlProvenance",
     "sources",
-    "artifacts",
+    "items",
     "pending",
     "relationshipTypes",
     "occurrences",
@@ -131,7 +131,7 @@
       },
       "then": {
         "properties": {
-          "artifacts": {
+          "items": {
             "items": {
               "properties": {
                 "scope": {
@@ -219,7 +219,7 @@
               }
             }
           },
-          "artifacts": {
+          "items": {
             "items": {
               "properties": {
                 "scope": {
@@ -344,7 +344,7 @@
     }
   ],
   "$defs": {
-    "artifactRef": {
+    "itemRef": {
       "type": "object",
       "properties": {
         "project": {
@@ -949,11 +949,11 @@
         }
       ]
     },
-    "artifact": {
+    "item": {
       "type": "object",
       "properties": {
         "identity": {
-          "$ref": "#/$defs/artifactRef"
+          "$ref": "#/$defs/itemRef"
         },
         "document": {
           "type": "string",
@@ -966,7 +966,7 @@
           "$ref": "#/$defs/scope"
         },
         "parent": {
-          "$ref": "#/$defs/artifactRef"
+          "$ref": "#/$defs/itemRef"
         },
         "title": {
           "type": "string",
@@ -1042,7 +1042,7 @@
           "$ref": "#/$defs/location"
         },
         "resolved": {
-          "$ref": "#/$defs/artifactRef"
+          "$ref": "#/$defs/itemRef"
         },
         "resolvedVersion": {
           "type": "object",
@@ -1060,7 +1060,7 @@
           "additionalProperties": false
         },
         "owner": {
-          "$ref": "#/$defs/artifactRef"
+          "$ref": "#/$defs/itemRef"
         },
         "relationship": {
           "type": "string",
@@ -1174,7 +1174,7 @@
           "minLength": 1
         },
         "subject": {
-          "$ref": "#/$defs/artifactRef"
+          "$ref": "#/$defs/itemRef"
         },
         "subjectLocation": {
           "$ref": "#/$defs/location"
@@ -1198,14 +1198,14 @@
       "type": "object",
       "properties": {
         "source": {
-          "$ref": "#/$defs/artifactRef"
+          "$ref": "#/$defs/itemRef"
         },
         "type": {
           "type": "string",
           "minLength": 1
         },
         "target": {
-          "$ref": "#/$defs/artifactRef"
+          "$ref": "#/$defs/itemRef"
         },
         "evidence": {
           "type": "array",
@@ -1259,8 +1259,8 @@
     "destination": {
       "type": "object",
       "properties": {
-        "artifact": {
-          "$ref": "#/$defs/artifactRef"
+        "item": {
+          "$ref": "#/$defs/itemRef"
         },
         "language": {
           "type": "string",
@@ -1276,7 +1276,7 @@
         }
       },
       "required": [
-        "artifact",
+        "item",
         "language",
         "builder",
         "uri"

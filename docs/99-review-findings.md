@@ -1,6 +1,6 @@
 # Review findings
 
-This register retains independent engineering review findings, their dispositions, corrective actions and verification evidence. The [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/399319ca8138d0d37b02e48a7a08c656aa0a1064/docs/02-methodology.md) defines the workflow. The [continuation ledger](06-continuation.md) tracks work-package and release-gate status; this register is the detailed source of truth for individual findings.
+This register retains independent engineering review findings, their dispositions, corrective actions and verification evidence. The [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/957badd77b9b6864a54fa077cf23e9757a5ab197/docs/02-methodology.md) defines the workflow. The [continuation ledger](06-continuation.md) tracks work-package and release-gate status; this register is the detailed source of truth for individual findings.
 
 Each finding has a permanent identifier in the RF family. Allocate a new identifier for a new finding; never reuse an identifier or delete a closed finding. Historical review-local identifiers in earlier evidence remain unchanged and do not belong to this register.
 
@@ -18,7 +18,7 @@ The generated index links to all registered findings, including closed ones. Sev
 
 Reviewed baseline: [528d21f](https://github.com/hermesbaby/sphinx-tracey/commit/528d21f028a5c7d1f33998e41a51e7ba7fc623d9), including the merged source-provenance implementation. Review scope: requirements, design, TIF contract, implementation, executable tests, documentation and CI evidence.
 
-All 31 existing provenance tests passed. The additional scope, adapter and incremental regression set passed 121 tests, including a successful rerun of one PDF fixture with the pinned TinyTeX toolchain after it failed with the incomplete system TeX installation. The strict dogfood model build and independent verifier passed: 196 local artifacts with exact scopes and marker ranges, 878 occurrences with physical ranges and 1,638 physical range records verified. All four CI workflows on the reviewed baseline passed. The additional independent probes below nevertheless exposed defects. These results do not constitute full release acceptance.
+All 31 existing provenance tests passed. The additional scope, adapter and incremental regression set passed 121 tests, including a successful rerun of one PDF fixture with the pinned TinyTeX toolchain after it failed with the incomplete system TeX installation. The strict dogfood model build and independent verifier passed: 196 local items with exact scopes and marker ranges, 878 occurrences with physical ranges and 1,638 physical range records verified. All four CI workflows on the reviewed baseline passed. The additional independent probes below nevertheless exposed defects. These results do not constitute full release acceptance.
 
 Review disposition: WP-09 is implemented but not fully accepted. The two high-severity findings block its acceptance and the use of its provenance as authoritative TIF input. The remaining findings require correction or an explicit approved disposition before the applicable acceptance gate.
 

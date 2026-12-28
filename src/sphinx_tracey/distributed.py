@@ -44,9 +44,9 @@ def remap(value, sources, occurrences):
 def enrich(export, selected, *, include_imported=True, unavailable_projects=()):
     """Import selected, validated publications; never follow their dependencies."""
     project = export["project"]["id"]
-    artifacts = {identity(a["identity"]): a for a in export["artifacts"]}
+    items = {identity(a["identity"]): a for a in export["items"]}
     destinations = {
-        (identity(d["artifact"]), d["language"], d["builder"]): d
+        (identity(d["item"]), d["language"], d["builder"]): d
         for d in export["destinations"]
     }
     occurrences = {o["id"]: o for o in export["occurrences"]}
@@ -148,25 +148,25 @@ def enrich(export, selected, *, include_imported=True, unavailable_projects=()):
             item["repository"] = repo["id"]
             imported_sources.append(item)
         export["sources"].extend(imported_sources)
-        for artifact in model["artifacts"]:
-            key = identity(artifact["identity"])
-            if key not in artifacts:
+        for trace_item in model["items"]:
+            key = identity(trace_item["identity"])
+            if key not in items:
                 if include_imported:
                     incomplete = True  # ambiguous identity excluded by the registry
                 continue
-            item = remap(artifact, source_ids, occurrence_ids)
-            if "parent" in item and identity(item["parent"]) not in artifacts:
+            item = remap(trace_item, source_ids, occurrence_ids)
+            if "parent" in item and identity(item["parent"]) not in items:
                 item.pop("parent")
                 incomplete = True
-            artifacts[key] = item
+            items[key] = item
         # The publication, not the current consumer locale, determines the
-        # language, native builder and destination of each remote artifact.
+        # language, native builder and destination of each remote item.
         destinations = {
             key: value for key, value in destinations.items() if key[0][0] != name
         }
         for destination in model["destinations"]:
-            key = identity(destination["artifact"])
-            if key in artifacts:
+            key = identity(destination["item"])
+            if key in items:
                 destinations[key, destination["language"], destination["builder"]] = (
                     deepcopy(destination)
                 )
@@ -178,7 +178,7 @@ def enrich(export, selected, *, include_imported=True, unavailable_projects=()):
         # Mark the effective graph incomplete rather than manufacturing a target.
         for occurrence in model["occurrences"]:
             if any(
-                identity(occurrence[k]) not in artifacts
+                identity(occurrence[k]) not in items
                 for k in ("resolved", "owner")
                 if k in occurrence
             ):
@@ -206,7 +206,7 @@ def enrich(export, selected, *, include_imported=True, unavailable_projects=()):
             occurrences[item["id"]] = item
         for edge in model["relationships"]:
             key = identity(edge["source"]), edge["type"], identity(edge["target"])
-            if key[0] not in artifacts or key[2] not in artifacts:
+            if key[0] not in items or key[2] not in items:
                 incomplete = True
                 continue
             item = remap(edge, source_ids, occurrence_ids)
@@ -234,7 +234,7 @@ def enrich(export, selected, *, include_imported=True, unavailable_projects=()):
             known = versions.get(occurrence["resolved"]["project"])
             if occurrence["resolved"]["project"] != project and known:
                 occurrence["resolvedVersion"] = known
-    export["artifacts"] = [artifacts[k] for k in sorted(artifacts)]
+    export["items"] = [items[k] for k in sorted(items)]
     export["destinations"] = [destinations[k] for k in sorted(destinations)]
     export["occurrences"] = [occurrences[k] for k in sorted(occurrences)]
     export["relationshipTypes"] = [types[k] for k in sorted(types)]

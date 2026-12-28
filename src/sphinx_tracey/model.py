@@ -137,7 +137,7 @@ class Statement(NamedTuple):
     targets: tuple[Mention, ...]
     #: The text of a nonempty cell that is no declaration.
     invalid: str | None
-    #: The cell belongs to a row that is an artifact.
+    #: The cell belongs to a row that is an item.
     in_row: bool
     row_subject: RowSubject | None = None
     header_location: Location | None = None
@@ -171,7 +171,7 @@ class DocumentData:
 
 @dataclass(frozen=True, slots=True)
 class External:
-    """An artifact of another project (REQ-031)."""
+    """An item of another project (REQ-031)."""
 
     id: str
     project: str
@@ -188,7 +188,7 @@ class Occurrence:
     target: str
     docname: str
     location: Location
-    #: The innermost artifact that contains the reference (REQ-015).
+    #: The innermost item that contains the reference (REQ-015).
     owner: str | None
     #: ``resolved``, ``undefined`` or ``ambiguous``.
     status: str
@@ -227,7 +227,7 @@ class Edge(NamedTuple):
 
 
 @dataclass(slots=True)
-class Artifact:
+class Item:
     """A resolvable identity, local or external."""
 
     identifier: Identifier
@@ -246,7 +246,7 @@ class Artifact:
 class Model:
     """The semantic model of the project, independent of any builder (REQ-025)."""
 
-    artifacts: dict[str, Artifact] = field(default_factory=dict)
+    items: dict[str, Item] = field(default_factory=dict)
     pending: list[Definition] = field(default_factory=list)
     #: Identities without an unambiguous target.
     ambiguous: frozenset[str] = frozenset()

@@ -317,11 +317,11 @@ def export_tif(app, model, *, content=False, documents=()):
         meta["sourceRepository"] = repo["id"]
     sources = Sources(model, root, context)
     external = {}
-    artifacts = []
+    items = []
     destinations = []
     refs = {
         a.id: ref(a.external.project if a.external else project, a.id)
-        for a in model.artifacts.values()
+        for a in model.items.values()
     }
     selected_docs = set(documents)
     if selected_docs - app.env.found_docs:
@@ -339,13 +339,13 @@ def export_tif(app, model, *, content=False, documents=()):
             **({"title": item.title} if item.title else {}),
         }
 
-    for artifact in model.artifacts.values():
-        record = {"identity": refs[artifact.id]}
-        if artifact.definition:
-            item = artifact.definition
+    for trace_item in model.items.values():
+        record = {"identity": refs[trace_item.id]}
+        if trace_item.definition:
+            item = trace_item.definition
             record.update(definition(item))
-            if artifact.parent:
-                record["parent"] = refs[artifact.parent]
+            if trace_item.parent:
+                record["parent"] = refs[trace_item.parent]
             # These are actual native anchors; HTML route is the Sphinx standalone convention.
             suffix = (
                 app.config.html_link_suffix or app.config.html_file_suffix or ".html"
@@ -357,7 +357,7 @@ def export_tif(app, model, *, content=False, documents=()):
                 + quote(item.anchor, safe="-_.:")
             )
         else:
-            item = artifact.external
+            item = trace_item.external
             external[item.project] = {
                 "id": item.project,
                 "branch": item.branch,
@@ -371,11 +371,11 @@ def export_tif(app, model, *, content=False, documents=()):
             if item.title:
                 record["title"] = item.title
             uri = item.uri
-        artifacts.append(record)
+        items.append(record)
         if uri and safe_uri(uri):
             destinations.append(
                 {
-                    "artifact": record["identity"],
+                    "item": record["identity"],
                     "language": language,
                     "builder": "html",
                     "uri": uri,
@@ -515,21 +515,21 @@ def export_tif(app, model, *, content=False, documents=()):
         ]
         edges = [e for e in edges if e["evidence"]]
         keep = {
-            a["identity"]["id"] for a in artifacts if a.get("document") in selected_docs
+            a["identity"]["id"] for a in items if a.get("document") in selected_docs
         }
         keep |= {e[k]["id"] for e in edges for k in ("source", "target")}
         keep |= {
             o[k]["id"] for o in occurrences for k in ("owner", "resolved") if k in o
         }
         parents = {
-            a["identity"]["id"]: a["parent"]["id"] for a in artifacts if "parent" in a
+            a["identity"]["id"]: a["parent"]["id"] for a in items if "parent" in a
         }
         for text in list(keep):
             while text in parents and parents[text] not in keep:
                 text = parents[text]
                 keep.add(text)
-        artifacts = [a for a in artifacts if a["identity"]["id"] in keep]
-        destinations = [d for d in destinations if d["artifact"]["id"] in keep]
+        items = [a for a in items if a["identity"]["id"] in keep]
+        destinations = [d for d in destinations if d["item"]["id"] in keep]
         pending = [p for p in pending if p["document"] in selected_docs]
     unavailable_inputs = any(
         s["state"] == "unavailable" for s in sources.records.values()
@@ -559,8 +559,8 @@ def export_tif(app, model, *, content=False, documents=()):
         "versionControlProvenance": repos,
         "sources": sorted(sources.records.values(), key=lambda s: s["id"]),
         "build": _build(app, context),
-        "artifacts": sorted(
-            artifacts, key=lambda a: (a["identity"]["project"], a["identity"]["id"])
+        "items": sorted(
+            items, key=lambda a: (a["identity"]["project"], a["identity"]["id"])
         ),
         "pending": sorted(
             pending, key=lambda p: (p["id"], p["document"], str(p["marker"]))
@@ -584,8 +584,8 @@ def export_tif(app, model, *, content=False, documents=()):
         "destinations": sorted(
             destinations,
             key=lambda d: (
-                d["artifact"]["project"],
-                d["artifact"]["id"],
+                d["item"]["project"],
+                d["item"]["id"],
                 d["language"],
                 d["builder"],
             ),
@@ -651,15 +651,15 @@ def inventory_projection(export):
         selected.pop("inventoryInputs", None)
     result["validity"] = "valid"
     result["selection"]["complete"] = True
-    result["artifacts"] = [
-        a for a in result["artifacts"] if a["identity"]["project"] == project
+    result["items"] = [
+        a for a in result["items"] if a["identity"]["project"] == project
     ]
-    for artifact in result["artifacts"]:
-        artifact.pop("title", None)
+    for trace_item in result["items"]:
+        trace_item.pop("title", None)
     result["destinations"] = [
         d
         for d in result["destinations"]
-        if d["artifact"]["project"] == project
+        if d["item"]["project"] == project
         and urlsplit(d["uri"]).scheme in ("http", "https")
     ]
     result["occurrences"] = [

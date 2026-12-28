@@ -9,9 +9,9 @@ from sphinx_tracey.tif import load, verify_source_bytes
 
 HANDBOOK = "engineering-handbook"
 HANDBOOK_URL = "https://github.com/hermesbaby/engineering-handbook.git"
-HANDBOOK_SNAPSHOT = ".tracey/snapshots/engineering-handbook/main/project.tracey.json"
-APPROVED_SOURCE = "399319ca8138d0d37b02e48a7a08c656aa0a1064"
-APPROVED_INVENTORY = "c59aba79f8048a3cab3337c16f45de44bed476de"
+HANDBOOK_SNAPSHOT = ".tracey/snapshots/engineering-handbook/main/index.tracey.json"
+APPROVED_SOURCE = "957badd77b9b6864a54fa077cf23e9757a5ab197"
+APPROVED_INVENTORY = "3c995297f14a5731e02326b7876a56074c538745"
 HANDBOOK_IDS = {"HB-001", "HB-002", "HB-003"}
 
 
@@ -62,14 +62,14 @@ def check_handbook(model, snapshot, checkout):
     assert foreign and {witness(s) for s in foreign} == {
         witness(s) for s in producer["sources"]
     }
-    assert {a["identity"]["id"] for a in producer["artifacts"]} == HANDBOOK_IDS
-    imported = [a for a in model["artifacts"] if a["identity"]["project"] == HANDBOOK]
+    assert {a["identity"]["id"] for a in producer["items"]} == HANDBOOK_IDS
+    imported = [a for a in model["items"] if a["identity"]["project"] == HANDBOOK]
     assert {a["identity"]["id"] for a in imported} == HANDBOOK_IDS
-    expected = {d["artifact"]["id"]: d["uri"] for d in producer["destinations"]}
+    expected = {d["item"]["id"]: d["uri"] for d in producer["destinations"]}
     observed = {
-        d["artifact"]["id"]: d["uri"]
+        d["item"]["id"]: d["uri"]
         for d in model["destinations"]
-        if d["artifact"]["project"] == HANDBOOK
+        if d["item"]["project"] == HANDBOOK
     }
     assert expected == observed and set(observed) == HANDBOOK_IDS
     links = {
@@ -124,16 +124,14 @@ def check(root: Path, path: Path, snapshot=None, checkout=None):
         if snapshot
         else fetch_and_check(model)
     )
-    guide = next(a for a in model["artifacts"] if a["identity"]["id"] == "GUIDE-001")
+    guide = next(a for a in model["items"] if a["identity"]["id"] == "GUIDE-001")
     fragments = guide["scope"]["fragments"]
     assert guide["scope"]["status"] == "exact"
     assert len(fragments) == 3
     assert fragments[1]["location"]["placements"]
-    assert all(
-        "text" not in f for a in model["artifacts"] for f in a["scope"]["fragments"]
-    )
+    assert all("text" not in f for a in model["items"] for f in a["scope"]["fragments"])
     print(
-        f"Validated TIF: {len(model['artifacts'])} artifacts, "
+        f"Validated TIF: {len(model['items'])} items, "
         f"{sum(x == 'verified' for x in states.values())} verified local and "
         f"{count} independently verified handbook sources."
     )
