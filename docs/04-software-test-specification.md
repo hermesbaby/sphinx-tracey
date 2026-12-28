@@ -180,7 +180,7 @@ Verifies REQ-066 and REQ-067. Build a strict HTML site containing multiple explo
 
 ### ^TST-54 — Federated inventory selection and isolation (planned)
 
-Verifies REQ-068. This scenario is part of the Release 1 acceptance baseline from G3b and has no executable acceptance evidence yet. Use disposable Git repositories representing an independently published handbook, a supplier, and a product. Exercise the following positive and negative controls:
+Verifies REQ-068. This scenario is part of the Release 1 acceptance baseline from G3b and remains open: configuration unit evidence exists, but live federation verification is pending. Use disposable Git repositories representing an independently published handbook, a supplier, and a product. Exercise the following positive and negative controls:
 
 - Build the handbook with no consumer configured, including with consumer repositories inaccessible; publish its local snapshot. Build a product consuming the handbook and supplier, resolve exact local/external IDs, verify actual supported HTML/PDF destinations and derive an analysis view over explicitly selected inputs. Verify no backlinks require a handbook rebuild or reverse dependency.
 - Exercise each accepted configuration shape, including the scalar and equivalent publication-only mapping; a single-element list and equivalent consumption-only mapping; multiple read-only inputs; and a mapping combining a publication destination with read-only inputs. Verify omitted and empty settings disable synchronization and publication. Check duplicate locator normalization, including a publication locator repeated in the consume list, and verify list ordering cannot grant write authority.

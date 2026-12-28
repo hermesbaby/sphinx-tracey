@@ -178,7 +178,7 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-065     | Domain vocabulary examples       | TST-52                                         | Traced | Schema, composition, UML and authored-claim fixtures                    |
 | REQ-066     | HTML explorer                    | TST-53                                         | Traced | Offline model, native destinations and read-only views                  |
 | REQ-067     | Portable analysis                | TST-53                                         | Traced | Browser/Python parity, filters and path observations                    |
-| REQ-068     | Federated Git inventories        | TST-54                                         | Open   | G3b: implementation and full verification pending                       |
+| REQ-068     | Federated Git inventories        | TST-54                                         | Traced | G3b: configuration only; full verification pending                      |
 
 ### Scenario and evidence review
 
@@ -210,7 +210,7 @@ The scenario groups below account for all 54 scenarios. Existing executable test
 | TST-51        | `test_vocabulary_resources.py`, `test_vocabulary_resource_builds.py`       | Traced; schema and resource verification                      |
 | TST-52        | `test_domain_vocabulary_examples.py`, packaging and binder builds          | Traced; examples and diagram verification                     |
 | TST-53        | `test_explorer.py`, `explorer_browser.cjs`                                 | Traced; browser CI passed on reviewed baseline                |
-| TST-54        | Disposable federated inventory and real handbook/consumer fixtures         | G3b: executable evidence pending                              |
+| TST-54        | Disposable federated inventory and real handbook/consumer fixtures         | G3b: unit fixtures pass; live integration pending             |
 
 ### Feasibility and risk review
 
@@ -502,3 +502,7 @@ The independent review checked the WP-13 analysis engine, CLI and native report,
 ### G3b entry baseline
 
 Starting revision: [d7ecf02](https://github.com/hermesbaby/sphinx-tracey/commit/d7ecf024813a8dc8b68b6b518376604c9e44905b). The integrated G3 acceptance evidence above remains valid for its reviewed scope. The subsequent [implementation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52299940141) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52299940180) passed. The [documentation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52299940162) passed strict HTML but the compiled PDF failed the existing layout check: an overfull vertical box of 1.62466 pt at generated LaTeX line 2808. Do not waive this check; investigate and verify the source correction with the compiled PDF and independent layout/link checker before integrating G3b. No acceptance or release is implied by the allocation decision.
+
+WP-20 entry increment: the inventory configuration is normalized in a pure component before any repository access. The focused tests cover disablement, the scalar/read-only/mapping equivalences, deterministic ordering, duplicate inputs, explicit authority, configuration-wide rejection, credential-free error messages, local path handling and SSH syntax. The initial test run failed because the component did not exist; later red/green boundary cases exercised malformed URI boundaries, control bytes and bracketed IPv6 hosts. All 30 focused unit cases passed. This supplies formal implementation/test traces only, not complete scenario acceptance. The new Sphinx integration witnesses for two independent inventories and obsolete-setting rejection remain red until the coordinator and configuration adapter exist.
+
+WP-20 wire-format assessment: the existing export has source-revision provenance and per-project selection descriptions, but no independently identified inventory input records or immutable inventory revisions. The selection schema is closed; a new field cannot be inserted into a version-1 object without a contract change. The existing enrichment also marks every selected project stale when any inventory diagnostic reports staleness. Before coordinator integration, elaborate a versioned wire-compatible migration and independently verify per-input freshness, deduplication provenance and publication projection. Do not equate source revision and inventory revision or infer input completeness from the selected project list.

@@ -68,8 +68,8 @@ def test_references_are_defined():
 
 # Preserve the original full-coverage assertions as mandatory release gates.
 # The separate exact-gap regression prevents any other loss of coverage.
-OUTSTANDING_REQUIREMENTS = {"REQ-068"}
-OUTSTANDING_SCENARIOS = {"TST-54"}
+OUTSTANDING_REQUIREMENTS = set()
+OUTSTANDING_SCENARIOS = set()
 # Explicitly specified future work, not allocated to the approved release baseline.
 # Once scheduled for a release, remove the corresponding entries and require coverage.
 PLANNED_REQUIREMENTS = set()

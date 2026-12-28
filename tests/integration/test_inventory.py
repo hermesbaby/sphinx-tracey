@@ -1121,3 +1121,60 @@ def test_explorer_distributed_destinations(project):
         ): "https://docs.example.org/Requirements/index.html#REQ-001",
         ("Tests", "TC-001"): "#TC-001",
     }
+
+
+def test_federated_read_only_consumption(make_site, git, tmp_path):
+    """TST-54 (REQ-068): two independent inventories resolve without publication."""
+    handbook = Hub(tmp_path / "handbook.git", git)
+    supplier = Hub(tmp_path / "supplier.git", git)
+    for inventory, name, identifier in (
+        (handbook, "Handbook", "GUIDE-001"),
+        (supplier, "Supplier", "SUP-001"),
+    ):
+        producer = Project(
+            make_site, git, inventory, name, f"# T\n\n^{identifier} text\n"
+        )
+        producer.site.conf(
+            f'project = "{name}"\ntracey_inventory = {str(inventory.path)!r}\n'
+            f'html_baseurl = "https://docs.example.org/{name}/"\n'
+        )
+        producer.commit()
+        producer.build(strict=True)
+        assert inventory.ids(name) == [identifier]
+    before = handbook.head(), supplier.head()
+    consumer = Project(
+        make_site,
+        git,
+        handbook,
+        "Product",
+        "# T\n\n^REQ-001 Uses GUIDE-001 and SUP-001.\n",
+    )
+    consumer.site.conf(
+        'project = "Product"\n'
+        f"tracey_inventory = {[str(handbook.path), str(supplier.path)]!r}\n"
+        'html_baseurl = "https://docs.example.org/Product/"\n'
+    )
+    consumer.commit()
+    result = consumer.build(strict=True)
+    assert (
+        'href="https://docs.example.org/Handbook/index.html#GUIDE-001"' in result.body()
+    )
+    assert (
+        'href="https://docs.example.org/Supplier/index.html#SUP-001"' in result.body()
+    )
+    assert (handbook.head(), supplier.head()) == before
+
+
+@pytest.mark.parametrize("obsolete", ["", "https://example.invalid/inventory.git"])
+def test_obsolete_inventory_setting_rejected_before_access(site, monkeypatch, obsolete):
+    """TST-54 (REQ-068): obsolete configuration fails closed, not as disabled."""
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("invalid configuration accessed an inventory")
+
+    monkeypatch.setattr(Repository, "fetch", forbidden)
+    site.conf(f"tracey_inventory_url = {obsolete!r}\ntracey_inventory = []\n")
+    site.index("# T\n\n^REQ-001 text\n")
+    result = site.build()
+    assert "invalid_configuration" in result.codes
+    assert "tracey_inventory" in result.warnings

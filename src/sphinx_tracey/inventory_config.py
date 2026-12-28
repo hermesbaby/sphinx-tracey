@@ -1,0 +1,111 @@
+"""Normalize inventory read inputs and explicit publication authority (REQ-068)."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+class InventoryConfigurationError(ValueError):
+    """Invalid inventory configuration; messages must not expose locators."""
+
+
+# Built-in Git transports; external remote helpers are not configuration data.
+_TRANSPORTS = {
+    "http",
+    "https",
+    "ssh",
+    "git",
+    "file",
+    "ftp",
+    "ftps",
+    "git+ssh",
+    "ssh+git",
+}
+_SCP = re.compile(r"(?:[^@/\s:]+@)?(?:\[[^\]]+\]|[^/\s:]+):.+\Z")
+
+
+def _locator(value: object, confdir: Path) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise InventoryConfigurationError("inventory locators must be nonblank strings")
+    if any(ord(char) < 32 or ord(char) == 127 for char in value):
+        raise InventoryConfigurationError("invalid inventory locator")
+    value = value.strip()
+    if value.startswith("-"):
+        raise InventoryConfigurationError("invalid inventory locator")
+    if "://" in value:
+        try:
+            parts = urlsplit(value)
+            if parts.scheme not in _TRANSPORTS:
+                raise ValueError
+            if parts.scheme == "file":
+                if not parts.path or parts.username or parts.password or parts.port:
+                    raise ValueError
+            elif (
+                not parts.hostname
+                or parts.port is not None
+                and not 0 < parts.port <= 65535
+            ):
+                raise ValueError
+            if parts.hostname and any(char.isspace() for char in parts.hostname):
+                raise ValueError
+        except ValueError:
+            raise InventoryConfigurationError("invalid inventory URL") from None
+        return value
+    # Git's remote-helper form can execute an arbitrary helper. Do not pass it on.
+    if re.match(r"^[^/\\:\s]+::", value) and not re.fullmatch(
+        r"(?:[^@/\s:]+@)?\[[0-9a-fA-F:.%]+\]:.+", value
+    ):
+        raise InventoryConfigurationError("invalid inventory locator")
+    # Git treats a colon before a slash as scp-style SSH, except drive paths on Windows.
+    if (
+        re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:/[^/]", value)
+        and value.split(":", 1)[0].lower() in _TRANSPORTS
+    ):
+        raise InventoryConfigurationError("invalid inventory URL")
+    path = Path(value)
+    if not path.drive and not path.is_absolute() and _SCP.fullmatch(value):
+        return value
+    if not path.drive and not path.is_absolute() and ":" in value.split("/", 1)[0]:
+        raise InventoryConfigurationError("invalid inventory locator")
+    try:
+        return str((confdir / path).resolve())
+    except (OSError, RuntimeError):
+        raise InventoryConfigurationError("invalid local inventory path") from None
+
+
+@dataclass(frozen=True)
+class InventoryPlan:
+    """A deterministic set of consumption locators and at most one write locator."""
+
+    consume: tuple[str, ...]
+    publish: str | None
+
+    @classmethod
+    def parse(cls, value: object, confdir: Path) -> InventoryPlan:
+        """Validate the entire configuration before any repository is contacted."""
+        readers: list = []
+        publisher: str | None = None
+        if isinstance(value, str):
+            if value:
+                publisher = _locator(value, confdir)
+        elif isinstance(value, list):
+            readers = value
+        elif isinstance(value, dict):
+            if value.keys() - {"consume", "publish"}:
+                raise InventoryConfigurationError("unknown inventory configuration key")
+            readers = value.get("consume", [])
+            if not isinstance(readers, list):
+                raise InventoryConfigurationError("inventory consume must be a list")
+            if "publish" in value:
+                publisher = _locator(value["publish"], confdir)
+        else:
+            raise InventoryConfigurationError(
+                "inventory must be a string, list or mapping"
+            )
+        consumption = {_locator(reader, confdir) for reader in readers}
+        if publisher is not None:
+            consumption.add(publisher)
+        return cls(tuple(sorted(consumption)), publisher)
