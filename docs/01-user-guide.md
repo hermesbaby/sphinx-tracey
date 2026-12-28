@@ -644,6 +644,8 @@ The shared inventory publishes `projects/<project>/<branch>/project.tracey.json`
 
 Authoritative external relationships appear in incoming and outgoing views without duplicating an authored assertion. A stale historical target version or missing external endpoint makes the effective model incomplete; a legacy snapshot supplies identities and links but not distributed edge evidence. Offline use may warn about stale or missing snapshots; do not treat a partial model as proof of coverage. A duplicate exact ID across contributing projects is ambiguous. Use globally distinct families or identifiers, or resolve collisions with the responsible authors. The [reference](12-user-reference.md#configuration) describes settings and the [continuation](06-continuation.md) records remaining localization changes.
 
+(selecting-an-inventory-storage-reference)=
+
 ### Selecting an inventory storage reference
 
 The storage reference syntax (ADR-024) is implemented in the WP-20 development increment; independent and integration acceptance remain pending. Use a URL ending in `@inventory` to select an existing orphan branch in a documentation repository. Without a suffix, Tracey selects the default branch. An explicit `refs/heads/inventory` is equivalent to the bare branch suffix.
