@@ -41,6 +41,10 @@ RCM-001 is realized by requirement SWR-001.
 
 Both declarations represent one canonical `realizes-control` edge from `SWR-001` to `RCM-001`, retaining both authored occurrences. The diagram does not create that edge.
 
+~~~{raw} latex
+\clearpage
+~~~
+
 ## Systems Engineering — ISO/IEC/IEEE 15288 and 29148
 
 Copy {download}`systems-engineering.yaml <../examples/vocabularies/systems-engineering.yaml>` and tailor the family names and claims to the project.
@@ -64,8 +68,17 @@ val --> need : validates
 @enduml
 ~~~
 
+~~~{raw} latex
+\clearpage
+~~~
+
 ~~~{literalinclude} ../examples/vocabularies/systems-engineering.yaml
 :language: yaml
+:caption: systems-engineering.yaml
+~~~
+
+~~~{raw} latex
+\clearpage
 ~~~
 
 ## Software Engineering — ISO/IEC/IEEE 12207
@@ -89,8 +102,17 @@ tst --> swr : verifies
 @enduml
 ~~~
 
+~~~{raw} latex
+\clearpage
+~~~
+
 ~~~{literalinclude} ../examples/vocabularies/software-engineering.yaml
 :language: yaml
+:caption: software-engineering.yaml
+~~~
+
+~~~{raw} latex
+\clearpage
 ~~~
 
 ## Risk management — ISO 14971 and general product safety
@@ -116,8 +138,17 @@ rcm --> risk : mitigates
 @enduml
 ~~~
 
+~~~{raw} latex
+\clearpage
+~~~
+
 ~~~{literalinclude} ../examples/vocabularies/risk-management.yaml
 :language: yaml
+:caption: risk-management.yaml
+~~~
+
+~~~{raw} latex
+\clearpage
 ~~~
 
 ## Medical devices — MDR, IEC 62304 and IEC 62366-1
@@ -142,8 +173,17 @@ evd --> clm : substantiates
 @enduml
 ~~~
 
+~~~{raw} latex
+\clearpage
+~~~
+
 ~~~{literalinclude} ../examples/vocabularies/medical-device.yaml
 :language: yaml
+:caption: medical-device.yaml
+~~~
+
+~~~{raw} latex
+\clearpage
 ~~~
 
 ## Automotive SPICE — illustrative engineering work products
@@ -167,8 +207,17 @@ svt --> sys : verifies-system
 @enduml
 ~~~
 
+~~~{raw} latex
+\clearpage
+~~~
+
 ~~~{literalinclude} ../examples/vocabularies/automotive-spice.yaml
 :language: yaml
+:caption: automotive-spice.yaml
+~~~
+
+~~~{raw} latex
+\clearpage
 ~~~
 
 ## Automotive functional safety — ISO 26262
@@ -196,8 +245,17 @@ hsr --> tsr : refines-tsr
 @enduml
 ~~~
 
+~~~{raw} latex
+\clearpage
+~~~
+
 ~~~{literalinclude} ../examples/vocabularies/functional-safety.yaml
 :language: yaml
+:caption: functional-safety.yaml
+~~~
+
+~~~{raw} latex
+\clearpage
 ~~~
 
 ## Cybersecurity — ISO/IEC 27001, IEC 81001-5-1 and ISO/SAE 21434
@@ -223,8 +281,17 @@ ctrl --> crisk : controls-cyber-risk
 @enduml
 ~~~
 
+~~~{raw} latex
+\clearpage
+~~~
+
 ~~~{literalinclude} ../examples/vocabularies/cybersecurity.yaml
 :language: yaml
+:caption: cybersecurity.yaml
+~~~
+
+~~~{raw} latex
+\clearpage
 ~~~
 
 ## Quality management — ISO 13485, ISO 9001 and IATF 16949
@@ -246,8 +313,13 @@ qev --> ca : evidences-action
 @enduml
 ~~~
 
+~~~{raw} latex
+\clearpage
+~~~
+
 ~~~{literalinclude} ../examples/vocabularies/quality-management.yaml
 :language: yaml
+:caption: quality-management.yaml
 ~~~
 
 ## Vocabulary versus a compliance profile
