@@ -39,7 +39,7 @@ The system shall authenticate its users.
 
 Verifies DEMO-REQ-001.
 
-```{trace-matrix}
+```{tracey-matrix}
 :rows: DEMO-REQ
 :columns: DEMO-TC
 :type: verifies
@@ -495,13 +495,13 @@ Append the direct verification coverage views to `index.md`:
 ~~~markdown
 ## Direct verification coverage
 
-```{trace-index}
+```{tracey-index}
 :family: REQ
 :columns: id, title, incoming
 :type: verifies
 ```
 
-```{trace-matrix}
+```{tracey-matrix}
 :rows: REQ
 :columns: TC
 :type: verifies
@@ -522,14 +522,14 @@ The coverage rule is optional and project-specific. It counts unique direct rela
 
 ### Using generated relationship views
 
-The currently implemented directives work with direct relationships in the effective model. Their options belong to each invocation, not to a global view catalog.
+All Tracey directives use the `tracey-` prefix. The following directives work with direct relationships in the effective model. Their options belong to each invocation, not to a global view catalog.
 
-| Directive       | Purpose                                                               |
-| --------------- | --------------------------------------------------------------------- |
-| `trace-index`   | Table of selected artifacts, with optional incoming/outgoing links.   |
-| `trace-list`    | Compact linked artifact list.                                         |
-| `trace-matrix`  | Direct edges between two sets of numbered artifact families.          |
-| `trace-next-id` | Next available number per numbered family (not an allocation action). |
+| Directive        | Purpose                                                               |
+| ---------------- | --------------------------------------------------------------------- |
+| `tracey-index`   | Table of selected artifacts, with optional incoming/outgoing links.   |
+| `tracey-list`    | Compact linked artifact list.                                         |
+| `tracey-matrix`  | Direct edges between two sets of numbered artifact families.          |
+| `tracey-next-id` | Next available number per numbered family (not an allocation action). |
 
 For index and list views, filter by `:family:`, `:id:` (glob patterns), `:document:` (Sphinx document names or glob patterns without file extensions), `:scope:`, `:within:` or `:exclude-within:`. The latter two select descendants of an identified artifact, not the artifact itself. Use `:sort: id` (default natural identifier order) or `:sort: document` and `:external:` to include external inventory artifacts. For an index, `:columns:` accepts `id`, `title`, `document`, `family`, `scope`, `outgoing`, `incoming` and `provenance`; the last column exposes graphical occurrence locations. The optional `:type:` filter selects relationship keys for incoming/outgoing links, not artifacts.
 
@@ -613,7 +613,7 @@ In the Software project's `conf.py` use the same inventory URL, set `project = "
 
 Satisfies SYS-001.
 
-```{trace-index}
+```{tracey-index}
 :family: SYS, SW
 :columns: id,title,outgoing
 :external:
@@ -685,7 +685,7 @@ The query reports covered and uncovered source artifacts, orphan sources and one
 The same query is available in a Sphinx report:
 
 ~~~markdown
-```{trace-report}
+```{tracey-report}
 :source: SYS
 :target: TC
 :relationship: satisfies, verifies
@@ -702,7 +702,7 @@ A strict build fails if the optional threshold is false or indeterminate. The re
 Add the following directive wherever navigation through the effective model is useful.
 
 ~~~markdown
-```{trace-explorer}
+```{tracey-explorer}
 :view: table
 :family: REQ, TST
 ```

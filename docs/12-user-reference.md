@@ -1170,12 +1170,12 @@ With these files included in one Sphinx corpus, dry-run shows assignments to `RE
 
 ## Generated views
 
-All current views are native Sphinx structures derived from the effective semantic model. They do not create evidence or modify sources. Output is available in supported builders; generated links are navigable where the builder supports internal and external destinations. Arguments are local to each invocation.
+All Tracey directives use the `tracey-` prefix. All current views are derived from the effective semantic model. They do not create evidence or modify sources. Output is available in supported builders; generated links are navigable where the builder supports internal and external destinations. Arguments are local to each invocation.
 
 ### Artifact index
 
 ~~~markdown
-```{trace-index}
+```{tracey-index}
 :id: REQ-055, REQ-056
 :columns: id,scope,incoming
 :type: verifies
@@ -1184,7 +1184,7 @@ All current views are native Sphinx structures derived from the effective semant
 
 The following live invocation uses two actual requirements in this binder; it shows their incoming verification relationships, not test results.
 
-~~~{trace-index}
+~~~{tracey-index}
 :id: REQ-055, REQ-056
 :columns: id,scope,incoming
 :type: verifies
@@ -1195,12 +1195,12 @@ The following live invocation uses two actual requirements in this binder; it sh
 ### Artifact list
 
 ~~~markdown
-```{trace-list}
+```{tracey-list}
 :id: TST-43, TST-44
 ```
 ~~~
 
-~~~{trace-list}
+~~~{tracey-list}
 :id: TST-43, TST-44
 ~~~
 
@@ -1209,7 +1209,7 @@ This compact list links to the selected test scenarios and displays their titles
 ### Traceability matrix
 
 ~~~markdown
-```{trace-matrix}
+```{tracey-matrix}
 :rows: REQ
 :columns: GUIDE
 :id: REQ-055, REQ-056
@@ -1217,7 +1217,7 @@ This compact list links to the selected test scenarios and displays their titles
 ```
 ~~~
 
-~~~{trace-matrix}
+~~~{tracey-matrix}
 :rows: REQ
 :columns: GUIDE
 :id: REQ-055, REQ-056
@@ -1229,12 +1229,12 @@ In this live view the rows are two provenance requirements and the column is the
 ### Next-ID view
 
 ~~~markdown
-```{trace-next-id}
+```{tracey-next-id}
 :family: GUIDE
 ```
 ~~~
 
-~~~{trace-next-id}
+~~~{tracey-next-id}
 :family: GUIDE
 ~~~
 
@@ -1267,7 +1267,7 @@ The independent CLI accepts a local TIF export; it never rebuilds or retrieves a
 | `query MODEL`           | Inspect direct or indirect paths and coverage.    |
 | `check MODEL`           | Evaluate the required `--min-coverage` threshold. |
 
-All three commands accept `--format text` (default) or `--format json`. Validation also accepts `--source-root ROOT` for explicit local source-byte verification. Query and check accept the following options; the corresponding `trace-report` directive uses colon-delimited option names, with multiple values separated by commas rather than repeated flags.
+All three commands accept `--format text` (default) or `--format json`. Validation also accepts `--source-root ROOT` for explicit local source-byte verification. Query and check accept the following options; the corresponding `tracey-report` directive uses colon-delimited option names, with multiple values separated by commas rather than repeated flags.
 
 | CLI option                             | Meaning                                                       |
 | -------------------------------------- | ------------------------------------------------------------- |
@@ -1283,7 +1283,7 @@ All three commands accept `--format text` (default) or `--format json`. Validati
 Repeated options are alternatives within one filter; different filters intersect. Omitted filters impose no restriction. Quality gates compare exact ratios before rounding; 0 denotes pass, 1 an evaluated failure and 2 invalid or indeterminate input. Query returns known observations even for incomplete valid input, labeled unknown; it does not certify coverage. Invalid arguments are reported on stderr. Empty source or target sets cannot pass a gate.
 
 ~~~markdown
-```{trace-report}
+```{tracey-report}
 :source: REQ
 :target: TST
 :relationship: verifies
@@ -1297,7 +1297,7 @@ The optional `:uncovered:` flag hides successful paths but retains coverage tota
 
 ### Interactive HTML explorer
 
-`trace-explorer` takes no body or mandatory arguments. Its optional `:view:` selects `table` (default), `cards`, `tree`, `relationships`, `matrix`, `findings` or `paths`. Optional comma-separated `:family:`, `:project:` and `:relationship:` set the initial filter values. All instances are independently interactive and retain one shared inert snapshot per containing HTML page. The matrix shows direct edges and clips the visible grid to 40 rows/columns with an explicit notice; coverage totals use the full selection. The adjacent path view supports the shared depth/direction semantics, and findings distinguish observed orphans, uncovered sources, pending allocation, unresolved/ambiguous occurrences and diagnostics. The explorer does not expose optional authored scope text or evaluate CI pass/fail.
+`tracey-explorer` takes no body or mandatory arguments. Its optional `:view:` selects `table` (default), `cards`, `tree`, `relationships`, `matrix`, `findings` or `paths`. Optional comma-separated `:family:`, `:project:` and `:relationship:` set the initial filter values. All instances are independently interactive and retain one shared inert snapshot per containing HTML page. The matrix shows direct edges and clips the visible grid to 40 rows/columns with an explicit notice; coverage totals use the full selection. The adjacent path view supports the shared depth/direction semantics, and findings distinguish observed orphans, uncovered sources, pending allocation, unresolved/ambiguous occurrences and diagnostics. The explorer does not expose optional authored scope text or evaluate CI pass/fail.
 
 The directive is rendered only by Sphinx HTML, DirHTML and SingleHTML builders. Other builders omit it completely. The [live explorer](10-traceability-explorer.md) demonstrates the default presentation. Use the available native links to navigate to source documentation; missing destinations are not invented.
 

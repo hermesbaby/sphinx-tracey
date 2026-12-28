@@ -52,7 +52,7 @@ def main():
             "The system logs.\n\n"
             "## Test ^TC-001\n\n"
             "Verifies REQ-001.\n\n"
-            "```{trace-index}\n:columns: id,incoming,outgoing\n```\n",
+            "```{tracey-index}\n:columns: id,incoming,outgoing\n```\n",
             encoding="utf-8",
         )
         run(root, "i18n", "gettext")

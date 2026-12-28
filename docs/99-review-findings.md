@@ -8,7 +8,7 @@ Each finding has a permanent identifier in the RF family. Allocate a new identif
 
 The generated index links to all registered findings, including closed ones. Severity and status are maintained in the individual finding records.
 
-~~~{trace-index}
+~~~{tracey-index}
 :family: RF
 :columns: id, title
 :sort: id

@@ -318,26 +318,26 @@ def test_gettext_catalog_roundtrip(site):
 VIEWS = """\
 # Title
 
-```{trace-next-id}
+```{tracey-next-id}
 ```
 
-```{trace-index}
+```{tracey-index}
 :columns: id, title, document, family, scope, outgoing, incoming
 :family: REQ
 ```
 
-```{trace-list}
+```{tracey-list}
 :id: "*-01*"
 :sort: document
 ```
 
-```{trace-matrix}
+```{tracey-matrix}
 :rows: TC
 :columns: REQ
 :type: verifies
 ```
 
-```{trace-matrix}
+```{tracey-matrix}
 :rows: REQ
 :columns: TC
 :type: verifies
@@ -345,11 +345,11 @@ VIEWS = """\
 :within: REQ-010
 ```
 
-```{trace-list}
+```{tracey-list}
 :family: XYZ
 ```
 
-```{trace-list}
+```{tracey-list}
 :within: XYZ-1
 ```
 
@@ -376,6 +376,33 @@ def cells(html):
         ]
         for row in rows
     ]
+
+
+@pytest.mark.parametrize(
+    "suffix", ["next-id", "index", "list", "matrix", "report", "explorer"]
+)
+def test_legacy_directive_name_is_not_registered(site, suffix):
+    """TST-20 (REQ-023): no compatibility aliases for pre-release names."""
+    name = f"trace-{suffix}"
+    site.index(f"# Title\n\n```{{{name}}}\n```\n")
+    result = site.build(strict=True)
+    assert result.statuscode != 0
+    assert name in result.warnings
+    assert "Unknown directive" in result.warnings
+
+
+def test_directive_namespace():
+    """TST-20 (REQ-023): all public directives share the Tracey namespace."""
+    from sphinx_tracey.views import DIRECTIVES
+
+    assert set(DIRECTIVES) == {
+        "tracey-next-id",
+        "tracey-index",
+        "tracey-list",
+        "tracey-matrix",
+        "tracey-report",
+        "tracey-explorer",
+    }
 
 
 def test_views(site):
@@ -435,7 +462,7 @@ def test_next_id_at_numerical_limit(site, reserved_by_reference):
     occupied = f"Reserved {limit}." if reserved_by_reference else f"^{limit} Last"
     site.index(
         f"# Title\n\n^{last} Prior\n\n{occupied}\n\n"
-        "^TC-009 Test\n\n```{trace-next-id}\n```\n"
+        "^TC-009 Test\n\n```{tracey-next-id}\n```\n"
     )
     result = site.build(strict=not reserved_by_reference)
     assert result.statuscode == 0
@@ -452,7 +479,7 @@ def test_next_id_at_numerical_limit(site, reserved_by_reference):
     ]
     assert "REQ-1000000000000000000" not in result.body()
     # The final valid slot is still offered before it has been reserved.
-    site.index(f"# Title\n\n^{last} Prior\n\n```{{trace-next-id}}\n```\n")
+    site.index(f"# Title\n\n^{last} Prior\n\n```{{tracey-next-id}}\n```\n")
     result = site.build(strict=True)
     assert result.statuscode == 0
     table = re.search(r"<table.*?</table>", result.body(), re.DOTALL).group()
@@ -471,13 +498,13 @@ def test_next_id_at_numerical_limit(site, reserved_by_reference):
 )
 def test_invalid_view_options(site, options):
     """TST-20 (REQ-021, REQ-026)."""
-    site.index(f"# Title\n\n```{{trace-index}}\n{options}\n```\n")
+    site.index(f"# Title\n\n```{{tracey-index}}\n{options}\n```\n")
     assert site.build(strict=True).statuscode == 1
 
 
 def test_incomplete_matrix(site):
     """TST-20 (REQ-026)."""
-    site.index("# Title\n\n```{trace-matrix}\n:rows: A\n```\n")
+    site.index("# Title\n\n```{tracey-matrix}\n:rows: A\n```\n")
     assert "needs the option :columns:" in site.build().warnings
 
 
@@ -779,7 +806,7 @@ def test_localized_compiled_pdf(site, require_pdf):
     site.index(
         "# Translation book ^DOC-001\n\n## Requirement ^REQ-001\n\n"
         "Logs events.\n\n## Test ^TC-001\n\nVerifies REQ-001.\n\n"
-        "```{trace-index}\n:columns: id,incoming,outgoing\n```\n"
+        "```{tracey-index}\n:columns: id,incoming,outgoing\n```\n"
     )
     site.conf('language = "en"\nlocale_dirs = ["_locales"]\n')
     catalog = Catalog(locale="fr")

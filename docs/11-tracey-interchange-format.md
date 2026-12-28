@@ -98,7 +98,7 @@ The inventory path is `projects/<project>/<branch>/project.tracey.json`. Apply t
 
 The following live index derives incoming verification evidence for the inventory requirement from the binder. In a distributed build the same view includes resolvable canonical imported relationships, without manufacturing inverse evidence.
 
-~~~{trace-index}
+~~~{tracey-index}
 :id: REQ-059
 :columns: id, incoming
 :type: verifies

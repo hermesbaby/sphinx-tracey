@@ -122,21 +122,21 @@ Following the flexible Melexis approach, request a report where it is needed in 
 Illustrative matrix and list syntax, not the current guaranteed interface:
 
 ````markdown
-```{trace-matrix} Requirements verification
+```{tracey-matrix} Requirements verification
 :source: SWR
 :target: TC
 :relationship: verified_by
 :statistics:
 ```
 
-```{trace-list} Uncovered software requirements
+```{tracey-list} Uncovered software requirements
 :source: SWR
 :target: TC
 :relationship: verified_by
 :uncovered:
 ```
 
-```{trace-explorer}
+```{tracey-explorer}
 :family: SWR, TC
 :view: matrix
 ```

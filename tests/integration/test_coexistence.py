@@ -49,7 +49,7 @@ def test_no_deprecated_interfaces(tree):
     """TST-29 (REQ-038): Tracey itself uses no interface that Sphinx will remove."""
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        tree.index("# Title\n\nREQ-1 {ref}`REQ-1`\n\n```{trace-index}\n```\n")
+        tree.index("# Title\n\nREQ-1 {ref}`REQ-1`\n\n```{tracey-index}\n```\n")
         tree.build()
         tree.build("latex")
     assert [w for w in caught if "sphinx_tracey" in w.filename] == []

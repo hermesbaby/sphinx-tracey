@@ -642,7 +642,7 @@ def test_graphical_pdf_destination(site):
 
         The table is TAB-001. The task is TC-001.
 
-        ```{trace-index}
+        ```{tracey-index}
         :family: REQ
         :columns: id,incoming,provenance
         ```
@@ -821,7 +821,7 @@ def test_legacy_template_dependency(site):
         :template: legacy.j2
         ```
 
-        ```{trace-index}
+        ```{tracey-index}
         :family: TC
         ```
         """)

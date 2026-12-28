@@ -78,26 +78,26 @@ The standards, quality and tool-assurance chapters describe adoption objectives 
 
 The following generated views use the current binder model rather than manually maintained copies of the artifacts. The next-number table is a guide for contributors when extending the specifications, detailed design or open technical decisions; it does not allocate identifiers. An exhausted number space is displayed as Exhausted without a proposed invalid identifier. The actual binder families are not exhausted; independent boundary tests cover that state.
 
-```{trace-next-id}
+```{tracey-next-id}
 :family: REQ, TST, ADR, DD, OD, RSK, EXP
 ```
 
 The published architectural decision titles are listed directly from their definitions.
 
-```{trace-list}
+```{tracey-list}
 :family: ADR
 ```
 
 The risk index provides direct outbound links to the recorded evidence and mitigations.
 
-```{trace-index}
+```{tracey-index}
 :family: RSK
 :columns: id, title, outgoing
 ```
 
 The following matrix shows direct references from the first two parser and scope risks to the feasibility experiments. A mark denotes an authored relationship, not acceptance of an experiment or mitigation of a risk.
 
-```{trace-matrix}
+```{tracey-matrix}
 :rows: RSK
 :columns: EXP
 :id: RSK-001, RSK-002
@@ -467,3 +467,7 @@ The optional source-distribution examples and binder chapter refine WP-14 throug
 WP-15 embedded explorer increment: a reference-only inert snapshot and inline package resources preserve offline operation and independent directive instances. The pure JavaScript traversal port is compared with Python on an actual TIF export. An incremental regression changes an unowned mention without changing any edge and verifies explorer regeneration. The initial local Chromium wrapper resolves to a missing executable, so browser interaction remains a mandatory new CI job rather than a claimed local success. The optional standalone CLI viewer is deferred; the embedded explorer is self-contained and does not fetch files.
 
 The local explorer dogfood built strict HTML and the model export, independently validating 212 artifacts and 28 source files; the actual 173-page PDF omitted the explorer and passed layout/link verification (1,305 internal links, 1,735 destinations, zero problems). Native HTML, DirHTML and SingleHTML route fixtures, safe payload encoding and the portable analysis parity checks passed. Browser CI and integration remain open.
+
+### Directive namespace increment
+
+The product owner approved the pre-release namespace change in ADR-022 (REQ-023, TST-20). All six public directives and maintained invocations use the `tracey-` prefix; archived feasibility inputs remain unchanged. The seven independent registration and former-name rejection regressions failed against the original implementation and passed after the rename, along with the positive direct-view fixture (eight cases). Strict HTML with pinned Filetree passed and the live binder uses every renamed directive. Ruff lint/format and Markdown lint passed. Full regression, compiled PDF and branch CI remain integration gates; no compatibility alias or release is authorized.

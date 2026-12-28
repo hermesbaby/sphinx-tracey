@@ -127,7 +127,7 @@ def test_publication_and_external_links(project, hub):
     consumer = project(
         "Software",
         "# T\n\n^SW-001 satisfies SYS-001\n\nLater SYS-009\n"
-        "\n```{trace-list}\n:external:\n```\n",
+        "\n```{tracey-list}\n:external:\n```\n",
     )
     result = consumer.build()
     assert result.codes == ["5:undefined_reference"]
@@ -629,7 +629,7 @@ def test_distributed_tif_evidence_backlinks_and_no_republication(project, hub):
 
     req = project(
         "Requirements",
-        "# Requirements\n\n^REQ-001 Statement.\n\n```{trace-index}\n:family: REQ\n:columns: id,incoming\n```\n",
+        "# Requirements\n\n^REQ-001 Statement.\n\n```{tracey-index}\n:family: REQ\n:columns: id,incoming\n```\n",
     )
     assert req.build(strict=True).statuscode == 0
     test = project("Tests", "# Tests\n\n^TC-001 Verifies REQ-001.\n")
@@ -790,7 +790,7 @@ def test_distributed_backlink_compiled_pdf(project):
         pytest.skip("needs latexmk and pdflatex")
     req = project(
         "R",
-        "# Root\n\n^REQ-001 Requirement.\n\n```{trace-index}\n:id: REQ-001\n:columns: id,incoming\n```\n",
+        "# Root\n\n^REQ-001 Requirement.\n\n```{tracey-index}\n:id: REQ-001\n:columns: id,incoming\n```\n",
     )
     req.build(strict=True)
     test = project("T", "# Root\n\n^TC-001 Verifies REQ-001.\n")

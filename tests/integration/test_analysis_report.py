@@ -17,7 +17,7 @@ GRAPH = """# Graph
 """
 
 REPORT = """
-```{trace-report}
+```{tracey-report}
 :source: SYS
 :target: TC
 :relationship: satisfies, verifies

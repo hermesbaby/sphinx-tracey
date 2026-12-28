@@ -73,7 +73,7 @@ Status: active normative specification baseline, reconciled 2026-12-27. The Rele
 : Tracey shall render definition IDs visibly, preserving authored leading or trailing placement, with default format [ID]. It shall render references visibly as ID and link to proper destinations where supported. Formatting affects presentation only.
 
 ^REQ-023
-: Tracey shall preserve native Sphinx/MyST processing, labels, heading/figure/table numbering, links, roles, directives, protected contexts and builder semantics. It shall register compatible native labels and separate safe internal destinations, and reject collisions. Only bare Tracey reference syntax creates custom authored trace occurrences.
+: Tracey shall preserve native Sphinx/MyST processing, labels, heading/figure/table numbering, links, roles, directives, protected contexts and builder semantics. It shall register compatible native labels and separate safe internal destinations, and reject collisions. Only bare Tracey reference syntax creates custom authored trace occurrences. All public Sphinx directives provided by Tracey shall use the `tracey-` prefix; Tracey shall not register aliases with the former prefix.
 
 ^REQ-024
 : Tracey shall support builder-independent semantics in HTML and LaTeX/PDF, including actual link destinations. It shall suppress unsafe nested links and bookmark markup as needed. Native links are not rewritten; wikilink and embedded expressions are protected, not interpreted as Tracey relationships.

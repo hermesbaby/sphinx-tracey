@@ -28,7 +28,7 @@ def explorer_site(site):
     )
     site.put("sub/explore.md", "# Explore\n")
     original = site.model(strict=True)
-    view = "\n```{trace-explorer}\n:view: table\n:family: REQ\n```\n"
+    view = "\n```{tracey-explorer}\n:view: table\n:family: REQ\n```\n"
     site.put("sub/explore.md", "# Explore\n" + view + view.replace("table", "matrix"))
     return site, original
 
@@ -173,7 +173,7 @@ def test_explorer_invalid_and_incomplete_evidence(site):
         "# Root\n\n"
         "## `</script><img src=x onerror=alert(1)>` ^REQ-001\n\n"
         "Mention REQ-999 here.\n\n^TC-000 Pending test.\n\n"
-        "```{trace-explorer}\n:view: findings\n```\n"
+        "```{tracey-explorer}\n:view: findings\n```\n"
     )
     result = site.build()
     data = payload(result.body())["model"]

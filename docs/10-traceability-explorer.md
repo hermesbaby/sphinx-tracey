@@ -80,14 +80,14 @@ Neither form needs an external CDN, server, proprietary database or runtime netw
 Illustrative MyST syntax:
 
 ```markdown
-:::{trace-explorer}
+:::{tracey-explorer}
 :::
 ```
 
 A locally parameterized initial view could be requested:
 
 ```markdown
-:::{trace-explorer}
+:::{tracey-explorer}
 :family: REQ, TC
 :view: matrix
 :::
@@ -160,7 +160,7 @@ Apply the [development methodology](00-c-development-methodology.md) and formal 
 
 The following instance explores the effective traceability model of this binder. It is included only in HTML output.
 
-```{trace-explorer}
+```{tracey-explorer}
 :view: table
 :family: REQ, TST
 ```

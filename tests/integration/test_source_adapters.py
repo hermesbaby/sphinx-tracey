@@ -720,7 +720,7 @@ def test_graphical_view_provenance(site):
         ^FIG-001 Figure.
         ```
 
-        ```{trace-index}
+        ```{tracey-index}
         :family: REQ
         :columns: id,incoming,provenance
         ```
@@ -757,7 +757,7 @@ def test_graphical_view_invalidation(site):
         """
         # View
 
-        ```{trace-index}
+        ```{tracey-index}
         :family: REQ
         :columns: id,provenance
         ```

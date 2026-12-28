@@ -8,8 +8,8 @@ import pytest
 
 PAGES = {
     "index.md": "# Index\n\nREQ-001 and TC-001 and REQ-003\n\n```{toctree}\n:glob:\n*\n```\n\n"
-    "```{trace-index}\n:columns: id, title, document, incoming\n```\n\n"
-    "```{trace-next-id}\n```\n",
+    "```{tracey-index}\n:columns: id, title, document, incoming\n```\n\n"
+    "```{tracey-next-id}\n```\n",
     "a.md": "# A\n\n^REQ-001 One, see REQ-003\n\n```{include} part.inc\n```\n",
     "b.md": "# B\n\n## Test ^TC-001\n\nVerifies REQ-001 and REQ-002.\n",
     "c.md": "# C\n\nNothing\n",

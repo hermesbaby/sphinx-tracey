@@ -279,12 +279,12 @@ def _render_explorer(model, options, domain, linker):
 
 
 DIRECTIVES = {
-    "trace-next-id": TraceNextId,
-    "trace-index": TraceIndex,
-    "trace-list": TraceList,
-    "trace-matrix": TraceMatrix,
-    "trace-report": TraceReport,
-    "trace-explorer": TraceExplorer,
+    "tracey-next-id": TraceNextId,
+    "tracey-index": TraceIndex,
+    "tracey-list": TraceList,
+    "tracey-matrix": TraceMatrix,
+    "tracey-report": TraceReport,
+    "tracey-explorer": TraceExplorer,
 }
 
 
