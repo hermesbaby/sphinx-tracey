@@ -433,9 +433,7 @@ Use incoming and outgoing views to inspect links before a change. If a changed r
 
 ### A complete verification and review example
 
-The following two files form a runnable, independent documentation project. Install sphinx-tracey in the Python environment first. The example uses explicit authored claims, a custom neutral review heading, direct verification coverage and generated views. Neither the family names nor the coverage constraint imply that any test was executed or passed.
-
-Create `conf.py`:
+Install sphinx-tracey to run this independent two-file project. It demonstrates explicit claims, a custom neutral review heading, direct verification coverage and generated views. Family names and coverage constraints do not prove test execution or success. Create `conf.py`:
 
 ~~~python
 extensions = ["sphinx_tracey"]
