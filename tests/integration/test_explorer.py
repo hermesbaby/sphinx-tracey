@@ -23,7 +23,8 @@ def payload(html):
 @pytest.fixture
 def explorer_site(site):
     site.index(
-        "# Root\n\n^REQ-001 Requirement.\n\n^TC-001 Verifies REQ-001.\n\n"
+        "# Root\n\n^SYS-001 System requirement.\n\n"
+        "^REQ-001 Satisfies SYS-001.\n\n^TC-001 Verifies REQ-001.\n\n"
         "```{toctree}\nsub/explore\n```\n"
     )
     site.put("sub/explore.md", "# Explore\n")
@@ -45,6 +46,7 @@ def test_explorer_html_and_other_builders(explorer_site):
     assert {a["identity"]["id"] for a in data["model"]["artifacts"]} == {
         "REQ-001",
         "TC-001",
+        "SYS-001",
     }
     assert any(a["href"] == "../index.html#REQ-001" for a in data["presentation"])
     model = site.model(strict=True)

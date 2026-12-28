@@ -1096,3 +1096,28 @@ def test_vocabulary_resource_publication(project, hub):
     result = p.build()
     assert "is not committed" in result.status
     assert hub.head() == before
+
+
+def test_explorer_distributed_destinations(project):
+    """TST-53 (REQ-066): link the selected qualified local and foreign identities."""
+    from test_explorer import payload
+
+    req = project("Requirements", "# Requirements\n\n^REQ-001 Statement.\n")
+    assert req.build(strict=True).statuscode == 0
+    test = project(
+        "Tests",
+        "# Tests\n\n^TC-001 Verifies REQ-001.\n\n```{tracey-explorer}\n```\n",
+    )
+    result = test.build(strict=True)
+    assert result.statuscode == 0, result.warnings
+    data = payload(result.body())
+    assert {
+        (entry["identity"]["project"], entry["identity"]["id"]): entry["href"]
+        for entry in data["presentation"]
+    } == {
+        (
+            "Requirements",
+            "REQ-001",
+        ): "https://docs.example.org/Requirements/index.html#REQ-001",
+        ("Tests", "TC-001"): "#TC-001",
+    }
