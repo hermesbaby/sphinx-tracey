@@ -30,6 +30,19 @@ EXP-01, EXP-02 and EXP-09 have partial WP-1 experimental evidence: see [parser o
 09-11-source-adapters
 ~~~
 
+## Proposed performance workloads
+
+For WP-17 and EXP-07, evaluate representative workloads of increasing size. The following artifact counts are proposed benchmark scenarios, not approved capacity requirements, performance limits or acceptance criteria.
+
+| Workload                    | Artifact count |
+| --------------------------- | -------------: |
+| Small project               |            100 |
+| Ordinary engineering binder |          1,000 |
+| Large project               |         10,000 |
+| Distributed corpus          |        100,000 |
+
+The existing `tools/benchmark.py` generates synthetic local documentation (default: 1,000 documents with 10 artifacts each). Extend the evaluation as appropriate to local and distributed corpora, recording corpus composition, document counts, relationship density, configuration and reproducible environment. Measure clean and incremental build runtime, peak memory and similarity-diagnostic precision/recall, including realistic identifier distributions and known typo/false-positive controls. Use the results to propose acceptance limits for product-owner agreement; no performance gate is closed by this plan.
+
 ## Historical evidence migrated from sphinx-tracey-old
 
 Source: commit df87a17f142540311e14a2d4262e921da7df20f7 of the former repository. The raw reports, runner, fixture and recorded results are retained unchanged under the historical archive at `_listings/historical/`. The full tracked source tree (124 files) of the former repository is preserved with original paths and verified Git blob hashes. Its reports and specifications are historical, not normative. The original probes use hash-based syntax, subsequently superseded by paired exclamation delimiters and now caret anchors. They ran on Linux, Python 3.12.14, Sphinx 9.1.1 and MyST 5.2.0. This establishes no production compatibility range.

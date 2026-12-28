@@ -124,6 +124,8 @@ Record experiments and evidence in [technical feasibility](05-feasibility/index.
 - Link applicable tests to the requirements and test scenarios they verify. A declared trace is not proof of execution or success.
 - Check actual Sphinx HTML and compiled PDF destinations where relevant, not just successful compilation; use independent fixtures alongside dogfooding.
 
+**Conversation-independent engineering continuity.** The version-controlled specification binder is the authoritative engineering memory of the project. Its requirements, decisions, rationale, implementation status, review findings and verification evidence shall enable any qualified human or AI contributor to resume development without relying on previous conversations.
+
 ## Directive dogfooding
 
 For every new or materially changed Tracey directive, use the directive for a meaningful live purpose in this project's own specification or user guide as part of the same development increment. A fenced syntax example alone does not count: an actual invocation must be processed by the candidate extension. Prefer a real view of the binder's requirements, decisions, risks or tests rather than introducing artificial artifacts solely to exercise a feature. Document the intended output and verify the actual rendered result, links, filtering and relevant options in strict HTML and compiled PDF with both Tracey and Filetree. For an explicitly builder-specific directive, verify the supported builder's result and the specified behavior (for example omission) in other builders.

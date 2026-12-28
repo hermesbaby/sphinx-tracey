@@ -192,7 +192,7 @@ Reviewed baseline: [147c357](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-009 — Equivalent family restrictions conflict
 
 - Severity: Medium.
-- Status: Closed upon integration after corrective CI passes.
+- Status: Closed.
 - Work package: WP-14.
 - Affected requirement and scenario: REQ-006, REQ-064; TST-51; ADR-020.
 
@@ -200,12 +200,12 @@ Reviewed baseline: [147c357](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action and closure criteria.** Compare directed pairs using the existing family grammar in both composition paths, preserving case, segment boundaries and orientation. Equivalent delimiter spellings shall compose; reversed pairs remain disallowed and genuinely different restrictions conflict.
 
-**Closure evidence.** The new independent fixture failed before the correction and passed afterward; all 13 vocabulary-resource and domain-example unit tests passed. The correction is recorded in [corrective commit a0a0b96](https://github.com/hermesbaby/sphinx-tracey/commit/a0a0b9679aeb34f619a09a9a4ad3317fa58f6103). The existing conflict and reversed-orientation negative controls remain unchanged. The corrective revision passed Linux implementation and strict documentation CI; see the [G3 implementation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52285979969) and the continuation ledger for the integration conditions.
+**Closure evidence.** The new independent fixture failed before the correction and passed afterward; all 13 vocabulary-resource and domain-example unit tests passed. The correction is recorded in [corrective commit a0a0b96](https://github.com/hermesbaby/sphinx-tracey/commit/a0a0b9679aeb34f619a09a9a4ad3317fa58f6103). The existing conflict and reversed-orientation negative controls remain unchanged. The corrective revision passed Linux implementation and strict documentation CI; see the [corrective implementation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52285979969). Closure was confirmed on [integrated revision c83ef2d](https://github.com/hermesbaby/sphinx-tracey/commit/c83ef2d4b8179f7aac768fa76370960dcdd7a04a), with all applicable CI passing, including [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921631) and [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921706).
 
 ### ^RF-010 — Explorer findings ignore the selected maximum depth
 
 - Severity: Medium.
-- Status: Closed upon integration after corrective CI passes.
+- Status: Closed.
 - Work package: WP-15.
 - Affected requirement and scenario: REQ-062, REQ-067; TST-53; ADR-011.
 
@@ -213,4 +213,4 @@ Reviewed baseline: [147c357](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action and closure criteria.** Use the selected depth in findings and paths; the matrix remains a direct-edge view. Verify both observations in an actual offline browser, and preserve the independent portable-engine parity and invalid-depth behavior.
 
-**Closure evidence.** The expanded native Sphinx fixture and actual Chromium regression reproduced the false uncovered result before correction and passed after it. The independent cross-project destination fixture also passed. The correction is recorded in [corrective commit 3b238c2](https://github.com/hermesbaby/sphinx-tracey/commit/3b238c2fc9020b8d5bde4bdab4a1b84913f6f6a6). No authored facts, wire format or approved scope changed. The dedicated real-browser job passed in the [G3 implementation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52285979969); the strict HTML and PDF builds also passed. Closure remains subject to successful applicable CI and integration.
+**Closure evidence.** The expanded native Sphinx fixture and actual Chromium regression reproduced the false uncovered result before correction and passed after it. The independent cross-project destination fixture also passed. The correction is recorded in [corrective commit 3b238c2](https://github.com/hermesbaby/sphinx-tracey/commit/3b238c2fc9020b8d5bde4bdab4a1b84913f6f6a6). No authored facts, wire format or approved scope changed. The dedicated real-browser job passed in the [G3 implementation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52285979969); the strict HTML and PDF builds also passed. Closure was confirmed on [integrated revision c83ef2d](https://github.com/hermesbaby/sphinx-tracey/commit/c83ef2d4b8179f7aac768fa76370960dcdd7a04a), with all applicable CI passing, including all seven dedicated browser tests in [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921631) and the [documentation workflow](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921706).
