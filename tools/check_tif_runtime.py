@@ -10,6 +10,7 @@ from sphinx_tracey.tif import load, verify_source_bytes
 HANDBOOK = "engineering-handbook"
 HANDBOOK_URL = "https://github.com/hermesbaby/engineering-handbook.git"
 HANDBOOK_SNAPSHOT = ".tracey/snapshots/engineering-handbook/main/project.tracey.json"
+APPROVED_SOURCE = "399319ca8138d0d37b02e48a7a08c656aa0a1064"
 HANDBOOK_IDS = {"HB-001", "HB-002", "HB-003"}
 
 
@@ -80,6 +81,7 @@ def check_handbook(model, snapshot, checkout):
 
 def fetch_and_check(model):
     selected, witness = selection(model)
+    assert selected["revisionId"] == APPROVED_SOURCE, selected
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         git(root, "init", "-q")
