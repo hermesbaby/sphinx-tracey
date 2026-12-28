@@ -66,6 +66,8 @@ When a product can be used for its own development or realistic engineering work
 
 ## From quality objective to evidence
 
+Product quality is an explicit engineering concern, not a by-product of passing tests. The ISO/IEC 25010:2023 product quality model identifies functional suitability, performance efficiency, compatibility, interaction capability, reliability, security, maintainability, flexibility and safety. Assess each characteristic for relevance to the product and intended use; document project-specific priorities, measurable objectives and evidence rather than treating those choices as standardized ratings.
+
 For each material objective, identify the affected stakeholder, operating conditions, measurable acceptance criteria, verification method, applicable configuration and evidence. Derive new product requirements through the existing approval workflow rather than silently converting objectives into release obligations.
 
 No universal line-coverage percentage, performance limit or severity threshold is introduced by this document. Establish those criteria with the product owner using representative workloads and risk. Metrics are evidence for a decision, not a substitute for one.

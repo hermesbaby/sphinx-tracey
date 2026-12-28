@@ -542,3 +542,11 @@ The full local non-PDF unit and inventory regression passed 524 tests (two PDF c
 ### WP-21 preparation entry
 
 The preparation baseline and destination map are recorded in the Engineering Handbook creation chapter, including the source section classifications, product-specific retention, figure and licensing review boundaries, and a Tracey-specific BATS applicability assessment. This work does not move or relicense source material. The temporary chapter structure, complete tailoring, baseline/result semantic comparison, independent review and strict verification remain open. WP-22 remains dependent on accepted preparation and working federation.
+
+### WP-21 preparation implementation
+
+The temporary handbook chapter tree and explicit Tracey tailoring now replace the four original engineering chapters. The extraction map refers to immutable baseline sources; project instructions, native indexes and internal references point to their new owners. The shared diagrams were reviewed for product labels and moved (four byte-identical figures; the tool-assurance supplier label generalized). The versioned source and license inventory is recorded in the creation plan. No license change is made in WP-21.
+
+Strict Tracey model builds of the pre-move merge baseline and the initial prepared revision both produced 229 artifacts, 440 canonical relationships, 1067 authored occurrences, zero diagnostics and complete valid models. Comparing artifact identities, source documents, parents and scope kinds, canonical source/type/target edges, and authored occurrence records excluding source-position and occurrence-ID fields produced identical sets and multiplicities. This does not substitute for independent natural-language review or actual HTML/PDF verification.
+
+Independent semantic review found no blocking loss of existing obligations, confirming the workflow, exact Tracey standards/quality priorities, dogfood and independent verification, source hygiene and all product layout rules. The two bounded recommendations (mandatory reading of the separated philosophy and conventions, shared ISO quality model orientation) are implemented. The final strict build, applicable CI and extraction/rights checks remain pending. WP-21 is not yet accepted.

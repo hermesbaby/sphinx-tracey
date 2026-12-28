@@ -180,6 +180,14 @@ The repository does have a Bash TinyTeX setup script at `.github/scripts/setup-t
 
 Before WP-21 closure, turn the map into the agreed temporary chapter tree and explicit tailoring, compare the actual source and derived traces, review licenses/attribution, and perform strict builds and independent semantic review. This map alone does not satisfy those acceptance criteria.
 
+### Prepared structure and independent comparison
+
+The temporary chapters and project tailoring are now established in the preparation branch. The four original engineering documents are replaced by the shared handbook and product tailoring, with root contributor links and native indexes updated. The shared content has no dependency on product-relative files. The development-workflow, standards framework, standards evidence and quality-cycle figures move unchanged; the tool-assurance diagram replaces the Tracey-specific supplier label with a generic one. The original source files and SVGs remain accessible through the immutable baseline.
+
+The source history at the preparation baseline records Alexander Mann-Wahrenberg and an AI contributor identity (Claude) in the selected source paths and contributor instructions. The existing repository license and copyright notice are MIT, copyright 2026 Alexander Mann-Wahrenberg. Preserve that notice and the original MIT grants in the extraction attribution; brand artwork remains product-owned with its applicable separate license. This is a source inventory, not an assurance of third-party rights; confirm attribution and rights at WP-22 before applying the agreed handbook licenses.
+
+Independent semantic review compared the prepared revision with the original merge baseline. No blocking preservation defects were found. The reviewer recommended explicitly carrying the relocated philosophy and writing conventions into mandatory reading and describing the shared quality model without Tracey-specific priorities. Both recommendations are applied in the refinement. Strict rendered CI and final verification remain prerequisites to acceptance.
+
 ### Meaning and trace preservation
 
 Before restructuring, capture the exact approved baseline and inventory the sections, identified items, obligations, rationale, examples, diagrams, references and evidence. Record the mapping to destination sections, including material retained in the product. Review the revised wording plus tailoring against the original in both directions. Preserve actors, conditions, normative strength, limits, exceptions, acceptance criteria, risk and implementation status. Identify uncertainty rather than resolve it silently.

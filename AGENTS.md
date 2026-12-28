@@ -6,7 +6,7 @@ Do not infer previously approved requirements from chat history or historical ev
 ## Mandatory reading order
 
 1. [CONTRIBUTING.md](CONTRIBUTING.md) — local commands, source conventions, exclusions and Git workflow.
-2. [Development methodology](docs/00-a-engineering-handbook/02-methodology.md) — workflow, feedback paths, TDD, feasibility and Definition of Done; [Tracey engineering tailoring](docs/00-b-engineering-tailoring.md) — supplementary product obligations.
+2. [Engineering philosophy](docs/00-a-engineering-handbook/01-philosophy.md) and [writing conventions](docs/00-a-engineering-handbook/04-conventions.md); [development methodology](docs/00-a-engineering-handbook/02-methodology.md) — workflow, feedback paths, TDD, feasibility and Definition of Done; [Tracey engineering tailoring](docs/00-b-engineering-tailoring.md) — supplementary product obligations.
 3. [Documentation index](docs/index.md) and [continuation](docs/06-continuation.md) — current baseline, work remaining and recorded evidence; [review findings](docs/99-review-findings.md) — open findings and closure evidence.
 4. [User guide](docs/01-user-guide.md), [requirements](docs/02-software-requirements.md), [software design](docs/03-software-design.md) and [test specification](docs/04-software-test-specification.md) — intended behavior, normative details and verification.
 5. [Technical feasibility](docs/05-feasibility/index.md) — relevant experiments, limits and open gates.
