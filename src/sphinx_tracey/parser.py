@@ -736,7 +736,7 @@ class Renderer(native.SphinxRenderer):
         self.current_node[-1][MARKUP] = True
 
     def render_substitution(self, token: SyntaxTreeNode, inline: bool) -> None:
-        """Substitutions must not generate artifacts or references (REQ-036)."""
+        """Substitutions must not generate items or references (REQ-036)."""
         previous = self._tracey_generated
         if previous is None:
             self._tracey_generated = token.map[0] if token.map else 0

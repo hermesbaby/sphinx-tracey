@@ -14,7 +14,7 @@ The preferred progression applies to each coherent development increment, not to
 Development workflow and feedback paths.
 ```
 
-The following activities apply proportionately to the scope and risk of the change. Assess the impact on every relevant artifact; do not make gratuitous document changes.
+The following activities apply proportionately to the scope and risk of the change. Assess the impact on every relevant work product; do not make gratuitous document changes.
 
 | Activity                    | Expected outcome                                                                                                         |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -26,7 +26,7 @@ The following activities apply proportionately to the scope and risk of the chan
 | 6. Verification             | Run applicable tests and quality checks; inspect results and actual outputs; reconcile specifications and evidence.      |
 | 7. Commit and integrate     | Record coherent increments, keep the default branch buildable and integrate verified changes under the Git workflow.     |
 
-Relevant artifacts: requirements, design, test specification, user guide, technical feasibility and continuation.
+Relevant work products: requirements, design, test specification, user guide, technical feasibility and continuation.
 
 ### Feedback paths
 
@@ -41,7 +41,7 @@ Relevant artifacts: requirements, design, test specification, user guide, techni
 | F7   | Implementation defect            | Implementation           |
 | F8   | Test specification defect        | Test specification       |
 
-Correct a defect at the level where it originated, not merely where it was discovered. For instance, a failing test that exposes an incorrect requirement returns to requirements engineering via the test specification; it must not be made green by hiding the inconsistency. Revisit all downstream affected artifacts. Obtain product-owner agreement for altered observable behavior, normative contradictions or scope changes; engineering choices within approved requirements can be resolved by the implementer.
+Correct a defect at the level where it originated, not merely where it was discovered. For instance, a failing test that exposes an incorrect requirement returns to requirements engineering via the test specification; it must not be made green by hiding the inconsistency. Revisit all downstream affected work products. Obtain product-owner agreement for altered observable behavior, normative contradictions or scope changes; engineering choices within approved requirements can be resolved by the implementer.
 
 ## Feasibility experiments
 
@@ -82,7 +82,7 @@ Apply risk-based review and independent fixtures to high-consequence behavior. R
 
 ## Engineering review and corrective actions
 
-Record independent engineering review findings in the project review register. Each finding has a unique, permanent identifier, reviewed revision, severity, status, affected work package and artifact references, reproducible evidence, corrective action, and objective closure criteria. Use trace references to requirements, design decisions and scenarios; a finding is not itself a new normative requirement.
+Record independent engineering review findings in the project review register. Each finding has a unique, permanent identifier, reviewed revision, severity, status, affected work package and item references, reproducible evidence, corrective action, and objective closure criteria. Use trace references to requirements, design decisions and scenarios; a finding is not itself a new normative requirement.
 
 Severity reflects the consequence: Critical (unacceptable safety, security or integrity impact), High (material violation or unacceptable acceptance risk), Medium (significant but bounded gap), or Low (minor issue). Identify blocking findings explicitly. Status is Open, In progress, Resolved (correction implemented), Verified (closure criteria independently checked), Deferred (approved later disposition), or Rejected (documented reason). Record corrective commits, actual verification results and any approved deferral or rejection. Do not equate Resolved with Verified; retain closed findings and never reuse their identifiers.
 
@@ -90,7 +90,7 @@ Resolve findings in priority and dependency order, using the normal specificatio
 
 ## Definition of done
 
-For each development increment, assess and update the impacted artifacts before integration:
+For each development increment, assess and update the impacted work products before integration:
 
 - [ ] Affected requirements are specified and agreed, and acceptance criteria are clear.
 - [ ] Affected documentation follows the technical writing conventions; editorial revisions preserve meaning and traces, with review and verification evidence.

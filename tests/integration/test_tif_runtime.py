@@ -19,7 +19,20 @@ from sphinx_tracey.tif import (
 
 
 def data(result):
-    return json.loads((result.out / "project.tracey.json").read_text(encoding="utf-8"))
+    return json.loads((result.out / "index.tracey.json").read_text(encoding="utf-8"))
+
+
+def test_canonical_index_name_and_item_wire_vocabulary(site):
+    """TST-45 (REQ-057): fixed index filename and canonical item fields."""
+    site.conf('project = "Different Project"')
+    result = site.model("# Root ^REQ-001\n")
+    path = result.out / "index.tracey.json"
+    assert path.is_file()
+    assert not (result.out / "project.tracey.json").exists()
+    index = load(path)
+    assert index["items"][0]["identity"]["id"] == "REQ-001"
+    assert "artifacts" not in index
+    assert index["destinations"][0]["item"]["id"] == "REQ-001"
 
 
 def test_reference_content_and_projection(site):
@@ -38,7 +51,7 @@ def test_reference_content_and_projection(site):
     assert semantic_projection(content) == semantic_projection(reference)
     sources = {s["id"]: s for s in content["sources"]}
     scope = next(
-        a["scope"] for a in content["artifacts"] if a["identity"]["id"] == "REQ-001"
+        a["scope"] for a in content["items"] if a["identity"]["id"] == "REQ-001"
     )
     assert scope["status"] == "exact"
     digest = hashlib.sha256(b"tracey-scope-v1\0")
@@ -62,7 +75,7 @@ def test_reference_content_and_projection(site):
         "documents": ["test"],
         "externalProjects": [],
     }
-    assert {a["identity"]["id"] for a in filtered["artifacts"]} == {
+    assert {a["identity"]["id"] for a in filtered["items"]} == {
         "TST-001",
         "REQ-001",
     }
@@ -164,18 +177,18 @@ def test_build_metadata_and_semantic_equivalence(site, monkeypatch):
 @pytest.mark.parametrize(
     "mutate",
     [
-        lambda m: m["artifacts"].append(deepcopy(m["artifacts"][0])),
+        lambda m: m["items"].append(deepcopy(m["items"][0])),
         lambda m: m["occurrences"].append(deepcopy(m["occurrences"][0])),
         lambda m: m["relationships"].append(deepcopy(m["relationships"][0])),
         lambda m: m["relationships"][0]["evidence"].append(
             deepcopy(m["relationships"][0]["evidence"][0])
         ),
         lambda m: m["destinations"].append(deepcopy(m["destinations"][0])),
-        lambda m: m["artifacts"][0]["marker"]["region"].update(endColumn=1),
-        lambda m: m["artifacts"][0]["marker"].update(source="unknown"),
+        lambda m: m["items"][0]["marker"]["region"].update(endColumn=1),
+        lambda m: m["items"][0]["marker"].update(source="unknown"),
         lambda m: m["occurrences"][0].update(declaringProject="unknown"),
-        lambda m: m["artifacts"][0].update(parent=m["artifacts"][0]["identity"]),
-        lambda m: m["artifacts"][0]["scope"].update(contentSha256="0" * 64),
+        lambda m: m["items"][0].update(parent=m["items"][0]["identity"]),
+        lambda m: m["items"][0]["scope"].update(contentSha256="0" * 64),
         lambda m: m["destinations"][0].update(
             uri="https://user:secret@example.invalid/"
         ),
@@ -206,10 +219,10 @@ def test_tif_generated_and_native_location(site):
         "# Title ^DOC-001\n\n^REQ-001 Requirement.\n\n```{datatemplate:json} data.json\n\n^{{ data.id }} Verifies {{ data.target }}.\n```\n\n```{figure} asset.svg\n^FIG-001 Caption.\n```\n"
     )
     model = data(site.build("tracey", strict=True))
-    artifacts = {a["identity"]["id"]: a for a in model["artifacts"]}
-    assert artifacts["TC-001"]["marker"]["kind"] == "generated"
-    assert artifacts["TC-001"]["scope"]["status"] == "generated"
-    assert artifacts["DOC-001"]["scope"]["status"] == "partial"
+    items = {a["identity"]["id"]: a for a in model["items"]}
+    assert items["TC-001"]["marker"]["kind"] == "generated"
+    assert items["TC-001"]["scope"]["status"] == "generated"
+    assert items["DOC-001"]["scope"]["status"] == "partial"
     assert {
         o["location"]["kind"] for o in model["occurrences"] if o["target"] == "REQ-001"
     } == {"generated", "native"}

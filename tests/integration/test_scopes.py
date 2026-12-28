@@ -8,7 +8,7 @@ import pytest
 def anchors(result):
     return {
         a["id"]: (a["location"]["line"], a["location"]["column"], a["placement"])
-        for a in result.model["artifacts"]
+        for a in result.model["items"]
     }
 
 
@@ -68,7 +68,7 @@ def test_invalid_anchors(site, text, code):
     """TST-02 (REQ-001, REQ-002, REQ-021): diagnose without recovering anything."""
     result = site.model(f"# Title\n\n{text}\n")
     assert [c.partition(":")[2] for c in result.codes] == [code]
-    assert result.model["artifacts"] == result.model["occurrences"] == []
+    assert result.model["items"] == result.model["occurrences"] == []
     assert result.model["pending"] == []
     assert site.build(strict=True).statuscode == 1
 
@@ -244,7 +244,7 @@ def test_tables(site):
     ]
     positions = anchors(result)
     assert positions["REQ-003"][:2] == (13, 28)
-    titles = {a["id"]: a["title"] for a in result.model["artifacts"]}
+    titles = {a["id"]: a["title"] for a in result.model["items"]}
     assert titles["REQ-001"] == "Authentication TAB-1"
 
 
@@ -442,7 +442,7 @@ def test_generated_and_repeated_definitions(site):
     include = "```{include} part.inc\n```\n"
     result = site.model(f"# Title\n\n{include}\n{{{{ id }}}}\n\n^TC-001 Test REQ-001\n")
     assert result.codes == ["6:unsupported_context"]
-    assert result.model["artifacts"][0]["location"] == {
+    assert result.model["items"][0]["location"] == {
         "path": "part.inc",
         "line": 1,
         "column": 1,
@@ -469,9 +469,10 @@ def test_included_sources(site):
         "# Title\n\n````{note}\n```{include} parts/a.inc\n:start-after: <!-- start -->\n"
         "```\n````\n"
     )
-    assert {
-        a["id"]: tuple(a["location"].values()) for a in result.model["artifacts"]
-    } == {"REQ-001": ("parts/a.inc", 5, 5), "REQ-002": ("parts/a.inc", 7, 5)}
+    assert {a["id"]: tuple(a["location"].values()) for a in result.model["items"]} == {
+        "REQ-001": ("parts/a.inc", 5, 5),
+        "REQ-002": ("parts/a.inc", 7, 5),
+    }
 
 
 def test_restructuredtext_is_native(site):

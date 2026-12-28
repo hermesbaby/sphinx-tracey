@@ -21,7 +21,7 @@ See the [normative grammar](02-software-requirements.md) in the requirements for
 
 ## Structural syntax and scope catalog
 
-This catalog covers every structural scope in the requirements, including supported native directive and source-format variations. It distinguishes a definition's *extent* from the references it owns. The entire native element belongs to its scope; protected text and independently identified child artifacts are included in the extent but cannot contribute references owned by the parent.
+This catalog covers every structural scope in the requirements, including supported native directive and source-format variations. It distinguishes a definition's *extent* from the references it owns. The entire native element belongs to its scope; protected text and independently identified child items are included in the extent but cannot contribute references owned by the parent.
 
 All snippets below are independent examples, not definitions in this binder. Use Markdown source files with Tracey enabled. For the scope witnesses, `SC-001` identifies the element under examination, and the `REF-10x` tokens stand for already defined targets (for example, `^REF-102 Target.` in a separate document). Each following expected extent and ownership describes the literal snippet. Where no target is present, no reference is expected. For snippets using colon fences, definition lists, task lists, block math and Sphinx Design, enable the relevant extensions:
 
@@ -59,7 +59,7 @@ Use a local `asset.svg` for figure and image examples, for instance:
 | Paragraph in parsed unknown wrapper          | Paragraph boundary                                  | Paragraph, not wrapper |
 | Display equation                             | Detached trailing marker outside protected math     | Equation               |
 | Diagram body or graphical file               | Bare references in eligible labels only             | No definition          |
-| Detached marker after paragraph/before block | Invalid or ambiguous placement                      | No artifact            |
+| Detached marker after paragraph/before block | Invalid or ambiguous placement                      | No item                |
 
 ### Document title and nested scopes
 
@@ -802,7 +802,7 @@ PC --> CAM : IF-001
 ^FIG-001
 ~~~
 
-An eligible diagram's external marker identifies the figure; internal labels are read-only generic references to already defined artifacts. A declared arrow is not a typed edge. The same applies to the bounded Mermaid label grammar:
+An eligible diagram's external marker identifies the figure; internal labels are read-only generic references to already defined items. A declared arrow is not a typed edge. The same applies to the bounded Mermaid label grammar:
 
 ~~~markdown
 ```{mermaid}
@@ -823,7 +823,7 @@ To use external local diagram files instead of embedded bodies, save the PlantUM
 ```
 ~~~
 
-Without an identified figure, the nearest identified enclosing artifact owns the eligible references, or they remain unowned. Use native `sphinxcontrib.plantuml` and `sphinxcontrib.mermaid` rendering extensions as needed. Internal alias names and unsupported chart syntax do not supply authored references. SVG text, supported SVG HTML labels, Draw.io shape/connector/group/note labels, and editable Draw.io SVG embedded logical model text follow the same read-only profile. For a plain SVG:
+Without an identified figure, the nearest identified enclosing item owns the eligible references, or they remain unowned. Use native `sphinxcontrib.plantuml` and `sphinxcontrib.mermaid` rendering extensions as needed. Internal alias names and unsupported chart syntax do not supply authored references. SVG text, supported SVG HTML labels, Draw.io shape/connector/group/note labels, and editable Draw.io SVG embedded logical model text follow the same read-only profile. For a plain SVG:
 
 ~~~xml
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="60">
@@ -856,7 +856,7 @@ With the native datatemplates extension installed and added to `extensions` as `
 ```
 ~~~
 
-The incorporated result defines a paragraph and its direct verification relationship, while the unused ID in the data does not contribute an occurrence. Tracey observes the native result, not unused data fields, raw template source or opaque content. It cannot allocate back into generated inputs. For unknown third-party directives, compatible parsed paragraphs or other recognized native structures may contribute semantics, but the wrapper itself is not automatically an artifact.
+The incorporated result defines a paragraph and its direct verification relationship, while the unused ID in the data does not contribute an occurrence. Tracey observes the native result, not unused data fields, raw template source or opaque content. It cannot allocate back into generated inputs. For unknown third-party directives, compatible parsed paragraphs or other recognized native structures may contribute semantics, but the wrapper itself is not automatically an item.
 
 ~~~markdown
 ```{foreign-wrapper}
@@ -906,7 +906,7 @@ Escaped \^SC-002; inline code `^SC-003 REF-102`; math $REF-102$.
 ```
 ~~~
 
-None of these tokens defines an artifact or contributes a Tracey reference. A native footnote reference like `[^a]` is not a caret definition; the footnote content can have its own definition as shown above. A graphical resource's eligible visible labels are the explicit exception to normal literal-code protection; ordinary code remains protected.
+None of these tokens defines an item or contributes a Tracey reference. A native footnote reference like `[^a]` is not a caret definition; the footnote content can have its own definition as shown above. A graphical resource's eligible visible labels are the explicit exception to normal literal-code protection; ordinary code remains protected.
 
 (configuration)=
 
@@ -925,7 +925,7 @@ Tracey requires no additional configuration for local authoring. Add `"sphinx_tr
 | `tracey_tif_content`   | `False`    | Explicitly include scoped text in the local TIF export.            |
 | `tracey_tif_documents` | `""`       | Comma-separated Sphinx document names for an incomplete selection. |
 
-The inventory setting accepts the forms in the [federation interface](03-software-design.md#planned-inventory-federation-wp-20) (REQ-068, TST-54). The string shorthand retains single-inventory read/write semantics; the list shorthand is read-only, and a mapping explicitly selects optional `publish` and `consume` inputs. Empty string, list or mapping disables inventory access. The storage-ref suffix syntax (ADR-024) is implemented in the WP-20 development increment; see the [storage reference guide](01-user-guide.md#selecting-an-inventory-storage-reference). Snapshots occupy `.tracey/snapshots/<encoded-project>/<encoded-source-branch>/project.tracey.json` (ADR-025); unrelated files are not inventory inputs. Relative paths resolve from the configuration directory; invalid configuration, including the obsolete `tracey_inventory_url` key, prevents all inventory access.
+The inventory setting accepts the forms in the [federation interface](03-software-design.md#planned-inventory-federation-wp-20) (REQ-068, TST-54). The string shorthand retains single-inventory read/write semantics; the list shorthand is read-only, and a mapping explicitly selects optional `publish` and `consume` inputs. Empty string, list or mapping disables inventory access. The storage-ref suffix syntax (ADR-024) is implemented in the WP-20 development increment; see the [storage reference guide](01-user-guide.md#selecting-an-inventory-storage-reference). Snapshots occupy `.tracey/snapshots/<encoded-project>/<encoded-source-branch>/index.tracey.json` (ADR-025); unrelated files are not inventory inputs. Relative paths resolve from the configuration directory; invalid configuration, including the obsolete `tracey_inventory_url` key, prevents all inventory access.
 
 The format controls definition presentation only; use the `{id}` placeholder. It does not change exact identity or reference syntax.
 
@@ -933,7 +933,7 @@ The format controls definition presentation only; use the `{id}` placeholder. It
 tracey_id_format = "({id})"
 ~~~
 
-A definition authored as `^REQ-001` displays as `(REQ-001)` instead of `[REQ-001]`. The bare reference `REQ-001` still resolves to the same artifact.
+A definition authored as `^REQ-001` displays as `(REQ-001)` instead of `[REQ-001]`. The bare reference `REQ-001` still resolves to the same item.
 
 See [domain-specific vocabulary examples](13-domain-vocabularies.md) for optional composable engineering resources.
 
@@ -951,7 +951,7 @@ A vocabulary file contains a `relationships` root property, with optional `schem
 
 The existing `tracey_relationships` Python dictionary remains supported as an additive compatibility interface; its family pairs retain the `(source, target)` tuple syntax. The same semantic conflict checks apply. `tracey_conjunctions` adds phrases without replacing the built-in conjunctions.
 
-`tracey_constraints` is a list of dictionaries. Each includes `family`; options are `direction` (default `incoming`), `type` (default `references`), `min` (default 1), `max` (default no upper bound), and `severity` (default `warning`, alternatively `error`). Each counts unique direct relationships for the selected locally defined artifacts. Use strict Sphinx builds to fail on warnings as well. This does not execute tests or prove compliance.
+`tracey_constraints` is a list of dictionaries. Each includes `family`; options are `direction` (default `incoming`), `type` (default `references`), `min` (default 1), `max` (default no upper bound), and `severity` (default `warning`, alternatively `error`). Each counts unique direct relationships for the selected locally defined items. Use strict Sphinx builds to fail on warnings as well. This does not execute tests or prove compliance.
 
 Relevant native Sphinx settings:
 
@@ -999,32 +999,32 @@ If the inventory is enabled, even a dry run can read Git/cache state but the all
 
 All five built-in authoring languages are enabled together. The following tables list every accepted built-in forward and inverse phrase, including aliases and supported singular gender variants. Use the canonical key when filtering model exports, views or relationship-count constraints. An em dash means there is no built-in inverse phrase.
 
-The engineering meanings apply across languages. The tables describe engineering intent, not imposed artifact families or a standard-specific metamodel. Without optional family restrictions, any resolved artifact IDs may be endpoints. Inverse phrases reverse the written endpoints; they do not create a second canonical type.
+The engineering meanings apply across languages. The tables describe engineering intent, not imposed item families or a standard-specific metamodel. Without optional family restrictions, any resolved item IDs may be endpoints. Inverse phrases reverse the written endpoints; they do not create a second canonical type.
 
-`addresses` expresses that an artifact addresses a problem or finding without necessarily solving it. Use `fixes` for correcting a defect, `solves` for providing a solution to a problem, and `resolves` for settling an issue or conflict. These are separate authored claims, not evidence that a defect has been verified as corrected or that an issue tracker has been closed. No one relationship implies another. Some natural-language translations overlap; the controlled vocabulary uses different phrases to preserve the intended canonical type.
+`addresses` expresses that an item addresses a problem or finding without necessarily solving it. Use `fixes` for correcting a defect, `solves` for providing a solution to a problem, and `resolves` for settling an issue or conflict. These are separate authored claims, not evidence that a defect has been verified as corrected or that an issue tracker has been closed. No one relationship implies another. Some natural-language translations overlap; the controlled vocabulary uses different phrases to preserve the intended canonical type.
 
 ### English (en)
 
 | Canonical type | Forward phrases               | Inverse phrases                   | Engineering meaning                                             |
 | -------------- | ----------------------------- | --------------------------------- | --------------------------------------------------------------- |
 | `see`          | see, see also                 | —                                 | Related information without a stronger claim.                   |
-| `satisfies`    | satisfies                     | is satisfied by, satisfied by     | An artifact fulfills a requirement or need.                     |
-| `verifies`     | verifies                      | is verified by, verified by       | A verification artifact checks a requirement.                   |
+| `satisfies`    | satisfies                     | is satisfied by, satisfied by     | An item fulfills a requirement or need.                         |
+| `verifies`     | verifies                      | is verified by, verified by       | A verification item checks a requirement.                       |
 | `implements`   | implements                    | is implemented by, implemented by | A realization implements a specification or design.             |
-| `depends-on`   | depends on                    | is required by, required by       | An artifact needs another artifact.                             |
-| `supersedes`   | supersedes                    | is superseded by, superseded by   | A newer artifact replaces an earlier one.                       |
-| `derives-from` | derives from, is derived from | is the basis for                  | An artifact originates from a source requirement or need.       |
-| `validates`    | validates                     | is validated by, validated by     | A validation artifact checks intended use or stakeholder needs. |
+| `depends-on`   | depends on                    | is required by, required by       | An item needs another item.                                     |
+| `supersedes`   | supersedes                    | is superseded by, superseded by   | A newer item replaces an earlier one.                           |
+| `derives-from` | derives from, is derived from | is the basis for                  | An item originates from a source requirement or need.           |
+| `validates`    | validates                     | is validated by, validated by     | A validation item checks intended use or stakeholder needs.     |
 | `mitigates`    | mitigates                     | is mitigated by, mitigated by     | A control reduces a risk or addresses its consequences.         |
-| `evaluates`    | evaluates                     | is evaluated by, evaluated by     | An assessment evaluates an artifact or risk.                    |
-| `evidences`    | evidences                     | is evidenced by, evidenced by     | An artifact provides evidence for a claim.                      |
+| `evaluates`    | evaluates                     | is evaluated by, evaluated by     | An assessment evaluates an item or risk.                        |
+| `evidences`    | evidences                     | is evidenced by, evidenced by     | An item provides evidence for a claim.                          |
 | `results-from` | results from                  | results in                        | An outcome originates from an activity or event.                |
 | `justifies`    | justifies                     | is justified by, justified by     | A rationale supports a decision or claim.                       |
-| `affects`      | affects                       | is affected by, affected by       | A change or artifact has an impact on another.                  |
-| `addresses`    | addresses                     | is addressed by, addressed by     | An artifact addresses a problem or finding.                     |
-| `fixes`        | fixes                         | is fixed by, fixed by             | An artifact corrects a defect, fault or nonconformity.          |
-| `solves`       | solves                        | is solved by, solved by           | An artifact provides a solution to a problem or challenge.      |
-| `resolves`     | resolves                      | is resolved by, resolved by       | An artifact settles an open issue or conflict.                  |
+| `affects`      | affects                       | is affected by, affected by       | A change or item has an impact on another.                      |
+| `addresses`    | addresses                     | is addressed by, addressed by     | An item addresses a problem or finding.                         |
+| `fixes`        | fixes                         | is fixed by, fixed by             | An item corrects a defect, fault or nonconformity.              |
+| `solves`       | solves                        | is solved by, solved by           | An item provides a solution to a problem or challenge.          |
+| `resolves`     | resolves                      | is resolved by, resolved by       | An item settles an open issue or conflict.                      |
 
 Additive conjunctions: `and`.
 
@@ -1128,7 +1128,7 @@ Additive conjunctions: `y`.
 
 Additive conjunctions: `e`, `ed`.
 
-For example, the following declarations can be used in a project with the corresponding artifact definitions:
+For example, the following declarations can be used in a project with the corresponding item definitions:
 
 ~~~markdown
 CHG-001 fixes BUG-001.
@@ -1174,7 +1174,7 @@ With these files included in one Sphinx corpus, dry-run shows assignments to `RE
 
 All Tracey directives use the `tracey-` prefix. All current views are derived from the effective semantic model. They do not create evidence or modify sources. Output is available in supported builders; generated links are navigable where the builder supports internal and external destinations. Arguments are local to each invocation.
 
-### Artifact index
+### Item index
 
 ~~~markdown
 ```{tracey-index}
@@ -1192,9 +1192,9 @@ The following live invocation uses two actual requirements in this binder; it sh
 :type: verifies
 ~~~
 
-`:columns:` defaults to `id,title,document`. Accepted values are `id`, `title`, `document`, `family`, `scope`, `incoming`, `outgoing`, `provenance`. The `provenance` column exposes graphical occurrence locations; for precise native textual ranges inspect the diagnostic export. `:type:` restricts incoming/outgoing relationship display, not which artifacts appear.
+`:columns:` defaults to `id,title,document`. Accepted values are `id`, `title`, `document`, `family`, `scope`, `incoming`, `outgoing`, `provenance`. The `provenance` column exposes graphical occurrence locations; for precise native textual ranges inspect the diagnostic export. `:type:` restricts incoming/outgoing relationship display, not which items appear.
 
-### Artifact list
+### Item list
 
 ~~~markdown
 ```{tracey-list}
@@ -1206,7 +1206,7 @@ The following live invocation uses two actual requirements in this binder; it sh
 :id: TST-43, TST-44
 ~~~
 
-This compact list links to the selected test scenarios and displays their titles. It shares artifact-selection options with the index but does not accept `:columns:` or `:type:`.
+This compact list links to the selected test scenarios and displays their titles. It shares item-selection options with the index but does not accept `:columns:` or `:type:`.
 
 ### Traceability matrix
 
@@ -1226,7 +1226,7 @@ This compact list links to the selected test scenarios and displays their titles
 :direction: incoming
 ~~~
 
-In this live view the rows are two provenance requirements and the column is the guide's physical provenance example. An incoming mark denotes a direct relationship from the column artifact to a row artifact (generic by default if present alongside other types). A mark and totals count intersections, not occurrences or test outcomes. Both `:rows:` and `:columns:` are required and accept comma-separated family names. Matrix filters act on rows; column selection uses column families and external visibility. `:direction:` defaults to `outgoing`; `:type:` restricts the included canonical keys (when absent, all types are considered).
+In this live view the rows are two provenance requirements and the column is the guide's physical provenance example. An incoming mark denotes a direct relationship from the column item to a row item (generic by default if present alongside other types). A mark and totals count intersections, not occurrences or test outcomes. Both `:rows:` and `:columns:` are required and accept comma-separated family names. Matrix filters act on rows; column selection uses column families and external visibility. `:direction:` defaults to `outgoing`; `:type:` restricts the included canonical keys (when absent, all types are considered).
 
 ### Next-ID view
 
@@ -1240,7 +1240,7 @@ In this live view the rows are two provenance requirements and the column is the
 :family: GUIDE
 ~~~
 
-Shows the next available ID, last completed ID and artifact count for each selected numbered family. If the family is exhausted, it displays Exhausted. The optional `:family:` filter limits the families; when omitted, all discovered numbered families with completed members are shown. It is not an allocation operation.
+Shows the next available ID, last completed ID and item count for each selected numbered family. If the family is exhausted, it displays Exhausted. The optional `:family:` filter limits the families; when omitted, all discovered numbered families with completed members are shown. It is not an allocation operation.
 
 ### Selection options
 
@@ -1255,9 +1255,9 @@ These options apply to the index and list; the matrix has the same row filters e
 | `:within:`         | Descendants of exact identified scope, excluding scope itself. |
 | `:exclude-within:` | Exclude descendants of exact scope, not the scope itself.      |
 | `:sort:`           | `id` (natural ID order, default) or `document` (source order). |
-| `:external:`       | Presence flag to include external inventory artifacts.         |
+| `:external:`       | Presence flag to include external inventory items.             |
 
-Filters combine conjunctively; a comma-separated filter permits any of its listed values. Empty selections render a message rather than inventing artifacts. A matrix always represents direct links, not implicit containment, reachability or transitive satisfaction.
+Filters combine conjunctively; a comma-separated filter permits any of its listed values. Empty selections render a message rather than inventing items. A matrix always represents direct links, not implicit containment, reachability or transitive satisfaction.
 
 ### Multi-hop analysis and coverage report
 
@@ -1345,6 +1345,6 @@ Constraint severity can be configured as `error`. Allocation can report errors d
 
 ## Machine-readable outputs
 
-The `tracey` Sphinx builder writes `tracey.json` in its output directory. In the current schema, inspect the `artifacts`, `pending`, `occurrences`, `relationships`, `diagnostics` and source-provenance information. A definition marker range is distinct from the ordered scope fragments and occurrence source range. Native graph labels and generated data use their own locator/provenance information; partial or unavailable locations are explicit. The legacy Git inventory remains readable with missing provenance and edge evidence. New publication uses reference-only TIF, including the locally authored artifact identities, source revision, destinations and direct edge evidence, without body text, titles or imported facts.
+The `tracey` Sphinx builder writes `tracey.json` in its output directory. In the current schema, inspect the `items`, `pending`, `occurrences`, `relationships`, `diagnostics` and source-provenance information. A definition marker range is distinct from the ordered scope fragments and occurrence source range. Native graph labels and generated data use their own locator/provenance information; partial or unavailable locations are explicit. The legacy Git inventory remains readable with missing provenance and edge evidence. New publication uses reference-only TIF, including the locally authored item identities, source revision, destinations and direct edge evidence, without body text, titles or imported facts.
 
-The `tracey` builder also writes the versioned TIF file `project.tracey.json`. Its independent reader is available as `sphinx_tracey.tif.load(path)` (a pathlib path), which validates the schema and semantic invariants without fetching anything. Use `verify_source_bytes(model, root)` to check a local checkout against witnessed byte identities. The default export is reference-only and complete for the effective local project; enabling content or selecting documents is explicit. Document selection produces an incomplete model with required endpoint descriptors, not proof of complete coverage. New inventory publications use TIF; migrate legacy readers before the writer switch. The standalone CLI accepts this versioned export. See the [TIF specification](11-tracey-interchange-format.md) and the [user guide](01-user-guide.md) for exact commands and limitations.
+The `tracey` builder also writes the versioned TIF file `index.tracey.json`. Its independent reader is available as `sphinx_tracey.tif.load(path)` (a pathlib path), which validates the schema and semantic invariants without fetching anything. Use `verify_source_bytes(model, root)` to check a local checkout against witnessed byte identities. The default export is reference-only and complete for the effective local project; enabling content or selecting documents is explicit. Document selection produces an incomplete model with required endpoint descriptors, not proof of complete coverage. New inventory publications use TIF; migrate legacy readers before the writer switch. The standalone CLI accepts this versioned export. See the [TIF specification](11-tracey-interchange-format.md) and the [user guide](01-user-guide.md) for exact commands and limitations.

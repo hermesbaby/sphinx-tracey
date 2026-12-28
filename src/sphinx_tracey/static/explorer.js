@@ -13,12 +13,12 @@
   const order = (a,b) => compare(a.project,b.project) || compare(a.id,b.id);
   // Pure portable traversal; only existing direct resolved edges are read.
   const analyze = (model, sources, targets, types=[], direction="forward", depth=1, projects=[]) => {
-    const artifacts = model.artifacts.map(a => a.identity)
+    const items = model.items.map(a => a.identity)
       .filter(a => !projects.length || projects.includes(a.project));
-    const byKey = new Map(artifacts.map(a => [key(a),a]));
+    const byKey = new Map(items.map(a => [key(a),a]));
     const src = sources.filter(a => byKey.has(key(a))).sort(order);
     const dst = targets.filter(a => byKey.has(key(a))).sort(order);
-    const adjacent = new Map(artifacts.map(a => [key(a),[]]));
+    const adjacent = new Map(items.map(a => [key(a),[]]));
     const incident = new Set(), paths=[], covered=new Set();
     for(const e of model.relationships) {
       const a=key(e.source), b=key(e.target);
@@ -70,8 +70,8 @@
   const named=(identity) => identity.project+" · "+identity.id;
   const unique=values=>[...new Set(values.filter(Boolean))].sort(compare);
   function mount(root,data) {
-    const m=data.model, artifacts=m.artifacts, meta=new Map(data.presentation.map(a=>[key(a.identity),a]));
-    const byKey=new Map(artifacts.map(a=>[key(a.identity),a]));
+    const m=data.model, items=m.items, meta=new Map(data.presentation.map(a=>[key(a.identity),a]));
+    const byKey=new Map(items.map(a=>[key(a.identity),a]));
     const sourceById=new Map(m.sources.map(s=>[s.id,s]));
     const evidenceSource=location=>location?.source?sourceById.get(location.source):undefined;
     const initial=JSON.parse(root.dataset.options||"{}");
@@ -80,14 +80,14 @@
     const search=el("input"); search.type="search";search.placeholder="ID or title";
     const view=el("select"); options(view,["table","cards","tree","relationships","matrix","findings","paths"],initial.view||"table");
     const family=el("select"); options(family,["",...unique(data.presentation.map(a=>a.family))],initial.family?.length===1?initial.family[0]:"");
-    const project=el("select");options(project,["",...unique(artifacts.map(a=>a.identity.project))],initial.project?.length===1?initial.project[0]:"");
-    const doc=el("select");options(doc,["",...unique(artifacts.map(a=>a.document))],"");
-    const scope=el("select");options(scope,["",...unique(artifacts.map(a=>a.scope.kind))],"");
+    const project=el("select");options(project,["",...unique(items.map(a=>a.identity.project))],initial.project?.length===1?initial.project[0]:"");
+    const doc=el("select");options(doc,["",...unique(items.map(a=>a.document))],"");
+    const scope=el("select");options(scope,["",...unique(items.map(a=>a.scope.kind))],"");
     const type=el("select");options(type,["",...unique(m.relationshipTypes.map(a=>a.key))],initial.relationship?.length===1?initial.relationship[0]:"");
     const direction=el("select");options(direction,["forward","backward","both"],"forward");
     const target=el("select");options(target,["",...unique(data.presentation.map(a=>a.family))],"");
-    const targetProject=el("select");options(targetProject,["",...unique(artifacts.map(a=>a.identity.project))],"");
-    const traversal=el("select");options(traversal,["",...unique(artifacts.map(a=>a.identity.project))],"");
+    const targetProject=el("select");options(targetProject,["",...unique(items.map(a=>a.identity.project))],"");
+    const traversal=el("select");options(traversal,["",...unique(items.map(a=>a.identity.project))],"");
     const depth=el("input");depth.type="number";depth.min="0";depth.step="1";depth.value="1";
     const group=el("select");options(group,["containment","project","document","family"],"containment");
     const sort=el("select");options(sort,["identity","title","document","family"],"identity");
@@ -102,7 +102,7 @@
     multiInitial(family,initialFamilies);multiInitial(project,initialProjects);multiInitial(type,initialTypes);
     const selectedTypes=()=>useInitialTypes?[...initialTypes]:type.value?[type.value]:[];
     const complete=m.validity==="valid"&&m.purpose==="export"&&m.selection.complete&&m.selection.kind==="project";
-    const status=el("p",complete?"Complete model · "+artifacts.length+" artifacts":m.validity+" model · incomplete or unknown evidence; observations are not complete.","tx-notice");
+    const status=el("p",complete?"Complete model · "+items.length+" items":m.validity+" model · incomplete or unknown evidence; observations are not complete.","tx-notice");
     const btn=(id) => {const b=el("button",named(id));b.type="button";b.onclick=()=>open(id);return b;};
     const link=(id) => {
       const href=meta.get(key(id))?.href;
@@ -110,7 +110,7 @@
       if(!href||/^[\s/]*\/\//.test(href)||(/[\x00-\x1f\x7f\\]/.test(href)||href.trim()!==href)||(/^[a-z][a-z0-9+.-]*:/i.test(href)&&!/^https?:\/\//i.test(href)))return el("span","Destination unavailable");
       const a=el("a","Open documentation");a.setAttribute("href",href);return a;
     };
-    const filtered=()=>artifacts.filter(a=>{
+    const filtered=()=>items.filter(a=>{
       const p=meta.get(key(a.identity)), q=search.value.toLowerCase();
       return (!q||[a.identity.id,a.title||""].some(s=>s.toLowerCase().includes(q))) &&
         (useInitialFamilies?initialFamilies.has(p.family):!family.value||p.family===family.value)&&
@@ -141,7 +141,7 @@
       detail.append(scopeDetails);
       if(history.length){const back=el("button","Back");back.type="button";back.onclick=()=>open(history.pop(),false);detail.append(back);}
       if(a.parent)detail.append(add(el("p","Parent: "),btn(a.parent)));
-      const children=artifacts.filter(x=>x.parent&&key(x.parent)===key(id));
+      const children=items.filter(x=>x.parent&&key(x.parent)===key(id));
       if(children.length)detail.append(add(el("div"),el("h4","Children"),...children.map(x=>btn(x.identity))));
       for(const [heading,edges] of [["Outgoing",m.relationships.filter(e=>key(e.source)===key(id))],["Incoming",m.relationships.filter(e=>key(e.target)===key(id))]]) {
         detail.append(el("h4",heading),edgeRows(edges));
@@ -175,10 +175,10 @@
     function render() {
       const rows=filtered(), keys=new Set(rows.map(a=>key(a.identity))), types=selectedTypes();
       const eligible=m.relationships.filter(e=>!types.length||types.includes(e.type));
-      const targetRows=artifacts.filter(a=>(!target.value||meta.get(key(a.identity)).family===target.value)&&(!targetProject.value||a.identity.project===targetProject.value));
+      const targetRows=items.filter(a=>(!target.value||meta.get(key(a.identity)).family===target.value)&&(!targetProject.value||a.identity.project===targetProject.value));
       const projects=traversal.value?[traversal.value]:[];
-      output.replaceChildren(el("p",rows.length+" matching artifacts"));
-      if(view.value==="table")output.append(table(["Artifact","Title","Family","Document","Scope"],rows.map(a=>[btn(a.identity),a.title||"",meta.get(key(a.identity)).family,a.document||"",a.scope.kind])));
+      output.replaceChildren(el("p",rows.length+" matching items"));
+      if(view.value==="table")output.append(table(["Item","Title","Family","Document","Scope"],rows.map(a=>[btn(a.identity),a.title||"",meta.get(key(a.identity)).family,a.document||"",a.scope.kind])));
       if(view.value==="cards")output.append(add(el("div",undefined,"tx-cards"),...rows.map(a=>add(el("div",undefined,"tx-card"),btn(a.identity),el("p",a.title||"No title"),el("p",a.scope.kind),link(a.identity)))));
       if(view.value==="tree")output.append(tree(rows));
       if(view.value==="relationships")output.append(edgeRows(eligible.filter(e=>direction.value==="forward"?keys.has(key(e.source)):direction.value==="backward"?keys.has(key(e.target)):keys.has(key(e.source))||keys.has(key(e.target)))));

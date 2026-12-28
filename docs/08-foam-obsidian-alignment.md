@@ -8,7 +8,7 @@ Informative comparison, 2026-12-27. This document describes the current design a
 
 [Foam](https://foambubble.github.io/) is a developer-oriented knowledge-management tool integrated into VS Code. [Obsidian](https://obsidian.md/) is a Markdown-based interconnected knowledge-management environment. Both allow authors to connect information without maintaining a proprietary database as the source of truth.
 
-Tracey shares their document-centric approach: information is authored naturally, marked with lightweight identifiers and connected into a derived graph. Its focus is engineering artifact identity, scope, explicit traceability and build-time validation rather than personal note management.
+Tracey shares their document-centric approach: information is authored naturally, marked with lightweight identifiers and connected into a derived graph. Its focus is engineering item identity, scope, explicit traceability and build-time validation rather than personal note management.
 
 | Dimension                                            | Foam                 | Obsidian             |
 | ---------------------------------------------------- | -------------------- | -------------------- |
@@ -20,7 +20,7 @@ Tracey shares their document-centric approach: information is authored naturally
 
 These assessments are qualitative, not numerical compatibility measurements. The tools are complementary rather than competing implementations of the same information model.
 
-## Artifact definitions and scopes
+## Item definitions and scopes
 
 Both Foam and Obsidian document trailing caret-based block identifiers. Tracey recognizes this convention and extends it with leading anchors when they improve engineering readability.
 
@@ -68,13 +68,13 @@ Prevent unauthorized access.
 The system shall log failed attempts.
 ```
 
-Foam documents that the caret identifies the heading itself, not the following section. Obsidian provides heading links and section embeds as a separate mechanism. Tracey identifies the whole section, including subordinate content until the next equal or higher heading. An independently identified nested artifact owns its own references. Containment is metadata, not an inferred engineering edge.
+Foam documents that the caret identifies the heading itself, not the following section. Obsidian provides heading links and section embeds as a separate mechanism. Tracey identifies the whole section, including subordinate content until the next equal or higher heading. An independently identified nested item owns its own references. Containment is metadata, not an inferred engineering edge.
 
 ### Identifiers and uniqueness
 
-The common lexical subset uses letters, digits and hyphens, such as `REQ-001`. Tracey additionally permits internal underscores, dots and colons under its lexical grammar. Its numeric allocation rules reserve zero-only suffixes as pending requests; these are not completed artifacts.
+The common lexical subset uses letters, digits and hyphens, such as `REQ-001`. Tracey additionally permits internal underscores, dots and colons under its lexical grammar. Its numeric allocation rules reserve zero-only suffixes as pending requests; these are not completed items.
 
-Foam and Obsidian typically address a block through its containing note and its block identifier. Tracey requires exact, case-sensitive, globally unambiguous identifiers in its effective inventory. Changing a file name, moving an artifact to another document, or changing the heading does not change a completed Tracey identity. Automatic family discovery, number allocation and numeric-slot validation are engineering extensions to the shared anchor convention.
+Foam and Obsidian typically address a block through its containing note and its block identifier. Tracey requires exact, case-sensitive, globally unambiguous identifiers in its effective inventory. Changing a file name, moving an item to another document, or changing the heading does not change a completed Tracey identity. Automatic family discovery, number allocation and numeric-slot validation are engineering extensions to the shared anchor convention.
 
 ## Reference syntax and semantics
 
@@ -96,13 +96,13 @@ Tracey derives a generic reference from a recognized bare identifier. If an elig
 | ---------------------------------------------- | -------------------------- | -------------------------------- |
 | Outgoing links and backlinks                   | Yes                        | Yes                              |
 | Interactive note graph                         | Yes                        | Not a first-release commitment   |
-| Artifact-level typed edges                     | Not equivalent             | Yes                              |
+| Item-level typed edges                         | Not equivalent             | Yes                              |
 | Automatic engineering ID allocation            | Not equivalent             | Yes                              |
 | Coverage/constraints and traceability matrices | Not equivalent             | Yes                              |
 | Shared branch-aware Git inventory              | Not equivalent             | Yes                              |
 | Graphical source reference extraction          | Not equivalent             | Specified; see acceptance ledger |
 
-The graph of notes and links is useful for navigation and discovery. Tracey's artifact graph instead distinguishes scope ownership, occurrences and typed edges, including multiple artifacts in a single document. Native capabilities are compared here; community extensions are outside the comparison.
+The graph of notes and links is useful for navigation and discovery. Tracey's item graph instead distinguishes scope ownership, occurrences and typed edges, including multiple items in a single document. Native capabilities are compared here; community extensions are outside the comparison.
 
 ## Using the same repository with Foam and Tracey
 
@@ -139,21 +139,21 @@ Attempt to start a measurement without authentication.
 Verifies REQ-001. ^TC-001
 ```
 
-The declaration is inside the identified paragraph, so Tracey attributes the reference to the test artifact. Alternatively use a heading-defined section in Tracey when its larger scope is desired; Foam can navigate to the heading but does not assign the same semantic scope to it.
+The declaration is inside the identified paragraph, so Tracey attributes the reference to the test item. Alternatively use a heading-defined section in Tracey when its larger scope is desired; Foam can navigate to the heading but does not assign the same semantic scope to it.
 
 | Authored form                    | Foam                | Tracey                                   |
 | -------------------------------- | ------------------- | ---------------------------------------- |
-| `^REQ-001` at end of a paragraph | Block destination   | Artifact definition                      |
-| `REQ-001` in ordinary prose      | Plain text          | Exact artifact reference when recognized |
+| `^REQ-001` at end of a paragraph | Block destination   | Item definition                          |
+| `REQ-001` in ordinary prose      | Plain text          | Exact item reference when recognized     |
 | `[[requirements#^REQ-001]]`      | Block link          | Protected; no trace occurrence           |
 | Ordinary Markdown document link  | Document navigation | Native link; no trace occurrence         |
 | `Verifies REQ-001.`              | Plain text          | Typed edge if declaration is eligible    |
 
-Foam can navigate the authored documents, recognize compatible trailing identifiers, and maintain its own note links. Tracey builds artifact-level HTML/PDF navigation, indexes, matrices and structured output. Its bare references are not automatically navigable in Foam, and native MyST directives or Tracey-specific table-row and container anchors may not render identically in Foam's preview.
+Foam can navigate the authored documents, recognize compatible trailing identifiers, and maintain its own note links. Tracey builds item-level HTML/PDF navigation, indexes, matrices and structured output. Its bare references are not automatically navigable in Foam, and native MyST directives or Tracey-specific table-row and container anchors may not render identically in Foam's preview.
 
 ### Recommended authoring workflow
 
-- Keep Tracey artifact identifiers and bare engineering references authoritative.
+- Keep Tracey item identifiers and bare engineering references authoritative.
 - Prefer the shared trailing-anchor subset when Foam block navigation is desired. Use Tracey's additional placements and scopes where engineering readability benefits.
 - Use ordinary Markdown file links for document navigation and reserve them for that purpose. Do not expect them to establish Tracey edges.
 - Do not maintain a second set of manually duplicated links for every engineering relationship. This would create two independently maintained representations of the same information.
@@ -166,7 +166,7 @@ The same documentation can also be opened as an Obsidian vault. Distinguish shar
 
 ### Possible future integration
 
-A Foam/VS Code adapter could derive navigation, completions and backlinks from the Tracey registry or exported semantic model. It could project the typed artifact graph without adding redundant wikilinks to authored sources or configuration for each identifier family.
+A Foam/VS Code adapter could derive navigation, completions and backlinks from the Tracey registry or exported semantic model. It could project the typed item graph without adding redundant wikilinks to authored sources or configuration for each identifier family.
 
 This is an opportunity, not an approved implementation commitment. A shared-reference representation or an editor adapter would require explicit design, feasibility and interoperability tests; do not silently change the protected wikilink rule or infer typed relationships from arbitrary links.
 

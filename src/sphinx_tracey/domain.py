@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("sphinx_tracey")
 
-#: Artifacts of these kinds have an authored title for native references.
+#: Items of these kinds have an authored title for native references.
 _TITLED = frozenset({"document", "section", "figure", "table", "listing"})
 
 
@@ -36,10 +36,10 @@ class TraceyDomain(Domain):
 
     name = "tracey"
     label = "Traceability"
-    object_types = {"artifact": ObjType("artifact")}
+    object_types = {"item": ObjType("item")}
     initial_data = {"documents": {}, "fingerprints": {}, "labels": {}}
     #: Increment when the stored data change.
-    data_version = 12
+    data_version = 13
 
     app: Sphinx
     model: Model | None = None
@@ -83,11 +83,11 @@ class TraceyDomain(Domain):
         return []
 
     def get_objects(self) -> Iterator[tuple[str, str, str, str, str, int]]:
-        """Offer the artifacts to the search and the inventory of Sphinx."""
-        for text, artifact in (self.model.artifacts if self.model else {}).items():
-            if artifact.definition:
-                item = artifact.definition
-                yield text, text, "artifact", item.docname, item.anchor, 1
+        """Offer the items to the search and the inventory of Sphinx."""
+        for text, trace_item in (self.model.items if self.model else {}).items():
+            if trace_item.definition:
+                item = trace_item.definition
+                yield text, text, "item", item.docname, item.anchor, 1
 
     # Model
 
@@ -156,7 +156,7 @@ class TraceyDomain(Domain):
         )
 
     def register_labels(self) -> None:
-        """Offer artifacts to native roles such as ``{ref}`` (REQ-023)."""
+        """Offer items to native roles such as ``{ref}`` (REQ-023)."""
         standard = self.env.get_domain("std")
         labels, anonymous = standard.data["labels"], standard.data["anonlabels"]
         for name, target in self.data["labels"].items():
@@ -165,8 +165,8 @@ class TraceyDomain(Domain):
                 labels.pop(name, None)
         registered: dict[str, tuple[str, str]] = {}
         by_name: dict[str, list[str]] = {}
-        for text, artifact in self.model.artifacts.items():
-            if artifact.definition:
+        for text, trace_item in self.model.items.items():
+            if trace_item.definition:
                 by_name.setdefault(text.lower(), []).append(text)
         for name, texts in by_name.items():
             if name in anonymous or name in labels:
@@ -177,17 +177,17 @@ class TraceyDomain(Domain):
                             "anchor_collision",
                             f"{text} collides with the native label {name!r} in document "
                             f"{docname!r}",
-                            self.model.artifacts[text].definition.location,
+                            self.model.items[text].definition.location,
                         )
                     )
             elif len(texts) == 1:
                 # Native labels ignore case. IDs that differ only by case are
                 # available to Tracey references but not to native ones.
-                artifact = self.model.artifacts[texts[0]]
-                item = artifact.definition
+                trace_item = self.model.items[texts[0]]
+                item = trace_item.definition
                 title = (
-                    artifact.title
-                    if item.kind in _TITLED and artifact.title
+                    trace_item.title
+                    if item.kind in _TITLED and trace_item.title
                     else texts[0]
                 )
                 registered[name] = anonymous[name] = (item.docname, item.anchor)
@@ -198,12 +198,12 @@ class TraceyDomain(Domain):
         """Compare what each document renders from the model (REQ-037)."""
         model = self.model
         targets = {}
-        for text, artifact in model.artifacts.items():
-            item, external = artifact.definition, artifact.external
+        for text, trace_item in model.items.items():
+            item, external = trace_item.definition, trace_item.external
             targets[text] = (
-                (item.docname, item.anchor, artifact.title)
+                (item.docname, item.anchor, trace_item.title)
                 if item
-                else (external.uri, external.project, artifact.title)
+                else (external.uri, external.project, trace_item.title)
             )
         used: dict[str, set[object]] = {}
         for occurrence in model.occurrences:

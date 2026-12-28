@@ -12,7 +12,7 @@ from sphinx_tracey.tif import dumps, load
 def test_standalone_cli(site):
     """TST-49 (REQ-061, REQ-062): local model, bytes, results and exit status."""
     result = site.model(GRAPH, strict=True)
-    file = result.out / "project.tracey.json"
+    file = result.out / "index.tracey.json"
     before = site.snapshot()
     original = file.read_bytes()
 
@@ -115,7 +115,7 @@ raise SystemExit(status)
 def test_partial_projection_cli(site):
     """TST-49 (REQ-061, REQ-062): valid partial projections cannot pass gates."""
     site.conf('tracey_tif_documents = "index"')
-    file = site.model(GRAPH, strict=True).out / "project.tracey.json"
+    file = site.model(GRAPH, strict=True).out / "index.tracey.json"
     assert not load(file)["selection"]["complete"]
     before = dumps(load(file))
     for command, args, expected in (

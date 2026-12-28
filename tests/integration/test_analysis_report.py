@@ -60,7 +60,7 @@ def test_analysis_report_and_independent_query(site):
         "backward",
         2,
     )
-    output = Analysis(load(current.out / "project.tracey.json")).query(query)
+    output = Analysis(load(current.out / "index.tracey.json")).query(query)
     assert (output["numerator"], output["denominator"]) == (1, 2)
 
 
@@ -120,7 +120,7 @@ def test_report_incremental_and_empty_sources(site):
         + report.replace(":source: SYS", ":source: ABSENT")
     )
     empty = site.build(strict=True)
-    assert empty.statuscode == 0 and "Coverage: no source artifacts" in empty.body()
+    assert empty.statuscode == 0 and "Coverage: no source items" in empty.body()
 
 
 def test_report_upgrade_discards_older_domain_cache(site, monkeypatch):

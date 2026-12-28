@@ -36,7 +36,7 @@
       "byteLength": 46
     }
   ],
-  "artifacts": [
+  "items": [
     {
       "identity": {
         "project": "example",
@@ -184,7 +184,7 @@
   "diagnostics": [],
   "destinations": [
     {
-      "artifact": {
+      "item": {
         "project": "example",
         "id": "REQ-001"
       },

@@ -24,7 +24,7 @@ Distinguish assessed conformity, partial coverage, missing coverage, not applica
 Different kinds of provisions need different evidence. The assessor evaluates evidence, not just the presence of links.
 ```
 
-Illustrative artifact families include standard provisions, process obligations, quality objectives, requirements, verification scenarios, evidence and conformance assessments. Distinguish the engineering fact from its trace and evaluation. Use actual verified capabilities when introducing live examples.
+Illustrative item families include standard provisions, process obligations, quality objectives, requirements, verification scenarios, evidence and conformance assessments. Distinguish the engineering fact from its trace and evaluation. Use actual verified capabilities when introducing live examples.
 
 A project may progress from standards-aligned (selected editions, applicability and gap assessment), to demonstrable conformance (permitted tailoring, evidence and independent scoped assessment), to qualification-ready (version-specific supplier evidence for users). These maturity descriptions are not standardized capability ratings. A change affecting approved product behavior or release acceptance requires the ordinary scope agreement and development workflow.
 

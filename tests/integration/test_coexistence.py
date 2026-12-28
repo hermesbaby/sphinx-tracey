@@ -12,7 +12,7 @@ def tree(site):
     pytest.importorskip("sphinx_filetree")
     site.conf('extensions = ["myst_parser", "sphinx_filetree", "sphinx_tracey"]')
     site.index("# Title ^DOC-1\n\nTC-1\n")
-    # The title of the virtual page is the name of an artifact.
+    # The title of the virtual page is the name of an item.
     site.put("LOGIN/page.md", "# Page\n\n^REQ-1 x\n\n^LOGIN x\n")
     site.put("LOGIN/_part.inc", "^REQ-9 x\n")
     site.put("tests/page.md", "# Tests ^TC-1\n\nVerifies REQ-1\n")

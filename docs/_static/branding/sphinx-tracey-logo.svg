@@ -11,7 +11,7 @@
     </rdf:RDF>
   </metadata>
   <title id="title">sphinx-tracey logo</title>
-  <desc id="description">Two equally sized, nearly square documents with three orange caret-marked artifacts connected by intra-document and inter-document traces.</desc>
+  <desc id="description">Two equally sized, nearly square documents with three orange caret-marked items connected by intra-document and inter-document traces.</desc>
   <g stroke="#382C29" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
     <path d="M6 22 H74 L94 42 V126 H6Z M106 74 H174 L194 94 V178 H106Z" fill="#F3EEE1"/>
     <path d="M74 22 V42 H94Z M174 74 V94 H194Z" fill="#C6CCCA"/>

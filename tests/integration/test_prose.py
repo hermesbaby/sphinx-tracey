@@ -21,7 +21,7 @@ def test_definition_list_prose(site, body):
     assert result.ids["REQ-001"] == "definition"
     assert result.edges == {("TST-001", "verifies", "REQ-001")}
     assert result.owners == [("TST-001", "REQ-001")]
-    definition = next(a for a in result.model["artifacts"] if a["id"] == "REQ-001")
+    definition = next(a for a in result.model["items"] if a["id"] == "REQ-001")
     assert definition["title"] == "This is the summary"
     occurrence = result.model["occurrences"][0]
     source = site.read().decode().splitlines()

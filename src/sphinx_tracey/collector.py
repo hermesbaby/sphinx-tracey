@@ -427,7 +427,7 @@ class Collector(SphinxTransform):
                 self.reject(
                     anchor,
                     "unsupported_context",
-                    f"{text} depends on '{conditional}'; artifacts must exist in every "
+                    f"{text} depends on '{conditional}'; items must exist in every "
                     "output",
                     location,
                 )
@@ -611,7 +611,7 @@ class Collector(SphinxTransform):
             raise _Rejected(
                 "misplaced_anchor",
                 (
-                    f"{text} is in a table header, which is no artifact; use the caption or a "
+                    f"{text} is in a table header, which is no item; use the caption or a "
                     "separate line after the table"
                 ),
             )
@@ -1312,7 +1312,7 @@ class Collector(SphinxTransform):
         return candidate, None
 
     def column_header(self, block: nodes.Element) -> tuple[Predicate | None, bool]:
-        """Return the predicate of the column and whether the row is an artifact."""
+        """Return the predicate of the column and whether the row is an item."""
         entry = block.parent
         if not isinstance(entry, nodes.entry) or not isinstance(
             entry.parent.parent, nodes.tbody

@@ -64,8 +64,8 @@ def test_external_csv_table(site):
     assert result.statuscode == 0, result.warnings
     assert result.ids["TC-001"] == "row"
     assert ("TC-001", "verifies", "REQ-001") in result.edges
-    artifact = next(a for a in result.model["artifacts"] if a["id"] == "TC-001")
-    assert artifact["location"] == {"path": "table.csv", "line": 2, "column": 2}
+    trace_item = next(a for a in result.model["items"] if a["id"] == "TC-001")
+    assert trace_item["location"] == {"path": "table.csv", "line": 2, "column": 2}
 
 
 @pytest.mark.parametrize("fence", ["```", ":::"])
@@ -183,8 +183,8 @@ def test_datatemplate_readonly(site):
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
     assert result.ids["TC-001"] == "paragraph"
-    artifact = next(a for a in result.model["artifacts"] if a["id"] == "TC-001")
-    assert artifact["location"] == {"path": "index.md", "line": 6, "column": None}
+    trace_item = next(a for a in result.model["items"] if a["id"] == "TC-001")
+    assert trace_item["location"] == {"path": "index.md", "line": 6, "column": None}
     assert [o["target"] for o in result.model["occurrences"]] == ["REQ-001"]
     site.put("data.json", '{"id":"TC-000", "target":"REQ-001"}')
     from sphinx_tracey.cli import main

@@ -49,8 +49,8 @@ def render_explorer(model, options, domain, linker):
     markup = []
     if first:
         presentation = []
-        for artifact in snapshot["artifacts"]:
-            item = artifact["identity"]
+        for trace_item in snapshot["items"]:
+            item = trace_item["identity"]
             identifier = parse_identifier(item["id"])
             presentation.append(
                 {

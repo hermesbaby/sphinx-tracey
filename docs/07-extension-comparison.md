@@ -1,6 +1,6 @@
 # Choosing a Sphinx traceability extension
 
-**DR;TL:** All three extensions bring engineering traceability into docs-as-code. sphinx-tracey discovers artifacts in naturally authored documents; the Melexis extension focuses on explicit items, relationships and coverage; Sphinx-Needs provides a configurable engineering information model. Choose according to the source of truth, preferred authoring workflow, required validation and reporting, integration needs, and acceptable implementation maturity.
+**DR;TL:** All three extensions bring engineering traceability into docs-as-code. sphinx-tracey discovers items in naturally authored documents; the Melexis extension focuses on explicit items, relationships and coverage; Sphinx-Needs provides a configurable engineering information model. Choose according to the source of truth, preferred authoring workflow, required validation and reporting, integration needs, and acceptable implementation maturity.
 
 This document is an informative comparison and selection guide, dated 2026-12-27. It records the design discussion behind Tracey's positioning, not new software requirements or an endorsement by the other projects. The comparison is based on their published documentation and Tracey's current specification and continuation ledger, not a controlled benchmark or independent execution of all three extensions.
 
@@ -12,7 +12,7 @@ The descriptions below are interpretations of the projects' design choices, not 
 
 Engineering documentation already contains valuable information. Make that information identifiable, traceable and analyzable without fundamentally changing how it is authored.
 
-The document is primary; the artifact graph is derived from the document and its incorporated resources. Authors communicate engineering knowledge in ordinary headings, paragraphs, lists, tables and figures. The extension adds a semantic layer through minimal, explicit conventions.
+The document is primary; the item graph is derived from the document and its incorporated resources. Authors communicate engineering knowledge in ordinary headings, paragraphs, lists, tables and figures. The extension adds a semantic layer through minimal, explicit conventions.
 
 **Guiding question:** How can naturally authored engineering documentation become traceable?
 
@@ -20,11 +20,11 @@ The document is primary; the artifact graph is derived from the document and its
 
 ### Melexis: relationship-centric
 
-Engineering artifacts require explicit identities and relationships so that completeness, coverage and consistency can be demonstrated.
+Engineering items require explicit identities and relationships so that completeness, coverage and consistency can be demonstrated.
 
 Items and relationships are central. Authors define items using a generic directive and declare relations between them. The extension maintains reverse relations and generates evidence about coverage, allocation and verification.
 
-**Guiding question:** How can we establish and demonstrate sufficient traceability between engineering artifacts?
+**Guiding question:** How can we establish and demonstrate sufficient traceability between engineering items?
 
 **Motto:** Identify. Relate. Verify coverage.
 
@@ -40,7 +40,7 @@ The information model is central. Authors create typed objects with identifiers,
 
 | Aspect                        | sphinx-tracey                     | Melexis                       | Sphinx-Needs                    |
 | ----------------------------- | --------------------------------- | ----------------------------- | ------------------------------- |
-| First-class entity            | Document structure / artifact     | Item / relationship           | Typed information object        |
+| First-class entity            | Document structure / item         | Item / relationship           | Typed information object        |
 | Main motivation               | Accessible traceability           | Traceability assurance        | Information management          |
 | Source of semantics           | Authoring conventions             | Explicit declarations         | Configurable model              |
 | Typical workflow              | Author, identify, derive          | Define, relate, check         | Model, instantiate, query       |
@@ -69,7 +69,7 @@ Verifies REQ-001.
 Attempt to start a measurement without authentication.
 ```
 
-A regular Markdown table can also directly contain artifact definitions:
+A regular Markdown table can also directly contain item definitions:
 
 ```markdown
 | ID       | Requirement                  |
@@ -78,7 +78,7 @@ A regular Markdown table can also directly contain artifact definitions:
 | ^REQ-002 | Log authentication failures. |
 ```
 
-The example requires neither a custom artifact container nor prior declaration of identifier families. A bare identifier mention is a generic reference; a recognized explicit predicate establishes a typed relationship. Containment alone does not establish an engineering relationship.
+The example requires neither a custom item container nor prior declaration of identifier families. A bare identifier mention is a generic reference; a recognized explicit predicate establishes a typed relationship. Containment alone does not establish an engineering relationship.
 
 ### Melexis
 
@@ -118,7 +118,7 @@ Attempt to start a measurement without authentication.
 ```
 ````
 
-An inline reference uses the need role. Compact list-based authoring is also possible through `list2need`; it creates need objects from a specially declared list rather than recognizing artifacts in arbitrary native document structures.
+An inline reference uses the need role. Compact list-based authoring is also possible through `list2need`; it creates need objects from a specially declared list rather than recognizing items in arbitrary native document structures.
 
 ## Functional comparison
 
@@ -135,9 +135,9 @@ The following matrices describe the documented approaches, not a certification o
 | Similar identifier / typo suggestions             | Target        | Not identified                         | Not identified                   |
 | Define native headings, paragraphs and table rows | Target        | Directive-oriented                     | Directive-oriented               |
 | Identify native list / glossary entries           | Target        | Directive-oriented                     | Partial (list conversion)        |
-| Define artifacts in local CSV tables              | Target        | Not identified                         | Import / conversion alternatives |
+| Define items in local CSV tables                  | Target        | Not identified                         | Import / conversion alternatives |
 | Read references from authored diagram labels      | Target        | Not identified                         | Not identified                   |
-| Custom artifact attributes                        | Limited       | Regex-validated strings                | Strongly typed fields            |
+| Custom item attributes                            | Limited       | Regex-validated strings                | Strongly typed fields            |
 | Per-type attribute schemas                        | Not specified | Partial / callbacks                    | Yes                              |
 | Native MyST-oriented authoring                    | Target        | RST-oriented; MyST directives possible | MyST directives supported        |
 
@@ -161,13 +161,13 @@ The following matrices describe the documented approaches, not a certification o
 | HTML output                                           | Target        | Yes                             | Yes                              |
 | LaTeX / PDF                                           | Target        | Supported with view limitations | Supported; verify required views |
 
-Melexis provides focused matrix coverage evaluation and can warn when a configured threshold is not reached. Sphinx-Needs provides richer fields and relation constraints, including target types, conditional links and schema validation. Tracey's characteristic strength is recognizing the information without requiring special containers for each artifact.
+Melexis provides focused matrix coverage evaluation and can warn when a configured threshold is not reached. Sphinx-Needs provides richer fields and relation constraints, including target types, conditional links and schema validation. Tracey's characteristic strength is recognizing the information without requiring special containers for each item.
 
 ### Graphical and generated information
 
 Tracey and Sphinx-Needs emphasize opposite directions of integration:
 
-- Tracey reads supported authored graphical resources (PlantUML, Mermaid, SVG and Draw.io) incorporated into documents and derives generic references with source and placement provenance. A document figure caption can identify the owning artifact. Graphical source is read-only and reference-only: arrows do not imply typed engineering relationships, and labels cannot define or allocate artifact identifiers.
+- Tracey reads supported authored graphical resources (PlantUML, Mermaid, SVG and Draw.io) incorporated into documents and derives generic references with source and placement provenance. A document figure caption can identify the owning item. Graphical source is read-only and reference-only: arrows do not imply typed engineering relationships, and labels cannot define or allocate item identifiers.
 - Sphinx-Needs can generate PlantUML or Graphviz relationship flow diagrams from filtered need objects. Its reporting and visualization capabilities are broad.
 - Melexis concentrates on reporting relationships through lists, matrices, trees and charts.
 
@@ -180,8 +180,8 @@ Tracey also specifies read-only semantic observation of incorporated templated d
 | Capability                                       | Tracey            | Melexis                    | Sphinx-Needs                              |
 | ------------------------------------------------ | ----------------- | -------------------------- | ----------------------------------------- |
 | Local project traceability                       | Target            | Yes                        | Yes                                       |
-| External artifact links                          | Target            | Yes                        | Yes                                       |
-| External artifacts in model analysis             | Target            | Partial                    | Yes                                       |
+| External item links                              | Target            | Yes                        | Yes                                       |
+| External items in model analysis                 | Target            | Partial                    | Yes                                       |
 | Git-backed shared inventory                      | Target            | Not identified             | External pipeline possible                |
 | Automatic same-branch / default-branch selection | Target            | Not identified             | Explicit source and version configuration |
 | Offline inventory cache                          | Target            | Not identified             | Local JSON source alternative             |
@@ -192,7 +192,7 @@ Tracey also specifies read-only semantic observation of incorporated templated d
 | License                                          | MIT               | GPL-3.0                    | MIT                                       |
 | Maturity at comparison date                      | Pre-first-release | Established                | Established                               |
 
-Tracey specifies automatic synchronization with a Git-backed inventory, deriving project identity and branch from the project environment. It selects a matching external branch snapshot or the external project's default branch, not a per-artifact fallback. Validated committed revisions can publish snapshots; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs.
+Tracey specifies automatic synchronization with a Git-backed inventory, deriving project identity and branch from the project environment. It selects a matching external branch snapshot or the external project's default branch, not a per-item fallback. Validated committed revisions can publish snapshots; uncommitted changes remain local. The effective inventory requires globally unambiguous exact IDs.
 
 Sphinx-Needs combines JSON exchange with explicit external-project source, version and prefix/namespace configuration. This can be preferable when integrating independently released projects with overlapping identifiers. Melexis provides configurable external links and supports retrieving pull/merge request checklist statuses.
 
@@ -230,14 +230,14 @@ For a procurement or tool-selection exercise, first set non-negotiable criteria 
 Then compare the remaining candidates on:
 
 1. Authoring friction: amount of specialized syntax and configuration, migration cost, and ease of reviewing source changes.
-2. Model expressiveness: artifact types, metadata, explicit relationships, constraints and required reports.
+2. Model expressiveness: item types, metadata, explicit relationships, constraints and required reports.
 3. Distributed collaboration: identifier uniqueness, branch and version selection, offline builds and reproducibility.
 4. Assurance: diagnostics for duplicates, missing targets and missing traces, coverage policy, repeatability and independent verification.
 5. Ecosystem and lifecycle: supported versions, package availability, maintenance, dependencies and migration or exit cost.
 
 ### Run a representative pilot
 
-Use the same small but representative engineering project for each candidate: a stakeholder requirement, derived system and software requirements, allocated components, a verification case and a result. Include a deliberately missing relationship, a duplicate ID and an unresolved target. Add a table and a diagram, a second repository, and one changed artifact on a release or feature branch.
+Use the same small but representative engineering project for each candidate: a stakeholder requirement, derived system and software requirements, allocated components, a verification case and a result. Include a deliberately missing relationship, a duplicate ID and an unresolved target. Add a table and a diagram, a second repository, and one changed item on a release or feature branch.
 
 Record time to author, review and correct each document; configuration needed; diagnostics; resulting HTML/PDF and machine-readable data; cross-repository behavior; and CI execution results. Inspect outputs and actual link destinations rather than relying on successful builds alone. Evaluate candidate-specific workarounds and the cost of maintaining them.
 
@@ -271,11 +271,11 @@ The following opportunities were identified in the comparison. They are **candid
 | Semantic diff of model snapshots across revisions             | Both ecosystems / Git | High               |
 | Filter and query language for reports                         | Sphinx-Needs          | Medium             |
 | Verification result integration                               | Both                  | Medium             |
-| Optional structured artifact metadata                         | Both                  | Medium             |
+| Optional structured item metadata                             | Both                  | Medium             |
 | Declarative family-specific validation schemas                | Sphinx-Needs          | Medium             |
 | Dynamic status calculation / rich object layouts              | Sphinx-Needs          | Low                |
 
-A semantic diff could identify added and retired artifacts, modified contents, changed relationships, lost coverage and potentially affected downstream artifacts instead of merely comparing Markdown lines. A coverage policy could check stakeholder-to-system refinement, allocation to components, software verification and risk-control traceability. Keep actual verification success distinct from the presence of a relationship.
+A semantic diff could identify added and retired items, modified contents, changed relationships, lost coverage and potentially affected downstream items instead of merely comparing Markdown lines. A coverage policy could check stakeholder-to-system refinement, allocation to components, software verification and risk-control traceability. Keep actual verification success distinct from the presence of a relationship.
 
 Any adoption must be worked through the [development methodology](00-a-engineering-handbook/02-methodology.md), approved requirements and design decisions, and objective verification. It should preserve the document-centric design philosophy unless the product owner explicitly decides otherwise.
 

@@ -30,7 +30,7 @@ class Selection:
     ids: tuple[str, ...] = ()
     projects: tuple[str, ...] = ()
 
-    def select(self, artifacts: set[Identity]) -> set[Identity]:
+    def select(self, items: set[Identity]) -> set[Identity]:
         try:
             families = {parse_family(value) for value in self.families}
         except ValueError as exc:
@@ -41,7 +41,7 @@ class Selection:
                 raise AnalysisError(f"invalid identifier {id_!r}")
         return {
             (project, id_)
-            for project, id_ in artifacts
+            for project, id_ in items
             if (not self.projects or project in self.projects)
             and (not self.ids or id_ in self.ids)
             and (not families or parse_identifier(id_).family in families)
@@ -63,7 +63,7 @@ class Analysis:
 
     def __init__(self, model: dict):
         self.model = model
-        self.artifacts = {identity(a["identity"]) for a in model["artifacts"]}
+        self.items = {identity(a["identity"]) for a in model["items"]}
         self.types = {t["key"] for t in model["relationshipTypes"]}
         self.edges = {
             (identity(e["source"]), e["type"], identity(e["target"])): e
@@ -83,7 +83,7 @@ class Analysis:
                 f"unknown relationship type(s): {', '.join(sorted(unknown))}"
             )
         vertices = {
-            k for k in self.artifacts if not query.projects or k[0] in query.projects
+            k for k in self.items if not query.projects or k[0] in query.projects
         }
         source = query.source.select(vertices)
         target = query.target.select(vertices)

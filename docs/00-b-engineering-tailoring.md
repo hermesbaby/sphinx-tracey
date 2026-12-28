@@ -81,7 +81,7 @@ The following mapping is a starting point for the gap analysis. It identifies re
 
 ### Traceability of conformance
 
-The project's own binder is a candidate for dogfooding standards traceability. Illustrative artifact families include standard provisions, process obligations, quality objectives, requirements, verification scenarios, evidence and conformance assessments. This model is a proposal for a project-specific vocabulary, not a change to Tracey's built-in vocabulary or an assumption that configurable vocabulary support has been release-accepted. Preserve existing artifact identities and use actual verified capabilities when introducing live examples.
+The project's own binder is a candidate for dogfooding standards traceability. Illustrative item families include standard provisions, process obligations, quality objectives, requirements, verification scenarios, evidence and conformance assessments. This model is a proposal for a project-specific vocabulary, not a change to Tracey's built-in vocabulary or an assumption that configurable vocabulary support has been release-accepted. Preserve existing item identities and use actual verified capabilities when introducing live examples.
 
 ### Adoption roadmap
 
@@ -132,7 +132,7 @@ Safety here concerns the downstream consequences of the engineering tool's outpu
 
 Candidate indicators include:
 
-- Agreement of extracted artifacts and relationships with independently specified expected results, including false positive and false negative cases.
+- Agreement of extracted items and relationships with independently specified expected results, including false positive and false negative cases.
 - Determinism of relevant model content for equivalent inputs and configuration, accounting for explicitly variable provenance.
 - Diagnostic coverage of ambiguity, partial analysis and unsupported inputs.
 - Requirement-to-test coverage, execution results, and independently reviewed findings, interpreted together.
@@ -146,7 +146,7 @@ No universal line-coverage percentage, performance limit or severity threshold i
 
 Use the [development methodology](00-a-engineering-handbook/02-methodology.md) and its Definition of Done to assess impacted requirements, design, tests, documentation and verification. The dedicated [review register](99-review-findings.md) records issues and closure evidence; the [continuation ledger](06-continuation.md) records gate status and planned work. These are maintained within the same controlled repository rather than duplicated in a parallel quality system.
 
-For security and open-source supply chain assurance, assess the practices identified in the [standards framework](00-b-engineering-tailoring.md#standards-and-conformance). Candidate improvements include dependency inventory and license review, vulnerability reporting and remediation policy, restricted CI permissions, controlled release credentials, and verifiable artifact provenance. Record their status and assess gaps; their appearance here does not assert implementation.
+For security and open-source supply chain assurance, assess the practices identified in the [standards framework](00-b-engineering-tailoring.md#standards-and-conformance). Candidate improvements include dependency inventory and license review, vulnerability reporting and remediation policy, restricted CI permissions, controlled release credentials, and verifiable item provenance. Record their status and assess gaps; their appearance here does not assert implementation.
 
 This quality model is a project-specific approach to engineering quality, not an ISO 9001 or ISO 13485 quality management certification claim.
 
@@ -158,9 +158,9 @@ This quality model is a project-specific approach to engineering quality, not an
 
 ### Intended use and limitations
 
-Tracey derives engineering artifact identities, source scopes, declared relationships, diagnostics and traceability views from the supported source material. Its outputs support engineering review, analysis and quality gates. The software requirements and user guide define the actual supported behavior; planned features are not assurance evidence.
+Tracey derives engineering item identities, source scopes, declared relationships, diagnostics and traceability views from the supported source material. Its outputs support engineering review, analysis and quality gates. The software requirements and user guide define the actual supported behavior; planned features are not assurance evidence.
 
-Tracey does not determine the technical truth of a requirement, correctness of a design, adequacy of a test, completeness of unstated engineering needs or regulatory conformity. A test relationship does not establish that the test was executed or passed. A successful build alone does not demonstrate that every intended engineering artifact was included in the analysis.
+Tracey does not determine the technical truth of a requirement, correctness of a design, adequacy of a test, completeness of unstated engineering needs or regulatory conformity. A test relationship does not establish that the test was executed or passed. A successful build alone does not demonstrate that every intended engineering item was included in the analysis.
 
 The consequence of a tool error depends on how its output is used. A missing link in an exploratory view and an incorrectly passing release gate may have very different consequences. Users determine their intended use, tool impact, verification arrangements and applicable regulatory or contractual obligations.
 
@@ -168,7 +168,7 @@ The consequence of a tool error depends on how its output is used. A missing lin
 
 | Potential failure                  | Potential consequence                           | Candidate assurance measure                           |
 | ---------------------------------- | ----------------------------------------------- | ----------------------------------------------------- |
-| Missing artifact or relationship   | Incomplete trace graph appears sufficient.      | Independent scope and completeness fixtures.          |
+| Missing item or relationship       | Incomplete trace graph appears sufficient.      | Independent scope and completeness fixtures.          |
 | Incorrect or inverted relationship | Incorrect verification or dependency inference. | Direction, vocabulary and negative fixtures.          |
 | Incorrect source provenance        | Evidence attributed to the wrong baseline.      | Independent source and revision checks.               |
 | False passing quality gate         | Unjustified release or review acceptance.       | Expected failing cases and exit-code verification.    |
@@ -195,13 +195,13 @@ Tracey's aim is to facilitate those activities with auditable information, not p
 
 ### Directive dogfooding
 
-For every new or materially changed Tracey directive, use the directive for a meaningful live purpose in this project's own specification or user guide as part of the same development increment. A fenced syntax example alone does not count: an actual invocation must be processed by the candidate extension. Prefer a real view of the binder's requirements, decisions, risks or tests rather than introducing artificial artifacts solely to exercise a feature. Document the intended output and verify the actual rendered result, links, filtering and relevant options in strict HTML and compiled PDF with both Tracey and Filetree. For an explicitly builder-specific directive, verify the supported builder's result and the specified behavior (for example omission) in other builders.
+For every new or materially changed Tracey directive, use the directive for a meaningful live purpose in this project's own specification or user guide as part of the same development increment. A fenced syntax example alone does not count: an actual invocation must be processed by the candidate extension. Prefer a real view of the binder's requirements, decisions, risks or tests rather than introducing artificial items solely to exercise a feature. Document the intended output and verify the actual rendered result, links, filtering and relevant options in strict HTML and compiled PDF with both Tracey and Filetree. For an explicitly builder-specific directive, verify the supported builder's result and the specified behavior (for example omission) in other builders.
 
 Independent positive, negative, boundary and regression fixtures remain mandatory. Dogfooding supplements them, exercises the real documentation workflow and catches integration and presentation failures; it must not create artificial authored traces from generated output. Make the actual documentation invocation and verification evidence part of the same reviewed increment before merging.
 
 ### Executable user-documentation examples
 
-Keep tutorials, how-to tasks and the structural reference grounded in the actual user interface. Extract copyable examples directly from the maintained guide/reference into disposable Sphinx projects and verify their observable results, including generated hyperlinks, artifacts, scope, occurrence ownership, relationships, diagnostics and allocation edits where relevant. Check the vocabulary and diagnostic reference against the implementation instead of relying on manually synchronized lists. Keep negative examples and limitations explicit; do not make a documented command appear to work by weakening a test or silently changing the example semantics.
+Keep tutorials, how-to tasks and the structural reference grounded in the actual user interface. Extract copyable examples directly from the maintained guide/reference into disposable Sphinx projects and verify their observable results, including generated hyperlinks, items, scope, occurrence ownership, relationships, diagnostics and allocation edits where relevant. Check the vocabulary and diagnostic reference against the implementation instead of relying on manually synchronized lists. Keep negative examples and limitations explicit; do not make a documented command appear to work by weakening a test or silently changing the example semantics.
 
 These executable examples complement rather than replace independent behavioral tests and live binder dogfooding. The reference catalog records the expected structural kind, extent and owned references for each positive scope-conformance witness. Keep those documented inputs and their independent oracles synchronized when refining the conformance suite. Planned capabilities are labeled and linked to the continuation ledger rather than demonstrated as implemented.
 

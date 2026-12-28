@@ -17,7 +17,7 @@
 <text x="735.5" y="348" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#382C29" font-weight="700" text-anchor="middle">B / default branch</text>
 <path d="M467 271 H527" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
 <text x="252" y="345" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#426B6E" font-weight="700" text-anchor="middle">Select the same-name branch first.</text>
-<text x="252" y="369" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#382C29" font-weight="400" text-anchor="middle">No fallback per artifact.</text>
+<text x="252" y="369" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#382C29" font-weight="400" text-anchor="middle">No fallback per item.</text>
 <path d="M735 307 V310" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="6 6"/>
 <text x="500" y="424" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#426B6E" font-weight="700" text-anchor="middle">Use default branch only when the matching snapshot is absent.</text>
 <path d="M500 438 V457" fill="none" stroke="#426B6E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>

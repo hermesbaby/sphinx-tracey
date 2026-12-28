@@ -80,10 +80,10 @@ class AfterLocale(SphinxTransform):
 
 
 def translation_diagnostics(documents, model, env):
-    known = {text.casefold() for text in model.artifacts}
+    known = {text.casefold() for text in model.items}
     families = {
         parsed.prefix.casefold()
-        for text in model.artifacts
+        for text in model.items
         if (parsed := parse_identifier(text)) and parsed.number is not None
     }
     for docname, document in sorted(documents.items()):

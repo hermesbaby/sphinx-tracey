@@ -66,7 +66,7 @@ The handbook is organized by purpose, not by the history of the source documents
 | Philosophy          | Engineering values, evidence over assertion, simplicity, human-readable documentation.       |
 | Methodology         | Iterative specification-driven engineering, feedback, TDD, feasibility, reviews and quality. |
 | Standards           | Reference framework, applicability, tailoring, conformance and tool assurance.               |
-| Conventions         | Writing, artifact terminology, Git, docs-as-code, repository and presentation conventions.   |
+| Conventions         | Writing, item terminology, Git, docs-as-code, repository and presentation conventions.       |
 | Technology profiles | Applicability and rationale for Python, Sphinx/MyST, CLI, shell, CI or other technologies.   |
 | Playbooks           | Repeatable workflows for development, reviews, verification, releases and corrective action. |
 

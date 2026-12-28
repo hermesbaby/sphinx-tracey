@@ -15,7 +15,7 @@ from docutils import nodes
 from docutils.parsers.rst import directives
 from sphinx.util.docutils import SphinxDirective
 
-from .model import Artifact, Edge, Model
+from .model import Edge, Item, Model
 from .relationships import GENERIC, ConfigurationError, parse_family
 from .syntax import MAX_DIGITS, Family, natural_key, parse_identifier
 
@@ -97,14 +97,14 @@ class TraceNextId(_View):
 
 
 class TraceIndex(_View):
-    """Show artifacts in a table, optionally with their relationships."""
+    """Show items in a table, optionally with their relationships."""
 
     kind = "index"
     option_spec = {**_FILTERS, "columns": _columns, "type": _list}
 
 
 class TraceList(_View):
-    """Show artifacts in a list."""
+    """Show items in a list."""
 
     kind = "list"
     option_spec = _FILTERS
@@ -211,13 +211,13 @@ def _render_report(model, options, domain, linker):
         return _empty(f"Analysis unavailable: {exc}")
 
     def linked(item):
-        artifact = model.artifacts.get(item["id"])
+        trace_item = model.items.get(item["id"])
         project = (
-            artifact.external.project
-            if artifact and artifact.external
+            trace_item.external.project
+            if trace_item and trace_item.external
             else domain.env.config.project
         )
-        if artifact and project == item["project"]:
+        if trace_item and project == item["project"]:
             return linker.link(item["id"])
         return nodes.Text(f"{item['project']}:{item['id']}")
 
@@ -225,10 +225,10 @@ def _render_report(model, options, domain, linker):
     summary = (
         f"Coverage: {result['numerator']}/{result['denominator']} ({coverage:.2f}%)"
         if coverage is not None
-        else "Coverage: no source artifacts"
+        else "Coverage: no source items"
     )
     if result["targetCount"] == 0:
-        summary += "; no target artifacts"
+        summary += "; no target items"
     if result["status"] != "complete":
         summary += "; incomplete or invalid evidence (unknown coverage)"
     body = []
@@ -291,43 +291,44 @@ DIRECTIVES = {
 # Selection
 
 
-def _inside(model: Model, artifact: Artifact, scope: str) -> bool:
-    parent = artifact.parent
+def _inside(model: Model, trace_item: Item, scope: str) -> bool:
+    parent = trace_item.parent
     while parent is not None:
         if parent == scope:
             return True
-        parent = model.artifacts[parent].parent
+        parent = model.items[parent].parent
     return False
 
 
-def select(model: Model, options: dict[str, Any]) -> list[Artifact]:
-    """Filter and sort artifacts."""
+def select(model: Model, options: dict[str, Any]) -> list[Item]:
+    """Filter and sort items."""
     result = []
-    for artifact in model.artifacts.values():
-        item = artifact.definition
+    for trace_item in model.items.values():
+        item = trace_item.definition
         if item is None and "external" not in options:
             continue
         docname = item.docname if item else ""
         checks = (
-            "family" not in options or artifact.identifier.family in options["family"],
+            "family" not in options
+            or trace_item.identifier.family in options["family"],
             "id" not in options
-            or any(fnmatchcase(artifact.id, p) for p in options["id"]),
+            or any(fnmatchcase(trace_item.id, p) for p in options["id"]),
             "document" not in options
             or any(fnmatchcase(docname, p) for p in options["document"]),
-            "scope" not in options or artifact.kind in options["scope"],
-            "within" not in options or _inside(model, artifact, options["within"]),
+            "scope" not in options or trace_item.kind in options["scope"],
+            "within" not in options or _inside(model, trace_item, options["within"]),
             "exclude-within" not in options
-            or not _inside(model, artifact, options["exclude-within"]),
+            or not _inside(model, trace_item, options["exclude-within"]),
         )
         if all(checks):
-            result.append(artifact)
+            result.append(trace_item)
 
-    def by_id(artifact: Artifact) -> tuple[object, ...]:
-        return natural_key(artifact.id)
+    def by_id(trace_item: Item) -> tuple[object, ...]:
+        return natural_key(trace_item.id)
 
-    def by_document(artifact: Artifact) -> tuple[object, ...]:
-        item = artifact.definition
-        return (item is None, item.location if item else (), by_id(artifact))
+    def by_document(trace_item: Item) -> tuple[object, ...]:
+        item = trace_item.definition
+        return (item is None, item.location if item else (), by_id(trace_item))
 
     return sorted(
         result, key=by_document if options.get("sort") == "document" else by_id
@@ -406,9 +407,7 @@ def _render_next_id(
         if wanted and family not in wanted:
             continue
         members = [
-            a.identifier
-            for a in model.artifacts.values()
-            if a.identifier.family == family
+            a.identifier for a in model.items.values() if a.identifier.family == family
         ]
         if not members:
             continue
@@ -428,10 +427,8 @@ def _render_next_id(
             ]
         )
     if not rows:
-        return _empty("No numbered artifacts.")
-    return [
-        _table(["Family", "Next ID", "Last ID", "Artifacts"], rows, "tracey-next-id")
-    ]
+        return _empty("No numbered items.")
+    return [_table(["Family", "Next ID", "Last ID", "Items"], rows, "tracey-next-id")]
 
 
 def _render_index(
@@ -444,25 +441,25 @@ def _render_index(
         outgoing.setdefault(edge.source, []).append(edge)
         incoming.setdefault(edge.target, []).append(edge)
 
-    def document(artifact: Artifact) -> list[nodes.Node]:
-        item = artifact.definition
+    def document(trace_item: Item) -> list[nodes.Node]:
+        item = trace_item.definition
         if item is None:
-            return [nodes.Text(artifact.external.project)]
+            return [nodes.Text(trace_item.external.project)]
         title = domain.env.titles.get(item.docname)
         text = title.astext() if title is not None else item.docname
         return [linker.page(item.docname, "", nodes.inline(text, text))]
 
-    def provenance(artifact: Artifact) -> list[nodes.Node]:
+    def provenance(trace_item: Item) -> list[nodes.Node]:
         """Link graphical evidence to the enclosing authored destination."""
         items = []
         for occurrence in model.occurrences:
             resource = occurrence.resource
-            if resource is None or artifact.id not in {
+            if resource is None or trace_item.id not in {
                 occurrence.target,
                 occurrence.owner,
             }:
                 continue
-            owner = model.artifacts.get(occurrence.owner)
+            owner = model.items.get(occurrence.owner)
             target = owner.definition if owner else None
             text = f"{resource.path} ({resource.locator}, text {occurrence.location.column})"
             items.append(
@@ -474,7 +471,7 @@ def _render_index(
             )
         return _join(items)
 
-    cells: dict[str, Callable[[Artifact], list[nodes.Node]]] = {
+    cells: dict[str, Callable[[Item], list[nodes.Node]]] = {
         "id": lambda a: [linker.link(a.id)],
         "title": lambda a: [nodes.Text(a.title)],
         "document": document,
@@ -485,10 +482,10 @@ def _render_index(
         "provenance": provenance,
     }
     rows = [
-        [cells[c](artifact) for c in columns] for artifact in select(model, options)
+        [cells[c](trace_item) for c in columns] for trace_item in select(model, options)
     ]
     if not rows:
-        return _empty("No matching artifacts.")
+        return _empty("No matching items.")
     return [_table([COLUMNS[c] for c in columns], rows, "tracey-index")]
 
 
@@ -496,11 +493,13 @@ def _render_list(
     model: Model, options: dict[str, Any], domain: TraceyDomain, linker: Linker
 ) -> list[nodes.Node]:
     result = nodes.bullet_list(classes=["tracey-view", "tracey-list"], bullet="-")
-    for artifact in select(model, options):
-        text = f" {artifact.title}" if artifact.title else ""
-        paragraph = nodes.paragraph("", "", linker.link(artifact.id), nodes.Text(text))
+    for trace_item in select(model, options):
+        text = f" {trace_item.title}" if trace_item.title else ""
+        paragraph = nodes.paragraph(
+            "", "", linker.link(trace_item.id), nodes.Text(text)
+        )
         result += nodes.list_item("", paragraph)
-    return [result] if len(result) else _empty("No matching artifacts.")
+    return [result] if len(result) else _empty("No matching items.")
 
 
 def _render_matrix(
@@ -515,7 +514,7 @@ def _render_matrix(
         },
     )
     if not rows or not columns:
-        return _empty("No matching artifacts.")
+        return _empty("No matching items.")
     reverse = options.get("direction") == "incoming"
     related = {
         (e.target, e.source) if reverse else (e.source, e.target)
@@ -566,7 +565,7 @@ def render(view: tracey_view, domain: TraceyDomain, linker: Linker) -> list[node
     for name in ("within", "exclude-within"):
         text = options.get(name)
         if text is not None and (
-            parse_identifier(text) is None or text not in model.artifacts
+            parse_identifier(text) is None or text not in model.items
         ):
-            return _empty(f"Unknown artifact {text}.")
+            return _empty(f"Unknown item {text}.")
     return _RENDER[view["kind"]](model, options, domain, linker)

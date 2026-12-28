@@ -13,12 +13,12 @@ from typing import Any
 
 from .diagnostics import ERROR, WARNING, Diagnostic, Location
 from .model import (
-    Artifact,
     Definition,
     DocumentData,
     Edge,
     Evidence,
     External,
+    Item,
     Mention,
     Model,
     Occurrence,
@@ -111,15 +111,15 @@ class _Builder:
             self.model.diagnostics.extend(self.documents[name].diagnostics)
         self.collect_definitions()
         self.check_numbers()
-        self.families = {a.identifier.family for a in self.model.artifacts.values()}
+        self.families = {a.identifier.family for a in self.model.items.values()}
         self.families |= {
             parse_identifier(text).family for text in self.model.ambiguous
         }
         self.families |= {parse_identifier(d.id).family for d in self.model.pending}
         self.index = FamilyIndex(self.families)
         self.members: dict[Family, list[str]] = defaultdict(list)
-        for text in sorted(self.model.artifacts, key=natural_key):
-            self.members[self.model.artifacts[text].identifier.family].append(text)
+        for text in sorted(self.model.items, key=natural_key):
+            self.members[self.model.items[text].identifier.family].append(text)
         self.check_similarity()
         self.resolve()
         self.import_edges()
@@ -202,12 +202,10 @@ class _Builder:
             elif local:
                 name, index, item = local[0]
                 self.owners[name, index] = text
-                model.artifacts[text] = Artifact(
-                    identifier, item.kind, item.title, item
-                )
+                model.items[text] = Item(identifier, item.kind, item.title, item)
             else:
                 entry = remote[0]
-                model.artifacts[text] = Artifact(
+                model.items[text] = Item(
                     identifier, entry.kind, entry.title, external=entry
                 )
         model.ambiguous = frozenset(ambiguous)
@@ -216,17 +214,17 @@ class _Builder:
             while parent is not None and (name, parent) not in self.owners:
                 parent = self.documents[name].definitions[parent].parent
             if parent is not None:
-                model.artifacts[text].parent = self.owners[name, parent]
+                model.items[text].parent = self.owners[name, parent]
 
     def check_numbers(self) -> None:
         """Reject two spellings of the same number in a family (REQ-009).
 
-        Retired artifacts that remain documented are ordinary definitions and
+        Retired items that remain documented are ordinary definitions and
         keep their numbers (REQ-028).
         """
         model = self.model
         spellings: dict[tuple[Family, int], list[str]] = defaultdict(list)
-        for text in sorted({*model.artifacts, *model.ambiguous}, key=natural_key):
+        for text in sorted({*model.items, *model.ambiguous}, key=natural_key):
             identifier = parse_identifier(text)
             if identifier.number is not None:
                 self.occupy(identifier)
@@ -249,9 +247,9 @@ class _Builder:
         self.model.slots.setdefault(identifier.family, set()).add(identifier.number)
 
     def location(self, text: str) -> Location | None:
-        artifact = self.model.artifacts.get(text)
-        if artifact and artifact.definition:
-            return artifact.definition.location
+        trace_item = self.model.items.get(text)
+        if trace_item and trace_item.definition:
+            return trace_item.definition.location
         return None
 
     # Similarity (REQ-020)
@@ -294,13 +292,13 @@ class _Builder:
         same = [
             t
             for t in members
-            if self.model.artifacts[t].identifier.number == identifier.number
+            if self.model.items[t].identifier.number == identifier.number
         ]
         near = [t for t in closest(identifier.text, members) if t not in same]
         return (same + near)[:MAX_SUGGESTIONS]
 
     def typo(self, identifier: Identifier) -> list[str]:
-        """Suggest existing artifacts for a word of an unknown family."""
+        """Suggest existing items for a word of an unknown family."""
         if not identifier.family.numbered and not any(
             c in identifier.text for c in "-_.:"
         ):
@@ -310,7 +308,7 @@ class _Builder:
             found += [
                 t
                 for t in self.members[family]
-                if self.model.artifacts[t].identifier.number == identifier.number
+                if self.model.items[t].identifier.number == identifier.number
             ]
         return found[:MAX_SUGGESTIONS]
 
@@ -336,7 +334,7 @@ class _Builder:
 
     def classify(self, word: str) -> str | None:
         """Decide whether a word is a reference, using the complete registry."""
-        if word in self.model.artifacts:
+        if word in self.model.items:
             return "resolved"
         if word in self.model.ambiguous:
             return "ambiguous"
@@ -390,7 +388,7 @@ class _Builder:
                 block.resource.placement if block.resource else location,
             )
         elif state == "resolved":
-            external = self.model.artifacts[mention.word].external
+            external = self.model.items[mention.word].external
             if external and not external.uri:  # Never invent a URL (REQ-035).
                 self.report(
                     "missing_destination",
@@ -444,12 +442,12 @@ class _Builder:
             for edge in snapshot["relationships"]:
 
                 def matches(ref):
-                    artifact = self.model.artifacts.get(ref["id"])
-                    if artifact is None:
+                    trace_item = self.model.items.get(ref["id"])
+                    if trace_item is None:
                         return False
                     return (
-                        artifact.external.project == ref["project"]
-                        if artifact.external
+                        trace_item.external.project == ref["project"]
+                        if trace_item.external
                         else ref["project"] == self.project
                     )
 
@@ -505,7 +503,7 @@ class _Builder:
             candidate = statement.row_subject
             # A numbered identifier is an intentional candidate even when its
             # family is unknown. Unnumbered words require registry recognition:
-            # ordinary labels such as "row" are not artifact identifiers.
+            # ordinary labels such as "row" are not item identifiers.
             possible = [
                 m
                 for m in candidate.mentions
@@ -597,7 +595,7 @@ class _Builder:
             self.report(
                 "missing_subject",
                 f"{predicate.phrase!r} has no subject; name it explicitly or place the "
-                "declaration inside an artifact",
+                "declaration inside an item",
                 location,
             )
             return
@@ -694,7 +692,7 @@ def build_model(
     imported: Sequence[dict] = (),
     project: str = "",
 ) -> Model:
-    """Resolve the facts of all *documents* and the selected *external* artifacts."""
+    """Resolve the facts of all *documents* and the selected *external* items."""
     return _Builder(
         documents,
         external,

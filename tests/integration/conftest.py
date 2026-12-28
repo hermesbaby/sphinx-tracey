@@ -54,8 +54,8 @@ class Result:
 
     @property
     def ids(self) -> dict[str, str]:
-        """The artifacts with their kind of scope."""
-        return {a["id"]: a["scope"]["kind"] for a in self.model["artifacts"]}
+        """The items with their kind of scope."""
+        return {a["id"]: a["scope"]["kind"] for a in self.model["items"]}
 
     @property
     def edges(self) -> set[tuple[str, str, str]]:
@@ -69,7 +69,7 @@ class Result:
 
     @property
     def parents(self) -> dict[str, str | None]:
-        return {a["id"]: a["parent"] for a in self.model["artifacts"]}
+        return {a["id"]: a["parent"] for a in self.model["items"]}
 
     def html(self, docname: str = "index") -> str:
         return (self.out / f"{docname}.html").read_text(encoding="utf-8")

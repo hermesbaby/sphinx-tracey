@@ -84,9 +84,7 @@ class Hub:
         )
 
     def ids(self, project, branch="main"):
-        return [
-            a["identity"]["id"] for a in self.snapshot(project, branch)["artifacts"]
-        ]
+        return [a["identity"]["id"] for a in self.snapshot(project, branch)["items"]]
 
     def head(self):
         return self.git(self.path, "rev-parse", "main")
@@ -106,8 +104,8 @@ def test_publication_and_external_links(project, hub):
     """TST-22, TST-23, TST-25 (REQ-029 to REQ-031, REQ-033, REQ-035)."""
     producer = project("sys.tem", "# T\n\n## Login ^SYS-001\n\n^SYS-002 secret text\n")
     result = producer.build(strict=True)
-    assert result.warnings == "" and "published 2 artifacts" in result.status
-    assert hub.files() == [".tracey/snapshots/sys%2Etem/main/project.tracey.json"]
+    assert result.warnings == "" and "published 2 items" in result.status
+    assert hub.files() == [".tracey/snapshots/sys%2Etem/main/index.tracey.json"]
     snapshot = hub.snapshot("sys.tem")
     assert snapshot["versionControlProvenance"][0]["revisionId"] == producer.git(
         producer.root, "rev-parse", "HEAD"
@@ -115,14 +113,15 @@ def test_publication_and_external_links(project, hub):
     assert (
         snapshot["project"]["defaultBranch"] == snapshot["project"]["branch"] == "main"
     )
-    assert [
-        (a["identity"]["id"], a["scope"]["kind"]) for a in snapshot["artifacts"]
-    ] == [("SYS-001", "section"), ("SYS-002", "paragraph")]
+    assert [(a["identity"]["id"], a["scope"]["kind"]) for a in snapshot["items"]] == [
+        ("SYS-001", "section"),
+        ("SYS-002", "paragraph"),
+    ]
     assert [d["uri"] for d in snapshot["destinations"]] == [
         "https://docs.example.org/sys.tem/index.html#SYS-001",
         "https://docs.example.org/sys.tem/index.html#SYS-002",
     ]
-    assert all("title" not in a for a in snapshot["artifacts"])
+    assert all("title" not in a for a in snapshot["items"])
     assert "secret text" not in json.dumps(snapshot)
 
     consumer = project(
@@ -153,7 +152,7 @@ def test_inventory_snapshot_namespace(make_site, git, hub, tmp_path):
     unrelated = {
         "README.md": b"Keep root\n",
         ".tracey/README.md": b"Keep sibling\n",
-        "projects/Old/main/project.tracey.json": old_bytes,
+        "projects/Old/main/index.tracey.json": old_bytes,
     }
     for path, data in unrelated.items():
         parent = repo.commit(parent, path, data, "Seed unrelated content")
@@ -166,7 +165,7 @@ def test_inventory_snapshot_namespace(make_site, git, hub, tmp_path):
     producer = Project(make_site, git, hub, "sys.tem", "# T\n\n^SYS-1 x\n")
     producer.branch("feature/a.b")
     assert producer.build(strict=True).warnings == ""
-    expected = ".tracey/snapshots/sys%2Etem/feature%2Fa%2Eb/project.tracey.json"
+    expected = ".tracey/snapshots/sys%2Etem/feature%2Fa%2Eb/index.tracey.json"
     assert expected in hub.files()
     reader.branch("feature/a.b")
     reader.commit("# T\n\n^R-1 SYS-1\n")
@@ -177,8 +176,8 @@ def test_inventory_snapshot_namespace(make_site, git, hub, tmp_path):
     assert set(hub.files()) == {
         *unrelated,
         expected,
-        ".tracey/snapshots/Reader/main/project.tracey.json",
-        ".tracey/snapshots/Reader/feature%2Fa%2Eb/project.tracey.json",
+        ".tracey/snapshots/Reader/main/index.tracey.json",
+        ".tracey/snapshots/Reader/feature%2Fa%2Eb/index.tracey.json",
     }
 
 
@@ -198,7 +197,7 @@ def test_branches(project, hub):
     producer.branch("feature/a.b")
     producer.commit("# T\n\n^P-1 x\n\n^P-3 x\n")
     producer.build()
-    assert ".tracey/snapshots/P/feature%2Fa%2Eb/project.tracey.json" in hub.files()
+    assert ".tracey/snapshots/P/feature%2Fa%2Eb/index.tracey.json" in hub.files()
 
     consumer = project("C", "# T\n\n^C-1 P-1 P-2 P-3\n")
     assert consumer.build().warnings.count("P-3 is not defined") == 1
@@ -225,7 +224,7 @@ def test_global_ambiguity(project, hub):
     result = consumer.build()
     assert result.codes == ["3:inventory_conflict", "5:duplicate_number"]
     assert 'href="#P-1"' not in result.body()
-    assert hub.files() == [".tracey/snapshots/P/main/project.tracey.json"]
+    assert hub.files() == [".tracey/snapshots/P/main/index.tracey.json"]
 
 
 def test_missing_destination(project, hub):
@@ -594,7 +593,7 @@ def test_tif_reader_prefers_matching_branch_and_format(project, hub):
         )
     )
     head = hub_repo.fetch()
-    tif_path = ".tracey/snapshots/example/main/project.tracey.json"
+    tif_path = ".tracey/snapshots/example/main/index.tracey.json"
     raw = (
         Path(__file__).parents[1] / "fixtures/tif/inventory.tracey.json"
     ).read_bytes()
@@ -623,12 +622,12 @@ def test_tif_publication_projection_is_local_and_private(project):
         local.root, "remote", "set-url", "origin", "https://example.invalid/Local.git"
     )
     result = local.build("tracey", strict=True)
-    model = load(result.out / "project.tracey.json")
+    model = load(result.out / "index.tracey.json")
     publication = inventory_projection(model)
     validate(publication)
     assert publication["purpose"] == "inventory"
     assert publication["selection"]["complete"]
-    assert {a["identity"]["id"] for a in publication["artifacts"]} == {"REQ-001"}
+    assert {a["identity"]["id"] for a in publication["items"]} == {"REQ-001"}
     assert "build" not in publication
     assert "Secret title" not in json.dumps(publication)
     assert "phrase" not in json.dumps(publication)
@@ -655,11 +654,11 @@ def test_migrate_legacy_atomically(project, hub):
     old_head = hub.head()
     result = producer.build(strict=True)
     assert result.statuscode == 0, result.warnings
-    assert hub.files() == [".tracey/snapshots/P/main/project.tracey.json"]
+    assert hub.files() == [".tracey/snapshots/P/main/index.tracey.json"]
     assert producer.git(hub.path, "rev-parse", "HEAD^") == old_head
     model = json.loads(
         producer.git(
-            hub.path, "show", "HEAD:.tracey/snapshots/P/main/project.tracey.json"
+            hub.path, "show", "HEAD:.tracey/snapshots/P/main/index.tracey.json"
         )
     )
     assert model["purpose"] == "inventory"
@@ -685,9 +684,9 @@ def test_distributed_tif_evidence_backlinks_and_no_republication(project, hub):
     )
     result = req.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    model = load(result.out / "project.tracey.json")
+    model = load(result.out / "index.tracey.json")
     assert model["selection"]["complete"]
-    assert {a["identity"]["project"] for a in model["artifacts"]} == {
+    assert {a["identity"]["project"] for a in model["items"]} == {
         "Requirements",
         "Tests",
     }
@@ -701,7 +700,7 @@ def test_distributed_tif_evidence_backlinks_and_no_republication(project, hub):
     html = req.build(strict=True)
     assert "https://docs.example.org/Tests/index.html#TC-001" in html.body()
     published = hub.snapshot("Requirements")
-    assert [a["identity"]["id"] for a in published["artifacts"]] == ["REQ-001"]
+    assert [a["identity"]["id"] for a in published["items"]] == ["REQ-001"]
     assert not published["relationships"] and not published["occurrences"]
     assert len(published["sources"]) == 1
 
@@ -718,7 +717,7 @@ def test_historical_target_version_remains_separate(project, hub):
     req.commit("# Root\n\n^REQ-001 Revised.\n")
     result = req.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    model = load(result.out / "project.tracey.json")
+    model = load(result.out / "index.tracey.json")
     assert not model["selection"]["complete"]
     assert model["validity"] == "unknown"
     foreign = next(o for o in model["occurrences"] if o["declaringProject"] == "T")
@@ -799,14 +798,14 @@ def test_distributed_duplicate_edges_preserve_distinct_authorship(project, hub):
     )
     assert report.build(strict=True).statuscode == 0
     published = hub.snapshot("Report")
-    assert not published["artifacts"]
+    assert not published["items"]
     assert {
         e["declaringProject"]
         for row in published["relationships"]
         for e in row["evidence"]
     } == {"Report"}
     result = req.build("tracey", strict=True)
-    model = load(result.out / "project.tracey.json")
+    model = load(result.out / "index.tracey.json")
     edges = [e for e in model["relationships"] if e["type"] == "verifies"]
     assert len(edges) == 1
     assert {e["declaringProject"] for e in edges[0]["evidence"]} == {"Report", "T"}
@@ -864,7 +863,7 @@ def test_concurrent_tif_publications(project, hub, tmp_path):
     prepared = []
     for item in items:
         result = item.build("tracey", strict=True)
-        publication = inventory_projection(load(result.out / "project.tracey.json"))
+        publication = inventory_projection(load(result.out / "index.tracey.json"))
         prepared.append(
             Snapshot.parse_tif(dumps(publication).encode(), tif_path(item.name, "main"))
         )
@@ -979,10 +978,10 @@ def test_concurrent_localized_publication(project, hub, tmp_path):
         result = item.build(
             "tracey", name=lang, overrides={"language": lang}, strict=True
         )
-        publication = inventory_projection(load(result.out / "project.tracey.json"))
+        publication = inventory_projection(load(result.out / "index.tracey.json"))
         publication["destinations"] = [
             {
-                "artifact": {"project": "P", "id": "REQ-001"},
+                "item": {"project": "P", "id": "REQ-001"},
                 "language": lang,
                 "builder": "html",
                 "uri": f"https://example.org/{lang}/#REQ-001",
@@ -1069,7 +1068,7 @@ def test_invalid_declared_default_is_not_an_absent_snapshot(project, hub):
     consumer.branch("other")
     result = consumer.build("tracey")
     assert "inventory_unavailable" in result.codes
-    model = load(result.out / "project.tracey.json")
+    model = load(result.out / "index.tracey.json")
     assert model["selection"]["externalProjects"] == [
         {
             "id": "P",
@@ -1108,7 +1107,7 @@ def test_distributed_independent_analysis(project, hub):
     )
     exported = req.build("tracey", strict=True)
     assert exported.statuscode == 0, exported.warnings
-    result = Analysis(load(exported.out / "project.tracey.json")).query(query)
+    result = Analysis(load(exported.out / "index.tracey.json")).query(query)
     assert result["status"] == "complete"
     assert assess(result, Decimal(50)) == "pass"
     assert result["orphans"] == [{"project": "System", "id": "SYS-002"}]
@@ -1126,7 +1125,7 @@ def test_distributed_independent_analysis(project, hub):
     req.commit("# Root\n\n^SYS-001 Changed requirement.\n\n^SYS-002 Orphan.\n")
     exported = req.build("tracey", strict=True)
     assert exported.statuscode == 0, exported.warnings
-    result = Analysis(load(exported.out / "project.tracey.json")).query(query)
+    result = Analysis(load(exported.out / "index.tracey.json")).query(query)
     assert result["status"] == "unknown"
     assert assess(result, Decimal(0)) == "unknown"
 
@@ -1212,7 +1211,7 @@ def test_federated_read_only_consumption(make_site, git, tmp_path):
     )
     assert (handbook.head(), supplier.head()) == before
     model = json.loads(
-        (consumer.build("tracey", strict=True).out / "project.tracey.json").read_text()
+        (consumer.build("tracey", strict=True).out / "index.tracey.json").read_text()
     )
     assert model["schemaVersion"] == 2
     inputs = model["selection"]["inventoryInputs"]
@@ -1307,9 +1306,7 @@ def test_federated_publication_isolated_and_stale_fail_closed(make_site, git, tm
     consumer.build()
     assert product.head() == product_before
     assert handbook.head() == before[0]
-    model = json.loads(
-        (consumer.build("tracey").out / "project.tracey.json").read_text()
-    )
+    model = json.loads((consumer.build("tracey").out / "index.tracey.json").read_text())
     assert not model["selection"]["complete"]
     assert {p["id"]: p["status"] for p in model["selection"]["externalProjects"]} == {
         "Handbook": "selected",
@@ -1337,7 +1334,7 @@ def test_federated_duplicate_and_conflicting_snapshots(make_site, git, tmp_path)
 
     def model():
         return json.loads(
-            (consumer.build("tracey").out / "project.tracey.json").read_text()
+            (consumer.build("tracey").out / "index.tracey.json").read_text()
         )
 
     selected = model()["selection"]["externalProjects"]
@@ -1437,15 +1434,15 @@ def test_federated_one_way_analysis_and_no_transitive_access(
     )
     analyst.commit()
     fetched.clear()
-    partial = load(analyst.build("tracey").out / "project.tracey.json")
+    partial = load(analyst.build("tracey").out / "index.tracey.json")
     assert set(fetched) == {str(product.path)}
     assert not partial["selection"]["complete"]
-    assert {a["identity"]["id"] for a in partial["artifacts"]} == {"REQ-001"}
+    assert {a["identity"]["id"] for a in partial["items"]} == {"REQ-001"}
     inputs = [str(handbook.path), str(product.path)]
     analyst.site.conf(f'project = "Analyst"\ntracey_inventory = {inputs!r}\n')
     analyst.commit()
     fetched.clear()
-    full = load(analyst.build("tracey", strict=True).out / "project.tracey.json")
+    full = load(analyst.build("tracey", strict=True).out / "index.tracey.json")
     assert set(fetched) == set(inputs)
     query = Query(
         Selection(ids=("GUIDE-001",)),
@@ -1460,7 +1457,7 @@ def test_federated_one_way_analysis_and_no_transitive_access(
     )
     clean = load(
         analyst.build("tracey", strict=True, fresh=True, jobs=2).out
-        / "project.tracey.json"
+        / "index.tracey.json"
     )
     assert semantic_projection(full) == semantic_projection(clean)
     assert (handbook.head(), product.head()) == (guide_head, product_head)
@@ -1497,9 +1494,7 @@ def test_federated_branch_selection_and_global_collisions(make_site, git, tmp_pa
     assert "A-001 is not defined" in result.warnings
     assert "#A-002" in result.body() and "#B-001" in result.body()
     assert "#SHARED-001" not in result.body()
-    model = json.loads(
-        (consumer.build("tracey").out / "project.tracey.json").read_text()
-    )
+    model = json.loads((consumer.build("tracey").out / "index.tracey.json").read_text())
     assert model["validity"] == "invalid" and not model["selection"]["complete"]
     assert {p["id"]: p["branch"] for p in model["selection"]["externalProjects"]} == {
         "A": "feature",
@@ -1548,7 +1543,7 @@ def test_federated_unavailable_empty_and_invalid_inputs(
     assert {"inventory_unavailable", "inventory_authentication"} <= set(result.codes)
     assert "example-secret" not in result.warnings
     assert "#A-001" in result.body()
-    model_text = (consumer.build("tracey").out / "project.tracey.json").read_text()
+    model_text = (consumer.build("tracey").out / "index.tracey.json").read_text()
     assert "example-secret" not in model_text and secret_locator not in model_text
     model = json.loads(model_text)
     assert not model["selection"]["complete"]
@@ -1582,7 +1577,7 @@ def test_federated_equivalent_wire_order(make_site, git, tmp_path):
     )
     producer.build(strict=True)
     data = first.snapshot("P")
-    for key in ("artifacts", "occurrences", "destinations"):
+    for key in ("items", "occurrences", "destinations"):
         assert len(data[key]) > 1
         data[key].reverse()
     validate(data)
@@ -1604,7 +1599,7 @@ def test_federated_equivalent_wire_order(make_site, git, tmp_path):
     consumer.commit()
     assert consumer.build(strict=True).statuscode == 0
     model = json.loads(
-        (consumer.build("tracey", strict=True).out / "project.tracey.json").read_text()
+        (consumer.build("tracey", strict=True).out / "index.tracey.json").read_text()
     )
     assert model["selection"]["complete"]
     selected = model["selection"]["externalProjects"]
@@ -1668,7 +1663,7 @@ def test_disabled_inventory_live(site, monkeypatch, value):
         site.conf(f"tracey_inventory = {value!r}\n")
     site.index("# T\n\n^REQ-001 Local fact.\n")
     model = json.loads(
-        (site.build("tracey", strict=True).out / "project.tracey.json").read_text()
+        (site.build("tracey", strict=True).out / "index.tracey.json").read_text()
     )
     assert model["schemaVersion"] == 1
     assert "inventoryInputs" not in model["selection"]
@@ -1706,7 +1701,7 @@ def test_inventory_configuration_authority_live(
         )
     assert consumer.build(strict=True).statuscode == 0
     inputs = json.loads(
-        (consumer.build("tracey", strict=True).out / "project.tracey.json").read_text()
+        (consumer.build("tracey", strict=True).out / "index.tracey.json").read_text()
     )["selection"]["inventoryInputs"]
     assert len(inputs) == 1 and inputs[0]["publish"] is writes
     assert (hub.head() != head) is writes
@@ -1731,9 +1726,7 @@ def test_federated_missing_remote_head_preserves_cache(make_site, git, tmp_path)
     result = consumer.build()
     assert "inventory_stale" in result.codes
     assert "https://docs.example.org/A/index.html#A-001" in result.body()
-    model = json.loads(
-        (consumer.build("tracey").out / "project.tracey.json").read_text()
-    )
+    model = json.loads((consumer.build("tracey").out / "index.tracey.json").read_text())
     assert not model["selection"]["complete"]
     assert sorted(i["status"] for i in model["selection"]["inventoryInputs"]) == [
         "current",
@@ -1745,9 +1738,7 @@ def test_federated_missing_remote_head_preserves_cache(make_site, git, tmp_path)
     (tmp_path / "cache").rename(tmp_path / "old-cache")
     result = consumer.build()
     assert "inventory_unavailable" in result.codes
-    model = json.loads(
-        (consumer.build("tracey").out / "project.tracey.json").read_text()
-    )
+    model = json.loads((consumer.build("tracey").out / "index.tracey.json").read_text())
     assert not model["selection"]["complete"]
     assert sorted(i["status"] for i in model["selection"]["inventoryInputs"]) == [
         "current",
@@ -1817,7 +1808,7 @@ def test_selected_storage_branch_and_immutable_inventory_pins(make_site, git, tm
         result = consumer.build(strict=True)
         assert "#P-001" in result.body()
         model = json.loads(
-            (consumer.build("tracey").out / "project.tracey.json").read_text()
+            (consumer.build("tracey").out / "index.tracey.json").read_text()
         )
         record = model["selection"]["inventoryInputs"][0]
         assert record["ref"] == selector
@@ -1832,9 +1823,7 @@ def test_selected_storage_branch_and_immutable_inventory_pins(make_site, git, tm
     consumer.build(strict=True)
     git(hub.path, "branch", "-D", "inventory")
     assert "inventory_stale" in consumer.build().codes
-    model = json.loads(
-        (consumer.build("tracey").out / "project.tracey.json").read_text()
-    )
+    model = json.loads((consumer.build("tracey").out / "index.tracey.json").read_text())
     assert model["selection"]["inventoryInputs"][0]["revisionId"] == updated
     assert not model["selection"]["complete"]
 

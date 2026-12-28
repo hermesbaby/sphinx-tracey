@@ -2,7 +2,7 @@
 
 ::
 
-    uv run python tools/benchmark.py --documents 1000 --artifacts 10
+    uv run python tools/benchmark.py --documents 1000 --items 10
 
 The same documents are built with and without the extension. The report also
 shows the time to derive the model and the number of similarity findings.
@@ -41,11 +41,11 @@ FAMILIES = (
 )
 
 
-def generate(root: Path, documents: int, artifacts: int) -> None:
+def generate(root: Path, documents: int, items: int) -> None:
     source = random.Random(42)
     names = [
         f"{FAMILIES[n % len(FAMILIES)]}-{n // len(FAMILIES) + 1:04d}"
-        for n in range(documents * artifacts)
+        for n in range(documents * items)
     ]
     pages = [f"page{n:05d}" for n in range(documents)]
     toc = "\n".join(pages)
@@ -54,10 +54,10 @@ def generate(root: Path, documents: int, artifacts: int) -> None:
     )
     for number, page in enumerate(pages):
         lines = [f"# Page {number}", ""]
-        for name in names[number * artifacts : (number + 1) * artifacts]:
+        for name in names[number * items : (number + 1) * items]:
             text = " ".join(source.choices(TEXT.split(), k=40))
             lines += [
-                f"## Artifact ^{name}",
+                f"## Item ^{name}",
                 "",
                 f"{text}, see {source.choice(names)}.",
                 "",
@@ -91,11 +91,11 @@ def build(root: Path, extension: str) -> tuple[float, Sphinx]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
     parser.add_argument("--documents", type=int, default=1000)
-    parser.add_argument("--artifacts", type=int, default=10, help="per document")
+    parser.add_argument("--items", type=int, default=10, help="per document")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        generate(root, args.documents, args.artifacts)
+        generate(root, args.documents, args.items)
         native, _ = build(root, "myst_parser")
         clean, app = build(root, "sphinx_tracey")
         domain = app.env.get_domain("tracey")
@@ -107,7 +107,7 @@ def main() -> None:
         for item in domain.model.diagnostics:
             codes[item.code] = codes.get(item.code, 0) + 1
         print(f"documents               {args.documents}")
-        print(f"artifacts               {len(domain.model.artifacts)}")
+        print(f"items               {len(domain.model.items)}")
         print(f"references              {len(domain.model.occurrences)}")
         print(f"native clean build      {native:.1f} s")
         print(f"Tracey clean build      {clean:.1f} s")

@@ -39,7 +39,7 @@ def verify(root: Path, model: dict) -> int:
             assert region[prefix + "Line"] == text.count("\n") + 1, item
             assert region[prefix + "Column"] == len(text.rsplit("\n", 1)[-1]) + 1, item
         count += 1
-    guide = next(a for a in model["artifacts"] if a["id"] == "GUIDE-001")
+    guide = next(a for a in model["items"] if a["id"] == "GUIDE-001")
     assert guide["scope"]["status"] == "exact", guide
     fragments = guide["scope"]["fragments"]
     assert [f["path"] for f in fragments] == [

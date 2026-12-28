@@ -4,7 +4,7 @@ Playbooks define repeatable courses of action. A playbook may contain mandatory 
 
 ## Development increment
 
-Trigger: an approved need, change or defect. Inputs: current specification baseline, acceptance criteria, risk and open findings. The implementer assesses the affected artifacts, specifies observable behavior and tests, evaluates significant uncertainty, applies test-driven implementation and verifies actual outputs. Obtain product-owner agreement for altered observable behavior or scope. Correct discoveries at their origin; do not make a test green by hiding a contradiction. Record coherent commits, applicable checks and status. Complete the applicable Definition of Done before integration.
+Trigger: an approved need, change or defect. Inputs: current specification baseline, acceptance criteria, risk and open findings. The implementer assesses the affected items, specifies observable behavior and tests, evaluates significant uncertainty, applies test-driven implementation and verifies actual outputs. Obtain product-owner agreement for altered observable behavior or scope. Correct discoveries at their origin; do not make a test green by hiding a contradiction. Record coherent commits, applicable checks and status. Complete the applicable Definition of Done before integration.
 
 ## Feasibility experiment
 
@@ -16,4 +16,4 @@ Trigger: an increment or gate requiring independent assessment. Provide the exac
 
 ## Verification and release
 
-Trigger: a gate or candidate release. Identify the exact candidate revision, supported configurations, applicable requirements, scenarios and risks. Execute independent positive, negative, boundary, regression, actual-output, integration and quality checks appropriate to scope. Include installation or distribution checks where applicable. Record actual results, failures, environment, immutable artifact identity and review dispositions; do not silently waive a check or present unavailable evidence as passing. Integration and release acceptance are separate decisions. Release only with the applicable approval; retain reproducible versioned evidence, residual limitations and provenance.
+Trigger: a gate or candidate release. Identify the exact candidate revision, supported configurations, applicable requirements, scenarios and risks. Execute independent positive, negative, boundary, regression, actual-output, integration and quality checks appropriate to scope. Include installation or distribution checks where applicable. Record actual results, failures, environment, immutable item identity and review dispositions; do not silently waive a check or present unavailable evidence as passing. Integration and release acceptance are separate decisions. Release only with the applicable approval; retain reproducible versioned evidence, residual limitations and provenance.

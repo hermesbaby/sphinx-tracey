@@ -166,7 +166,7 @@ def test_distributed_tutorial(make_site, git, tmp_path):
         )
         result = site.build(strict=True)
         assert result.statuscode == 0, result.warnings
-        assert "published 1 artifacts" in result.status
+        assert "published 1 items" in result.status
         return site, result
 
     project("system", system, conf)

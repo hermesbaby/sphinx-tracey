@@ -4,7 +4,7 @@ Pronounced *“Sphinx, trace why!”*
 
 **Trace what. Understand why.**
 
-The name reflects the purpose of engineering traceability: follow the relationships between artifacts to understand why a requirement exists, why a design decision was made, or why a test is necessary. Traceability should be a natural part of writing engineering documentation, not a separate bureaucratic exercise.
+The name reflects the purpose of engineering traceability: follow the relationships between items to understand why a requirement exists, why a design decision was made, or why a test is necessary. Traceability should be a natural part of writing engineering documentation, not a separate bureaucratic exercise.
 
 (project-philosophy)=
 
@@ -17,7 +17,7 @@ The name reflects the purpose of engineering traceability: follow the relationsh
 - Domain-independent implementation
 - Machine-readable, analyzable traceability
 
-**DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support artifact authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
+**DR;TL:** Define an engineering item by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support item authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
 Status: active implementation and verification, not yet release accepted. The approved Release 1 baseline includes 68 requirements, 55 test scenarios and 25 architectural decisions; G1 through G3 are closed and G3b is open. Core inventory federation implementation is under verification; the Engineering Handbook transition and production readiness remain open. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
 
@@ -43,7 +43,7 @@ Status: active implementation and verification, not yet release accepted. The ap
 
 ## Document conventions
 
-Definitions use the leading caret convention in the first column of tables or at the boundary of a heading or paragraph. References use full identifiers. REQ identifies requirements, DD design decisions, ADR rationale-bearing architectural decisions, RSK risks, TST verification scenarios, EXP experiments, OD open technical questions and RF review findings. An identifier is defined once; links are not inferred from containment. Code examples are literal and do not define project artifacts.
+Definitions use the leading caret convention in the first column of tables or at the boundary of a heading or paragraph. References use full identifiers. REQ identifies requirements, DD design decisions, ADR rationale-bearing architectural decisions, RSK risks, TST verification scenarios, EXP experiments, OD open technical questions and RF review findings. An identifier is defined once; links are not inferred from containment. Code examples are literal and do not define project items.
 
 The project follows the documentation organization of [sphinx-filetree](https://github.com/basejumpa/sphinx-filetree/tree/main/docs). Documentation exercises the recovered Tracey implementation now. Filetree remains required for full dogfooding and release; the native toctree remains the interim fallback.
 

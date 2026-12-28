@@ -6,7 +6,7 @@ Pronounced *“Sphinx, trace why!”*
 
 **Trace what. Understand why.**
 
-A Sphinx extension for docs-as-code engineering traceability, using minimal Markdown syntax, structural artifact scopes, explicit relationships, automatic numbering and a Git-backed shared inventory.
+A Sphinx extension for docs-as-code engineering traceability, using minimal Markdown syntax, structural item scopes, explicit relationships, automatic numbering and a Git-backed shared inventory.
 
 ## Philosophy of sphinx-tracey
 

@@ -185,7 +185,7 @@ def _emit(data, format_):
                 f"Coverage: {data['numerator']}/{data['denominator']} ("
                 f"{data['coverage']:.2f}%)"
                 if data["coverage"] is not None
-                else "Coverage: no source artifacts"
+                else "Coverage: no source items"
             )
             typer.echo(f"Evidence: {data['status']}")
             for item in data["uncovered"]:

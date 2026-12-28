@@ -11,7 +11,7 @@
     </rdf:RDF>
   </metadata>
   <title id="title">sphinx-tracey monochrome</title>
-  <desc id="description">Single-ink charcoal outlines and solid artifacts with transparent caret and text cutouts.</desc>
+  <desc id="description">Single-ink charcoal outlines and solid items with transparent caret and text cutouts.</desc>
   <defs>
     <mask id="cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
       <rect width="200" height="200" fill="white"/>

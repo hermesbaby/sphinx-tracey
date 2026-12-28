@@ -43,7 +43,7 @@ def test_explorer_html_and_other_builders(explorer_site):
     assert page.count('class="tracey-explorer"') == 2
     assert page.count('class="tracey-explorer-data"') == 1
     data = payload(page)
-    assert {a["identity"]["id"] for a in data["model"]["artifacts"]} == {
+    assert {a["identity"]["id"] for a in data["model"]["items"]} == {
         "REQ-001",
         "TC-001",
         "SYS-001",
@@ -100,7 +100,7 @@ def test_portable_analysis_matches_python(site):
             pytest.fail("Node required")
         pytest.skip("needs Node")
     result = site.model(GRAPH, strict=True)
-    model = load(result.out / "project.tracey.json")
+    model = load(result.out / "index.tracey.json")
     resource = Path(__file__).parents[2] / "src/sphinx_tracey/static/explorer.js"
     for direction in ("forward", "backward", "both"):
         for depth in (0, 1, 2):
@@ -184,7 +184,7 @@ def test_explorer_invalid_and_incomplete_evidence(site):
         for o in data["occurrences"]
     )
     assert [p["id"] for p in data["pending"]] == ["TC-000"]
-    assert any("</script>" in a.get("title", "") for a in data["artifacts"])
+    assert any("</script>" in a.get("title", "") for a in data["items"])
     assert "<img src=x onerror=alert(1)>" not in result.body()
 
 

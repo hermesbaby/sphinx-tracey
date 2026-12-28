@@ -13,16 +13,14 @@ def check(root: Path, path: Path):
     assert model["selection"]["complete"]
     states = verify_source_bytes(model, root)
     assert states and set(states.values()) == {"verified"}, states
-    guide = next(a for a in model["artifacts"] if a["identity"]["id"] == "GUIDE-001")
+    guide = next(a for a in model["items"] if a["identity"]["id"] == "GUIDE-001")
     fragments = guide["scope"]["fragments"]
     assert guide["scope"]["status"] == "exact"
     assert len(fragments) == 3
     assert fragments[1]["location"]["placements"]
-    assert all(
-        "text" not in f for a in model["artifacts"] for f in a["scope"]["fragments"]
-    )
+    assert all("text" not in f for a in model["items"] for f in a["scope"]["fragments"])
     print(
-        f"Validated TIF: {len(model['artifacts'])} artifacts, {len(states)} verified sources."
+        f"Validated TIF: {len(model['items'])} items, {len(states)} verified sources."
     )
 
 

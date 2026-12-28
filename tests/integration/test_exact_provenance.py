@@ -35,12 +35,12 @@ def test_marker_occurrence_and_paragraph_source_bytes(site):
     site.put("index.md", raw)
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    artifacts = {a["id"]: a for a in result.model["artifacts"]}
+    items = {a["id"]: a for a in result.model["items"]}
     for id_, expected in (
         ("REQ-001", "^REQ-001 Café 😀 e\u0301\ttext."),
         ("TST-001", "^TST-001 verifies REQ-001.\r\nSecond line REQ-001."),
     ):
-        a = artifacts[id_]
+        a = items[id_]
         witness(raw, a["markerRange"]["region"], "^" + id_)
         assert a["scope"]["status"] == "exact"
         (fragment,) = a["scope"]["fragments"]
@@ -89,7 +89,7 @@ def test_structural_scope_slices(site, body, scope):
     site.put("index.md", raw)
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    a = next(a for a in result.model["artifacts"] if a["id"] == "SEC-001")
+    a = next(a for a in result.model["items"] if a["id"] == "SEC-001")
     assert a["scope"]["status"] == "exact"
     (fragment,) = a["scope"]["fragments"]
     witness(raw, fragment["region"], scope)
@@ -137,7 +137,7 @@ def test_external_csv_row_range(site):
     site.index("# Title\n\n```{csv-table}\n:file: table.csv\n:header-rows: 1\n```\n")
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    a = next(a for a in result.model["artifacts"] if a["id"] == "TC-001")
+    a = next(a for a in result.model["items"] if a["id"] == "TC-001")
     assert a["scope"]["status"] == "exact"
     (fragment,) = a["scope"]["fragments"]
     witness(csv, fragment["region"], '"^TC-001","first, quoted\r\nsecond"')
@@ -151,7 +151,7 @@ def test_native_rst_paragraph(site):
     site.put("index.md", raw)
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    a = next(a for a in result.model["artifacts"] if a["id"] == "REQ-001")
+    a = next(a for a in result.model["items"] if a["id"] == "REQ-001")
     assert a["scope"]["status"] == "exact"
     witness(raw, a["scope"]["fragments"][0]["region"], body)
 
@@ -162,13 +162,13 @@ def test_include_scope_does_not_claim_outer_directive_as_included_text(site):
     site.index("# Title ^SEC-001\n\n```{include} part.inc\n```\n")
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    a = next(a for a in result.model["artifacts"] if a["id"] == "REQ-001")
+    a = next(a for a in result.model["items"] if a["id"] == "REQ-001")
     assert a["scope"]["status"] == "exact"
     (included,) = a["scope"]["fragments"]
     assert included["path"] == "part.inc"
     witness(site.read("part.inc"), included["region"], "^REQ-001 Included paragraph.")
     assert a["parent"] == "SEC-001"
-    section = next(a for a in result.model["artifacts"] if a["id"] == "SEC-001")
+    section = next(a for a in result.model["items"] if a["id"] == "SEC-001")
     assert section["scope"]["status"] == "exact"
     assert [f["path"] for f in section["scope"]["fragments"]] == [
         "index.md",
@@ -182,7 +182,7 @@ def test_document_scope(site):
     site.put("index.md", raw)
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    a = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    a = next(a for a in result.model["items"] if a["id"] == "DOC-001")
     assert a["scope"]["status"] == "exact"
     witness(raw, a["scope"]["fragments"][0]["region"], raw.decode().rstrip())
 
@@ -201,7 +201,7 @@ def test_ordered_nested_repeated_includes(site):
         site.put(path, body)
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    doc = next(a for a in result.model["items"] if a["id"] == "DOC-001")
     assert doc["scope"]["status"] == "exact"
     fragments = doc["scope"]["fragments"]
     assert [f["path"] for f in fragments] == [
@@ -258,7 +258,7 @@ def test_include_slice_without_physical_line_witness(site):
     site.index("# Title ^DOC-001\n\n```{include} part.inc\n:start-after: PREFIX\n```\n")
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    doc = next(a for a in result.model["items"] if a["id"] == "DOC-001")
     assert doc["scope"]["status"] == "partial"
     assert doc["scope"]["unavailableFragments"]
 
@@ -303,7 +303,7 @@ def test_native_structural_byte_extent(site, body, expected):
     site.put("index.md", raw)
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    a = next(a for a in result.model["artifacts"] if a["id"] == "SC-001")
+    a = next(a for a in result.model["items"] if a["id"] == "SC-001")
     assert a["scope"]["status"] == "exact"
     (fragment,) = a["scope"]["fragments"]
     witness(raw, fragment["region"], expected)
@@ -317,7 +317,7 @@ def test_native_rst_include_placements(site):
     site.index(main)
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    doc = next(a for a in result.model["items"] if a["id"] == "DOC-001")
     assert doc["scope"]["status"] == "exact"
     assert [f["path"] for f in doc["scope"]["fragments"]] == [
         "index.md",
@@ -351,7 +351,7 @@ def test_external_csv_table_and_row_placements(site):
     )
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    items = {a["id"]: a for a in result.model["artifacts"]}
+    items = {a["id"]: a for a in result.model["items"]}
     for ident in ("TAB-001", "DOC-001"):
         scope = items[ident]["scope"]
         assert scope["status"] == "exact"
@@ -423,7 +423,7 @@ def test_generated_and_graphical_provenance(site):
     )
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    items = {a["id"]: a for a in result.model["artifacts"]}
+    items = {a["id"]: a for a in result.model["items"]}
     generated = items["TC-001"]
     assert generated["markerRange"] is None
     assert generated["scope"]["status"] == "generated"
@@ -492,7 +492,7 @@ def test_external_literal_listing_scope(site, directive):
     site.index(text)
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    item = next(a for a in result.model["artifacts"] if a["id"] == "SC-001")
+    item = next(a for a in result.model["items"] if a["id"] == "SC-001")
     assert item["scope"]["status"] == "exact"
     assert [f["path"] for f in item["scope"]["fragments"]] == ["index.md", "code.txt"]
     witness(
@@ -523,10 +523,10 @@ def test_scope_follows_include_introduced_sibling_heading(site):
 
     def checked(result):
         assert result.statuscode == 0, result.warnings
-        artifacts = {a["id"]: a for a in result.model["artifacts"]}
+        items = {a["id"]: a for a in result.model["items"]}
 
         def fragments(id_):
-            scope = artifacts[id_]["scope"]
+            scope = items[id_]["scope"]
             assert scope["status"] == "exact", scope
             return [
                 (
@@ -549,7 +549,7 @@ def test_scope_follows_include_introduced_sibling_heading(site):
             ("part.inc", b"## Second section ^SEC-002\n\n^REQ-001 Second paragraph."),
             ("index.md", b"\n\n^REQ-002 Following requirement."),
         ]
-        assert artifacts["REQ-002"]["parent"] == "SEC-002"
+        assert items["REQ-002"]["parent"] == "SEC-002"
         return result.model
 
     first = checked(site.build("tracey", name="stable", strict=True))
@@ -578,9 +578,9 @@ def test_template_dependency_without_inline_nodes(site, body):
     )
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    artifact = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
-    assert artifact["scope"]["status"] == "partial"
-    generated = artifact["scope"]["unavailableFragments"]
+    trace_item = next(a for a in result.model["items"] if a["id"] == "DOC-001")
+    assert trace_item["scope"]["status"] == "partial"
+    generated = trace_item["scope"]["unavailableFragments"]
     assert len(generated) == 1 and generated[0]["data"] == "data.json"
     source = next(
         s for s in result.model["sourceProvenance"] if s["path"] == "data.json"
@@ -633,11 +633,11 @@ def test_csv_reversible_nondefault_encoding(site, encoding, codec, prefix):
     )
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    artifact = next(a for a in result.model["artifacts"] if a["id"] == "TC-001")
-    (fragment,) = artifact["scope"]["fragments"]
+    trace_item = next(a for a in result.model["items"] if a["id"] == "TC-001")
+    (fragment,) = trace_item["scope"]["fragments"]
     for r, text in [
         (fragment, row),
-        (artifact["markerRange"], "^TC-001"),
+        (trace_item["markerRange"], "^TC-001"),
         (
             next(
                 o["sourceRange"]
@@ -653,7 +653,7 @@ def test_csv_reversible_nondefault_encoding(site, encoding, codec, prefix):
 
     from sphinx_tracey.tif import load, verify_source_bytes
 
-    model = load(result.out / "project.tracey.json")
+    model = load(result.out / "index.tracey.json")
     assert set(verify_source_bytes(model, site.src).values()) == {"verified"}
 
 
@@ -666,7 +666,7 @@ def test_rst_generated_literal_dependency(site):
     )
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+    doc = next(a for a in result.model["items"] if a["id"] == "DOC-001")
     assert doc["scope"]["status"] == "partial"
     assert [f["data"] for f in doc["scope"]["unavailableFragments"]] == ["data.json"]
 
@@ -703,7 +703,7 @@ def test_nested_template_dependency_refresh(site):
 
     def check(result):
         assert result.statuscode == 0, result.warnings
-        doc = next(a for a in result.model["artifacts"] if a["id"] == "DOC-001")
+        doc = next(a for a in result.model["items"] if a["id"] == "DOC-001")
         assert doc["scope"]["status"] == "partial"
         assert [f["data"] for f in doc["scope"]["unavailableFragments"]] == [
             "data.json"
@@ -753,20 +753,20 @@ def test_nested_include_heading_returns_to_outer_document(site):
     site.put("inner.inc", "## Two ^SEC-002\n\nInside second.\n")
     result = site.build("tracey", strict=True)
     assert result.statuscode == 0, result.warnings
-    artifacts = {a["id"]: a for a in result.model["artifacts"]}
+    items = {a["id"]: a for a in result.model["items"]}
     for id_, expected in [
         ("REQ-001", "SEC-001"),
         ("REQ-002", "SEC-002"),
         ("REQ-003", "SEC-002"),
         ("REQ-004", "SEC-003"),
     ]:
-        assert artifacts[id_]["parent"] == expected
+        assert items[id_]["parent"] == expected
     for id_, expected in [
         ("SEC-001", ["index.md", "outer.inc"]),
         ("SEC-002", ["inner.inc", "outer.inc", "index.md"]),
         ("SEC-003", ["index.md"]),
     ]:
-        scope = artifacts[id_]["scope"]
+        scope = items[id_]["scope"]
         assert scope["status"] == "exact", scope
         assert [f["path"] for f in scope["fragments"]] == expected
-    assert len(artifacts["SEC-002"]["scope"]["fragments"][0]["placements"]) == 2
+    assert len(items["SEC-002"]["scope"]["fragments"][0]["placements"]) == 2
