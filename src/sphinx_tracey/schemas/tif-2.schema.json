@@ -1,0 +1,1586 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-2.schema.json",
+  "title": "Tracey Interchange Format 2",
+  "description": "Local export with independent inventory input provenance. Authoritative inventory publications remain version 1.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-2.schema.json"
+    },
+    "format": {
+      "const": "tracey-interchange"
+    },
+    "schemaVersion": {
+      "const": 2
+    },
+    "purpose": {
+      "const": "export"
+    },
+    "contentProfile": {
+      "enum": [
+        "reference-only",
+        "content-inclusive"
+      ]
+    },
+    "project": {
+      "$ref": "#/$defs/project"
+    },
+    "selection": {
+      "$ref": "#/$defs/selection"
+    },
+    "validity": {
+      "enum": [
+        "valid",
+        "invalid",
+        "unknown"
+      ]
+    },
+    "versionControlProvenance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/repository"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "build": {
+      "$ref": "#/$defs/build"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pending"
+      }
+    },
+    "relationshipTypes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/type"
+      }
+    },
+    "occurrences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/occurrence"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    },
+    "destinations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/destination"
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "format",
+    "schemaVersion",
+    "purpose",
+    "contentProfile",
+    "project",
+    "selection",
+    "validity",
+    "versionControlProvenance",
+    "sources",
+    "artifacts",
+    "pending",
+    "relationshipTypes",
+    "occurrences",
+    "relationships",
+    "diagnostics",
+    "destinations"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "contentProfile": {
+            "const": "reference-only"
+          }
+        },
+        "required": [
+          "contentProfile"
+        ]
+      },
+      "then": {
+        "properties": {
+          "artifacts": {
+            "items": {
+              "properties": {
+                "scope": {
+                  "properties": {
+                    "fragments": {
+                      "items": {
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "text"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "textKind"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "pending": {
+            "items": {
+              "properties": {
+                "scope": {
+                  "properties": {
+                    "fragments": {
+                      "items": {
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "text"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "textKind"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "const": "inventory"
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "then": {
+        "properties": {
+          "contentProfile": {
+            "const": "reference-only"
+          },
+          "validity": {
+            "const": "valid"
+          },
+          "selection": {
+            "properties": {
+              "kind": {
+                "const": "project"
+              },
+              "complete": {
+                "const": true
+              }
+            }
+          },
+          "artifacts": {
+            "items": {
+              "properties": {
+                "scope": {
+                  "properties": {
+                    "fragments": {
+                      "items": {
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "text"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "textKind"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "title"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "pending": {
+            "maxItems": 0
+          },
+          "diagnostics": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "message"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "relationships": {
+            "items": {
+              "properties": {
+                "evidence": {
+                  "items": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "phrase"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "relationshipTypes": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "forward"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "inverse"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "neutral"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "sources": {
+            "items": {
+              "properties": {
+                "state": {
+                  "const": "committed"
+                }
+              }
+            }
+          },
+          "build": false,
+          "project": {
+            "required": [
+              "branch",
+              "defaultBranch",
+              "sourceRepository"
+            ]
+          },
+          "versionControlProvenance": {
+            "minItems": 1,
+            "items": {
+              "required": [
+                "repositoryUri"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "artifactRef": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9]*(?:[-_.:][A-Za-z0-9]+)*$"
+        }
+      },
+      "required": [
+        "project",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "repository": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repositoryUri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revisionId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revisionTag": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "revisionId"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/|[A-Za-z]:|.*(?:^|/)\\.\\.?(/|$)|.*\\\\|.*//|.*/$)[^\\u0000-\\u001f]+$"
+        },
+        "state": {
+          "enum": [
+            "committed",
+            "modified",
+            "untracked",
+            "local",
+            "unavailable"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "encoding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "uri",
+        "state"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "committed",
+                  "modified",
+                  "untracked"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "repository",
+              "sha256",
+              "byteLength"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "local"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "required": [
+                  "sha256",
+                  "byteLength"
+                ]
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "repository"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "sha256"
+                  ]
+                },
+                {
+                  "required": [
+                    "byteLength"
+                  ]
+                },
+                {
+                  "required": [
+                    "encoding"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "region": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "startColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "byteOffset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "startLine",
+        "startColumn",
+        "endLine",
+        "endColumn"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "byteOffset": [
+          "byteLength"
+        ],
+        "byteLength": [
+          "byteOffset"
+        ]
+      }
+    },
+    "location": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "range"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "region": {
+              "$ref": "#/$defs/region"
+            },
+            "placements": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/invocation"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "region"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "locator": {
+              "type": "string",
+              "minLength": 1
+            },
+            "textOffset": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "locator"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "generated"
+            },
+            "invocation": {
+              "$ref": "#/$defs/invocation"
+            },
+            "directive": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dependencies": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "invocation",
+            "directive",
+            "dependencies"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "enum": [
+                "unmapped",
+                "ambiguous",
+                "missing",
+                "unsupported",
+                "legacy"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "invocation": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "fragment": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "text": {
+          "type": "string"
+        },
+        "textKind": {
+          "enum": [
+            "authored",
+            "generated"
+          ]
+        }
+      },
+      "required": [
+        "location"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "text": [
+          "textKind"
+        ],
+        "textKind": [
+          "text"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "location": {
+                "properties": {
+                  "kind": {
+                    "const": "range"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "textKind": {
+                "const": "authored"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "location": {
+                "properties": {
+                  "kind": {
+                    "const": "generated"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "textKind": {
+                "const": "generated"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "location": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "native",
+                      "unavailable"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "text"
+                  ]
+                },
+                {
+                  "required": [
+                    "textKind"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "exact",
+            "partial",
+            "generated",
+            "unavailable"
+          ]
+        },
+        "fragments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fragment"
+          }
+        },
+        "contentSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "fragments"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "exact"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "fragments": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "location": {
+                      "properties": {
+                        "kind": {
+                          "const": "range"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "generated"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "fragments": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "location": {
+                      "properties": {
+                        "kind": {
+                          "const": "generated"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "fragments": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "partial"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "fragments": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "document": {
+          "type": "string",
+          "minLength": 1
+        },
+        "marker": {
+          "$ref": "#/$defs/location"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "parent": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "identity",
+        "marker",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "pending": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9]*(?:[-_.:][A-Za-z0-9]+)*$"
+        },
+        "document": {
+          "type": "string",
+          "minLength": 1
+        },
+        "marker": {
+          "$ref": "#/$defs/location"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "document",
+        "marker",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "occurrence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "declaringProject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9]*(?:[-_.:][A-Za-z0-9]+)*$"
+        },
+        "status": {
+          "enum": [
+            "resolved",
+            "undefined",
+            "ambiguous"
+          ]
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "resolved": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "resolvedVersion": {
+          "type": "object",
+          "properties": {
+            "branch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revisionId": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+            }
+          },
+          "required": [
+            "branch",
+            "revisionId"
+          ],
+          "additionalProperties": false
+        },
+        "owner": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "relationship": {
+          "type": "string",
+          "minLength": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/invocation"
+        },
+        "placementChain": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/invocation"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "declaringProject",
+        "document",
+        "target",
+        "status",
+        "location"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "resolved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "resolved"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "resolved"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "type": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forward": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "inverse": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "neutral": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "declaringProject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occurrence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "inverse",
+            "neutral"
+          ]
+        },
+        "phrase": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "subjectLocation": {
+          "$ref": "#/$defs/location"
+        },
+        "headerLocation": {
+          "$ref": "#/$defs/location"
+        },
+        "subjectOccurrence": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "declaringProject",
+        "occurrence",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "relationship": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "source",
+        "type",
+        "target",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "warning",
+            "error"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        }
+      },
+      "required": [
+        "code",
+        "severity"
+      ],
+      "additionalProperties": false
+    },
+    "destination": {
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "builder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "artifact",
+        "language",
+        "builder",
+        "uri"
+      ],
+      "additionalProperties": false
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "defaultBranch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceLanguage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceRepository": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "selectedProject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "selected",
+            "stale",
+            "unavailable",
+            "invalid"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revisionId": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "format": {
+          "enum": [
+            "tif",
+            "legacy"
+          ]
+        },
+        "inventoryInputs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^inventory-[0-9a-f]{64}$"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "inventoryInputs"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "selected",
+                  "stale"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "branch",
+              "format"
+            ]
+          }
+        }
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "project",
+            "documents"
+          ]
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "externalProjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/selectedProject"
+          }
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "inventoryInputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/inventoryInput"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "complete",
+        "externalProjects",
+        "inventoryInputs"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "documents"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "complete": {
+                "const": false
+              }
+            },
+            "required": [
+              "documents"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "documents"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "build": {
+      "type": "object",
+      "properties": {
+        "toolchain": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": [
+            "tracey"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runUrl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "started": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finished": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workingTree": {
+          "enum": [
+            "clean",
+            "dirty",
+            "unavailable"
+          ]
+        }
+      },
+      "required": [
+        "toolchain"
+      ],
+      "additionalProperties": false
+    },
+    "inventoryInput": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^inventory-[0-9a-f]{64}$"
+        },
+        "status": {
+          "enum": [
+            "current",
+            "empty",
+            "stale",
+            "unavailable"
+          ]
+        },
+        "revisionId": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publish": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "publish"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "current",
+                  "stale"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "revisionId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "empty"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "revisionId"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

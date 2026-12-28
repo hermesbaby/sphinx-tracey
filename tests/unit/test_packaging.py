@@ -44,10 +44,11 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
         assert {"sphinx_tracey/py.typed", "sphinx_tracey/static/tracey.css"} <= set(
             archive.namelist()
         )
-        assert (
-            archive.read("sphinx_tracey/schemas/tif-1.schema.json")
-            == (ROOT / "src/sphinx_tracey/schemas/tif-1.schema.json").read_bytes()
-        )
+        for name in ("tif-1.schema.json", "tif-2.schema.json"):
+            assert (
+                archive.read(f"sphinx_tracey/schemas/{name}")
+                == (ROOT / "src/sphinx_tracey/schemas" / name).read_bytes()
+            )
         for name in ("explorer.js", "explorer.css"):
             assert (
                 archive.read(f"sphinx_tracey/static/{name}")
@@ -62,15 +63,16 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
     with tarfile.open(sdist) as archive:
         (name,) = [n for n in archive.getnames() if re.fullmatch(r"[^/]+/PKG-INFO", n)]
         sdist_metadata = email.message_from_bytes(archive.extractfile(name).read())
-        (schema_name,) = [
-            n
-            for n in archive.getnames()
-            if n.endswith("/src/sphinx_tracey/schemas/tif-1.schema.json")
-        ]
-        assert (
-            archive.extractfile(schema_name).read()
-            == (ROOT / "src/sphinx_tracey/schemas/tif-1.schema.json").read_bytes()
-        )
+        for schema in ("tif-1.schema.json", "tif-2.schema.json"):
+            (schema_name,) = [
+                n
+                for n in archive.getnames()
+                if n.endswith(f"/src/sphinx_tracey/schemas/{schema}")
+            ]
+            assert (
+                archive.extractfile(schema_name).read()
+                == (ROOT / "src/sphinx_tracey/schemas" / schema).read_bytes()
+            )
         for name in ("explorer.js", "explorer.css"):
             (resource,) = [
                 n

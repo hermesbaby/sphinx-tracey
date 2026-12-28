@@ -1,4 +1,4 @@
-"""Independent, offline TIF-1 reader and semantic checks (REQ-054, REQ-060)."""
+"""Independent, offline TIF reader and semantic checks (REQ-054, REQ-060)."""
 
 from __future__ import annotations
 
@@ -24,11 +24,13 @@ class TIFError(ValueError):
     """The interchange file violates its structural or semantic contract."""
 
 
-@lru_cache(maxsize=1)
-def schema():
+@lru_cache(maxsize=2)
+def schema(version=1):
+    if type(version) is not int or version not in (1, 2):
+        raise TIFError("unsupported TIF schema version")
     data = json.loads(
         files("sphinx_tracey")
-        .joinpath("schemas/tif-1.schema.json")
+        .joinpath(f"schemas/tif-{version}.schema.json")
         .read_text(encoding="utf-8")
     )
     Draft202012Validator.check_schema(data)
@@ -226,11 +228,44 @@ def _scope(scope, sources):
             )
 
 
+def _validate_inventory_inputs(model, selected):
+    inputs = unique(
+        model["selection"]["inventoryInputs"], lambda x: x["id"], "inventory input"
+    )
+    _require(
+        sum(item["publish"] for item in inputs.values()) <= 1,
+        "multiple inventory publication targets",
+    )
+    if model["selection"]["complete"]:
+        _require(
+            all(item["status"] in {"current", "empty"} for item in inputs.values()),
+            "unavailable inventory input marked complete",
+        )
+    for record in selected.values():
+        witnesses = record["inventoryInputs"]
+        _require(set(witnesses) <= set(inputs), "unknown inventory input witness")
+        statuses = {inputs[key]["status"] for key in witnesses}
+        if record["status"] == "selected":
+            _require(
+                "current" in statuses and statuses <= {"current", "stale"},
+                "selected project lacks a current inventory witness",
+            )
+        if record["status"] == "stale":
+            _require(
+                statuses == {"stale"},
+                "stale project has inconsistent inventory witnesses",
+            )
+
+
 def validate(model: dict) -> None:
     """Reject malformed or internally contradictory records, not honest invalid models."""
     # No retrieval callback: even a malicious reference cannot initiate network access.
     error = next(
-        Draft202012Validator(schema(), registry=Registry()).iter_errors(model), None
+        Draft202012Validator(
+            schema(model.get("schemaVersion") if isinstance(model, dict) else None),
+            registry=Registry(),
+        ).iter_errors(model),
+        None,
     )
     if error is not None:
         raise TIFError(f"schema at {error.json_path}: {error.message}")
@@ -239,6 +274,8 @@ def validate(model: dict) -> None:
         model["selection"]["externalProjects"], lambda x: x["id"], "selected project"
     )
     _require(project not in selected, "self selection")
+    if model["schemaVersion"] == 2:
+        _validate_inventory_inputs(model, selected)
     repos = unique(model["versionControlProvenance"], lambda x: x["id"], "repository")
     for repo in repos.values():
         _require(
@@ -546,6 +583,10 @@ def semantic_projection(model: Mapping) -> dict:
         )
     output["diagnostics"].sort(key=dumps)
     output["selection"]["externalProjects"].sort(key=lambda s: s["id"])
+    if "inventoryInputs" in output["selection"]:
+        output["selection"]["inventoryInputs"].sort(key=lambda item: item["id"])
+        for selected in output["selection"]["externalProjects"]:
+            selected["inventoryInputs"].sort()
     if "documents" in output["selection"]:
         output["selection"]["documents"].sort()
     return output
