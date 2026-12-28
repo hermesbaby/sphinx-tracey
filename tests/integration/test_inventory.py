@@ -1794,3 +1794,27 @@ def test_selected_storage_branch_and_immutable_inventory_pins(make_site, git, tm
     )
     assert model["selection"]["inventoryInputs"][0]["revisionId"] == updated
     assert not model["selection"]["complete"]
+
+
+def test_selected_storage_branch_cannot_be_recreated_after_fetch(git, tmp_path):
+    """TST-54: branch deletion between fetch and push cannot recreate it."""
+    from sphinx_tracey.git import GitError
+
+    hub = Hub(tmp_path / "hub.git", git)
+    bootstrap = Repository(str(hub.path))
+    bootstrap.initialize()
+    old = bootstrap.commit(None, "README.md", b"Original", "Initialize")
+    git(bootstrap.path, "push", str(hub.path), f"{old}:refs/heads/inventory")
+    git(bootstrap.path, "push", str(hub.path), f"{old}:refs/heads/main")
+    selected = Repository(hub.path.as_uri() + "@inventory")
+    assert selected.fetch() == old
+    new = selected.commit(old, "README.md", b"Updated", "Update")
+    unrelated = selected.commit(None, "README.md", b"Unsafe", "Unrelated")
+    with pytest.raises(GitError):
+        selected.push(unrelated)
+    assert git(hub.path, "rev-parse", "inventory") == old
+    git(hub.path, "branch", "-D", "inventory")
+    with pytest.raises(GitError):
+        selected.push(new)
+    assert "refs/heads/inventory" not in git(hub.path, "for-each-ref")
+    assert hub.head() == old

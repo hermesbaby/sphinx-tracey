@@ -657,7 +657,7 @@ tracey_inventory = {
 }
 ~~~
 
-For reproducible read-only analysis, select a tag with `@refs/tags/v1.0` or a full commit hash. Place such locators only in a consumption list, not in a scalar read/write value or publication field. Initialize an orphan storage branch explicitly before configuring it; a missing ref is unavailable, not a request to create it. Ordinary Git URL prefixes remain supported, as do the equivalent VCS-prefixed forms. The inventory stores source branch snapshots in its usual directories; other files in the selected storage branch are preserved.
+For read-only analysis, select a tag with `@refs/tags/v1.0` or a full commit hash. Tags may move; use a full commit hash for an immutable baseline. Place such locators only in a consumption list, not in a scalar read/write value or publication field. Initialize an orphan storage branch explicitly before configuring it; a missing ref is unavailable, not a request to create it. Ordinary Git URL prefixes remain supported, as do the equivalent VCS-prefixed forms. The inventory stores source branch snapshots in its usual directories; other files in the selected storage branch are preserved.
 
 ## Export, diagnostics and feature status
 

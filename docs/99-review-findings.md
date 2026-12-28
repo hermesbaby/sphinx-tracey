@@ -259,3 +259,16 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Verification evidence.** Two of the focused semantic-reader cases failed before the corrective change. All 14 version-2 reader tests passed afterward. The independent-schema script passed two valid version-2 states, 16 structural rejection cases, cross-version rejection and all original version-1 cases locally.
 
 **Corrective acceptance (RF-011 through RF-013).** Independent review reran the malformed-HEAD controls, the pinned independent schema runner and all 14 version-2 reader tests using isolated archives of the corresponding corrections. The combined exact corrective revision [5ac1a77](https://github.com/hermesbaby/sphinx-tracey/commit/5ac1a7708f6d6785f8f2d7d4408184e366ef1898) passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762274), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762268), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762303) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762207). This closes the individual findings, not the expanded WP-20 scope or G3b acceptance.
+
+### ^RF-014 — Concurrent deletion of an explicit inventory branch
+
+- Severity: High (blocking).
+- Status: Corrected locally; independent corrective verification and CI pending.
+- Work package: WP-20.
+- Affected requirement, decision and scenario: REQ-068, ADR-024, TST-54.
+
+**Finding.** Independent review of the storage-ref increment demonstrated that a normal push could recreate an explicitly selected branch deleted after a successful fetch.
+
+**Corrective action and closure criteria.** Guard publication with a compare-and-swap lease for the exact fetched storage branch head, independently requiring the candidate to have that fetched commit as its sole parent. Reject concurrent deletion and non-fast-forward candidates. Retain the original default-branch bootstrap behavior.
+
+**Verification evidence.** The new disposable Git regression failed before correction because the branch was recreated. Both focused cases passed after correction: normal explicit storage publication and refusal of an unrelated candidate or deletion between fetch and push. The target ref is derived directly from the configured selector. Independent corrective review and CI remain required.

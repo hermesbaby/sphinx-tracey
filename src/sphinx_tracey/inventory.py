@@ -473,14 +473,31 @@ class Repository:
 
     def push(self, revision: str) -> None:
         """Push without force, so that a competing update is never lost."""
-        if self.ref is not None and not self.ref.startswith("refs/heads/"):
-            raise GitError("Inventory tag or commit is read-only")
+        options = []
+        if self.ref is not None:
+            if not self.ref.startswith("refs/heads/"):
+                raise GitError("Inventory tag or commit is read-only")
+            expected = self.head()
+            parents = (
+                git("rev-list", "--parents", "-n", "1", revision, cwd=self.path)
+                .decode()
+                .split()
+            )
+            if not expected or parents != [revision, expected]:
+                raise GitError(
+                    "Inventory update must directly extend the fetched revision"
+                )
+            # A normal push can recreate a branch deleted after fetch. The explicit
+            # lease is a compare-and-swap guard, not permission for non-FF history:
+            # the candidate is independently required to have the expected sole parent.
+            options.append(f"--force-with-lease={self.ref}:{expected}")
         git(
             "push",
             "--quiet",
+            *options,
             "--",
             self.url,
-            f"{revision}:refs/heads/{self.branch}",
+            f"{revision}:{self.ref or f'refs/heads/{self.branch}'}",
             cwd=self.path,
         )
 
