@@ -1,4 +1,4 @@
-"""Read-only, self-contained HTML explorer (REQ-064, REQ-065)."""
+"""Read-only, self-contained HTML explorer (REQ-066, REQ-067)."""
 
 from __future__ import annotations
 

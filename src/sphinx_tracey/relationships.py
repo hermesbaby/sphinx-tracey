@@ -7,7 +7,12 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any, NamedTuple
 
-from .relationship_vocabulary import BUILTIN, CONJUNCTIONS
+from .relationship_vocabulary import (
+    BUILTIN,
+    CONJUNCTIONS,
+    ConfigurationError,
+    load_resources,
+)
 from .syntax import IDENTIFIER, Family, parse_identifier, scan_references
 
 FORWARD, INVERSE, NEUTRAL = "forward", "inverse", "neutral"
@@ -84,10 +89,6 @@ def _overlaps(start, end, spans):
     return any(start < right and left < end for left, right in spans)
 
 
-class ConfigurationError(ValueError):
-    """A Tracey setting is invalid."""
-
-
 class Predicate(NamedTuple):
     """A recognized phrase."""
 
@@ -131,13 +132,15 @@ class Vocabulary:
         cls,
         relationships: Mapping[str, Mapping[str, Any]] | None = None,
         conjunctions: Iterable[str] = (),
+        *,
+        include_builtin: bool = True,
     ) -> Vocabulary:
         """Combine built-in and configured vocabulary, which is additive (REQ-019)."""
         phrases: dict[str, Predicate] = {}
         pairs: dict[str, frozenset[tuple[Family, Family]]] = {}
         if not isinstance(relationships or {}, Mapping):
             raise ConfigurationError("tracey_relationships must be a dictionary")
-        for source in (BUILTIN, relationships or {}):
+        for source in (BUILTIN if include_builtin else {}, relationships or {}):
             for name, spec in source.items():
                 if not isinstance(name, str) or not isinstance(spec, Mapping):
                     raise ConfigurationError(
@@ -198,12 +201,39 @@ class Vocabulary:
         conjunction = rf"(?:{alternatives(words)})"
         separator = rf"(?:\s*[,&+]\s*(?:{conjunction}\s+)?|\s+{conjunction}\s+)"
         targets = rf"{identifier}(?:{separator}{identifier})*"
+        predicates = alternatives(phrases) or r"(?!)"
         declaration = re.compile(
-            rf"\s*(?:(?:(?P<subject>{identifier})\s+)??(?P<predicate>{alternatives(phrases)})\s+)?"
+            rf"\s*(?:(?:(?P<subject>{identifier})\s+)??(?P<predicate>{predicates})\s+)?"
             rf"(?P<targets>{targets})\s*[.;]?\s*",
             re.IGNORECASE,
         )
         return cls(phrases, pairs, declaration, re.compile(separator, re.IGNORECASE))
+
+    @classmethod
+    def from_resources(
+        cls, settings, confdir, relationships=None, conjunctions=(), *, snapshots=None
+    ):
+        """Build the effective vocabulary before any document is parsed."""
+        merged = load_resources(settings, confdir, snapshots)
+        # Validate legacy shapes independently, then merge through the same parser.
+        legacy = cls.create(relationships, conjunctions, include_builtin=False)
+        combined = cls.create(merged, conjunctions, include_builtin=False)
+        for key, predicate in legacy.phrases.items():
+            other = combined.phrases.get(key)
+            if other is not None and other[:2] != predicate[:2]:
+                raise ConfigurationError(f"conflicting phrase {predicate.phrase!r}")
+        for key, spec in (relationships or {}).items():
+            entry = merged.setdefault(key, {})
+            for direction, values in spec.items():
+                if direction == "families":
+                    if direction in entry and set(map(tuple, entry[direction])) != set(
+                        map(tuple, values)
+                    ):
+                        raise ConfigurationError(f"conflicting families for {key!r}")
+                    entry[direction] = values
+                else:
+                    entry[direction] = [*entry.get(direction, ()), *values]
+        return cls.create(merged, conjunctions, include_builtin=False)
 
     def find(self, phrase: str) -> Predicate | None:
         """Return the meaning of a complete phrase, such as a column header."""

@@ -52,10 +52,7 @@ class TraceyDomain(Domain):
 
     @cached_property
     def vocabulary(self) -> Vocabulary:
-        config = self.env.config
-        return Vocabulary.create(
-            config.tracey_relationships, config.tracey_conjunctions
-        )
+        return self.app._tracey_vocabulary
 
     @cached_property
     def constraints(self) -> list[Constraint]:

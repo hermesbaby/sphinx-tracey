@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/vocabulary-1.schema.json",
+  "title": "Tracey relationship vocabulary 1.0",
+  "type": "object",
+  "required": ["relationships"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "schemaVersion": {"const": "1.0"},
+    "relationships": {
+      "oneOf": [
+        {"$ref": "#/$defs/key"},
+        {"type": "array", "items": {"$ref": "#/$defs/key"}, "uniqueItems": true},
+        {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/key"},
+          "additionalProperties": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/definition"}]}
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "key": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._-]*$", "not": {"const": "references"}},
+    "phrase": {"type": "string", "pattern": "\\S"},
+    "selection": {
+      "oneOf": [
+        {"$ref": "#/$defs/phrase"},
+        {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/phrase"}}
+      ]
+    },
+    "aliases": {
+      "oneOf": [
+        {"$ref": "#/$defs/selection"},
+        {"type": "object", "minProperties": 1, "propertyNames": {"pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"}, "additionalProperties": {"$ref": "#/$defs/selection"}}
+      ]
+    },
+    "pair": {
+      "type": "object",
+      "required": ["source", "target"],
+      "additionalProperties": false,
+      "properties": {"source": {"$ref": "#/$defs/selection"}, "target": {"$ref": "#/$defs/selection"}}
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "forward": {"$ref": "#/$defs/aliases"},
+        "inverse": {"$ref": "#/$defs/aliases"},
+        "neutral": {"$ref": "#/$defs/aliases"},
+        "families": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/pair"}}]}
+      }
+    }
+  }
+}

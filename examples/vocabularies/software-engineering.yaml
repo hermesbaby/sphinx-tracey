@@ -1,0 +1,21 @@
+# Illustrative, optional relationship resource. Not an official standard.
+schemaVersion: '1.0'
+relationships:
+  traces-to-system:
+    forward: traces to system requirement
+    inverse: has software derivation
+    families:
+      source: SWR
+      target: SYS
+  implements:
+    forward: implements
+    inverse: is implemented by
+    families:
+      source: SWD
+      target: SWR
+  verifies:
+    forward: verifies
+    inverse: is verified by
+    families:
+      source: TST
+      target: SWR

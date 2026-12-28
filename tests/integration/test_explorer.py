@@ -1,4 +1,4 @@
-"""Actual native output and offline explorer acceptance (TST-51)."""
+"""Actual native output and offline explorer acceptance (TST-53)."""
 
 import json
 import os
@@ -34,7 +34,7 @@ def explorer_site(site):
 
 
 def test_explorer_html_and_other_builders(explorer_site):
-    """TST-51 (REQ-064, REQ-065): scoped HTML, native destinations and no facts."""
+    """TST-53 (REQ-066, REQ-067): scoped HTML, native destinations and no facts."""
     site, original = explorer_site
     html = site.build(strict=True)
     assert html.statuscode == 0, html.warnings
@@ -58,7 +58,7 @@ def test_explorer_html_and_other_builders(explorer_site):
 
 
 def test_explorer_browser(explorer_site):
-    """TST-51 (REQ-064, REQ-065): real offline browser, independent controls."""
+    """TST-53 (REQ-066, REQ-067): real offline browser, independent controls."""
     site, _ = explorer_site
     built = site.build(strict=True)
     assert built.statuscode == 0, built.warnings
@@ -86,7 +86,7 @@ def test_explorer_browser(explorer_site):
 
 
 def test_portable_analysis_matches_python(site):
-    """TST-51 (REQ-065): identical portable paths on actual TIF input."""
+    """TST-53 (REQ-067): identical portable paths on actual TIF input."""
     from test_analysis_report import GRAPH
 
     from sphinx_tracey.analysis import Analysis, Query, Selection
@@ -138,7 +138,7 @@ console.log(JSON.stringify(analyze(model,source,target,types,direction,depth)));
 
 
 def test_inert_payload():
-    """TST-51 (REQ-064): untrusted model text cannot terminate a data element."""
+    """TST-53 (REQ-066): untrusted model text cannot terminate a data element."""
     from sphinx_tracey.explorer import inert_json
 
     text = {"title": "</script><img src=x onerror=alert(1)> & ä"}
@@ -148,7 +148,7 @@ def test_inert_payload():
 
 
 def test_incremental_mentions_update_explorer(explorer_site):
-    """TST-51 (REQ-064): ordinary mentions change data without a new edge."""
+    """TST-53 (REQ-066): ordinary mentions change data without a new edge."""
     site, _ = explorer_site
     first = site.build(strict=True)
     old = payload(first.body("sub/explore"))["model"]
@@ -168,7 +168,7 @@ def test_incremental_mentions_update_explorer(explorer_site):
 
 
 def test_explorer_invalid_and_incomplete_evidence(site):
-    """TST-51 (REQ-064): pending/unresolved evidence and untrusted title."""
+    """TST-53 (REQ-066): pending/unresolved evidence and untrusted title."""
     site.index(
         "# Root\n\n"
         "## `</script><img src=x onerror=alert(1)>` ^REQ-001\n\n"
@@ -187,7 +187,7 @@ def test_explorer_invalid_and_incomplete_evidence(site):
 
 
 def test_explorer_dirhtml_and_singlehtml(explorer_site):
-    """TST-51 (REQ-064): native HTML route variants share the same model."""
+    """TST-53 (REQ-066): native HTML route variants share the same model."""
     site, _ = explorer_site
     built = site.build("dirhtml", strict=True)
     assert built.statuscode == 0, built.warnings

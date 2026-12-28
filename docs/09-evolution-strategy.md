@@ -8,6 +8,8 @@ The [Tracey Interchange Format](11-tracey-interchange-format.md) further elabora
 
 ## Philosophical compatibility
 
+The [project philosophy](index.md#project-philosophy) is the baseline for evaluating proposed extensions.
+
 Traceability should serve engineering. Engineering should not have to serve the traceability tool.
 
 Evaluate every proposed enhancement against these criteria:
@@ -53,7 +55,7 @@ Architecture decisions ADR-008 through ADR-012 establish this direction. DD-23 t
 
 ## Discover the engineering information model
 
-Artifact families already emerge from identified document scopes. Extend that principle to relationship types: when an eligible, explicitly typed relationship is encountered for the first time, register its type in the effective model without requiring a project-level declaration. Subsequent occurrences use the same canonical type. Discovery must be deterministic across file ordering, clean/incremental builds and parallel workers, including selected external snapshots.
+Artifact families already emerge from identified document scopes. Extend that principle to relationship claims: construct the effective vocabulary from explicitly selected resources without mandatory project configuration, then register eligible typed claims using the canonical vocabulary types. Discovery must be deterministic across file ordering, clean/incremental builds and parallel workers, including selected external snapshots.
 
 The current supported vocabulary already makes examples like this unambiguous:
 
@@ -64,9 +66,7 @@ The current supported vocabulary already makes examples like this unambiguous:
 | ^TC-002 | Authorization test  | REQ-002  |
 ```
 
-A future mechanism should allow authors to introduce a genuinely new relationship type at its first explicit use without editing the Sphinx configuration. This requires an unambiguous authored declaration convention that distinguishes a new type from ordinary prose or a table column containing generic references. Do not silently classify every identifier-containing column as a relationship type. Do not guess equivalence of synonyms, forward/inverse labels or direction; canonicalization needs a deterministic, explicitly defined mechanism. Retain the original label and occurrence provenance, diagnose collisions or ambiguity, and preserve the distinction between typed relationships and generic references. Removing the last valid occurrence must not leave a stale project-local type in a fresh model.
-
-The first-use declaration convention, type identity, inverse-label handling, optional explicit constraints, cross-project conflict resolution and spelling diagnostics require requirements and design work. Existing controlled predicates and configured extensions remain supported under the current baseline until an approved change specifies migration and compatibility.
+ADR-020 establishes a common declarative relationship vocabulary for the packaged default resource, optional dedicated YAML files and optional inline YAML. It replaces the earlier candidate of first-use declaration directly in Markdown. Authors can add types without editing Python vocabulary code or creating a mandatory global catalog. Explicit mappings establish canonical identity, inverse direction, multilingual aliases and optional family constraints. The vocabulary itself contributes no relationship edges. Unqualified columns, free-form prose and graphical topology do not create typed claims; removing an authored claim removes its edge when no other evidence remains. Removing a selected vocabulary type removes its recognition in the local authored model. Existing configured extensions remain compatible.
 
 Optional discovery of artifact attribute names and values is another candidate. For example, an ordinary table may already contain status, safety classification or priority. Reuse explicitly identifiable native structures instead of mandatory custom artifact containers. Do not infer the meaning, type or allowed values of ordinary columns without a reliable convention. Family-specific schemas and dynamic values are later candidates, not prerequisites for authoring.
 
@@ -184,6 +184,6 @@ Optional attributes and constraints must preserve natural document authoring. Ex
 
 ## Adoption process
 
-Use the [development methodology](00-development-methodology.md) and continue to maintain requirements, design decisions, test scenarios and executable tests together. Architecture decisions record the rationale and boundaries; detailed design choices describe how they may be realized; candidate capabilities remain subject to product-owner prioritization and acceptance criteria. No candidate becomes a first-release requirement merely by appearing here.
+Use the [development methodology](00-c-development-methodology.md) and continue to maintain requirements, design decisions, test scenarios and executable tests together. Architecture decisions record the rationale and boundaries; detailed design choices describe how they may be realized; candidate capabilities remain subject to product-owner prioritization and acceptance criteria. No candidate becomes a first-release requirement merely by appearing here.
 
 Start with representative fixtures for discovery, reporting, coverage and shared query semantics. Test unknown or conflicting relationship declarations, repeated discovery, removal and incremental/parallel equivalence; report validity, schema versions and external provenance; empty selections, directional coverage, duplicate edges and invalid reports; CLI exit status and equality with document views. Review actual HTML/PDF views and verify that reports and evaluations are deterministic independently of the presentation builder.

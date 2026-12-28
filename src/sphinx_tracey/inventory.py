@@ -692,6 +692,17 @@ class Synchronizer:
         tracked = {root / p.relative_to(context.root) for p in context.tracked()}
         dirty = {p for p in modified if p.is_relative_to(srcdir) or p in used}
         dirty |= definitions - tracked
+        for path, digest in getattr(app, "_tracey_vocabulary_sources", {}).items():
+            # A vocabulary is a semantic source even outside the Sphinx source
+            # directory. No publication from untracked or changed loaded bytes.
+            if path not in tracked or path in modified:
+                dirty.add(path)
+                continue
+            try:
+                if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                    dirty.add(path)
+            except OSError:
+                dirty.add(path)
         return min(dirty, default=None)
 
     def snapshot(self, app: Sphinx, model: Model) -> Snapshot:

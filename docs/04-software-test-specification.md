@@ -166,9 +166,17 @@ The following live coverage report exercises the acceptance trace for these thre
 :min-coverage: 100
 ~~~
 
-### ^TST-51 — Interactive explorer output and safety
+### ^TST-51 — Declarative vocabulary resources
 
-Verifies REQ-064 and REQ-065. Build a strict HTML site containing multiple explorer instances and a nested document, with canonical edges, backreferences, structural containment, unresolved and pending identifiers, partial evidence and unusual authored text. Verify the actual browser interaction of table, card, tree, relationship, matrix, findings and path views; filtered selections, empty results, qualified destinations, evidence and keyboard-operable controls. Verify inert serialization and safe links, offline operation with no network retrieval, independent instance state and incremental updates. Compare portable traversal results to the independent Python engine for direction, depth, coverage and orphan findings, including cycles. Verify the live binder explorer and omission from strict LaTeX/PDF and the model builder; generated output shall not change authored facts.
+Verifies REQ-064 and REQ-019. Validate the installed schema and packaged vocabulary, compare built-in language packs and phrase recognition to the independent reference, and exercise minimal, multilingual and directed-family definitions. Verify inline YAML, file paths relative to the configuration directory, default and disabled built-ins, legacy compatibility, conflicting aliases and constraints, malformed or unsafe YAML and missing resources. Verify native typed claims and generic references, deterministic consolidation, clean and incremental equivalence after a vocabulary edit, and committed vocabulary resource safety during publication.
+
+### ^TST-52 — Domain-specific vocabulary examples
+
+Verifies REQ-065. Load each maintained example separately and all examples together with built-ins enabled and disabled using the actual loader. Check canonical keys, forward/inverse direction, family orientation and rejection of reversed pairs. Compare every UML association to the normalized YAML pairs. Build a disposable document with explicit forward and inverse claims, confirm one canonical edge and reject a disallowed direction; verify the default configuration is unchanged. Strict HTML and compiled PDF binder builds shall render every live UML diagram. Verify example resources are present in the source distribution.
+
+### ^TST-53 — Interactive explorer output and safety
+
+Verifies REQ-066 and REQ-067. Build a strict HTML site containing multiple explorer instances and a nested document, with canonical edges, backreferences, structural containment, unresolved and pending identifiers, partial evidence and unusual authored text. Verify the actual browser interaction of table, card, tree, relationship, matrix, findings and path views; filtered selections, empty results, qualified destinations, evidence and keyboard-operable controls. Verify inert serialization and safe links, offline operation with no network retrieval, independent instance state and incremental updates. Compare portable traversal results to the independent Python engine for direction, depth, coverage and orphan findings, including cycles. Verify the live binder explorer and omission from strict LaTeX/PDF and the model builder; generated output shall not change authored facts.
 
 ### Authoring-guide conformance for TST-14–TST-20
 

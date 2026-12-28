@@ -85,7 +85,7 @@ The following decisions describe the agreed future architectural direction. They
 
 | ID     | Decision and rationale                                                                                                                        | Architecture decision |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| ^DD-23 | Discovered relationship types are registered in the effective model on their first valid explicit occurrence, with claim provenance retained. | ADR-008, ADR-009      |
+| ^DD-23 | Explicit vocabulary types are collected before parsing; authored typed claims retain canonical direction and occurrence provenance.           | ADR-008, ADR-009      |
 | ^DD-24 | Standalone evaluation reuses the versioned model export and distinguishes model validity from the result of an evaluation.                    | ADR-010               |
 | ^DD-25 | Selection and evaluation are parameterized at the point of use via directives and CLI arguments, with shared vocabulary and semantics.        | ADR-008, ADR-011      |
 | ^DD-26 | Derived reports and generated views remain outside authored semantic inputs and provide explicit trace coverage and failure outcomes.         | ADR-010, ADR-011      |
@@ -126,7 +126,7 @@ Accepted as architectural direction for evolution. **Context:** requiring teams 
 
 ### ^ADR-009 — Discover relationship types while preserving explicit semantic claims
 
-Accepted as architectural direction for evolution, extending rather than overturning ADR-004. **Context:** the existing controlled vocabulary is reliable but pre-registration of every additional type creates unnecessary configuration. **Decision:** A relationship type is discovered and registered on its first valid explicitly declared occurrence, without a separate global type list. An eligible declaration must make the intended type and direction unambiguous; ordinary prose, bare references, unqualified table headings and graphical topology cannot establish typed claims. **Alternatives:** require all types in configuration; interpret arbitrary text using heuristics or AI. **Consequences:** an emergent model can grow with the documents, while the declaration grammar, canonical identity, inverse mapping, ambiguity diagnostics, external conflicts and incremental/parallel convergence require explicit design and verification. The existing vocabulary remains governed by the current baseline until the extension is specified and approved. See DD-23.
+Accepted as architectural direction for evolution, refined by ADR-020 for the resource-based vocabulary interface, extending rather than overturning ADR-004. **Context:** the existing controlled vocabulary is reliable but pre-registration of every additional type creates unnecessary configuration. **Decision:** The effective vocabulary is discovered from explicit vocabulary declarations; a typed edge is registered on its first valid authored claim, without a mandatory global type list. An eligible declaration must make the intended type and direction unambiguous; ordinary prose, bare references, unqualified table headings and graphical topology cannot establish typed claims. **Alternatives:** require all types in configuration; interpret arbitrary text using heuristics or AI. **Consequences:** an emergent model can grow with the documents, while the declaration grammar, canonical identity, inverse mapping, ambiguity diagnostics, external conflicts and incremental/parallel convergence require explicit design and verification. ADR-020 specifies the approved vocabulary resource interface. See DD-23.
 
 ### ^ADR-010 — Portable semantic model independent of presentation
 
@@ -156,7 +156,7 @@ The Typer adapter retains the existing allocation parser interface and maps vali
 
 ### HTML explorer contract
 
-The `trace-explorer` directive (REQ-064, REQ-065; DD-25, DD-26) uses the same reference-only export as a report and carries only local initial view and filter options. HTML output embeds inert JSON and packaged JavaScript/CSS, without fetching a neighboring JSON file or loading external resources. One snapshot is shared by explorer instances in the same page. Each instance has independent transient state. The browser uses DOM text nodes for all model text and validated native links for navigation. The Python exporter supplies resolved destinations relative to each containing HTML page, plus normalized family metadata. Non-HTML builders remove the view node. The pure browser traversal port consumes already resolved canonical edges, performs only deterministic filtered breadth-first search, and is verified against the Python analysis with the same TIF fixtures. No browser-side parser or engineering acceptance gate is introduced. Matrix cells represent direct edges; a separate path report enables multi-hop exploration.
+The `trace-explorer` directive (REQ-066, REQ-067; DD-25, DD-26) uses the same reference-only export as a report and carries only local initial view and filter options. HTML output embeds inert JSON and packaged JavaScript/CSS, without fetching a neighboring JSON file or loading external resources. One snapshot is shared by explorer instances in the same page. Each instance has independent transient state. The browser uses DOM text nodes for all model text and validated native links for navigation. The Python exporter supplies resolved destinations relative to each containing HTML page, plus normalized family metadata. Non-HTML builders remove the view node. The pure browser traversal port consumes already resolved canonical edges, performs only deterministic filtered breadth-first search, and is verified against the Python analysis with the same TIF fixtures. No browser-side parser or engineering acceptance gate is introduced. Matrix cells represent direct edges; a separate path report enables multi-hop exploration.
 
 ### ^ADR-013 — One engineering model, multiple localized presentations
 
@@ -192,6 +192,55 @@ Accepted architectural direction extending ADR-003. **Context:** the former trac
 
 Accepted architectural direction. **Context:** structural validity does not establish graph, provenance or scope consistency. **Decision:** TIF validation uses its versioned JSON Schema plus a standalone semantic validator on the same core model. It exposes meaningful diagnostics through the CLI and an optional SARIF export. Input is untrusted data, and resource retrieval remains explicit. **Consequences:** define compatibility, completeness and failed-validation status; require independent schema and cross-project semantic acceptance fixtures. See ADR-011 and ADR-012.
 
+### ^ADR-020 — One declarative relationship vocabulary for built-in and authored types
+
+Accepted, 2026-12-28 (WP-14). **Context:** The built-in relationship vocabulary was maintained in Python language packs, while additional types required configuration. ADR-008 and ADR-009 prefer explicit semantic declarations to uncontrolled inference. Separate formats for built-in and authored vocabulary duplicate canonicalization, language handling, direction and validation rules.
+
+**Decision:** One declarative YAML model represents built-in and project relationship definitions. A packaged resource is the authoritative source of the built-in relationship vocabulary. A versioned JSON Schema Draft 2020-12 governs structural validation; a shared semantic normalizer and validator enforce alias and direction consistency. The optional Sphinx setting `tracey_vocabulary` accepts a Boolean `builtin` (default true), `files` (default empty list of paths relative to the Sphinx configuration directory), and `inline` (default empty YAML string). The built-in resource needs no configuration and can be excluded completely. Existing `tracey_relationships` dictionaries remain compatible through the shared semantic validator. Conjunctions remain independently configured; generic references remain reserved.
+
+Vocabulary is declared independently of Markdown content. This decision refines ADR-009: discover the effective set of explicitly declared vocabulary types before parsing documents, and register actual relationship claims only on eligible authored occurrences. No automatic discovery from arbitrary prose or table headings, no Markdown frontmatter vocabulary, no mandatory catalog and no magical filename tokens. A vocabulary declaration is not an artifact, occurrence or edge.
+
+A project configuration can select independent resources and inline definitions:
+
+~~~python
+tracey_vocabulary = {
+    "builtin": False,
+    "files": ["vocabulary/systems.yaml"],
+    "inline": """
+relationships: supports
+""",
+}
+~~~
+
+The packaged and custom resources share the same root structure without a Markdown-specific namespace. The following illustrates a custom resource:
+
+~~~yaml
+schemaVersion: "1.0"
+relationships:
+  supports:
+    forward:
+      en: [supports, provides support for]
+      de: unterstützt
+    inverse:
+      en: is supported by
+      de: wird unterstützt durch
+    families:
+      - source: [REQ, DESIGN]
+        target: STK
+      - source: TST
+        target: REQ
+~~~
+
+A scalar type, sequence of types or null-valued mapping entry supplies its key as a default forward predicate. A mapping with no forward entry also supplies that default; explicit forward entries do not implicitly add the key. Predicates accept scalar, sequence or language-code mapping; language annotations never filter recognition by output language. Optional family entries describe the Cartesian product of canonical source and target selections, not grammatical subject and object. Separate entries express separate allowed pairs. A neutral predicate requires exactly one permitted orientation. Restrictions do not create families or change identity discovery. Aliases consolidate additively; identical family restrictions consolidate, while differing explicit restrictions for the same key are an error. Missing restrictions contribute no override. Conflicting normalized aliases are errors, never last-resource-wins.
+
+**Alternatives considered:** hard-coded language packs and a separate frontmatter schema (duplication and drift); document frontmatter (coupled vocabulary scope, order and incremental discovery); magic built-in token mixed with paths (ambiguous); arbitrary prose inference (incompatible with explicit claims). Dedicated files and an inline YAML string use the same schema; the existing Python configuration is retained for compatibility, not a second new authoring format.
+
+**Consequences:** Migration preserves all existing aliases, types, directions and conjunctions by default. Safe YAML loading rejects duplicate keys, aliases, unsafe tags and invalid structures; schema resolution is local. The vocabulary is prepared before source collection; effective changes invalidate cached documents. Resource ordering does not resolve semantic conflicts. Missing or invalid resources emit a model-invalid configuration diagnostic; disabled defaults are not silently restored. Files used to publish an inventory must be committed with the source revision. Verify vocabulary regression, schema and package resources, compatibility, incremental and parallel builds, and directed constraints. See REQ-019, REQ-064, TST-51, ADR-004, ADR-008, ADR-009, ADR-013 and DD-23.
+
+### ^ADR-021 — Domain semantics as optional reusable vocabulary resources
+
+Accepted. **Context:** Domain-specific engineering terminology and permitted family pairs differ, while the Tracey engine remains domain-independent. **Decision:** Maintain copyable, optional YAML examples in `examples/vocabularies/` following ADR-020. Each module owns distinct relationship definitions and can be selected in combination with the built-in resource. Family names are illustrative conventions, not a configured identity catalogue. The binder illustrates the canonical source-to-target pairs using native PlantUML class diagrams and includes the actual YAML source. **Alternatives:** hard-code industry metamodels or activate one monolithic profile; both couple the engine to a domain and impede tailoring. **Consequences:** examples require schema, composition and diagram consistency tests; explicit family restrictions apply to all aliases of the canonical type. Vocabulary and compliance criteria remain separate; no standard compliance is implied. See REQ-065, TST-52 and [domain-specific vocabularies](13-domain-vocabularies.md).
+
 ### Interchange contract refinements (WP-08)
 
 The [normative TIF wire contract](11-tracey-interchange-format.md) refines ADR-014 through ADR-019 for REQ-054 through REQ-060. The schema is a package resource, with a value-level format/version discriminator and closed record shapes. Keep collection (physical byte witnesses, scope/placement/ownership), graph evaluation, interchange projection, structural and semantic validation, and publication as distinct components. WP-09 produces authoritative fragments and markers while retaining the legacy renderer/allocator contract. WP-10 consumes those facts and the existing semantic model rather than re-reading mutable sources or reconstructing a doctree. Schema and semantic validation are reusable outside Sphinx; no network, Git or Sphinx dependency is required to validate a TIF file structurally. Explicit source verification is a separate capability.
@@ -200,7 +249,7 @@ The inventory port filters authoritative local facts before serialization, keeps
 
 ## 5. Public interfaces and candidate internal organization
 
-Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. The implemented optional inventory setting is `tracey_inventory_url`, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. The implemented optional configuration keys also include `tracey_relationships`, `tracey_conjunctions`, `tracey_constraints` and `tracey_id_format`. Defaults are registered in extension.py; complete public interface freeze and compatibility remain open under OD-08.
+Enable myst_parser and sphinx_tracey in conf.py. No configured identifier type list or mandatory setup. The implemented optional inventory setting is `tracey_inventory_url`, containing the complete Git URL. Standard project metadata supplies project identity. Optional relationship language/vocabulary/family constraints, view formats and numeric strategy remain additive, not required for identity discovery. The implemented optional configuration keys also include `tracey_vocabulary`, `tracey_relationships`, `tracey_conjunctions`, `tracey_constraints` and `tracey_id_format`. Defaults are registered in extension.py; complete public interface freeze and compatibility remain open under OD-08.
 
 Implemented directives: trace-next-id, trace-index, trace-list, trace-matrix. Common filtering by family, qualifier/ID pattern, document path, scope, within/exclude-within and deterministic sorting. Matrix selects row/column families and direction; incoming means edge from column to row. Empty results readable, generated hyperlinks excluded from occurrence collection. External objects need provenance and a destination if available. Machine-readable model exports deterministic ordering and schema version; failure policy must not claim validity if errors affected semantics.
 
@@ -221,6 +270,10 @@ src/sphinx_tracey/
     export.py
     extension.py
     git.py
+~~~
+
+~~~text
+src/sphinx_tracey/
     inventory.py
     links.py
     locking.py
@@ -359,7 +412,7 @@ Use uv sync --locked, uv run pytest, uv run sphinx-build, uv build and uv publis
 
 ### Development and maintenance workflow
 
-Follow the [development methodology](00-development-methodology.md) for all development increments, including the conditional feasibility activity and feedback paths. During development of the first production-grade version, make incremental commits for minor steps and use feature branches for major steps. Integrate completed feature branches directly into the default branch (main) after successful applicable tests; no pull requests during this phase. Keep commits coherent and reviewable, preserve the history of incremental work and keep the default branch buildable. The implementation and release acceptance gates remain mandatory.
+Follow the [development methodology](00-c-development-methodology.md) for all development increments, including the conditional feasibility activity and feedback paths. During development of the first production-grade version, make incremental commits for minor steps and use feature branches for major steps. Integrate completed feature branches directly into the default branch (main) after successful applicable tests; no pull requests during this phase. Keep commits coherent and reviewable, preserve the history of incremental work and keep the default branch buildable. The implementation and release acceptance gates remain mandatory.
 
 Once the first production-grade version has been accepted and the maintenance phase begins, switch to a pull-request workflow: changes are developed on branches, reviewed and checked by CI before merging into the default branch. Configure repository protections to support this workflow at the transition. The release tag and publication procedure remains unchanged.
 
@@ -385,7 +438,7 @@ Each directive increment contributes a useful live invocation to the binder (for
 
 The documentation workflow at .github/workflows/docs.yml builds independent HTML/PDF matrix jobs for changes to documentation, production code, the workflow, its TinyTeX setup script and relevant dependency configuration; it also supports manual dispatch. Install the locked project environment via uv. The TinyTeX setup script pins the release archive and checks its SHA-256, installs required packages, verifies the tool paths and records the actual revisions. Both successful outputs are uploaded separately (sphinx-tracey-html and sphinx-tracey-pdf); job-specific diagnostics and environment manifests are uploaded even on failure. The intermediate Tracey-enabled builds do not constitute full dogfooding without Filetree. The release workflow requires both extensions and complete current acceptance coverage.
 
-The same documentation source tree and release candidate shall produce both outputs. Configure the LaTeX document explicitly in docs/conf.py with root_doc, target sphinx-tracey.tex, document type/theme howto, and pdflatex as the selected engine. The compact article-style document includes the complete toctree, not only selected pages. The cover, running header and footer follow the [documentation identity and provenance convention](00-development-methodology.md#pdf-document-identity); these repository-local LaTeX customizations do not change Tracey semantics.
+The same documentation source tree and release candidate shall produce both outputs. Configure the LaTeX document explicitly in docs/conf.py with root_doc, target sphinx-tracey.tex, document type/theme howto, and pdflatex as the selected engine. The compact article-style document includes the complete toctree, not only selected pages. The cover, running header and footer follow the [documentation identity and provenance convention](00-c-development-methodology.md#pdf-document-identity); these repository-local LaTeX customizations do not change Tracey semantics.
 
 ~~~sh
 uv run sphinx-build -M html docs docs/_build -W --keep-going

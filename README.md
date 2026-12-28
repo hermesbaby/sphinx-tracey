@@ -8,7 +8,16 @@ Pronounced *“Sphinx, trace why!”*
 
 A Sphinx extension for docs-as-code engineering traceability, using minimal Markdown syntax, structural artifact scopes, explicit relationships, automatic numbering and a Git-backed shared inventory.
 
-Highly conceptually aligned with [Foam](https://foambubble.github.io/) and [Obsidian](https://obsidian.md/), sphinx-tracey shares their Markdown-first, interconnected-knowledge philosophy and trailing-caret block identifiers. It extends these ideas with structural engineering scopes, location-independent references and typed traceability. The same source repository can serve both workflows; full syntactic or graph interoperability is not implied. See [alignment and shared-repository authoring](docs/08-foam-obsidian-alignment.md).
+## Philosophy of sphinx-tracey
+
+- Natural-language documentation
+- Minimal configuration for ordinary usage
+- Flexible, configurable semantics for advanced usage
+- No mandatory engineering methodology
+- Domain-independent implementation
+- Machine-readable, analyzable traceability
+
+Highly conceptually aligned with [Foam](https://foambubble.github.io/) and [Obsidian](https://obsidian.md/), sphinx-tracey shares their Markdown-first, interconnected-knowledge philosophy and identifier-based block references. It extends these ideas with structural engineering scopes, location-independent references and typed traceability. The same source repository can serve both workflows; full syntactic or graph interoperability is not implied. See [alignment and shared-repository authoring](docs/08-foam-obsidian-alignment.md).
 
 **Status:** earlier production implementation recovered and integrated for continued development; the expanded current specification is not yet fully implemented or accepted. See the continuation ledger for remaining requirements and release gates.
 

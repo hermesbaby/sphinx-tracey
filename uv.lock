@@ -916,6 +916,7 @@ source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
     { name = "myst-parser" },
+    { name = "pyyaml" },
     { name = "rapidfuzz" },
     { name = "sphinx" },
     { name = "typer" },
@@ -941,6 +942,7 @@ dev = [
 requires-dist = [
     { name = "jsonschema", specifier = ">=4.26,<5" },
     { name = "myst-parser", specifier = ">=4.0,<6" },
+    { name = "pyyaml", specifier = ">=6,<7" },
     { name = "rapidfuzz", specifier = ">=3,<4" },
     { name = "sphinx", specifier = ">=8.2,<10" },
     { name = "typer", specifier = ">=0.15.1,<0.16" },

@@ -258,7 +258,7 @@ def _render_report(model, options, domain, linker):
 
 
 class TraceExplorer(_View):
-    """Mount a locally parameterized read-only HTML explorer (REQ-064)."""
+    """Mount a locally parameterized read-only HTML explorer (REQ-066)."""
 
     kind = "explorer"
     option_spec = {

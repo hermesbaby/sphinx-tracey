@@ -1,0 +1,505 @@
+# Built-in relationship vocabulary (REQ-019, REQ-064).
+schemaVersion: '1.0'
+relationships:
+  see:
+    forward:
+      en:
+      - see
+      - see also
+      de:
+      - siehe
+      - siehe auch
+      fr:
+      - voir
+      - voir aussi
+      es:
+      - véase
+      - véase también
+      - ver
+      - ver también
+      it:
+      - vedi
+      - vedi anche
+  satisfies:
+    forward:
+      en:
+      - satisfies
+      de:
+      - erfüllt
+      fr:
+      - satisfait
+      es:
+      - satisface
+      it:
+      - soddisfa
+    inverse:
+      en:
+      - is satisfied by
+      - satisfied by
+      de:
+      - wird erfüllt durch
+      - wird erfüllt von
+      - ist erfüllt durch
+      - erfüllt durch
+      fr:
+      - est satisfait par
+      - est satisfaite par
+      es:
+      - es satisfecho por
+      - es satisfecha por
+      it:
+      - è soddisfatto da
+      - è soddisfatta da
+  verifies:
+    forward:
+      en:
+      - verifies
+      de:
+      - verifiziert
+      - prüft
+      fr:
+      - vérifie
+      es:
+      - verifica
+      it:
+      - verifica
+    inverse:
+      en:
+      - is verified by
+      - verified by
+      de:
+      - wird verifiziert durch
+      - verifiziert durch
+      - wird geprüft durch
+      - geprüft durch
+      fr:
+      - est vérifié par
+      - est vérifiée par
+      es:
+      - es verificado por
+      - es verificada por
+      it:
+      - è verificato da
+      - è verificata da
+  implements:
+    forward:
+      en:
+      - implements
+      de:
+      - implementiert
+      fr:
+      - implémente
+      es:
+      - implementa
+      it:
+      - implementa
+    inverse:
+      en:
+      - is implemented by
+      - implemented by
+      de:
+      - wird implementiert durch
+      - implementiert durch
+      fr:
+      - est implémenté par
+      - est implémentée par
+      es:
+      - es implementado por
+      - es implementada por
+      it:
+      - è implementato da
+      - è implementata da
+  depends-on:
+    forward:
+      en:
+      - depends on
+      de:
+      - hängt ab von
+      fr:
+      - dépend de
+      es:
+      - depende de
+      it:
+      - dipende da
+    inverse:
+      en:
+      - is required by
+      - required by
+      de:
+      - wird benötigt von
+      - wird benötigt durch
+      - benötigt von
+      fr:
+      - est requis par
+      - est requise par
+      es:
+      - es requerido por
+      - es requerida por
+      it:
+      - è richiesto da
+      - è richiesta da
+  supersedes:
+    forward:
+      en:
+      - supersedes
+      de:
+      - ersetzt
+      fr:
+      - remplace
+      es:
+      - reemplaza
+      - sustituye
+      it:
+      - sostituisce
+    inverse:
+      en:
+      - is superseded by
+      - superseded by
+      de:
+      - wird ersetzt durch
+      - ersetzt durch
+      fr:
+      - est remplacé par
+      - est remplacée par
+      es:
+      - es reemplazado por
+      - es reemplazada por
+      - es sustituido por
+      - es sustituida por
+      it:
+      - è sostituito da
+      - è sostituita da
+  derives-from:
+    forward:
+      en:
+      - derives from
+      - is derived from
+      de:
+      - leitet sich ab von
+      - ist abgeleitet von
+      - wird abgeleitet aus
+      fr:
+      - découle de
+      - dérive de
+      es:
+      - se deriva de
+      it:
+      - deriva da
+    inverse:
+      en:
+      - is the basis for
+      de:
+      - ist Grundlage für
+      - dient als Grundlage für
+      fr:
+      - sert de base à
+      es:
+      - sirve de base para
+      it:
+      - è alla base di
+  validates:
+    forward:
+      en:
+      - validates
+      de:
+      - validiert
+      fr:
+      - valide
+      es:
+      - valida
+      it:
+      - valida
+    inverse:
+      en:
+      - is validated by
+      - validated by
+      de:
+      - wird validiert durch
+      - validiert durch
+      fr:
+      - est validé par
+      - est validée par
+      es:
+      - es validado por
+      - es validada por
+      it:
+      - è validato da
+      - è validata da
+  mitigates:
+    forward:
+      en:
+      - mitigates
+      de:
+      - mindert
+      - reduziert
+      fr:
+      - atténue
+      es:
+      - mitiga
+      it:
+      - mitiga
+    inverse:
+      en:
+      - is mitigated by
+      - mitigated by
+      de:
+      - wird gemindert durch
+      - wird reduziert durch
+      fr:
+      - est atténué par
+      - est atténuée par
+      es:
+      - es mitigado por
+      - es mitigada por
+      it:
+      - è mitigato da
+      - è mitigata da
+  evaluates:
+    forward:
+      en:
+      - evaluates
+      de:
+      - bewertet
+      - evaluiert
+      fr:
+      - évalue
+      es:
+      - evalúa
+      it:
+      - valuta
+    inverse:
+      en:
+      - is evaluated by
+      - evaluated by
+      de:
+      - wird bewertet durch
+      - wird evaluiert durch
+      fr:
+      - est évalué par
+      - est évaluée par
+      es:
+      - es evaluado por
+      - es evaluada por
+      it:
+      - è valutato da
+      - è valutata da
+  evidences:
+    forward:
+      en:
+      - evidences
+      de:
+      - belegt
+      fr:
+      - atteste
+      es:
+      - aporta evidencia de
+      it:
+      - attesta
+    inverse:
+      en:
+      - is evidenced by
+      - evidenced by
+      de:
+      - wird belegt durch
+      - ist belegt durch
+      fr:
+      - est attesté par
+      - est attestée par
+      es:
+      - está respaldado por
+      - está respaldada por
+      it:
+      - è attestato da
+      - è attestata da
+  results-from:
+    forward:
+      en:
+      - results from
+      de:
+      - resultiert aus
+      - ergibt sich aus
+      fr:
+      - résulte de
+      es:
+      - resulta de
+      it:
+      - risulta da
+    inverse:
+      en:
+      - results in
+      de:
+      - führt zu
+      fr:
+      - donne lieu à
+      es:
+      - da lugar a
+      it:
+      - dà luogo a
+  justifies:
+    forward:
+      en:
+      - justifies
+      de:
+      - begründet
+      - rechtfertigt
+      fr:
+      - justifie
+      es:
+      - justifica
+      it:
+      - giustifica
+    inverse:
+      en:
+      - is justified by
+      - justified by
+      de:
+      - wird begründet durch
+      - wird gerechtfertigt durch
+      fr:
+      - est justifié par
+      - est justifiée par
+      es:
+      - es justificado por
+      - es justificada por
+      it:
+      - è giustificato da
+      - è giustificata da
+  affects:
+    forward:
+      en:
+      - affects
+      de:
+      - betrifft
+      - beeinflusst
+      fr:
+      - affecte
+      es:
+      - afecta
+      it:
+      - influisce su
+    inverse:
+      en:
+      - is affected by
+      - affected by
+      de:
+      - ist betroffen von
+      - wird beeinflusst durch
+      fr:
+      - est affecté par
+      - est affectée par
+      es:
+      - es afectado por
+      - es afectada por
+      it:
+      - è influenzato da
+      - è influenzata da
+  addresses:
+    forward:
+      en:
+      - addresses
+      de:
+      - adressiert
+      fr:
+      - traite
+      es:
+      - aborda
+      it:
+      - affronta
+    inverse:
+      en:
+      - is addressed by
+      - addressed by
+      de:
+      - wird adressiert durch
+      fr:
+      - est traité par
+      - est traitée par
+      es:
+      - es abordado por
+      - es abordada por
+      it:
+      - è affrontato da
+      - è affrontata da
+  fixes:
+    forward:
+      en:
+      - fixes
+      de:
+      - behebt
+      fr:
+      - corrige
+      es:
+      - corrige
+      it:
+      - corregge
+    inverse:
+      en:
+      - is fixed by
+      - fixed by
+      de:
+      - wird behoben durch
+      - behoben durch
+      fr:
+      - est corrigé par
+      - est corrigée par
+      es:
+      - es corregido por
+      - es corregida por
+      it:
+      - è corretto da
+      - è corretta da
+  solves:
+    forward:
+      en:
+      - solves
+      de:
+      - löst
+      fr:
+      - résout
+      es:
+      - soluciona
+      it:
+      - fornisce una soluzione a
+    inverse:
+      en:
+      - is solved by
+      - solved by
+      de:
+      - wird gelöst durch
+      - gelöst durch
+      fr:
+      - est résolu par
+      - est résolue par
+      es:
+      - es solucionado por
+      - es solucionada por
+      it:
+      - trova soluzione in
+  resolves:
+    forward:
+      en:
+      - resolves
+      de:
+      - klärt
+      fr:
+      - règle
+      es:
+      - resuelve
+      it:
+      - risolve
+    inverse:
+      en:
+      - is resolved by
+      - resolved by
+      de:
+      - wird geklärt durch
+      - geklärt durch
+      fr:
+      - est réglé par
+      - est réglée par
+      es:
+      - es resuelto por
+      - es resuelta por
+      it:
+      - è risolto da
+      - è risolta da
