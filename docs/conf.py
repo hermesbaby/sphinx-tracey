@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from importlib.util import find_spec
 from pathlib import Path
 
@@ -44,8 +45,30 @@ tracey_inventory = [
 verification_inventory = os.environ.get("TRACEY_DOCS_VERIFICATION_INVENTORY")
 if verification_inventory:
     destination = Path(verification_inventory)
-    if not destination.is_absolute() or not destination.is_dir():
-        raise ExtensionError("Verification publication requires a local repository")
+    if (
+        not destination.is_absolute()
+        or not destination.is_dir()
+        or not destination.resolve().is_relative_to(
+            Path(tempfile.gettempdir()).resolve()
+        )
+    ):
+        raise ExtensionError("Verification publication requires a temporary repository")
+    try:
+        bare = subprocess.check_output(
+            ["git", "-C", str(destination), "rev-parse", "--is-bare-repository"],
+            text=True,
+        ).strip()
+        refs = subprocess.check_output(
+            ["git", "-C", str(destination), "for-each-ref"], text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ExtensionError(
+            "Verification inventory is not an empty bare Git repository"
+        ) from exc
+    if bare != "true" or refs:
+        raise ExtensionError(
+            "Verification inventory must be an empty bare Git repository"
+        )
     tracey_inventory = {"consume": tracey_inventory, "publish": str(destination)}
 tracey_constraints = [{"family": "REQ", "type": "verifies"}]
 root_doc = "index"

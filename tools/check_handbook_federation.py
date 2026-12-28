@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
 
 from check_tif_runtime import APPROVED_INVENTORY, HANDBOOK_URL
 
@@ -41,6 +42,17 @@ def main(root, model_path):
     branch = model["project"]["branch"]
     assert model["validity"] == "valid" and model["selection"]["complete"]
     assert branch and model["project"]["id"] == "sphinx-tracey"
+    (own,) = [
+        v
+        for v in model["versionControlProvenance"]
+        if v["id"] == model["project"]["sourceRepository"]
+    ]
+    assert own["revisionId"] == git(root, "rev-parse", "HEAD")
+    expected_path = (
+        ".tracey/snapshots/sphinx-tracey/"
+        + quote(branch, safe="").replace(".", "%2E")
+        + "/project.tracey.json"
+    )
     with tempfile.TemporaryDirectory() as directory:
         temp = Path(directory)
         inventory = temp / "product.git"
@@ -52,9 +64,7 @@ def main(root, model_path):
         build(root / "docs", temp / "product-html", "html", env)
         head = git(inventory, "rev-parse", "refs/heads/main")
         listing = git(inventory, "ls-tree", "-r", "--name-only", head).splitlines()
-        assert len(listing) == 1 and listing[0].startswith(
-            ".tracey/snapshots/sphinx-tracey/"
-        )
+        assert listing == [expected_path]
         publication = temp / "product.json"
         publication.write_text(
             git(inventory, "show", f"{head}:{listing[0]}"), encoding="utf-8"
@@ -62,6 +72,12 @@ def main(root, model_path):
         producer = load(publication)
         assert producer["purpose"] == "inventory"
         assert producer["project"]["branch"] == branch
+        (publication_source,) = [
+            v
+            for v in producer["versionControlProvenance"]
+            if v["id"] == producer["project"]["sourceRepository"]
+        ]
+        assert publication_source["revisionId"] == own["revisionId"]
         assert producer["validity"] == "valid" and producer["selection"]["complete"]
         assert "inventoryInputs" not in producer["selection"]
         assert {p["id"] for p in producer["selection"]["externalProjects"]} == {
