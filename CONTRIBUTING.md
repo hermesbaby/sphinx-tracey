@@ -28,7 +28,7 @@ uv sync --locked
 npm ci
 ```
 
-Run the applicable non-mutating checks before integration. The traceability completeness assertions in tests/unit/test_traceability.py require every defined requirement and scenario to be traced; no outstanding gaps are declared. The release gate runs the full suite with `--runxfail` to prevent masked failures. Do not remove or suppress other failing checks.
+Run the applicable non-mutating checks before integration. The traceability completeness assertions in tests/unit/test_traceability.py require every release-allocated requirement and scenario to be traced. G3b adds the inventory federation requirement and scenario; complete their implementation and verification before integration. The exact-gap regression records any not-yet-traced items until their implementation and test traces exist. The release gate runs the full suite with `--runxfail` to prevent masked failures. Do not remove or suppress other failing checks.
 
 ```bash
 npm run lint:markdown
