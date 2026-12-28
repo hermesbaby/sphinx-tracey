@@ -1341,7 +1341,7 @@
         },
         "revisionId": {
           "type": "string",
-          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])"
         },
         "format": {
           "enum": [
@@ -1355,7 +1355,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^inventory-[0-9a-f]{64}$"
+            "pattern": "^inventory-[0-9a-f]{64}(?![\\s\\S])"
           }
         }
       },
@@ -1518,7 +1518,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^inventory-[0-9a-f]{64}$"
+          "pattern": "^inventory-[0-9a-f]{64}(?![\\s\\S])"
         },
         "status": {
           "enum": [
@@ -1530,7 +1530,7 @@
         },
         "revisionId": {
           "type": "string",
-          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])"
         },
         "branch": {
           "type": "string",

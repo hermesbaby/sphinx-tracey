@@ -151,7 +151,7 @@ def check():
             "id": "supplier",
             "status": "selected",
             "branch": "main",
-            "format": "tif",
+            "format": "legacy",
             "inventoryInputs": [first],
         }
     ]
@@ -224,10 +224,26 @@ def check():
                 ),
             ),
             ("v1 discriminator", lambda v: v.update(schemaVersion=1)),
+            (
+                "newline input identity",
+                lambda v: v["selection"]["inventoryInputs"][0].update(id=first + "\n"),
+            ),
+            (
+                "newline input revision",
+                lambda v: v["selection"]["inventoryInputs"][0].update(
+                    revisionId="b" * 40 + "\n"
+                ),
+            ),
+            (
+                "newline project witness",
+                lambda v: v["selection"]["externalProjects"][0].update(
+                    inventoryInputs=[first + "\n"]
+                ),
+            ),
         ],
     )
     print(
-        "TIF-2: 2 valid states, 13 structural rejection cases, cross-version rejection passed."
+        "TIF-2: 2 valid states, 16 structural rejection cases, cross-version rejection passed."
     )
 
 

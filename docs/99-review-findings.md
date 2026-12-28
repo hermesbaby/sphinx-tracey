@@ -244,3 +244,16 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Corrective action and closure criteria.** Extend the independent raw-schema probe without importing the production reader or writer. Exercise a complete federated configuration, incomplete stale evidence, structural negatives for input provenance and selected-project witnesses, and rejection across schema versions. Retain the semantic reader checks for cross-record invariants and all TIF-1 checks.
 
 **Verification evidence.** The local standalone checker accepted two version-2 states, rejected 13 structural mutations and rejected each version against the other schema; all three version-1 profiles, 26 rejection cases and byte witnesses still passed. The separately pinned CI job and independent corrective review remain pending.
+
+### ^RF-013 — Newline-terminated TIF-2 input hashes
+
+- Severity: Medium.
+- Status: Corrected locally; independent corrective verification and CI pending.
+- Work package: WP-20.
+- Affected requirement and scenario: REQ-068; TST-54.
+
+**Finding.** The schema patterns used the regular-expression end anchor, which may match immediately before a terminal newline. The production reader accepted an inventory identity or immutable inventory revision whose advertised hash included a trailing newline.
+
+**Corrective action and closure criteria.** Require the actual end of the string for the federation identity, input revision and selected-project witness hash patterns. Exercise the reader and independent raw-schema checker with terminal-newline mutations. Keep the existing valid SHA-1 and SHA-256 forms and the TIF-1 contract. Review the inherited TIF hash constraints separately during integrated verification.
+
+**Verification evidence.** Two of the focused semantic-reader cases failed before the corrective change. All 14 version-2 reader tests passed afterward. The independent-schema script passed two valid version-2 states, 16 structural rejection cases, cross-version rejection and all original version-1 cases locally.
