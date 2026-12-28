@@ -19,12 +19,12 @@ The name reflects the purpose of engineering traceability: follow the relationsh
 
 **DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support artifact authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
-Status: active implementation and verification, not yet release accepted. The approved Release 1 baseline includes 68 requirements, 55 test scenarios and 25 architectural decisions; G1 through G3 are closed and G3b is open. Core inventory federation implementation is under verification; the Engineering Handbook transition and production readiness remain open. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
+Status: active implementation and verification, not yet release accepted. The approved Release 1 baseline includes 68 requirements, 55 test scenarios and 25 architectural decisions; G1 through G3 are closed and G3b is open. Core inventory federation and snapshot namespace are integrated; the Engineering Handbook transition and production readiness remain open. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
 
 ## Documentation
 
-- [Engineering Handbook](00-a-engineering-handbook/index.md): common philosophy, methodology, standards, conventions, technology profiles and playbooks.
-- [Tracey engineering tailoring](00-b-engineering-tailoring.md): exact project obligations, standards selection, quality and tool assurance, technology and documentation infrastructure.
+- [Engineering Handbook](https://github.com/hermesbaby/engineering-handbook/blob/399319ca8138d0d37b02e48a7a08c656aa0a1064/docs/index.md): common philosophy, methodology, standards, conventions, technology profiles and playbooks.
+- [Tracey engineering tailoring](00-engineering-tailoring.md): exact project obligations, standards selection, quality and tool assurance, technology and documentation infrastructure.
 - [User guide](01-user-guide.md): tutorials, authoring patterns and engineering workflows.
 - [User reference](12-user-reference.md): structural syntax examples, CLI, configuration, directives, relationship vocabulary and diagnostics.
 - [Software requirements](02-software-requirements.md): normative behavior, decision tables and acceptance conditions.
@@ -50,8 +50,7 @@ The project follows the documentation organization of [sphinx-filetree](https://
 ~~~{toctree}
 :hidden:
 
-00-a-engineering-handbook/index
-00-b-engineering-tailoring
+00-engineering-tailoring
 01-user-guide
 12-user-reference
 02-software-requirements

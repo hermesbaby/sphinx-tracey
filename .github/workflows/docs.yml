@@ -9,6 +9,7 @@ on:
       - "tools/check_pdf.py"
       - "tools/check_provenance.py"
       - "tools/check_tif_runtime.py"
+      - "tools/check_handbook_federation.py"
       - ".github/workflows/docs.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
@@ -22,6 +23,7 @@ on:
       - "tools/check_pdf.py"
       - "tools/check_provenance.py"
       - "tools/check_tif_runtime.py"
+      - "tools/check_handbook_federation.py"
       - ".github/workflows/docs.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
@@ -123,6 +125,10 @@ jobs:
           .venv/bin/python -m sphinx -M tracey docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/provenance.log
           .venv/bin/python tools/check_provenance.py docs docs/_build/tracey/tracey.json
           .venv/bin/python tools/check_tif_runtime.py . docs/_build/tracey/project.tracey.json
+
+      - name: Verify actual product publication and independent handbook backlinks
+        if: matrix.format == 'html' && github.event_name == 'push' && github.ref_type == 'branch'
+        run: .venv/bin/python tools/check_handbook_federation.py docs/_build/tracey/project.tracey.json
 
       - name: Build howto PDF with TinyTeX
         if: matrix.format == 'pdf'
