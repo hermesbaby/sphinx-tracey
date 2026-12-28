@@ -13,9 +13,24 @@ import yaml
 from jsonschema import Draft202012Validator
 from referencing import Registry
 
+from .syntax import Family, parse_identifier
+
 
 class ConfigurationError(ValueError):
     """A Tracey setting or vocabulary resource is invalid."""
+
+
+def parse_family(text: str) -> Family:
+    """Return the numbered family named by a configuration value."""
+    identifier = parse_identifier(f"{text}-1") if isinstance(text, str) else None
+    if identifier is None:
+        raise ConfigurationError(f"{text!r} is not an identifier family")
+    return identifier.family
+
+
+def family_pairs(values):
+    """Compare family restrictions by grammar, not delimiter spelling."""
+    return frozenset((parse_family(a), parse_family(b)) for a, b in values)
 
 
 class _Loader(yaml.SafeLoader):
@@ -181,7 +196,9 @@ def load_resources(settings, confdir: Path, snapshots=None):
             entry = merged.setdefault(key, {})
             for direction, values in spec.items():
                 if direction == "families":
-                    if direction in entry and set(entry[direction]) != set(values):
+                    if direction in entry and family_pairs(
+                        entry[direction]
+                    ) != family_pairs(values):
                         raise ConfigurationError(
                             f"{origin}: conflicting families for {key!r} from {origins[key]}"
                         )
