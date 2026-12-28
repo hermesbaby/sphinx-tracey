@@ -36,7 +36,7 @@ extensions.append("sphinx_tracey")
 tracey_inventory = [
     os.environ.get(
         "TRACEY_HANDBOOK_INVENTORY",
-        "https://github.com/hermesbaby/engineering-handbook.git@inventory",
+        "https://github.com/hermesbaby/engineering-handbook.git@c59aba79f8048a3cab3337c16f45de44bed476de",
     )
 ]
 tracey_constraints = [{"family": "REQ", "type": "verifies"}]

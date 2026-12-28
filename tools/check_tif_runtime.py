@@ -11,6 +11,7 @@ HANDBOOK = "engineering-handbook"
 HANDBOOK_URL = "https://github.com/hermesbaby/engineering-handbook.git"
 HANDBOOK_SNAPSHOT = ".tracey/snapshots/engineering-handbook/main/project.tracey.json"
 APPROVED_SOURCE = "399319ca8138d0d37b02e48a7a08c656aa0a1064"
+APPROVED_INVENTORY = "c59aba79f8048a3cab3337c16f45de44bed476de"
 HANDBOOK_IDS = {"HB-001", "HB-002", "HB-003"}
 
 
@@ -26,7 +27,7 @@ def selection(model):
         witness["id"]
     ]
     assert witness["status"] == "current" and witness["publish"] is False
-    assert witness["ref"] == "refs/heads/inventory"
+    assert witness["ref"] in ("refs/heads/inventory", APPROVED_INVENTORY)
     return selected, witness
 
 
@@ -38,7 +39,10 @@ def check_handbook(model, snapshot, checkout):
     assert producer["project"]["id"] == HANDBOOK
     assert not producer["selection"]["externalProjects"]
     (revision,) = producer["versionControlProvenance"]
-    assert revision["repositoryUri"] == HANDBOOK_URL
+    assert revision["repositoryUri"] in (
+        HANDBOOK_URL,
+        HANDBOOK_URL.removesuffix(".git"),
+    )
     assert revision["revisionId"] == selected["revisionId"]
     assert git(checkout, "rev-parse", "HEAD").decode().strip() == revision["revisionId"]
     states = verify_source_bytes(producer, checkout)
@@ -82,6 +86,7 @@ def check_handbook(model, snapshot, checkout):
 def fetch_and_check(model):
     selected, witness = selection(model)
     assert selected["revisionId"] == APPROVED_SOURCE, selected
+    assert witness["ref"] == witness["revisionId"] == APPROVED_INVENTORY, witness
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         git(root, "init", "-q")

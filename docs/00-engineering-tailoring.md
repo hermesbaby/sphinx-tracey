@@ -2,7 +2,7 @@
 
 **DR;TL:** Tracey applies the common engineering baseline while retaining its own product obligations, exact standards selection, assurance evidence, development infrastructure and presentation rules.
 
-^TAIL-001 Tracey applies the shared [Engineering Handbook](https://github.com/hermesbaby/engineering-handbook/blob/399319ca8138d0d37b02e48a7a08c656aa0a1064/docs/index.md) at the reviewed source revision. See HB-001, HB-002 and HB-003 for the shared development workflow, dogfooding and writing conventions. This tailoring preserves all product obligations, acceptance thresholds, approval states and release scope. The original source baseline, mapping and verification evidence are in the [creation plan](14-engineering-handbook-creation.md).
+^TAIL-001 Tracey applies the shared [Engineering Handbook](https://github.com/hermesbaby/engineering-handbook/blob/399319ca8138d0d37b02e48a7a08c656aa0a1064/docs/index.md) at the reviewed source revision, using the immutable [inventory revision](https://github.com/hermesbaby/engineering-handbook/commit/c59aba79f8048a3cab3337c16f45de44bed476de). See HB-001, HB-002 and HB-003 for the shared development workflow, dogfooding and writing conventions. This tailoring preserves all product obligations, acceptance thresholds, approval states and release scope. The original source baseline, mapping and verification evidence are in the [creation plan](14-engineering-handbook-creation.md).
 
 (standards-and-conformance)=
 
