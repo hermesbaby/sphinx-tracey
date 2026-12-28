@@ -28,3 +28,33 @@ def test_parallel_resources(site):
     assert parallel.statuscode == 0, parallel.warnings
     assert ("REQ-1", "supports", "REQ-2") in parallel.edges
     site.equals_clean(parallel, builder="tracey")
+
+
+def test_domain_example_claims(site):
+    """TST-52: a copied resource produces one edge for inverse claims."""
+    from pathlib import Path
+
+    example = (
+        Path(__file__).resolve().parents[2]
+        / "examples/vocabularies/medical-device.yaml"
+    ).read_text(encoding="utf-8")
+    site.put("medical-device.yaml", example)
+    site.conf('tracey_vocabulary = {"files": ["medical-device.yaml"]}')
+    site.index(
+        "# Book\n\n^RCM-001 Measurement control.\n\n"
+        "^SWR-001 Measurement requirement.\n\n"
+        "SWR-001 realizes risk control RCM-001.\n\n"
+        "RCM-001 is realized by requirement SWR-001.\n"
+    )
+    result = site.build(builder="tracey", strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert ("SWR-001", "realizes-control", "RCM-001") in result.edges
+    assert ("RCM-001", "realizes-control", "SWR-001") not in result.edges
+    site.index(
+        "# Book\n\n^RCM-001 Measurement control.\n\n"
+        "^SWR-001 Measurement requirement.\n\n"
+        "RCM-001 realizes risk control SWR-001.\n"
+    )
+    rejected = site.build(builder="tracey", strict=True)
+    assert rejected.statuscode != 0
+    assert ("RCM-001", "realizes-control", "SWR-001") not in rejected.edges

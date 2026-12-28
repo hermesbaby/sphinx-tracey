@@ -25,6 +25,7 @@ Status: active implementation and verification, not yet release accepted. The cu
 - [Evolution strategy](09-evolution-strategy.md): configuration-light discovery, portable analysis, quality gates and future enhancements.
 - [Traceability explorer](10-traceability-explorer.md): proposed HTML exploration, backlinks, orphan findings, CLI access and explicitly deferred or rejected Foam-inspired features.
 - [Tracey Interchange Format](11-tracey-interchange-format.md): independent JSON schema, source and build provenance, optional scoped content, unified distributed inventory and engineering standards.
+- [Domain-specific vocabularies](13-domain-vocabularies.md): reusable relationship resources, engineering family models and compliance-profile boundaries.
 - [Review findings](99-review-findings.md): persistent independent review findings, corrective actions, dispositions and verification evidence.
 
 ## Document conventions
@@ -49,5 +50,6 @@ The project follows the documentation organization of [sphinx-filetree](https://
 09-evolution-strategy
 10-traceability-explorer
 11-tracey-interchange-format
+13-domain-vocabularies
 99-review-findings
 ~~~

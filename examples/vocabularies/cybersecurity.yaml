@@ -1,0 +1,27 @@
+# Illustrative, optional relationship resource. Not an official standard.
+schemaVersion: '1.0'
+relationships:
+  threatens:
+    forward: threatens
+    inverse: is threatened by
+    families:
+      source: THR
+      target: AST
+  exploits:
+    forward: exploits
+    inverse: is exploited by
+    families:
+      source: THR
+      target: VUL
+  protects:
+    forward: protects
+    inverse: is protected by
+    families:
+      source: CTRL
+      target: AST
+  controls-cyber-risk:
+    forward: controls cybersecurity risk
+    inverse: is controlled by security control
+    families:
+      source: CTRL
+      target: CRISK

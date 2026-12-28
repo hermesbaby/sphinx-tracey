@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.packaging
 def test_wheel_and_sdist_metadata_agree(tmp_path):
-    """TST-30, TST-42, TST-51 (REQ-038, REQ-039, REQ-054, REQ-064): packaged metadata and schema."""
+    """TST-30, TST-42, TST-51, TST-52 (REQ-038, REQ-039, REQ-054, REQ-064, REQ-065): packaged metadata and schema."""
     if not shutil.which("uv") or not (ROOT / ".git").exists():
         pytest.skip("needs uv and a Git checkout")
     clone = tmp_path / "clone"
@@ -76,6 +76,13 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
                 archive.extractfile(name).read()
                 == (ROOT / "src/sphinx_tracey" / path).read_bytes()
             )
+        for example in (ROOT / "examples/vocabularies").glob("*.yaml"):
+            (name,) = [
+                n
+                for n in archive.getnames()
+                if n.endswith(f"/examples/vocabularies/{example.name}")
+            ]
+            assert archive.extractfile(name).read() == example.read_bytes()
     assert wheel_metadata["Version"] == sdist_metadata["Version"] == "2026.12.5.1"
 
     # A commit after the release has a development version.
