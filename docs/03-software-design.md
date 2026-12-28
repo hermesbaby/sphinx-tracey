@@ -247,7 +247,7 @@ Accepted, 2026-12-28. **Context:** Sphinx directives share a registration namesp
 
 ### ^ADR-023 — Federated consumption and a single publication inventory
 
-Proposed design for REQ-068; implementation and release allocation are pending in WP-20. **Context:** The Engineering Handbook may be shared by independent projects without depending on their specifications. A consumer may also import a private company inventory or a supplier inventory. A single shared Git repository couples ownership, authorization and publication lifecycles. **Decision proposed:** Compose independently synchronized, explicitly selected inventories into one effective read model and designate at most one repository as the publication target. Use the existing Git/TIF adapter and snapshot-selection policy for each input; introduce a federation coordinator rather than separate semantic engines. **Alternatives:** One shared repository for all participants couples permissions; unrestricted publication to every configured inventory risks leakage; automatic traversal of upstream inventories creates implicit dependencies and access attempts. **Consequences:** Inputs can be read-only and independently unavailable, and a handbook can publish without importing downstream specifications. As with the present model, reverse analysis is possible only over the data explicitly available to the consumer. Exact identity, local-fact publication and fail-closed validation remain essential. TST-54 defines proposed acceptance.
+Proposed design for REQ-068; implementation and release allocation are pending in WP-20. **Context:** The Engineering Handbook may be shared by independent projects without depending on their specifications. A consumer may also import a private company inventory or a supplier inventory. A single shared Git repository couples ownership, authorization and publication lifecycles. **Decision proposed:** Compose independently synchronized, explicitly selected inventories into one effective read model and designate at most one repository as the publication target. Expose one configuration setting with a scalar shorthand for one read/write inventory, a sequence shorthand for read-only federation, and a mapping for explicit consumption and optional publication. Normalize these forms into one internal read set and optional write destination. Use the existing Git/TIF adapter and snapshot-selection policy for each input; introduce a federation coordinator rather than separate semantic engines. **Alternatives:** One shared repository for all participants couples permissions; unrestricted publication to every configured inventory risks leakage; selecting a publication destination by list position creates an implicit, order-sensitive write permission; separate settings add configuration surface without improving the normalized model; automatic traversal of upstream inventories creates implicit dependencies and access attempts. **Consequences:** Inputs can be read-only and independently unavailable, and a handbook can publish without importing downstream specifications. As with the present model, reverse analysis is possible only over the data explicitly available to the consumer. Exact identity, local-fact publication and fail-closed validation remain essential. TST-54 defines proposed acceptance.
 
 ### Interchange contract refinements (WP-08)
 
@@ -358,16 +358,40 @@ The inventory adapter synchronizes automatically from validated cache/remote. It
 
 #### Planned inventory federation (WP-20)
 
-The following design elaborates ADR-023 and is not an implemented interface. Keep the existing `tracey_inventory_url` scalar as the optional read/write inventory. Add a candidate optional `tracey_import_inventory_urls` sequence of Git URLs or local repository paths for consumption-only inputs, empty by default. The publication destination also contributes snapshots to the effective read model, as today. Setting only the import sequence enables read-only federation; leaving both settings empty retains the local-only mode. Validate input types, repository identities and duplicate locators before synchronization. The final configuration spelling and optional explicit revision pinning are subject to interface and feasibility review before implementation.
+The following design elaborates ADR-023 and defines the agreed target configuration interface; it is not implemented yet. One setting, `tracey_inventory`, replaces the URL-specific setting when this enhancement is adopted. The value determines explicit consumption and publication permissions as follows.
+
+Single shared inventory (consume and publish):
 
 ~~~python
-# Proposed configuration: private product inventory plus read-only sources.
-tracey_inventory_url = "https://git.example/product-inventory.git"
-tracey_import_inventory_urls = [
+tracey_inventory = "https://git.example/product-inventory.git"
+~~~
+
+Read-only federation (consume, never publish, even with one list element):
+
+~~~python
+tracey_inventory = [
     "https://git.example/handbook-inventory.git",
     "https://git.example/supplier-inventory.git",
 ]
 ~~~
+
+Explicit publication and additional consumption-only sources:
+
+~~~python
+tracey_inventory = {
+    "publish": "https://git.example/product-inventory.git",
+    "consume": [
+        "https://git.example/handbook-inventory.git",
+        "https://git.example/supplier-inventory.git",
+    ],
+}
+~~~
+
+A mapping may omit either key; an omitted `publish` means no publication, and an omitted `consume` means no additional read-only inputs. The publication destination always contributes to the read model, so a mapping with only `publish` is equivalent to the scalar shorthand. A mapping with only `consume` is equivalent to the list shorthand. The default empty string, empty list and empty mapping disable inventory operations; so does a mapping with an empty `consume` and no `publish`. The supported forms are a string, a list of strings or a dictionary with only the two named keys. Any locator in a nonempty form must be a nonblank string containing an eligible Git URL or local repository path. A supplied `publish` must be a nonblank string, not an empty string, list or null. A supplied `consume` must be a list of valid strings. Other types and unknown keys are invalid.
+
+Normalize configuration into a read set of validated locators and one optional write locator. The scalar creates both; the list creates only the read set; the mapping creates the union of explicitly consumed locators and the optional publication locator. Deduplicate repeated locators, including the publication locator repeated in `consume`, without changing the designated write destination. List order never chooses a publication target or resolves identity conflicts. Validate the full shape and locators before contacting any repository, reporting invalid configuration without fetching or publishing, rather than silently accepting a subset. Resolve repository identities while synchronizing and retain the existing snapshot conflict policy. No input form grants write access beyond its designated publication repository; actual Git authorization and the existing publication eligibility checks still apply.
+
+The current Release 1 interface remains `tracey_inventory_url` until federation is implemented and allocated to a release. The target interface uses `tracey_inventory` instead; the string shorthand preserves the former single-inventory behavior. If a release precedes this enhancement, decide compatibility or deprecation of the former setting explicitly before adoption; do not silently combine both settings. Optional revision pinning remains a separate feasibility question.
 
 ~~~text
   Handbook inventory       Supplier inventory
@@ -383,7 +407,7 @@ tracey_import_inventory_urls = [
 
 The federation coordinator obtains an isolated cache and validated inventory revision for each configured source. It applies the existing matching-branch/default-branch selection within each repository and never falls back for an individual missing artifact. Identical authoritative snapshots of the same project/branch/revision and semantic content can be deduplicated while retaining all input provenance; conflicting selected snapshots of one project identity are diagnosed rather than merged or resolved by ordering. Different projects with identical full identifiers or competing numbered-family slots are conflicts under the existing registry rules. No project-qualified authoring syntax or transitive upstream discovery is introduced by this design.
 
-The coordinator assembles one deterministic effective model before collection and allocation. Changes to the configured source set, selected inventory revisions, branch selections or availability invalidate the affected cached model; clean, incremental and parallel builds must agree. Each input retains its own validation and freshness state, including stale-cache use. In federated mode, incomplete or invalid external evidence does not establish a successful global quality gate or safe global allocation/publication; local-only diagnostics and previews remain possible. The existing single-inventory behavior does not change. No external reference may cause an implicit fetch from an unconfigured repository.
+The coordinator assembles one deterministic effective model before collection and allocation. Changes to the configured source set, selected inventory revisions, branch selections or availability invalidate the affected cached model; clean, incremental and parallel builds must agree. Each input retains its own validation and freshness state, including stale-cache use. In federated mode, incomplete or invalid external evidence does not establish a successful global quality gate or safe global allocation/publication; local-only diagnostics and previews remain possible. The single-string configuration retains the existing single-inventory behavior. No external reference may cause an implicit fetch from an unconfigured repository.
 
 The publication adapter accepts an explicit destination and the validated authoritative-local TIF projection only. Never invoke a write/push path against a consumption-only source, including on failure or retry. Imported definitions and edges are not republished. Authored local edges to external targets retain endpoint and source-revision provenance; published metadata can reveal identifiers, project identities and reference destinations, so a private consumer requires a suitably private destination. No credentials enter stored provenance, diagnostics or published data. Record each selected input's credential-free locator/identity, immutable inventory revision, selected source revision, branch and availability in the build evidence. Assess whether the existing TIF provenance records suffice; any required wire change receives a versioned schema and independent validation, not an undocumented extension. Do not fetch an upstream inventory merely because its identity is present in imported provenance.
 

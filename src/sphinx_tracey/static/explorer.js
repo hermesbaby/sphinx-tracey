@@ -182,15 +182,17 @@
       if(view.value==="cards")output.append(add(el("div",undefined,"tx-cards"),...rows.map(a=>add(el("div",undefined,"tx-card"),btn(a.identity),el("p",a.title||"No title"),el("p",a.scope.kind),link(a.identity)))));
       if(view.value==="tree")output.append(tree(rows));
       if(view.value==="relationships")output.append(edgeRows(eligible.filter(e=>direction.value==="forward"?keys.has(key(e.source)):direction.value==="backward"?keys.has(key(e.target)):keys.has(key(e.source))||keys.has(key(e.target)))));
+      const hops=view.value==="matrix"?1:Number(depth.value);
+      if(["findings","paths"].includes(view.value)&&(!depth.value.trim()||!Number.isSafeInteger(hops)||hops<0)) {
+        output.append(el("p","Depth must be a nonnegative integer."));return;
+      }
       if(view.value==="findings") {
-        const result=analyze(m,rows.map(a=>a.identity),targetRows.map(a=>a.identity),types,direction.value,1,projects);
+        const result=analyze(m,rows.map(a=>a.identity),targetRows.map(a=>a.identity),types,direction.value,hops,projects);
         output.append(el("h3","Orphans in selected relationship types"),...result.orphans.map(x=>add(el("p"),btn(x))),el("h3","Uncovered sources"),...result.uncovered.map(x=>add(el("p"),btn(x))),el("h3","Unresolved or ambiguous occurrences"),
           table(["Project","Document","Target","Status"],m.occurrences.filter(o=>o.status!=="resolved").map(o=>[o.declaringProject,o.document,o.target,o.status])),el("h3","Pending allocations"),
           table(["ID","Document"],m.pending.map(p=>[p.id,p.document])),el("h3","Diagnostics"),table(["Code","Severity","Message"],m.diagnostics.map(d=>[d.code,d.severity,d.message])));
       }
       if(view.value==="matrix"||view.value==="paths") {
-        const hops=view.value==="matrix"?1:Number(depth.value);
-        if(!Number.isSafeInteger(hops)||hops<0){output.append(el("p","Depth must be a nonnegative integer."));return;}
         const result=analyze(m,rows.map(a=>a.identity),targetRows.map(a=>a.identity),types,direction.value,hops,projects);
         output.append(el("p","Coverage: "+result.numerator+"/"+result.denominator+" ("+(result.coverage===null?"no sources":result.coverage.toFixed(2)+"%")+") · "+result.status+(result.targetCount?"":" · no targets")));
         if(view.value==="matrix"){

@@ -925,6 +925,8 @@ Tracey requires no additional configuration for local authoring. Add `"sphinx_tr
 | `tracey_tif_content`   | `False`    | Explicitly include scoped text in the local TIF export.            |
 | `tracey_tif_documents` | `""`       | Comma-separated Sphinx document names for an incomplete selection. |
 
+The table lists the current implemented settings. The agreed future inventory configuration, `tracey_inventory`, is not yet available; see the [planned federation interface](03-software-design.md#planned-inventory-federation-wp-20) (REQ-068, TST-54). The string shorthand retains single-inventory read/write semantics; the list shorthand is read-only, and a mapping explicitly selects optional `publish` and `consume` inputs.
+
 The format controls definition presentation only; use the `{id}` placeholder. It does not change exact identity or reference syntax.
 
 ~~~python

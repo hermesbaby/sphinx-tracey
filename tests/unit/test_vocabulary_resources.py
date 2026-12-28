@@ -82,3 +82,22 @@ def test_resource_order_and_family_conflicts(tmp_path):
         Vocabulary.from_resources({"files": ["a.yaml", "b.yaml"]}, tmp_path)
     with pytest.raises(ConfigurationError, match="missing.yaml"):
         Vocabulary.from_resources({"files": ["missing.yaml"]}, tmp_path)
+
+
+def test_equivalent_family_restrictions_compose(tmp_path):
+    """TST-51 (REQ-064): equivalent delimiter spellings are not conflicting pairs."""
+    (tmp_path / "a.yaml").write_text(
+        "relationships: {x: {families: {source: SYS-REQ, target: STK}}}"
+    )
+    (tmp_path / "b.yaml").write_text(
+        "relationships: {x: {families: {source: SYS.REQ, target: STK}}}"
+    )
+    from sphinx_tracey.relationships import parse_family
+
+    for settings, legacy in (
+        ({"files": ["a.yaml", "b.yaml"]}, None),
+        ({"files": ["a.yaml"]}, {"x": {"families": [("SYS.REQ", "STK")]}}),
+    ):
+        vocabulary = Vocabulary.from_resources(settings, tmp_path, legacy)
+        assert vocabulary.allows("x", parse_family("SYS_REQ"), parse_family("STK"))
+        assert not vocabulary.allows("x", parse_family("STK"), parse_family("SYS_REQ"))

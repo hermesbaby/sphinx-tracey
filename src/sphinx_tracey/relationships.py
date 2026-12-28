@@ -11,9 +11,11 @@ from .relationship_vocabulary import (
     BUILTIN,
     CONJUNCTIONS,
     ConfigurationError,
+    family_pairs,
     load_resources,
 )
-from .syntax import IDENTIFIER, Family, parse_identifier, scan_references
+from .relationship_vocabulary import parse_family as parse_family
+from .syntax import IDENTIFIER, Family, scan_references
 
 FORWARD, INVERSE, NEUTRAL = "forward", "inverse", "neutral"
 #: The type of edges from ordinary mentions, which make no engineering claim.
@@ -109,14 +111,6 @@ def _normalize(phrase: str) -> str:
     return " ".join(phrase.split()).casefold()
 
 
-def parse_family(text: str) -> Family:
-    """Return the numbered family that a configuration value names, e.g. ``REQ``."""
-    identifier = parse_identifier(f"{text}-1") if isinstance(text, str) else None
-    if identifier is None:
-        raise ConfigurationError(f"{text!r} is not an identifier family")
-    return identifier.family
-
-
 @dataclass(frozen=True)
 class Vocabulary:
     """The built-in phrases plus those of the project."""
@@ -176,10 +170,7 @@ class Vocabulary:
                             )
                 if "families" in spec:
                     try:
-                        pairs[name] = frozenset(
-                            (parse_family(a), parse_family(b))
-                            for a, b in spec["families"]
-                        )
+                        pairs[name] = family_pairs(spec["families"])
                     except (TypeError, ValueError) as exc:
                         raise ConfigurationError(
                             f"'families' of relationship {name!r} must be a list of "
@@ -226,9 +217,9 @@ class Vocabulary:
             entry = merged.setdefault(key, {})
             for direction, values in spec.items():
                 if direction == "families":
-                    if direction in entry and set(map(tuple, entry[direction])) != set(
-                        map(tuple, values)
-                    ):
+                    if direction in entry and family_pairs(
+                        entry[direction]
+                    ) != family_pairs(values):
                         raise ConfigurationError(f"conflicting families for {key!r}")
                     entry[direction] = values
                 else:
