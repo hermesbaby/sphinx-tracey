@@ -69,12 +69,12 @@ The following mapping is a starting point for the gap analysis. It identifies re
 
 | Engineering area        | Existing binder or repository evidence                                                         | Assessment reference         |
 | ----------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------- |
-| Life cycle and planning | [Methodology](https://github.com/hermesbaby/engineering-handbook/blob/7c5f483356a3dac8c76dd4f103fc0ec97d1e8588/docs/02-methodology.md), [continuation](06-continuation.md) | 12207, 29110                 |
+| Life cycle and planning | [Methodology][handbook-methodology], [continuation](06-continuation.md)                        | 12207, 29110                 |
 | Requirements            | [Software requirements](02-software-requirements.md) and acceptance criteria                   | 29148                        |
 | Architecture and design | [Architecture and design](03-software-design.md), decisions and rationale                      | 42010                        |
 | Testing                 | [Test specification](04-software-test-specification.md), executable tests and CI               | 29119                        |
 | Information items       | Version-controlled binder, user guide, test evidence and decision records                      | 15289                        |
-| Quality characteristics | [Quality management](00-engineering-tailoring.md#quality-management)                         | 25010                        |
+| Quality characteristics | [Quality management](00-engineering-tailoring.md#quality-management)                           | 25010                        |
 | Improvement             | [Review register](99-review-findings.md), corrective actions and feedback                      | 12207, 29110                 |
 | Secure development      | Dependency locks, CI controls and release gates                                                | 27001, 18974, Baseline, SSDF |
 | License compliance      | Project license and dependency metadata                                                        | 5230                         |
@@ -266,3 +266,5 @@ Use the full locally available text width for native PDF tables, even when their
 Obtain the body geometry from the existing LaTeX configuration, rather than duplicating the paper format, margins or point size in the table optimizer. Run a small, isolated article-class TeX probe once per build with the configured paper, font, class options and geometry package settings. Use its text width, text height, font size, baseline spacing and table cell padding in the column-weight and wrapped-height estimates. The 18-row safeguard is independent of page format; the estimated-height trigger reserves a quarter of the normal body height for surrounding material. Sphinx still scales the column weights to the actual local line width. If the geometry cannot be measured (for example, in a LaTeX-only build without a TeX engine), preserve native proportions and the row-count safeguard while retaining full-width rendering. The probe models the configured article body, not the cover, arbitrary preamble overrides, or local changes of font and line width; text measurement remains heuristic.
 
 Verification: cover alternate paper formats, asymmetric margins, landscape, custom sizes, changed font size, cached acquisition and unavailable geometry in addition to short and long automatically sized tables, explicitly sized columns, and the unchanged HTML path in the PDF layout tests. Check the generated column specifications and the rendered native table rules against the available text width; review representative short and multi-page tables for wrapping and page margins. Arbitrary raw LaTeX tables and tables embedded in figures are not native Sphinx tables and are outside this policy.
+
+[handbook-methodology]: https://github.com/hermesbaby/engineering-handbook/blob/7c5f483356a3dac8c76dd4f103fc0ec97d1e8588/docs/02-methodology.md
