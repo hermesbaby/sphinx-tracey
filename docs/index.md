@@ -6,6 +6,15 @@ Pronounced *“Sphinx, trace why!”*
 
 The name reflects the purpose of engineering traceability: follow the relationships between artifacts to understand why a requirement exists, why a design decision was made, or why a test is necessary. Traceability should be a natural part of writing engineering documentation, not a separate bureaucratic exercise.
 
+## Philosophy of sphinx-tracey
+
+- Natural-language documentation
+- Minimal configuration for ordinary usage
+- Flexible, configurable semantics for advanced usage
+- No mandatory engineering methodology
+- Domain-independent implementation
+- Machine-readable, analyzable traceability
+
 **DR;TL:** Define an engineering artifact by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support artifact authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
 Status: active implementation and verification, not yet release accepted. The current baseline includes 60 requirements, 48 test scenarios, and 19 architectural decisions; the Release 1 scope and G1 are approved, with detailed new-feature requirements refined in the scheduled work packages. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
