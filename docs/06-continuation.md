@@ -211,7 +211,7 @@ The scenario groups below account for all 54 scenarios. Existing executable test
 | TST-52        | `test_domain_vocabulary_examples.py`, packaging and binder builds          | Traced; examples and diagram verification                     |
 | TST-53        | `test_explorer.py`, `explorer_browser.cjs`                                 | Traced; browser CI passed on reviewed baseline                |
 | TST-54        | Disposable federated inventory and real handbook/consumer fixtures         | G3b: unit and live fixtures pass; full verification pending   |
-| TST-55        | Namespaced snapshots and unrelated Git content                            | G3b: WP-23 verification pending                               |
+| TST-55        | Namespaced snapshots and unrelated Git content                             | G3b: WP-23 verification pending                               |
 
 ### Feasibility and risk review
 
