@@ -82,10 +82,22 @@ jobs:
           } > docs/_build/ci/python-environment.txt
 
       - name: Install native PlantUML renderer
+        shell: bash
         run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends plantuml graphviz
-          plantuml -version
+          # REQ-065: verify an actual native UML class diagram, not just versions.
+          # PlantUML 1.2020.02's -version exits 254 with newer Graphviz versions.
+          dpkg-query -W plantuml graphviz
+          dot -V
+          printf '@startuml\nclass Source\nclass Target\nSource --> Target : verifies\n@enduml\n' \
+            | plantuml -tsvg -pipe > docs/_build/ci/plantuml-smoke.svg
+          grep -q '<svg' docs/_build/ci/plantuml-smoke.svg
+          grep -q 'verifies' docs/_build/ci/plantuml-smoke.svg
+          if grep -qi 'syntax error' docs/_build/ci/plantuml-smoke.svg; then
+            exit 1
+          fi
 
       - name: Install SVG vector converter
         if: matrix.format == 'pdf'

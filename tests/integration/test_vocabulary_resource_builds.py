@@ -31,7 +31,7 @@ def test_parallel_resources(site):
 
 
 def test_domain_example_claims(site):
-    """TST-52: a copied resource produces one edge for inverse claims."""
+    """TST-52 (REQ-065): a copied resource produces one edge for inverse claims."""
     from pathlib import Path
 
     example = (

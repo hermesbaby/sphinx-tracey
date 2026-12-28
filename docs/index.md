@@ -7,6 +7,7 @@ Pronounced *“Sphinx, trace why!”*
 The name reflects the purpose of engineering traceability: follow the relationships between artifacts to understand why a requirement exists, why a design decision was made, or why a test is necessary. Traceability should be a natural part of writing engineering documentation, not a separate bureaucratic exercise.
 
 (project-philosophy)=
+
 ## Philosophy of sphinx-tracey
 
 - Natural-language documentation

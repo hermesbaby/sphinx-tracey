@@ -14,6 +14,7 @@ FILES = sorted(EXAMPLES.glob("*.yaml"))
 
 @pytest.mark.parametrize("builtin", [True, False])
 def test_examples_compose_and_match_uml(builtin):
+    """TST-52 (REQ-065): check each example against its canonical UML model."""
     assert len(FILES) == 8
     combined = Vocabulary.from_resources(
         {"builtin": builtin, "files": [p.name for p in FILES]}, EXAMPLES
