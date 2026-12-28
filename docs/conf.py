@@ -39,6 +39,14 @@ tracey_inventory = [
         "https://github.com/hermesbaby/engineering-handbook.git@c59aba79f8048a3cab3337c16f45de44bed476de",
     )
 ]
+# CI dogfood may additionally publish to a disposable, local bare repository.
+# Ordinary builds and the handbook input remain consumption-only.
+verification_inventory = os.environ.get("TRACEY_DOCS_VERIFICATION_INVENTORY")
+if verification_inventory:
+    destination = Path(verification_inventory)
+    if not destination.is_absolute() or not destination.is_dir():
+        raise ExtensionError("Verification publication requires a local repository")
+    tracey_inventory = {"consume": tracey_inventory, "publish": str(destination)}
 tracey_constraints = [{"family": "REQ", "type": "verifies"}]
 root_doc = "index"
 exclude_patterns = [

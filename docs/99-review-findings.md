@@ -272,3 +272,14 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Corrective action and closure criteria.** Guard publication with a compare-and-swap lease for the exact fetched storage branch head, independently requiring the candidate to have that fetched commit as its sole parent. Reject concurrent deletion and non-fast-forward candidates. Retain the original default-branch bootstrap behavior.
 
 **Verification evidence.** The new disposable Git regression failed before correction because the branch was recreated. Both focused cases passed after correction: normal explicit storage publication and refusal of an unrelated candidate or deletion between fetch and push. The target ref is derived directly from the configured selector. Independent corrective review reproduced the four focused cases and inspected the exact-parent guard. The final [implementation workflow](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52323333108) passed; see the WP-20 integration evidence in the continuation.
+
+### ^RF-015 — Handbook PDF overflow diagnostic check
+
+- Severity: Medium.
+- Status: Closed.
+- Work package: WP-22.
+- Affected evidence: independent handbook compiled-PDF workflow.
+
+**Finding.** The initial workflow searched for two literal backslashes before the TeX vertical-box diagnostic rather than the single backslash present in actual logs; it also omitted the horizontal-box diagnostic.
+
+**Corrective action and verification.** The [corrective revision](https://github.com/hermesbaby/engineering-handbook/commit/7c5f483356a3dac8c76dd4f103fc0ec97d1e8588) checks both actual diagnostic strings. Independent corrective review confirmed the change. The [feature CI](https://github.com/hermesbaby/engineering-handbook/actions/runs/52330054236) and [main CI](https://github.com/hermesbaby/engineering-handbook/actions/runs/52330920242) passed the compiled PDF check. Public HTML deployment remains a separate outstanding acceptance activity.
