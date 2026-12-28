@@ -80,8 +80,7 @@ class Federation:
             failures = [item[3] for item in entries if item[3] is not None]
             record = {"id": project, "inventoryInputs": witnesses}
             if snapshots and (
-                failures
-                or any(s.dumps() != snapshots[0].dumps() for s in snapshots[1:])
+                failures or any(not s.equivalent(snapshots[0]) for s in snapshots[1:])
             ):
                 record["status"] = "invalid"
                 self.diagnostics.append(

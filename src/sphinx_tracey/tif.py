@@ -567,6 +567,15 @@ def semantic_projection(model: Mapping) -> dict:
             evidence.pop("phrase", None)
     for diagnostic in output["diagnostics"]:
         diagnostic.pop("message", None)
+    return _sort_record_sets(output)
+
+
+def canonical_records(model: Mapping) -> dict:
+    """Compare complete TIF records without treating set order as a difference."""
+    return _sort_record_sets(deepcopy(dict(model)))
+
+
+def _sort_record_sets(output: dict) -> dict:
     # Record arrays are sets by contract; scope fragments and placements are ordered.
     output["versionControlProvenance"].sort(key=lambda r: r["id"])
     output["sources"].sort(key=lambda r: r["id"])
@@ -582,6 +591,8 @@ def semantic_projection(model: Mapping) -> dict:
             key=lambda e: (e["declaringProject"], e["occurrence"], e["direction"])
         )
     output["diagnostics"].sort(key=dumps)
+    if "destinations" in output:
+        output["destinations"].sort(key=dumps)
     output["selection"]["externalProjects"].sort(key=lambda s: s["id"])
     if "inventoryInputs" in output["selection"]:
         output["selection"]["inventoryInputs"].sort(key=lambda item: item["id"])

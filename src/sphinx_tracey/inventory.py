@@ -32,7 +32,7 @@ from .locking import LockTimeout, file_lock
 from .model import External, Model
 from .provenance import repository_uri
 from .syntax import natural_key, parse_identifier
-from .tif import TIFError, safe_uri, semantic_projection
+from .tif import TIFError, canonical_records, safe_uri, semantic_projection
 from .tif import dumps as dump_tif
 from .tif import loads as load_tif
 from .tif_export import export_tif, inventory_projection
@@ -156,6 +156,12 @@ class Snapshot:
             replace(a, uri=destinations.get(a.id, (None, None))[1])
             for a in self.artifacts
         )
+
+    def equivalent(self, other: Snapshot) -> bool:
+        """Compare complete publications, respecting the TIF set ordering rules."""
+        if self.tif is not None and other.tif is not None:
+            return canonical_records(self.tif) == canonical_records(other.tif)
+        return self.dumps() == other.dumps()
 
     def reconcile(self, prior: Snapshot) -> Snapshot:
         """Merge only presentation destinations of the identical authored model."""
