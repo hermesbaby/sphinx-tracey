@@ -933,6 +933,8 @@ tracey_id_format = "({id})"
 
 A definition authored as `^REQ-001` displays as `(REQ-001)` instead of `[REQ-001]`. The bare reference `REQ-001` still resolves to the same artifact.
 
+See [domain-specific vocabulary examples](13-domain-vocabularies.md) for optional composable engineering resources.
+
 The optional `tracey_vocabulary` dictionary accepts `builtin` (Boolean, default true), `files` (list of YAML paths relative to the configuration directory, default empty) and `inline` (YAML string, default empty). These options can be combined. Disabling the built-in relationship vocabulary does not disable generic references or additive conjunctions.
 
 ~~~python

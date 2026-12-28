@@ -8,6 +8,8 @@ The [Tracey Interchange Format](11-tracey-interchange-format.md) further elabora
 
 ## Philosophical compatibility
 
+The [project philosophy](index.md#project-philosophy) is the baseline for evaluating proposed extensions.
+
 Traceability should serve engineering. Engineering should not have to serve the traceability tool.
 
 Evaluate every proposed enhancement against these criteria:

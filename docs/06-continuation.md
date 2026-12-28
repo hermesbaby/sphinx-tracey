@@ -174,6 +174,8 @@ Every current requirement is listed below, with the corresponding specified scen
 | REQ-061     | Independent Typer CLI            | TST-49                                         | Traced | Subprocess CLI, local validation and allocation regression              |
 | REQ-062     | Shared analysis                  | TST-49                                         | Traced | Deterministic paths, exact gates, unknown evidence                      |
 | REQ-063     | Shared Sphinx report             | TST-50                                         | Traced | Strict HTML and actual PDF links                                        |
+| REQ-064     | Declarative vocabularies         | TST-51                                         | Traced | WP-14 schema, loader and strict-build acceptance                        |
+| REQ-065     | Domain vocabulary examples       | TST-52                                         | Traced | Schema, composition, UML and authored-claim fixtures                    |
 
 ### Scenario and evidence review
 
@@ -450,3 +452,7 @@ WP-12 integration: [revision 0d161ee](https://github.com/hermesbaby/sphinx-trace
 WP-13 local full run initially exposed a nondeterministic test-fixture failure: Git's background maintenance removed its own transient `.git/objects/maintenance.lock` between source snapshots. No authored file changed. Disposable integration repositories now disable automatic Git maintenance and garbage collection, retaining the exact source snapshot assertion rather than weakening it.
 
 WP-13 local verification after the fixture race correction: 860 passed, one native PlantUML case skipped because the executable is absent on this host. The full strict binder model and HTML builds passed; the live report displayed 3/3 coverage, the actual 171-page PDF passed independent layout and link checks (1,281 internal links, 1,719 destinations, zero problems). Independent review then reproduced a pre-WP-13 cache upgrade exception (RF-008) and corrected the persisted environment/domain versions.
+
+### Domain vocabulary example increment
+
+The optional source-distribution examples and binder chapter refine WP-14 through REQ-065, ADR-021 and TST-52. Eight schema-valid modules demonstrate directed family pairs and composition without changing defaults or introducing a compliance-profile schema. The focused resource, consistency and explicit-claim checks passed (five tests); the source-distribution build included all eight YAML files. The documentation configuration enables native PlantUML, with SVG HTML and vector PDF via the existing Inkscape converter. The first HTML attempt exposed a fallback PNG scaling warning; the HTML format was changed to SVG-only and strict HTML passed with all eight diagrams. The first LaTeX build generated all eight vector diagrams, but this host's system TeX lacks `pdflatex.fmt`; compiled PDF and final CI acceptance remain open. No WP-14 release gate is closed by this increment.

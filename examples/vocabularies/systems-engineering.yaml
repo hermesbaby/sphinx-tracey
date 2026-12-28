@@ -1,0 +1,27 @@
+# Illustrative, optional relationship resource. Not an official standard.
+schemaVersion: '1.0'
+relationships:
+  refines:
+    forward: refines
+    inverse: is refined by
+    families:
+      source: STR
+      target: NEED
+  derives-from:
+    forward: derives from
+    inverse: is the basis for
+    families:
+      source: SYS
+      target: STR
+  allocated-to:
+    forward: is allocated to
+    inverse: has allocation from
+    families:
+      source: SYS
+      target: ARC
+  validates:
+    forward: validates
+    inverse: is validated by
+    families:
+      source: VAL
+      target: NEED

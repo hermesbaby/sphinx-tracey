@@ -1,0 +1,29 @@
+# Illustrative, optional relationship resource. Not an official standard.
+schemaVersion: '1.0'
+relationships:
+  addresses-event:
+    forward: addresses hazardous event
+    inverse: is addressed by safety goal
+    families:
+      source: SG
+      target: HE
+  refines-goal:
+    forward: refines safety goal
+    inverse: is refined by functional safety requirement
+    families:
+      source: FSR
+      target: SG
+  refines-fsr:
+    forward: refines functional safety requirement
+    inverse: is refined by technical safety requirement
+    families:
+      source: TSR
+      target: FSR
+  refines-tsr:
+    forward: refines technical safety requirement
+    inverse: is refined by safety requirement
+    families:
+      source:
+      - SSR
+      - HSR
+      target: TSR

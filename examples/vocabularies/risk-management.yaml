@@ -1,0 +1,27 @@
+# Illustrative, optional relationship resource. Not an official standard.
+schemaVersion: '1.0'
+relationships:
+  leads-to:
+    forward: leads to
+    inverse: results from hazard
+    families:
+      source: HAZ
+      target: HS
+  can-cause:
+    forward: can cause
+    inverse: can be caused by
+    families:
+      source: HS
+      target: HARM
+  assesses-risk-of:
+    forward: assesses risk of
+    inverse: has risk assessment
+    families:
+      source: RISK
+      target: HS
+  mitigates:
+    forward: mitigates
+    inverse: is mitigated by
+    families:
+      source: RCM
+      target: RISK

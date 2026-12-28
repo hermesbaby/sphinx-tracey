@@ -38,7 +38,7 @@ uv run --locked pytest
 uv build
 ```
 
-Build strict HTML and article-style PDF using the pinned TinyTeX distribution and Inkscape
+Build strict HTML and article-style PDF using PlantUML and Graphviz on PATH for UML rendering, plus the pinned TinyTeX distribution and Inkscape
 on PATH for build-time SVG-to-PDF conversion. See the documentation workflow for setup.
 
 ```bash

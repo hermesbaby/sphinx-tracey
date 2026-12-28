@@ -1,0 +1,15 @@
+# Illustrative, optional relationship resource. Not an official standard.
+schemaVersion: '1.0'
+relationships:
+  corrects:
+    forward: corrects
+    inverse: is corrected by
+    families:
+      source: CA
+      target: NC
+  evidences-action:
+    forward: evidences corrective action
+    inverse: is evidenced by quality record
+    families:
+      source: QEV
+      target: CA
