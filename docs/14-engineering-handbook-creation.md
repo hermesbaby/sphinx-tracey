@@ -2,7 +2,7 @@
 
 **DR;TL:** HermesBaby will maintain a shared Engineering Handbook for the engineering of its tools and components. Tracey's specification binder is the initial source. Generalize the existing engineering material in place, preserving Tracey's full engineering precision and obligations, then extract the shared material into its own repository. Each project records its tailoring and owns its product specification and evidence. The handbook never depends on its consumers.
 
-Status: the direction, repository name, target structure and licensing policy are agreed (2026-12-28). Preparation and extraction are planned in WP-21 and WP-22; inventory federation and snapshot namespace are allocated to WP-20 and WP-23. This chapter is a transition plan and decision record, not the handbook itself or a declaration that extraction or federation is complete.
+Status: the direction, repository name, target structure and licensing policy are agreed (2026-12-28). WP-21 preparation, WP-20 federation implementation and WP-23 namespace are integrated; WP-22 extraction is in progress. This chapter is a transition plan and decision record, not the handbook itself or a declaration that extraction or federation is complete.
 
 ## Purpose and scope
 
