@@ -283,3 +283,16 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Finding.** The initial workflow searched for two literal backslashes before the TeX vertical-box diagnostic rather than the single backslash present in actual logs; it also omitted the horizontal-box diagnostic.
 
 **Corrective action and verification.** The [corrective revision](https://github.com/hermesbaby/engineering-handbook/commit/7c5f483356a3dac8c76dd4f103fc0ec97d1e8588) checks both actual diagnostic strings. Independent corrective review confirmed the change. The [feature CI](https://github.com/hermesbaby/engineering-handbook/actions/runs/52330054236) and [main CI](https://github.com/hermesbaby/engineering-handbook/actions/runs/52330920242) passed the compiled PDF check. Public HTML deployment was subsequently verified; see the continuation ledger for the historical and current revision-specific evidence.
+
+## WP-16 rendered-artifact inspection — 2026-12-29
+
+### ^RF-017 — Duplicate PDF transparency-group dictionary entries
+
+- Severity: Medium (open quality risk; no demonstrated destination or semantic failure).
+- Status: Open; disposition required before G4.
+- Work package: WP-16 discovery; WP-17 quality assessment.
+- Affected requirement and scenario: REQ-040, TST-29.
+
+**Finding.** The actual compiled PDF from candidate 99ead78928a67d81377bc8bb2786940c1aa174d8 ([documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52538027270), artifact 18152505355) emits pypdf warnings for duplicate `/Group` dictionary keys in embedded artwork Form XObjects, including the cover logo and handbook illustration. Raw PDF inspection confirms two `/Group` keys within one dictionary. The existing actual-output checks report 228 pages, 1,543 internal links, 2,230 named destinations and zero link/layout problems, and all four external Handbook links are present. This does not establish syntactic cleanliness of every embedded PDF object.
+
+**Corrective action and closure criteria.** Determine whether the duplicate entries originate from the native PDF artwork converter, the PDF inclusion driver or their combination, and assess rendering/interoperability impact. Preserve the actual output evidence; correct the cause if feasible and verify the resulting actual PDF with a strict structural check and the original link/layout/destination controls. Do not merely suppress the reader warning. A justified residual risk, if correction is not appropriate within scope, requires explicit documented disposition before G4.
