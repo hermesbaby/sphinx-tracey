@@ -145,7 +145,7 @@ def measure(
         # The incremental edit changes authored relationships, not just mtimes.
         page = root / "page00000.md"
         with page.open("a", encoding="utf-8") as handle:
-            handle.write("\n\nSee REQ-0001.\n")
+            handle.write(f"\n\nSee {FAMILIES[0]}-{1:04d}.\n")
         changed, _ = build(root, "sphinx_tracey", parallel)
         result["one_document_changed_seconds"] = changed
         result["changed_semantic_sha256"] = digest()
