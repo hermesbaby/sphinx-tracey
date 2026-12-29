@@ -158,3 +158,22 @@ def test_held_out_calibration():
     assert report["recall"] >= 0.8
     assert report["tp"] + report["fn"] == 16
     assert report["tn"] + report["fp"] == 24
+
+
+def test_family_index_bounds_long_names_without_losing_suggestions(monkeypatch):
+    """TST-31: long names do not allocate quadratic deletion keys."""
+    import sphinx_tracey.similarity as similarity
+
+    original = similarity._keys
+
+    def bounded_keys(candidate):
+        assert sum(map(len, candidate.segments)) <= 1024
+        return original(candidate)
+
+    monkeypatch.setattr(similarity, "_keys", bounded_keys)
+    names = [family("A" * 2048), family("A" * 2047 + "S"), family("REQ")]
+    index = FamilyIndex(names)
+    for candidate in [*names, family("A" * 2049), family("REQS")]:
+        assert index.similar(candidate) == sorted(
+            f for f in names if similar_families(candidate, f)
+        )

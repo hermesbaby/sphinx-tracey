@@ -49,6 +49,14 @@ Run the maintained acceptance benchmark with `uv run --locked python tools/bench
 
 Use the held-out labeled corpus `tests/fixtures/similarity/calibration.json` (16 deliberately authored typo pairs, 24 deliberately different engineering-family pairs). On this finite fixture, require precision of at least 90% and recall of at least 80%, with a preference for conservative suggestions. These are engineering acceptance limits for the fixture, not population estimates or guarantees for arbitrary user vocabulary. The pre-existing mandatory exact-case, known typo, numeric-variation, negative and semantic non-inference controls remain unchanged. Run `uv run --locked python tools/check_similarity_quality.py`; verify both orientations and the indexed result against the direct scorer. Report the confusion counts, false positives and missed typos; do not make fuzzy identity or allocation decisions.
 
+### Distributed workload evaluation
+
+Run `uv run --locked python tools/benchmark_federation.py --json federation.json` in a disposable workspace. The default experiment builds two independent 3,000-item Git inventory producers with strict HTML and a 4,000-item consumer using immutable read-only pins, with 8,000 authored cross-repository occurrences. Check the expected selected revisions, zero diagnostics, complete selection, correct counts, no supplier-ref writes or source changes, unchanged-build semantic equality and changed-incremental versus fresh-clean semantic equality. Record consumer clean, unchanged, edited and fresh-build times, publication times, index sizes and largest individual child RSS on Linux. This representative 10,000-item federation complements the mandatory single-project HTML reference; 100,000 items remains an exploratory scale scenario, not an accepted capacity or latency guarantee.
+
+### Bounded similarity indexes
+
+The family deletion-key index has an estimated eight-million-character key budget and a 1,024-character individual indexing bound. Over-budget candidates or long queries retain the same exhaustive scorer and deterministic ordering; this is an internal memory safeguard, not an identifier length restriction. TST-31 compares the fallback with exhaustive scoring.
+
 ## Historical evidence migrated from sphinx-tracey-old
 
 Source: commit df87a17f142540311e14a2d4262e921da7df20f7 of the former repository. The raw reports, runner, fixture and recorded results are retained unchanged under the historical archive at `_listings/historical/`. The full tracked source tree (124 files) of the former repository is preserved with original paths and verified Git blob hashes. Its reports and specifications are historical, not normative. The original probes use hash-based syntax, subsequently superseded by paired exclamation delimiters and now caret anchors. They ran on Linux, Python 3.12.14, Sphinx 9.1.1 and MyST 5.2.0. This establishes no production compatibility range.

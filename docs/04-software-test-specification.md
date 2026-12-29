@@ -212,6 +212,10 @@ On ordinary, untagged CI revisions, build the wheel and source distribution and 
 
 Record every collected test result and its function- and module-level declared requirement and scenario associations in the CI JUnit evidence. The checker shall reject failures, errors, unexpected skips, duplicated or missing results, and a Linux scenario without any passing associated test. Function and module associations are kept separate; a passing association is not a claim that every specified subfixture has been independently reviewed. On Windows only the explicitly enumerated native PDF, renderer, symlink/mode and parallel-build omissions may be skipped for their documented reasons; their positive controls are required on Linux. The ordinary Linux browser omission is accepted only with the separately required actual offline browser job and explicit passing browser witness. The normal implementation and release matrix run without expected-failure masking. Retain the JUnit and scenario evidence artifacts for review even on unsuccessful runs.
 
+### Bounded family similarity acceptance for TST-31
+
+Use a family longer than the indexing bound, a similar long family, ordinary short families and both long and short queries. Verify that long names do not generate deletion-key strings, and that results match exhaustive scoring including deterministic ordering. The fallback must not reject valid identifiers or change their meaning.
+
 ### Compiled binder PDF structural acceptance for TST-29
 
 In the pinned TinyTeX environment, convert a transparent SVG to PDF and include it through the repository PDF driver. Independently parse the actual Form XObject with a strict PDF reader and verify its original transparency group is retained without duplicate dictionary keys. Strictly parse reachable indirect objects of the compiled binder, including embedded illustrations, in addition to the existing native link, outline, page-layout and external-destination checks. If the graphics driver changes, review the RF-017 compatibility correction rather than suppressing reader diagnostics.

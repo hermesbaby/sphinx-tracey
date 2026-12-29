@@ -71,17 +71,30 @@ class FamilyIndex:
 
     def __init__(self, families: Iterable[Family]) -> None:
         self._index: dict[tuple[bool, str], list[Family]] = {}
-        for family in sorted(set(families)):
+        self._families = tuple(sorted(set(families)))
+        self._fallback: list[Family] = []
+        budget = 8_000_000
+        for family in self._families:
+            length = sum(map(len, family.segments))
+            cost = (length + 1) ** 2
+            if length > 1024 or cost > budget:
+                self._fallback.append(family)
+                continue
+            budget -= cost
             for key in _keys(family):
                 self._index.setdefault((family.numbered, key), []).append(family)
 
     def similar(self, family: Family) -> list[Family]:
         """Return the similar known families in a deterministic order."""
-        found = {
-            candidate
-            for key in _keys(family)
-            for candidate in self._index.get((family.numbered, key), ())
-        }
+        if sum(map(len, family.segments)) > 1024:
+            found = self._families
+        else:
+            found = set(self._fallback)
+            found.update(
+                candidate
+                for key in _keys(family)
+                for candidate in self._index.get((family.numbered, key), ())
+            )
         return sorted(
             candidate for candidate in found if similar_families(family, candidate)
         )
