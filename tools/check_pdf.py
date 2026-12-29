@@ -6,6 +6,32 @@ import argparse
 import re
 
 from pypdf import PdfReader
+from pypdf.errors import PdfReadError
+from pypdf.generic import IndirectObject
+
+
+def check_structure(path: str) -> list[str]:
+    """Strictly parse every reachable PDF dictionary, including artwork."""
+    try:
+        reader = PdfReader(path, strict=True)
+        pending = [reader.trailer]
+        visited = set()
+        while pending:
+            value = pending.pop()
+            if isinstance(value, IndirectObject):
+                key = value.idnum, value.generation
+                if key in visited:
+                    continue
+                visited.add(key)
+                pending.append(value.get_object())
+            elif isinstance(value, dict):
+                pending.extend(value.values())
+            elif isinstance(value, list):
+                pending.extend(value)
+    except PdfReadError as exc:
+        return [f"invalid PDF structure: {exc}"]
+    print(f"{path}: {len(visited)} reachable indirect objects parsed strictly")
+    return []
 
 
 def check(path: str) -> list[str]:
@@ -102,7 +128,8 @@ if __name__ == "__main__":
         "--layout", action="store_true", help="check the project PDF layout"
     )
     args = parser.parse_args()
-    found = check(args.pdf)
+    found = check_structure(args.pdf)
+    found.extend(check(args.pdf))
     if args.layout:
         found.extend(check_document_layout(args.pdf))
     print("\n".join(found))

@@ -304,10 +304,13 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-017 — Duplicate PDF transparency-group dictionary entries
 
 - Severity: Medium (open quality risk; no demonstrated destination or semantic failure).
-- Status: Open; disposition required before G4.
+- Status: Corrected locally; actual candidate and independent corrective verification outstanding.
 - Work package: WP-16 discovery; WP-17 quality assessment.
 - Affected requirement and scenario: REQ-040, TST-29.
 
 **Finding.** The actual compiled PDF from candidate 99ead78928a67d81377bc8bb2786940c1aa174d8 ([documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52538027270), artifact 18152505355) emits pypdf warnings for duplicate `/Group` dictionary keys in embedded artwork Form XObjects, including the cover logo and handbook illustration. Raw PDF inspection confirms two `/Group` keys within one dictionary. The existing actual-output checks report 228 pages, 1,543 internal links, 2,230 named destinations and zero link/layout problems, and all four external Handbook links are present. This does not establish syntactic cleanliness of every embedded PDF object.
 
 **Corrective action and closure criteria.** Determine whether the duplicate entries originate from the native PDF artwork converter, the PDF inclusion driver or their combination, and assess rendering/interoperability impact. Preserve the actual output evidence; correct the cause if feasible and verify the resulting actual PDF with a strict structural check and the original link/layout/destination controls. Do not merely suppress the reader warning. A justified residual risk, if correction is not appropriate within scope, requires explicit documented disposition before G4.
+
+
+**Corrective evidence.** The SHA-256-verified TinyTeX v2026.12.04 archive with the CI package setup reproduces the problem on a minimal transparent SVG converted by Inkscape. Its pdftex.def sets the extra transparency-group flag on every PDF inclusion; pdfTeX also copies the input page's group. The strict reader rejects the unmodified witness. The binder-only compatibility layer restores the earlier no-synthetic-group behavior, retains the original group and fails if the affected driver interface changes unexpectedly. The executable fixture passes with the correction; the corrected and original minimal witnesses render to byte-identical PNG at 100 dpi in Poppler (SHA-256 78814427f165810ca1145430cf06832a8cd14a6df809fa39bcf24b86c034ce12). The full compiled PDF now has a strict reachable-object structural checker; exact CI and the existing destination and layout checks remain required. No runtime or general user Sphinx configuration is changed.
