@@ -6,7 +6,7 @@ Do not infer previously approved requirements from chat history or historical ev
 ## Mandatory reading order
 
 1. [CONTRIBUTING.md](CONTRIBUTING.md) — local commands, source conventions, exclusions and Git workflow.
-2. [Engineering philosophy](https://github.com/hermesbaby/engineering-handbook/blob/957badd77b9b6864a54fa077cf23e9757a5ab197/docs/01-philosophy.md) and [writing conventions](https://github.com/hermesbaby/engineering-handbook/blob/957badd77b9b6864a54fa077cf23e9757a5ab197/docs/04-conventions.md); [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/957badd77b9b6864a54fa077cf23e9757a5ab197/docs/02-methodology.md) — workflow, feedback paths, TDD, feasibility and Definition of Done; [Tracey engineering tailoring](docs/00-engineering-tailoring.md) — supplementary product obligations.
+2. [Engineering philosophy](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/01-philosophy.md) and [writing conventions](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/04-conventions.md); [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md) — Initial Assessment, Definition of Ready, workflow, feedback paths, TDD, feasibility and Definition of Done; [Tracey engineering tailoring](docs/00-engineering-tailoring.md) — supplementary product obligations.
 3. [Documentation index](docs/index.md) and [continuation](docs/06-continuation.md) — current baseline, work remaining and recorded evidence; [review findings](docs/99-review-findings.md) — open findings and closure evidence.
 4. [User guide](docs/01-user-guide.md), [requirements](docs/02-software-requirements.md), [software design](docs/03-software-design.md) and [test specification](docs/04-software-test-specification.md) — intended behavior, normative details and verification.
 5. [Technical feasibility](docs/05-feasibility/index.md) — relevant experiments, limits and open gates.
@@ -39,7 +39,7 @@ Never run experimental allocators on repository documentation. Preserve referenc
 resources, historical evidence and original fixture bytes when intentionally preserved.
 
 During initial development, make small coherent commits and use feature branches for major increments;
-integrate directly into main only after applicable checks pass, without pull requests.
-Delete fully merged branches only after checking commit reachability from main.
+integrate into main with merge commits only after applicable checks pass, without pull requests.
+Do not delete branches without authorization and checking commit reachability from main.
 After transition to maintenance, use pull requests. Follow the documented release gates;
 do not tag or publish development artifacts without authorization.

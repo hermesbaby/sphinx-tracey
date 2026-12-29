@@ -1,7 +1,7 @@
 # Contributing to sphinx-tracey
 
-Start with the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/957badd77b9b6864a54fa077cf23e9757a5ab197/docs/02-methodology.md),
-the common workflow and Definition of Done for human and AI contributors.
+Start with the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md),
+including Initial Assessment, Definition of Ready, the common workflow and Definition of Done for human and AI contributors.
 Read the [specification binder](docs/index.md) and the [continuation checklist](docs/06-continuation.md).
 The [Tracey engineering tailoring](docs/00-engineering-tailoring.md) records supplementary obligations. The [standards framework](docs/00-engineering-tailoring.md#standards-and-conformance), [quality objectives](docs/00-engineering-tailoring.md#quality-management) and [tool assurance](docs/00-engineering-tailoring.md#tool-assurance) complement the methodology.
 AI contributors shall also follow [AGENTS.md](AGENTS.md).
@@ -9,9 +9,9 @@ AI contributors shall also follow [AGENTS.md](AGENTS.md).
 ## Development workflow
 
 During initial implementation use small coherent commits and feature branches for major
-increments; fast-forward or merge to main only when applicable checks pass.
+increments; integrate with merge commits only when applicable checks pass.
 No pull requests are used during this initial phase.
-Delete fully merged feature branches only after verifying that all their commits are reachable from main; retain unmerged or shared work. The maintenance phase uses pull requests instead.
+Do not delete branches without authorization; verify commit reachability from main before any authorized cleanup. The maintenance phase uses pull requests instead.
 Keep requirements, design, ADRs, test scenarios, user-facing documentation and tests consistent.
 Ask the product owner before changing approved observable behavior or scope.
 Record progress and reproducible evidence in the continuation checklist; never claim an unverified gate has passed.

@@ -165,12 +165,13 @@ def verify_analysis(temp, inventory, head, branch, env):
     assert len(data["paths"]) == 1 and len(data["paths"][0]["steps"]) == 1
     print(json.dumps(data, indent=2))
     assert git(inventory, "rev-parse", "refs/heads/main") == head
-    assert any(
-        edge["source"] == {"id": "TAIL-001", "project": "sphinx-tracey"}
-        and edge["target"] == {"id": "HB-001", "project": "engineering-handbook"}
-        and edge["type"] == "references"
+    assert {
+        edge["target"]["id"]
         for edge in combined["relationships"]
-    )
+        if edge["source"] == {"id": "TAIL-001", "project": "sphinx-tracey"}
+        and edge["target"]["project"] == "engineering-handbook"
+        and edge["type"] == "references"
+    } == {"HB-001", "HB-002", "HB-003", "HB-004"}
     print("Verified two read-only inventories and independent backlink.")
 
 

@@ -23,7 +23,7 @@ Status: active implementation and verification, not yet release accepted. The ap
 
 ## Documentation
 
-- [Engineering Handbook](https://github.com/hermesbaby/engineering-handbook/blob/957badd77b9b6864a54fa077cf23e9757a5ab197/docs/index.md): common philosophy, methodology, standards, conventions, technology profiles and playbooks.
+- [Engineering Handbook](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/index.md): common philosophy, methodology, standards, conventions, technology profiles and playbooks.
 - [Tracey engineering tailoring](00-engineering-tailoring.md): exact project obligations, standards selection, quality and tool assurance, technology and documentation infrastructure.
 - [User guide](01-user-guide.md): tutorials, authoring patterns and engineering workflows.
 - [User reference](12-user-reference.md): structural syntax examples, CLI, configuration, directives, relationship vocabulary and diagnostics.

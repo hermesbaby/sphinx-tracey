@@ -10,9 +10,9 @@ from sphinx_tracey.tif import load, verify_source_bytes
 HANDBOOK = "engineering-handbook"
 HANDBOOK_URL = "https://github.com/hermesbaby/engineering-handbook.git"
 HANDBOOK_SNAPSHOT = ".tracey/snapshots/engineering-handbook/main/index.tracey.json"
-APPROVED_SOURCE = "957badd77b9b6864a54fa077cf23e9757a5ab197"
-APPROVED_INVENTORY = "3c995297f14a5731e02326b7876a56074c538745"
-HANDBOOK_IDS = {"HB-001", "HB-002", "HB-003"}
+APPROVED_SOURCE = "2bdfe525d0de7e096bd5459f3bec23cef6c7333d"
+APPROVED_INVENTORY = "f3e1b2242b5b064d6ec4f6b16de9f59bf73a6cf5"
+HANDBOOK_IDS = {"HB-001", "HB-002", "HB-003", "HB-004"}
 
 
 def git(root, *args):
