@@ -1,0 +1,14 @@
+HEAD is now at 5a9b5eb Draft release dry run and verify exact distribution bundle
+error: cannot verify v2000.01.01.1: Command '['git', 'rev-parse', '--verify', 'refs/tags/v2000.01.01.1^{commit}']' returned non-zero exit status 128.
+Successfully built dist/sphinx_tracey-2000.1.1.1.tar.gz
+Successfully built dist/sphinx_tracey-2000.1.1.1-py3-none-any.whl
+{"artifact": "sphinx_tracey-2000.1.1.1-py3-none-any.whl", "sha256": "d90174aa93bb705bc504e007d92e35d3ad3bb916d2dc28ea4128ebe2c12ce108", "version": "2000.1.1.1", "python": "3.12.16", "sphinx": "9.1.1", "myst": "5.2.0", "result": "passed"}
+{"artifact": "sphinx_tracey-2000.1.1.1.tar.gz", "sha256": "2d4e0b58c2cd1d5106a628506508236c40e702fad67415af3f8a19093bd743f3", "version": "2000.1.1.1", "python": "3.12.16", "sphinx": "9.1.1", "myst": "5.2.0", "result": "passed"}
+d90174aa93bb705bc504e007d92e35d3ad3bb916d2dc28ea4128ebe2c12ce108  sphinx_tracey-2000.1.1.1-py3-none-any.whl
+2d4e0b58c2cd1d5106a628506508236c40e702fad67415af3f8a19093bd743f3  sphinx_tracey-2000.1.1.1.tar.gz
+sphinx_tracey-2000.1.1.1-py3-none-any.whl: OK
+sphinx_tracey-2000.1.1.1.tar.gz: OK
+sphinx_tracey-2000.1.1.1-py3-none-any.whl: FAILED
+sphinx_tracey-2000.1.1.1.tar.gz: OK
+sha256sum: WARNING: 1 computed checksum did NOT match
+Release dry run passed; isolated synthetic tag and artifacts discarded; no publication.

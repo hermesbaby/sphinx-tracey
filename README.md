@@ -21,6 +21,8 @@ Highly conceptually aligned with [Foam](https://foambubble.github.io/) and [Obsi
 
 **Status:** All approved first-release functionality is implemented. Independent corrective verification and production release acceptance remain separate gates. See the continuation ledger for remaining requirements and release gates.
 
+Build trusted documentation projects only: Sphinx executes project configuration and extensions. See the [trust boundaries](docs/01-user-guide.md#trust-boundaries) before processing unreviewed inputs.
+
 See [engineering documentation](docs/index.md). See [contributing](CONTRIBUTING.md) for the development workflow. The project uses uv, pytest, Sphinx, MyST, RapidFuzz and GitHub Actions. Markdownlint and Ruff enforce shared source-quality rules; see the contributor guide for the locked local commands and optional VS Code integration. Release versions will be derived from immutable ChronVer Git tags.
 
 [Visual identity and asset license](docs/_static/branding/README.md). The software is licensed under [MIT](LICENSE); the visual assets have a separate license.
