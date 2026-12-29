@@ -94,3 +94,31 @@ def closest(word: str, candidates: Sequence[str]) -> list[str]:
     )
     ranked.sort(key=lambda item: (item[1], natural_key(item[0])))
     return [text for text, _, _ in ranked[:MAX_SUGGESTIONS]]
+
+
+def _deletion_keys(word: str) -> set[str]:
+    return {word, *(word[:i] + word[i + 1 :] for i in range(len(word)))}
+
+
+class IdentifierIndex:
+    """Bounded candidate index; the original scorer still decides the result."""
+
+    def __init__(self, members: Sequence[str]) -> None:
+        self.members = tuple(members)
+        self.index: dict[str, set[str]] = {}
+        # A long identifier or huge family must not cause quadratic allocation.
+        self.enabled = sum((len(word) + 1) ** 2 for word in members) <= 8_000_000
+        if self.enabled:
+            for word in members:
+                for key in _deletion_keys(word):
+                    self.index.setdefault(key, set()).add(word)
+
+    def closest(self, word: str) -> list[str]:
+        if not self.enabled or len(word) > 1024:
+            return closest(word, self.members)
+        candidates = {
+            candidate
+            for key in _deletion_keys(word)
+            for candidate in self.index.get(key, ())
+        }
+        return closest(word, sorted(candidates))

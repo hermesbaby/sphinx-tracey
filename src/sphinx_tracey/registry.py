@@ -31,7 +31,7 @@ from .relationships import (
     Vocabulary,
     parse_family,
 )
-from .similarity import MAX_SUGGESTIONS, FamilyIndex, closest
+from .similarity import MAX_SUGGESTIONS, FamilyIndex, IdentifierIndex, closest
 from .syntax import Family, Identifier, natural_key, parse_identifier
 
 
@@ -118,6 +118,9 @@ class _Builder:
         self.families |= {parse_identifier(d.id).family for d in self.model.pending}
         self.index = FamilyIndex(self.families)
         self.members: dict[Family, list[str]] = defaultdict(list)
+        self._number_members: dict[Family, dict[int | None, list[str]]] = {}
+        self._identifier_indexes: dict[Family, IdentifierIndex] = {}
+        self._suggestions: Counter[Family] = Counter()
         for text in sorted(self.model.items, key=natural_key):
             self.members[self.model.items[text].identifier.family].append(text)
         self.check_similarity()
@@ -286,15 +289,29 @@ class _Builder:
                     filter(None, [local[known]]),
                 )
 
+    def number_members(self, family: Family, number: int | None) -> list[str]:
+        if family not in self._number_members:
+            numbers: dict[int | None, list[str]] = defaultdict(list)
+            for text in self.members[family]:
+                numbers[self.model.items[text].identifier.number].append(text)
+            self._number_members[family] = numbers
+        return self._number_members[family].get(number, [])
+
     def suggest(self, identifier: Identifier) -> list[str]:
         """Rank corrections of an unresolved reference to a known family."""
         members = self.members[identifier.family]
-        same = [
-            t
-            for t in members
-            if self.model.items[t].identifier.number == identifier.number
-        ]
-        near = [t for t in closest(identifier.text, members) if t not in same]
+        family = identifier.family
+        same = self.number_members(family, identifier.number)
+        if len(same) >= MAX_SUGGESTIONS:
+            return same[:MAX_SUGGESTIONS]
+        self._suggestions[family] += 1
+        if len(members) >= 1000 and self._suggestions[family] >= 3:
+            if family not in self._identifier_indexes:
+                self._identifier_indexes[family] = IdentifierIndex(members)
+            corrections = self._identifier_indexes[family].closest(identifier.text)
+        else:
+            corrections = closest(identifier.text, members)
+        near = [t for t in corrections if t not in same]
         return (same + near)[:MAX_SUGGESTIONS]
 
     def typo(self, identifier: Identifier) -> list[str]:
@@ -305,11 +322,7 @@ class _Builder:
             return []  # an ordinary word
         found = []
         for family in self.index.similar(identifier.family):
-            found += [
-                t
-                for t in self.members[family]
-                if self.model.items[t].identifier.number == identifier.number
-            ]
+            found += self.number_members(family, identifier.number)
         return found[:MAX_SUGGESTIONS]
 
     # References and relationships (REQ-007, REQ-014 to REQ-018)

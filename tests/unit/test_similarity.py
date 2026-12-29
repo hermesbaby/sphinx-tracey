@@ -114,3 +114,28 @@ def test_large_corpus():
     pairs = sum(len(index.similar(family(n))) for n in names)
     assert pairs < 20
     assert time.perf_counter() - start < 10
+
+
+def test_identifier_index_matches_exhaustive_search():
+    """TST-31: deletion keys preserve all edit-distance-one corrections."""
+    from sphinx_tracey.similarity import IdentifierIndex
+
+    members = [f"REQ-{n:04d}" for n in range(1, 2001)]
+    members += ["REQ-01", "REQ-2", "REQ_003", "REQ:04"]
+    index = IdentifierIndex(members)
+    queries = [
+        "REQ-0010",
+        "REQ-010",
+        "REQ-1000",
+        "REQ-0201",
+        "REQ-2100",
+        "REQ-040",
+        "REQ-00001",
+        "REQ_001",
+        "REQ:04",
+        "req-0001",
+        "REQ-9999",
+    ]
+    random.Random(71).shuffle(members)
+    for query in queries:
+        assert index.closest(query) == closest(query, members)
