@@ -25,6 +25,7 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+          persist-credentials: false
       - name: Validate tag, sequence and reachability from main
         id: version
         env:
@@ -57,44 +58,32 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v6
-      - run: uv build
-      - name: Verify the exact version and smoke-test both distributions
-        run: |
-          test -f "dist/sphinx_tracey-$VERSION-py3-none-any.whl"
-          test -f "dist/sphinx_tracey-$VERSION.tar.gz"
-          test "$(ls dist | wc -l)" -eq 2
-          mkdir -p "$RUNNER_TEMP/smoke"
-          cd "$RUNNER_TEMP/smoke"
-          printf 'extensions = ["sphinx_tracey"]\nproject = "Smoke"\n' > conf.py
-          printf '# Smoke\n\n^REQ-001 Text\n\n^REQ-000 New\n\n^TC-001 Verifies REQ-001\n' > index.md
-          for file in "$GITHUB_WORKSPACE"/dist/*.whl "$GITHUB_WORKSPACE"/dist/*.tar.gz; do
-            uv venv --clear --python 3.12 "$RUNNER_TEMP/venv"
-            uv pip install --python "$RUNNER_TEMP/venv" "$file"
-            "$RUNNER_TEMP/venv/bin/python" -c \
-              "import os, sphinx_tracey as s; assert s.__version__ == os.environ['VERSION']"
-            rm -rf "$RUNNER_TEMP/html"
-            sed -i 's/REQ-002 New/REQ-000 New/' index.md
-            "$RUNNER_TEMP/venv/bin/sphinx-tracey" allocate .
-            grep -Fxq '^REQ-002 New' index.md
-            "$RUNNER_TEMP/venv/bin/sphinx-build" -W . "$RUNNER_TEMP/html"
-            grep -q 'href="#REQ-001"' "$RUNNER_TEMP/html/index.html"
-          done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and verify exact distributions before publication
+        run: python tools/build_release_bundle.py "$VERSION"
       - name: Record the provenance
         run: |
           {
             echo "Tag: $GITHUB_REF_NAME, commit: $GITHUB_SHA, version: $VERSION"
             echo "Run: $GITHUB_RUN_ID, number $GITHUB_RUN_NUMBER, attempt $GITHUB_RUN_ATTEMPT"
-            (cd dist && sha256sum *)
+            cat dist/SHA256SUMS
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: dist/
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SHA256SUMS
           if-no-files-found: error
 
   publish:
     needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.build.result == 'success'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -105,4 +94,9 @@ jobs:
           name: dist
           path: dist/
       - uses: astral-sh/setup-uv@v6
-      - run: uv publish --trusted-publishing always dist/*
+      - name: Verify the exact tested bundle
+        run: |
+          cd dist
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 3
+          sha256sum --check --strict SHA256SUMS
+      - run: uv publish --trusted-publishing always dist/*.whl dist/*.tar.gz

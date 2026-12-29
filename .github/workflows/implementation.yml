@@ -14,6 +14,7 @@ on:
       - "LICENSE"
       - "docs/05-feasibility/_listings/wp2/**"
       - ".github/workflows/implementation.yml"
+      - ".github/workflows/release.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "docs/[0-9][0-9]-*.md"
       - "docs/05-feasibility/index.md"
@@ -30,6 +31,7 @@ on:
       - "LICENSE"
       - "docs/05-feasibility/_listings/wp2/**"
       - ".github/workflows/implementation.yml"
+      - ".github/workflows/release.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "docs/[0-9][0-9]-*.md"
       - "docs/05-feasibility/index.md"
@@ -132,6 +134,29 @@ jobs:
             similarity-quality.json
             federation-performance.json
             federation-performance.log
+
+  release-dry-run:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+      - name: Exercise the exact release build without any remote tag or publication
+        shell: bash
+        run: |
+          set -o pipefail
+          python tools/dry_run_release.py 2>&1 | tee release-dry-run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-dry-run
+          path: release-dry-run.log
 
   installed-distributions:
     strategy:
