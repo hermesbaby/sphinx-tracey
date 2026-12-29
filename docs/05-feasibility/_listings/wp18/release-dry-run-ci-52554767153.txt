@@ -1,0 +1,671 @@
+Cloning into '/tmp/tracey-release-dry-run-qz8gwo7r/checkout'...
+HEAD is now at a6a0491 Merge WP-18 release preparation engineering changes
+error: cannot verify v2000.01.01.1: Command '['git', 'rev-parse', '--verify', 'refs/tags/v2000.01.01.1^{commit}']' returned non-zero exit status 128.
+Building source distribution...
+running egg_info
+creating src/sphinx_tracey.egg-info
+writing src/sphinx_tracey.egg-info/PKG-INFO
+writing dependency_links to src/sphinx_tracey.egg-info/dependency_links.txt
+writing entry points to src/sphinx_tracey.egg-info/entry_points.txt
+writing requirements to src/sphinx_tracey.egg-info/requires.txt
+writing top-level names to src/sphinx_tracey.egg-info/top_level.txt
+writing manifest file 'src/sphinx_tracey.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'src/sphinx_tracey.egg-info/SOURCES.txt'
+running sdist
+running egg_info
+writing src/sphinx_tracey.egg-info/PKG-INFO
+writing dependency_links to src/sphinx_tracey.egg-info/dependency_links.txt
+writing entry points to src/sphinx_tracey.egg-info/entry_points.txt
+writing requirements to src/sphinx_tracey.egg-info/requires.txt
+writing top-level names to src/sphinx_tracey.egg-info/top_level.txt
+adding license file 'LICENSE'
+writing manifest file 'src/sphinx_tracey.egg-info/SOURCES.txt'
+running check
+creating sphinx_tracey-2000.1.1.1
+creating sphinx_tracey-2000.1.1.1/.github/scripts
+creating sphinx_tracey-2000.1.1.1/.github/workflows
+creating sphinx_tracey-2000.1.1.1/.vscode
+creating sphinx_tracey-2000.1.1.1/docs
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/dogfood-tinytex
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/01-introduction-and-goals
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/02-constraints
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/03-context-and-scope
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/03-context-and-scope/_figures
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/04-solution-strategy
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/05-building-block-view
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/05-building-block-view/_figures
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/06-runtime-view
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/06-runtime-view/_figures
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/07-deployment-view
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/08-crosscutting-concepts
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/08-crosscutting-concepts/_figures
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/10-quality-requirements
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/11-risks-and-technical-debt
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/12-glossary
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/04-software-detailed-design
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/06-test-specification
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/07-user-guide
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/08-project-management
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/08-project-management/_figures
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments/fixture
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp16
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp18
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp2
+creating sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp2/links
+creating sphinx_tracey-2000.1.1.1/docs/_figures
+creating sphinx_tracey-2000.1.1.1/docs/_includes
+creating sphinx_tracey-2000.1.1.1/docs/_pdf
+creating sphinx_tracey-2000.1.1.1/docs/_static/branding
+creating sphinx_tracey-2000.1.1.1/examples/vocabularies
+creating sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+creating sphinx_tracey-2000.1.1.1/src/sphinx_tracey.egg-info
+creating sphinx_tracey-2000.1.1.1/src/sphinx_tracey/schemas
+creating sphinx_tracey-2000.1.1.1/src/sphinx_tracey/static
+creating sphinx_tracey-2000.1.1.1/src/sphinx_tracey/vocabulary
+creating sphinx_tracey-2000.1.1.1/tests
+creating sphinx_tracey-2000.1.1.1/tests/fixtures/similarity
+creating sphinx_tracey-2000.1.1.1/tests/fixtures/tif
+creating sphinx_tracey-2000.1.1.1/tests/integration
+creating sphinx_tracey-2000.1.1.1/tests/unit
+creating sphinx_tracey-2000.1.1.1/tools
+copying files to sphinx_tracey-2000.1.1.1...
+copying .gitignore -> sphinx_tracey-2000.1.1.1
+copying .markdownlint-cli2.yaml -> sphinx_tracey-2000.1.1.1
+copying AGENTS.md -> sphinx_tracey-2000.1.1.1
+copying CLAUDE.md -> sphinx_tracey-2000.1.1.1
+copying CONTRIBUTING.md -> sphinx_tracey-2000.1.1.1
+copying LICENSE -> sphinx_tracey-2000.1.1.1
+copying README.md -> sphinx_tracey-2000.1.1.1
+copying package-lock.json -> sphinx_tracey-2000.1.1.1
+copying package.json -> sphinx_tracey-2000.1.1.1
+copying pyproject.toml -> sphinx_tracey-2000.1.1.1
+copying requirements-dogfood.txt -> sphinx_tracey-2000.1.1.1
+copying uv.lock -> sphinx_tracey-2000.1.1.1
+copying .github/scripts/setup-tinytex.sh -> sphinx_tracey-2000.1.1.1/.github/scripts
+copying .github/workflows/docs.yml -> sphinx_tracey-2000.1.1.1/.github/workflows
+copying .github/workflows/implementation.yml -> sphinx_tracey-2000.1.1.1/.github/workflows
+copying .github/workflows/markdown-lint.yml -> sphinx_tracey-2000.1.1.1/.github/workflows
+copying .github/workflows/python-lint.yml -> sphinx_tracey-2000.1.1.1/.github/workflows
+copying .github/workflows/release.yml -> sphinx_tracey-2000.1.1.1/.github/workflows
+copying .vscode/extensions.json -> sphinx_tracey-2000.1.1.1/.vscode
+copying .vscode/settings.json -> sphinx_tracey-2000.1.1.1/.vscode
+copying docs/00-engineering-tailoring.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/01-user-guide.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/02-software-requirements.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/03-software-design.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/04-software-test-specification.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/06-continuation.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/07-extension-comparison.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/08-foam-obsidian-alignment.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/09-evolution-strategy.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/10-traceability-explorer.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/11-tracey-interchange-format.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/12-user-reference.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/13-domain-vocabularies.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/14-engineering-handbook-creation.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/99-review-findings.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/conf.py -> sphinx_tracey-2000.1.1.1/docs
+copying docs/index.md -> sphinx_tracey-2000.1.1.1/docs
+copying docs/05-feasibility/01-02-09-adapter-followup.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility
+copying docs/05-feasibility/01-02-09-parser-provenance.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility
+copying docs/05-feasibility/03-04-link-allocation.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility
+copying docs/05-feasibility/09-11-source-adapters.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility
+copying docs/05-feasibility/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility
+copying docs/05-feasibility/_listings/dogfood-tinytex/README.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/dogfood-tinytex
+copying docs/05-feasibility/_listings/dogfood-tinytex/html.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/dogfood-tinytex
+copying docs/05-feasibility/_listings/dogfood-tinytex/package-revisions.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/dogfood-tinytex
+copying docs/05-feasibility/_listings/dogfood-tinytex/pdf-excerpt.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/dogfood-tinytex
+copying docs/05-feasibility/_listings/exp09-11/binder-html.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+copying docs/05-feasibility/_listings/exp09-11/exp09.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+copying docs/05-feasibility/_listings/exp09-11/exp09.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+copying docs/05-feasibility/_listings/exp09-11/exp10.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+copying docs/05-feasibility/_listings/exp09-11/exp10.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+copying docs/05-feasibility/_listings/exp09-11/exp11.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+copying docs/05-feasibility/_listings/exp09-11/exp11.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+copying docs/05-feasibility/_listings/exp09-11/exp11_extension.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+copying docs/05-feasibility/_listings/exp09-11/requirements.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/exp09-11
+copying docs/05-feasibility/_listings/historical/.gitignore -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical
+copying docs/05-feasibility/_listings/historical/LICENSE -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical
+copying docs/05-feasibility/_listings/historical/README.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical
+copying docs/05-feasibility/_listings/historical/docs/conf.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs
+copying docs/05-feasibility/_listings/historical/docs/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs
+copying docs/05-feasibility/_listings/historical/docs/01-concept/01-motivation.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/02-product-vision.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/03-design-principles.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/04-authoring-syntax.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/05-identifier-model.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/06-scope-model.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/07-relationship-model.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/08-identifier-allocation.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/09-internationalization.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/10-authoring-workflow.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/11-generated-views.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/12-alternatives.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/identifier-allocation.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/identifier-structure.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/identity-anchor-scope.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/live-authoring-sequence.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/product-concept.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/relationship-direction.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/relationship-model.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/scope-hierarchy.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/scope-invariants.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/01-concept/_figures/table-relationships.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/01-concept/_figures
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/01-functional-requirements.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/02-nonfunctional-requirements.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/03-configuration.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/04-syntax-grammar.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/05-scope-resolution.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/06-relationship-resolution.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/07-validation-and-diagnostics.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/08-compatibility.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/09-acceptance-criteria.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/02-system-requirements/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/02-system-requirements
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/01-introduction-and-goals/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/01-introduction-and-goals
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/02-constraints/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/02-constraints
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/03-context-and-scope/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/03-context-and-scope
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/03-context-and-scope/_figures/context.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/03-context-and-scope/_figures
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/04-solution-strategy/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/04-solution-strategy
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/05-building-block-view/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/05-building-block-view
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/05-building-block-view/_figures/building-block-view.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/05-building-block-view/_figures
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/06-runtime-view/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/06-runtime-view
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/06-runtime-view/_figures/runtime-build.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/06-runtime-view/_figures
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/07-deployment-view/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/07-deployment-view
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/08-crosscutting-concepts/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/08-crosscutting-concepts
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/08-crosscutting-concepts/_figures/semantic-data-model.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/08-crosscutting-concepts/_figures
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/01-minimal-identifier-syntax.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/02-hash-before-braces.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/03-native-cross-references.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/04-identity-anchor-scope.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/05-structural-scoping.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/06-physical-lines.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/07-containment-forest.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/08-myst-containers.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/09-read-only-builds.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/10-automatic-allocation.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/11-pre-build-integration.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/12-shared-core.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/13-manual-retirement.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/14-relationship-layers.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/15-controlled-grammar.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/16-typed-direction.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/17-internationalization.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/18-equivalent-tables.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/19-json-interchange.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/20-incremental-equivalence.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/21-exclamation-delimiters.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/09-architecture-decisions
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/10-quality-requirements/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/10-quality-requirements
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/11-risks-and-technical-debt/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/11-risks-and-technical-debt
+copying docs/05-feasibility/_listings/historical/docs/03-software-architecture/12-glossary/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/03-software-architecture/12-glossary
+copying docs/05-feasibility/_listings/historical/docs/04-software-detailed-design/01-semantic-model.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/04-software-detailed-design
+copying docs/05-feasibility/_listings/historical/docs/04-software-detailed-design/02-scope-and-relationship-algorithms.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/04-software-detailed-design
+copying docs/05-feasibility/_listings/historical/docs/04-software-detailed-design/03-allocation-and-source-editing.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/04-software-detailed-design
+copying docs/05-feasibility/_listings/historical/docs/04-software-detailed-design/04-build-lifecycle-and-export.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/04-software-detailed-design
+copying docs/05-feasibility/_listings/historical/docs/04-software-detailed-design/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/04-software-detailed-design
+copying docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments/01-parser-integration.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments
+copying docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments/02-source-positions.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments
+copying docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments/03-native-cross-references.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments
+copying docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments/04-live-allocation.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments
+copying docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments/05-incremental-builds.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments
+copying docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments/06-scope-resolution.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments
+copying docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/05-feasibility-experiments
+copying docs/05-feasibility/_listings/historical/docs/06-test-specification/01-test-strategy.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/06-test-specification
+copying docs/05-feasibility/_listings/historical/docs/06-test-specification/02-test-techniques.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/06-test-specification
+copying docs/05-feasibility/_listings/historical/docs/06-test-specification/03-test-dimensions.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/06-test-specification
+copying docs/05-feasibility/_listings/historical/docs/06-test-specification/04-test-invariants.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/06-test-specification
+copying docs/05-feasibility/_listings/historical/docs/06-test-specification/05-syntax-cases.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/06-test-specification
+copying docs/05-feasibility/_listings/historical/docs/06-test-specification/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/06-test-specification
+copying docs/05-feasibility/_listings/historical/docs/07-user-guide/01-quickstart.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/07-user-guide
+copying docs/05-feasibility/_listings/historical/docs/07-user-guide/02-definitions-and-references.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/07-user-guide
+copying docs/05-feasibility/_listings/historical/docs/07-user-guide/03-scopes.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/07-user-guide
+copying docs/05-feasibility/_listings/historical/docs/07-user-guide/04-relationships.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/07-user-guide
+copying docs/05-feasibility/_listings/historical/docs/07-user-guide/05-automatic-numbering.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/07-user-guide
+copying docs/05-feasibility/_listings/historical/docs/07-user-guide/06-configuration.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/07-user-guide
+copying docs/05-feasibility/_listings/historical/docs/07-user-guide/07-directives.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/07-user-guide
+copying docs/05-feasibility/_listings/historical/docs/07-user-guide/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/07-user-guide
+copying docs/05-feasibility/_listings/historical/docs/08-project-management/01-roadmap.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/08-project-management
+copying docs/05-feasibility/_listings/historical/docs/08-project-management/02-specification-maturity.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/08-project-management
+copying docs/05-feasibility/_listings/historical/docs/08-project-management/03-open-decisions.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/08-project-management
+copying docs/05-feasibility/_listings/historical/docs/08-project-management/04-definition-of-done.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/08-project-management
+copying docs/05-feasibility/_listings/historical/docs/08-project-management/05-documentation-conventions.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/08-project-management
+copying docs/05-feasibility/_listings/historical/docs/08-project-management/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/08-project-management
+copying docs/05-feasibility/_listings/historical/docs/08-project-management/_figures/development-roadmap.svg -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/docs/08-project-management/_figures
+copying docs/05-feasibility/_listings/historical/experiments/README.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/allocate.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/builds.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/live.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/positions.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/probe.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/requirements.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/results.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/run.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/scopes.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments
+copying docs/05-feasibility/_listings/historical/experiments/fixture/conf.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments/fixture
+copying docs/05-feasibility/_listings/historical/experiments/fixture/dot.png -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments/fixture
+copying docs/05-feasibility/_listings/historical/experiments/fixture/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments/fixture
+copying docs/05-feasibility/_listings/historical/experiments/fixture/part.inc -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments/fixture
+copying docs/05-feasibility/_listings/historical/experiments/fixture/target.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/historical/experiments/fixture
+copying docs/05-feasibility/_listings/wp1/exp09-tinytex.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1
+copying docs/05-feasibility/_listings/wp1/observer.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1
+copying docs/05-feasibility/_listings/wp1/run.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1
+copying docs/05-feasibility/_listings/wp1/run.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1
+copying docs/05-feasibility/_listings/wp1-round2/csv_map.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/current.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/legacy-initial.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/legacy-requirements.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/legacy.log -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/lexical.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/pipe_map.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/rst_observer.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/run_all.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/run_csv.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/run_rst.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/scope_observer.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp1-round2/scopes.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp1-round2
+copying docs/05-feasibility/_listings/wp16/candidate-99ead789-evidence.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp16
+copying docs/05-feasibility/_listings/wp16/local-installed-distributions.jsonl -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp16
+copying docs/05-feasibility/_listings/wp16/local-inventory-collection.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp16
+copying docs/05-feasibility/_listings/wp16/local-inventory-junit.xml.gz -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp16
+copying docs/05-feasibility/_listings/wp16/local-provenance-collection.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp16
+copying docs/05-feasibility/_listings/wp16/local-provenance-junit.xml -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp16
+copying docs/05-feasibility/_listings/wp17/accepted-reference-ci-52531766016.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/baseline-1000-three-runs.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/baseline-10000.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/federation-ci-52546500632.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/federation-local-10000.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/optimization-1000-three-runs.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/optimization-10000-parallel.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/optimization-10000-serial.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/optimization-prototype-10000.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/reference-ci-52534050388-failed.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/reference-ci-52543179600.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/reference-ci-52546500632.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/reference-local-2026-12-29.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/schema-differential-after.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/schema-differential-before.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/similarity-calibration-local.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp17/similarity-ci-52546500632.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp17
+copying docs/05-feasibility/_listings/wp18/local-release-dry-run.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp18
+copying docs/05-feasibility/_listings/wp18/modern-runtime-pip-audit-2026-12-29.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp18
+copying docs/05-feasibility/_listings/wp18/runtime-dependencies.txt -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp18
+copying docs/05-feasibility/_listings/wp18/runtime-license-review.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp18
+copying docs/05-feasibility/_listings/wp18/runtime-pip-audit-2026-12-29.json -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp18
+copying docs/05-feasibility/_listings/wp2/allocation_probe.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp2
+copying docs/05-feasibility/_listings/wp2/check_links.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp2
+copying docs/05-feasibility/_listings/wp2/links/conf.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp2/links
+copying docs/05-feasibility/_listings/wp2/links/index.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp2/links
+copying docs/05-feasibility/_listings/wp2/links/link_probe.py -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp2/links
+copying docs/05-feasibility/_listings/wp2/links/other.md -> sphinx_tracey-2000.1.1.1/docs/05-feasibility/_listings/wp2/links
+copying docs/_figures/guide-direction.drawio.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_figures/guide-scope.drawio.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_figures/guide-source-output.drawio.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_figures/handbook-inventories.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_figures/handbook-layers.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_figures/handbook-transition.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_figures/interchange-architecture.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_figures/interchange-content-profiles.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_figures/interchange-distributed-inventory.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_figures/interchange-versioned-scope.svg -> sphinx_tracey-2000.1.1.1/docs/_figures
+copying docs/_includes/provenance.inc -> sphinx_tracey-2000.1.1.1/docs/_includes
+copying docs/_pdf/adaptive-figures.sty -> sphinx_tracey-2000.1.1.1/docs/_pdf
+copying docs/_pdf/figures.py -> sphinx_tracey-2000.1.1.1/docs/_pdf
+copying docs/_pdf/hermesbaby-license.txt -> sphinx_tracey-2000.1.1.1/docs/_pdf
+copying docs/_pdf/hermesbaby-logo.svg -> sphinx_tracey-2000.1.1.1/docs/_pdf
+copying docs/_pdf/layout.py -> sphinx_tracey-2000.1.1.1/docs/_pdf
+copying docs/_pdf/test_layout.py -> sphinx_tracey-2000.1.1.1/docs/_pdf
+copying docs/_pdf/tracey-layout.sty -> sphinx_tracey-2000.1.1.1/docs/_pdf
+copying docs/_pdf/tracey-pdf-driver.sty -> sphinx_tracey-2000.1.1.1/docs/_pdf
+copying docs/_static/branding/LICENSE.md -> sphinx_tracey-2000.1.1.1/docs/_static/branding
+copying docs/_static/branding/README.md -> sphinx_tracey-2000.1.1.1/docs/_static/branding
+copying docs/_static/branding/sphinx-tracey-favicon-16.svg -> sphinx_tracey-2000.1.1.1/docs/_static/branding
+copying docs/_static/branding/sphinx-tracey-favicon.ico -> sphinx_tracey-2000.1.1.1/docs/_static/branding
+copying docs/_static/branding/sphinx-tracey-favicon.ico.license -> sphinx_tracey-2000.1.1.1/docs/_static/branding
+copying docs/_static/branding/sphinx-tracey-favicon.svg -> sphinx_tracey-2000.1.1.1/docs/_static/branding
+copying docs/_static/branding/sphinx-tracey-logo.png -> sphinx_tracey-2000.1.1.1/docs/_static/branding
+copying docs/_static/branding/sphinx-tracey-logo.svg -> sphinx_tracey-2000.1.1.1/docs/_static/branding
+copying docs/_static/branding/sphinx-tracey-monochrome.svg -> sphinx_tracey-2000.1.1.1/docs/_static/branding
+copying examples/vocabularies/README.md -> sphinx_tracey-2000.1.1.1/examples/vocabularies
+copying examples/vocabularies/automotive-spice.yaml -> sphinx_tracey-2000.1.1.1/examples/vocabularies
+copying examples/vocabularies/cybersecurity.yaml -> sphinx_tracey-2000.1.1.1/examples/vocabularies
+copying examples/vocabularies/functional-safety.yaml -> sphinx_tracey-2000.1.1.1/examples/vocabularies
+copying examples/vocabularies/medical-device.yaml -> sphinx_tracey-2000.1.1.1/examples/vocabularies
+copying examples/vocabularies/quality-management.yaml -> sphinx_tracey-2000.1.1.1/examples/vocabularies
+copying examples/vocabularies/risk-management.yaml -> sphinx_tracey-2000.1.1.1/examples/vocabularies
+copying examples/vocabularies/software-engineering.yaml -> sphinx_tracey-2000.1.1.1/examples/vocabularies
+copying examples/vocabularies/systems-engineering.yaml -> sphinx_tracey-2000.1.1.1/examples/vocabularies
+copying src/sphinx_tracey/__init__.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/adapters.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/allocation.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/analysis.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/cli.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/collector.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/csv_source.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/diagnostics.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/diagram_text.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/distributed.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/domain.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/explorer.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/export.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/extension.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/federation.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/git.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/inventory.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/inventory_config.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/links.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/localization.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/locking.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/model.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/notebooks.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/parser.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/provenance.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/published_index.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/py.typed -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/registry.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/relationship_vocabulary.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/relationships.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/resources.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/similarity.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/sources.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/syntax.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/tif.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/tif_export.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey/views.py -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey
+copying src/sphinx_tracey.egg-info/PKG-INFO -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey.egg-info
+copying src/sphinx_tracey.egg-info/SOURCES.txt -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey.egg-info
+copying src/sphinx_tracey.egg-info/dependency_links.txt -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey.egg-info
+copying src/sphinx_tracey.egg-info/entry_points.txt -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey.egg-info
+copying src/sphinx_tracey.egg-info/requires.txt -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey.egg-info
+copying src/sphinx_tracey.egg-info/scm_file_list.json -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey.egg-info
+copying src/sphinx_tracey.egg-info/scm_version.json -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey.egg-info
+copying src/sphinx_tracey.egg-info/top_level.txt -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey.egg-info
+copying src/sphinx_tracey/schemas/tif-1.schema.json -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey/schemas
+copying src/sphinx_tracey/schemas/tif-2.schema.json -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey/schemas
+copying src/sphinx_tracey/schemas/vocabulary-1.schema.json -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey/schemas
+copying src/sphinx_tracey/static/explorer.css -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey/static
+copying src/sphinx_tracey/static/explorer.js -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey/static
+copying src/sphinx_tracey/static/tracey.css -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey/static
+copying src/sphinx_tracey/vocabulary/builtin.yaml -> sphinx_tracey-2000.1.1.1/src/sphinx_tracey/vocabulary
+copying tests/conftest.py -> sphinx_tracey-2000.1.1.1/tests
+copying tests/test_allocation_probe.py -> sphinx_tracey-2000.1.1.1/tests
+copying tests/test_bootstrap.py -> sphinx_tracey-2000.1.1.1/tests
+copying tests/test_bootstrap_chronver.py -> sphinx_tracey-2000.1.1.1/tests
+copying tests/test_link_probe.py -> sphinx_tracey-2000.1.1.1/tests
+copying tests/fixtures/similarity/calibration.json -> sphinx_tracey-2000.1.1.1/tests/fixtures/similarity
+copying tests/fixtures/tif/.gitattributes -> sphinx_tracey-2000.1.1.1/tests/fixtures/tif
+copying tests/fixtures/tif/content.tracey.json -> sphinx_tracey-2000.1.1.1/tests/fixtures/tif
+copying tests/fixtures/tif/example-source.txt -> sphinx_tracey-2000.1.1.1/tests/fixtures/tif
+copying tests/fixtures/tif/inventory.tracey.json -> sphinx_tracey-2000.1.1.1/tests/fixtures/tif
+copying tests/fixtures/tif/reference.tracey.json -> sphinx_tracey-2000.1.1.1/tests/fixtures/tif
+copying tests/integration/conftest.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/explorer_browser.cjs -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_adapter_acceptance.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_allocation.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_analysis_cli.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_analysis_report.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_authoring_guide.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_coexistence.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_exact_provenance.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_explorer.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_graphical_grammar.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_incremental.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_inventory.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_prose.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_relationship_rows.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_rendering.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_scope_conformance.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_scopes.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_source_adapters.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_tif_runtime.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/integration/test_vocabulary_resource_builds.py -> sphinx_tracey-2000.1.1.1/tests/integration
+copying tests/unit/test_analysis.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_benchmark_acceptance.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_chronver.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_domain_vocabulary_examples.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_handbook_destinations.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_installed_distributions.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_inventory_config.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_packaging.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_registry.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_relationships.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_release_controls.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_similarity.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_source_performance.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_syntax.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_test_evidence.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_tif_inventory_inputs.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_tif_performance.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_traceability.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tests/unit/test_vocabulary_resources.py -> sphinx_tracey-2000.1.1.1/tests/unit
+copying tools/benchmark.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/benchmark_federation.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/build_release_bundle.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_combined_test_evidence.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_handbook_destinations.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_handbook_federation.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_hermesbaby_i18n.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_installed_distributions.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_pdf.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_provenance.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_release_controls.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_similarity_quality.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_test_evidence.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_tif_runtime.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_tif_schema.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/check_tif_validator_equivalence.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/chronver.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/dry_run_release.py -> sphinx_tracey-2000.1.1.1/tools
+copying tools/tif-schema-requirements.txt -> sphinx_tracey-2000.1.1.1/tools
+Writing sphinx_tracey-2000.1.1.1/setup.cfg
+Creating tar archive
+removing 'sphinx_tracey-2000.1.1.1' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src/sphinx_tracey.egg-info/PKG-INFO
+writing dependency_links to src/sphinx_tracey.egg-info/dependency_links.txt
+writing entry points to src/sphinx_tracey.egg-info/entry_points.txt
+writing requirements to src/sphinx_tracey.egg-info/requires.txt
+writing top-level names to src/sphinx_tracey.egg-info/top_level.txt
+reading manifest file 'src/sphinx_tracey.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'src/sphinx_tracey.egg-info/SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build/lib/sphinx_tracey
+copying src/sphinx_tracey/extension.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/federation.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/adapters.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/locking.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/sources.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/allocation.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/git.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/domain.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/cli.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/relationship_vocabulary.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/relationships.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/tif.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/published_index.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/links.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/analysis.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/__init__.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/distributed.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/provenance.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/csv_source.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/tif_export.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/similarity.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/collector.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/notebooks.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/model.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/parser.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/export.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/diagnostics.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/inventory_config.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/syntax.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/localization.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/explorer.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/diagram_text.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/inventory.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/views.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/registry.py -> build/lib/sphinx_tracey
+copying src/sphinx_tracey/resources.py -> build/lib/sphinx_tracey
+running egg_info
+writing src/sphinx_tracey.egg-info/PKG-INFO
+writing dependency_links to src/sphinx_tracey.egg-info/dependency_links.txt
+writing entry points to src/sphinx_tracey.egg-info/entry_points.txt
+writing requirements to src/sphinx_tracey.egg-info/requires.txt
+writing top-level names to src/sphinx_tracey.egg-info/top_level.txt
+reading manifest file 'src/sphinx_tracey.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'src/sphinx_tracey.egg-info/SOURCES.txt'
+copying src/sphinx_tracey/py.typed -> build/lib/sphinx_tracey
+creating build/lib/sphinx_tracey/static
+copying src/sphinx_tracey/static/tracey.css -> build/lib/sphinx_tracey/static
+copying src/sphinx_tracey/static/explorer.css -> build/lib/sphinx_tracey/static
+copying src/sphinx_tracey/static/explorer.js -> build/lib/sphinx_tracey/static
+creating build/lib/sphinx_tracey/schemas
+copying src/sphinx_tracey/schemas/tif-2.schema.json -> build/lib/sphinx_tracey/schemas
+copying src/sphinx_tracey/schemas/vocabulary-1.schema.json -> build/lib/sphinx_tracey/schemas
+copying src/sphinx_tracey/schemas/tif-1.schema.json -> build/lib/sphinx_tracey/schemas
+creating build/lib/sphinx_tracey/vocabulary
+copying src/sphinx_tracey/vocabulary/builtin.yaml -> build/lib/sphinx_tracey/vocabulary
+installing to build/bdist.linux-x86_64/wheel
+running install
+running install_lib
+creating build/bdist.linux-x86_64/wheel
+creating build/bdist.linux-x86_64/wheel/sphinx_tracey
+copying build/lib/sphinx_tracey/extension.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+creating build/bdist.linux-x86_64/wheel/sphinx_tracey/static
+copying build/lib/sphinx_tracey/static/tracey.css -> build/bdist.linux-x86_64/wheel/./sphinx_tracey/static
+copying build/lib/sphinx_tracey/static/explorer.css -> build/bdist.linux-x86_64/wheel/./sphinx_tracey/static
+copying build/lib/sphinx_tracey/static/explorer.js -> build/bdist.linux-x86_64/wheel/./sphinx_tracey/static
+copying build/lib/sphinx_tracey/federation.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/adapters.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/locking.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/sources.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/allocation.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/git.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/domain.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/cli.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/relationship_vocabulary.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/relationships.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/tif.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+creating build/bdist.linux-x86_64/wheel/sphinx_tracey/vocabulary
+copying build/lib/sphinx_tracey/vocabulary/builtin.yaml -> build/bdist.linux-x86_64/wheel/./sphinx_tracey/vocabulary
+copying build/lib/sphinx_tracey/published_index.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/links.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/analysis.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/__init__.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/distributed.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/provenance.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/csv_source.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/tif_export.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/similarity.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+creating build/bdist.linux-x86_64/wheel/sphinx_tracey/schemas
+copying build/lib/sphinx_tracey/schemas/tif-2.schema.json -> build/bdist.linux-x86_64/wheel/./sphinx_tracey/schemas
+copying build/lib/sphinx_tracey/schemas/vocabulary-1.schema.json -> build/bdist.linux-x86_64/wheel/./sphinx_tracey/schemas
+copying build/lib/sphinx_tracey/schemas/tif-1.schema.json -> build/bdist.linux-x86_64/wheel/./sphinx_tracey/schemas
+copying build/lib/sphinx_tracey/collector.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/notebooks.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/model.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/parser.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/export.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/diagnostics.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/inventory_config.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/syntax.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/localization.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/explorer.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/diagram_text.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/py.typed -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/inventory.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/views.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/registry.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+copying build/lib/sphinx_tracey/resources.py -> build/bdist.linux-x86_64/wheel/./sphinx_tracey
+running install_egg_info
+Copying src/sphinx_tracey.egg-info to build/bdist.linux-x86_64/wheel/./sphinx_tracey-2000.1.1.1-py3.12.egg-info
+running install_scripts
+creating build/bdist.linux-x86_64/wheel/sphinx_tracey-2000.1.1.1.dist-info/WHEEL
+creating '/tmp/tracey-release-dry-run-qz8gwo7r/checkout/dist/.tmp-rtos1o8p/sphinx_tracey-2000.1.1.1-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+adding 'sphinx_tracey/__init__.py'
+adding 'sphinx_tracey/adapters.py'
+adding 'sphinx_tracey/allocation.py'
+adding 'sphinx_tracey/analysis.py'
+adding 'sphinx_tracey/cli.py'
+adding 'sphinx_tracey/collector.py'
+adding 'sphinx_tracey/csv_source.py'
+adding 'sphinx_tracey/diagnostics.py'
+adding 'sphinx_tracey/diagram_text.py'
+adding 'sphinx_tracey/distributed.py'
+adding 'sphinx_tracey/domain.py'
+adding 'sphinx_tracey/explorer.py'
+adding 'sphinx_tracey/export.py'
+adding 'sphinx_tracey/extension.py'
+adding 'sphinx_tracey/federation.py'
+adding 'sphinx_tracey/git.py'
+adding 'sphinx_tracey/inventory.py'
+adding 'sphinx_tracey/inventory_config.py'
+adding 'sphinx_tracey/links.py'
+adding 'sphinx_tracey/localization.py'
+adding 'sphinx_tracey/locking.py'
+adding 'sphinx_tracey/model.py'
+adding 'sphinx_tracey/notebooks.py'
+adding 'sphinx_tracey/parser.py'
+adding 'sphinx_tracey/provenance.py'
+adding 'sphinx_tracey/published_index.py'
+adding 'sphinx_tracey/py.typed'
+adding 'sphinx_tracey/registry.py'
+adding 'sphinx_tracey/relationship_vocabulary.py'
+adding 'sphinx_tracey/relationships.py'
+adding 'sphinx_tracey/resources.py'
+adding 'sphinx_tracey/similarity.py'
+adding 'sphinx_tracey/sources.py'
+adding 'sphinx_tracey/syntax.py'
+adding 'sphinx_tracey/tif.py'
+adding 'sphinx_tracey/tif_export.py'
+adding 'sphinx_tracey/views.py'
+adding 'sphinx_tracey/schemas/tif-1.schema.json'
+adding 'sphinx_tracey/schemas/tif-2.schema.json'
+adding 'sphinx_tracey/schemas/vocabulary-1.schema.json'
+adding 'sphinx_tracey/static/explorer.css'
+adding 'sphinx_tracey/static/explorer.js'
+adding 'sphinx_tracey/static/tracey.css'
+adding 'sphinx_tracey/vocabulary/builtin.yaml'
+adding 'sphinx_tracey-2000.1.1.1.dist-info/licenses/LICENSE'
+adding 'sphinx_tracey-2000.1.1.1.dist-info/METADATA'
+adding 'sphinx_tracey-2000.1.1.1.dist-info/WHEEL'
+adding 'sphinx_tracey-2000.1.1.1.dist-info/entry_points.txt'
+adding 'sphinx_tracey-2000.1.1.1.dist-info/top_level.txt'
+adding 'sphinx_tracey-2000.1.1.1.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+Successfully built dist/sphinx_tracey-2000.1.1.1.tar.gz
+Successfully built dist/sphinx_tracey-2000.1.1.1-py3-none-any.whl
+{"artifact": "sphinx_tracey-2000.1.1.1-py3-none-any.whl", "sha256": "b83b1c63eaf440642e75181575e653b8550ebbcdd16b4697f5ee19c3b5587aca", "version": "2000.1.1.1", "python": "3.12.16", "sphinx": "9.1.1", "myst": "5.2.0", "result": "passed"}
+{"artifact": "sphinx_tracey-2000.1.1.1.tar.gz", "sha256": "6714849c1e58f575b6bd4bd82a2c05c14d738c7c2566620e78940e1a96cde89b", "version": "2000.1.1.1", "python": "3.12.16", "sphinx": "9.1.1", "myst": "5.2.0", "result": "passed"}
+b83b1c63eaf440642e75181575e653b8550ebbcdd16b4697f5ee19c3b5587aca  sphinx_tracey-2000.1.1.1-py3-none-any.whl
+6714849c1e58f575b6bd4bd82a2c05c14d738c7c2566620e78940e1a96cde89b  sphinx_tracey-2000.1.1.1.tar.gz
+6404f1eea9b5795ec937e6dbcf7be2fbf1acc5a33e6212ca072e9d9e7d0a8d44  check_release_controls.py
+sphinx_tracey-2000.1.1.1-py3-none-any.whl: OK
+sphinx_tracey-2000.1.1.1.tar.gz: OK
+check_release_controls.py: OK
+sphinx_tracey-2000.1.1.1-py3-none-any.whl: FAILED
+sphinx_tracey-2000.1.1.1.tar.gz: OK
+check_release_controls.py: OK
+sha256sum: WARNING: 1 computed checksum did NOT match
+Release dry run passed; isolated synthetic tag and artifacts discarded; no publication.
