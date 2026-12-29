@@ -10,6 +10,7 @@ on:
       - "tools/check_provenance.py"
       - "tools/check_tif_runtime.py"
       - "tools/check_handbook_federation.py"
+      - "tools/check_handbook_destinations.py"
       - ".github/workflows/docs.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
@@ -24,6 +25,7 @@ on:
       - "tools/check_provenance.py"
       - "tools/check_tif_runtime.py"
       - "tools/check_handbook_federation.py"
+      - "tools/check_handbook_destinations.py"
       - ".github/workflows/docs.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
@@ -123,6 +125,7 @@ jobs:
           .venv/bin/python -m sphinx -M html docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/html.log
           test -s docs/_build/html/index.html
           test -s docs/_build/html/index.tracey.json
+          .venv/bin/python tools/check_handbook_destinations.py --html docs/_build/html/00-engineering-tailoring.html
           .venv/bin/python -m sphinx_tracey.cli validate docs/_build/html/index.tracey.json
           .venv/bin/python -m sphinx -M tracey docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/provenance.log
           .venv/bin/python tools/check_provenance.py docs docs/_build/tracey/tracey.json
@@ -148,6 +151,7 @@ jobs:
           grep -Fq '\begin{AdaptiveFigureGraphic}' docs/_build/latex/sphinx-tracey.tex
           test -s docs/_build/latex/sphinx-tracey.pdf
           test -s docs/_build/latex/index.tracey.json
+          .venv/bin/python tools/check_handbook_destinations.py --pdf docs/_build/latex/sphinx-tracey.pdf
           .venv/bin/python -m sphinx_tracey.cli validate docs/_build/latex/index.tracey.json
           if grep -F 'Overfull \vbox' docs/_build/latex/sphinx-tracey.log; then
             echo "PDF content exceeds the available vertical page area" >&2

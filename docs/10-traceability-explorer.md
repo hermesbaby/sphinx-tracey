@@ -154,7 +154,7 @@ Foam can continue to serve its knowledge-management use cases on the same Markdo
 - Can the shared analysis contract be implemented in browser and CLI ports without divergent results?
 - How should the explorer expose invalid, incomplete and unavailable external information while preserving useful local navigation?
 
-Apply the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/957badd77b9b6864a54fa077cf23e9757a5ab197/docs/02-methodology.md) and formal requirements, design and verification process to the selected increment. None of these candidates changes the current release acceptance baseline.
+Apply the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md) and formal requirements, design and verification process to the selected increment. None of these candidates changes the current release acceptance baseline.
 
 ## Live explorer
 
