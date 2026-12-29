@@ -5,7 +5,7 @@ from __future__ import annotations
 import codecs
 import hashlib
 import re
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 
 from .model import PhysicalRange, Span
@@ -46,6 +46,21 @@ class SourceFile:
         self.encoding, self._bom = source_codec(self.data, encoding)
         data = self.data[self._bom :]
         self.text = data.decode(self.encoding, errors="replace")
+        # UTF-8 has independently encoded characters. Certify the round trip
+        # once, then retain only the extra-byte offsets of non-ASCII characters.
+        self._utf8_exact = self.encoding == "utf-8" and (
+            self.text.isascii() or self.text.encode("utf-8") == data
+        )
+        self._wide_chars: list[int] = []
+        self._wide_ends: list[int] = []
+        self._wide_deltas = [0]
+        if self._utf8_exact and not self.text.isascii():
+            for index, character in enumerate(self.text):
+                if not character.isascii():
+                    extra = self._wide_deltas[-1] + len(character.encode("utf-8")) - 1
+                    self._wide_chars.append(index)
+                    self._wide_ends.append(index + extra + 1)
+                    self._wide_deltas.append(extra)
         self.starts = [0]
         self.lines = []
         for match in _NEWLINE.finditer(self.text):
@@ -87,12 +102,34 @@ class SourceFile:
             return found[0], self.line(found[0]).rfind(text) - lead
         return None
 
+    def _byte_offset(self, character: int) -> int:
+        if self._utf8_exact:
+            return (
+                self._bom
+                + character
+                + self._wide_deltas[bisect_left(self._wide_chars, character)]
+            )
+        return self._bom + len(self.text[:character].encode(self.encoding))
+
+    def _character_offset(self, offset: int) -> int | None:
+        if self._utf8_exact:
+            offset -= self._bom
+            count = bisect_right(self._wide_ends, offset)
+            character = offset - self._wide_deltas[count]
+            if count < len(self._wide_chars) and character > self._wide_chars[count]:
+                return None  # Inside a multibyte character.
+            return character
+        prefix = self.data[self._bom : offset].decode(self.encoding, errors="strict")
+        if prefix.encode(self.encoding) != self.data[self._bom : offset]:
+            return None
+        return len(prefix)
+
     def span(self, line: int, column: int, text: str) -> Span | None:
         """Return the bytes of *text*, only if it is exactly at this position."""
         if not self.line(line).startswith(text, max(column, 0)) or column < 0:
             return None
         start = self.starts[line - 1] + column
-        first = self._bom + len(self.text[:start].encode(self.encoding))
+        first = self._byte_offset(start)
         span = Span(first, first + len(text.encode(self.encoding)))
         return (
             span
@@ -105,16 +142,16 @@ class SourceFile:
         if span is None or not self._bom <= span.start < span.end <= len(self.data):
             return None
         try:
-            if self.text.encode(self.encoding) != self.data[self._bom :]:
+            if (
+                not self._utf8_exact
+                and self.text.encode(self.encoding) != self.data[self._bom :]
+            ):
                 return None
             positions = []
             for offset in span:
-                prefix = self.data[self._bom : offset].decode(
-                    self.encoding, errors="strict"
-                )
-                if prefix.encode(self.encoding) != self.data[self._bom : offset]:
+                char = self._character_offset(offset)
+                if char is None:
                     return None
-                char = len(prefix)
                 if self.text[char - 1 : char + 1] == "\r\n":
                     return None
                 line = bisect_right(self.starts, char)
@@ -135,8 +172,8 @@ class SourceFile:
             a = self.starts[first - 1]
             b = self.starts[end - 2] + len(self.line(end - 1))
             span = Span(
-                self._bom + len(self.text[:a].encode(self.encoding)),
-                self._bom + len(self.text[:b].encode(self.encoding)),
+                self._byte_offset(a),
+                self._byte_offset(b),
             )
             return self.physical_range(path, span)
         except (UnicodeError, LookupError):
@@ -151,7 +188,7 @@ def _cell_start(line: str, index: int) -> int | None:
     return pipes[index] + 1 if index < len(pipes) else None
 
 
-def exact_word_offsets(content: str, word: str) -> list[int]:
+def exact_word_offsets(content: str) -> dict[str, list[int]]:
     """Authored positions, excluding code; lexical syntax masks escaped words."""
     from .syntax import scan_references
 
@@ -159,9 +196,10 @@ def exact_word_offsets(content: str, word: str) -> list[int]:
     # Native Markdown punctuation escapes are not identifier escapes. Retain
     # their physical offsets while exposing the punctuation to the scanner.
     masked = re.sub(r"\\(?=[!-/:-@\[-`{-~])", "\x00", masked)
-    return [
-        position for position, candidate in scan_references(masked) if candidate == word
-    ]
+    positions: dict[str, list[int]] = {}
+    for position, candidate in scan_references(masked):
+        positions.setdefault(candidate, []).append(position)
+    return positions
 
 
 def exact_inline_base(line: str, content: str, cell: int | None) -> int | None:
@@ -187,17 +225,23 @@ class LineFinder:
     """Find successive words of one line of inline content."""
 
     def __init__(self, content: str) -> None:
+        # For ordinary text the cursor and independently certified literal
+        # positions share the same index. Preserve the historical extra code
+        # masking step for the cursor when backticks occur.
+        self.exact_positions = exact_word_offsets(content)
         if "`" in content:
             content = _CODE_SPAN.sub(lambda m: "\0" * len(m.group()), content)
+            self._positions = exact_word_offsets(content)
+        else:
+            self._positions = self.exact_positions
         self._content = content
         self._cursor = 0
 
     def find(self, word: str) -> int:
         """Return the column of the next occurrence of *word*, or the last known."""
-        column = next(
-            (p for p in exact_word_offsets(self._content, word) if p >= self._cursor),
-            -1,
-        )
+        positions = self._positions.get(word, ())
+        index = bisect_left(positions, self._cursor)
+        column = positions[index] if index < len(positions) else -1
         if column < 0:
             column = self._content.find(word, self._cursor)
         if column < 0:

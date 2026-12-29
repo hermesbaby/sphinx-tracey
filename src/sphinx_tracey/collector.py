@@ -1167,6 +1167,8 @@ class Collector(SphinxTransform):
                 rows[-1] = (text + OPAQUE, mentions)
         file = self.file(source.path) if source.generated is None else None
         if file is not None and self.safe_source(source.path):
+            path = self.display(source.path)
+            placements = None
             for row, (_, found) in enumerate(rows):
                 if row >= len(contents):
                     continue
@@ -1174,9 +1176,18 @@ class Collector(SphinxTransform):
                 line, _ = self.locate(source, row)
                 witness = self.source_witness(block, source.path)
                 base = exact_inline_base(file.line(line), content, source.cell)
-                for word in dict.fromkeys(m.word for m in found.values()):
-                    mentions = [m for m in found.values() if m.word == word]
-                    columns = exact_word_offsets(masked_contents[row], word)
+                if not found:
+                    continue
+                indexed = (
+                    finders[row][0].exact_positions
+                    if row in finders
+                    else exact_word_offsets(masked_contents[row])
+                )
+                by_word: dict[str, list[Mention]] = {}
+                for mention in found.values():
+                    by_word.setdefault(mention.word, []).append(mention)
+                for word, mentions in by_word.items():
+                    columns = indexed.get(word, [])
                     if len(columns) != len(mentions):
                         continue
                     for mention, column in zip(mentions, columns, strict=True):
@@ -1203,10 +1214,16 @@ class Collector(SphinxTransform):
                             if source.cell is not None:
                                 column += content.count("|", 0, column)
                             span = file.span(line, base + column, word)
-                        physical = file.physical_range(self.display(source.path), span)
+                        physical = file.physical_range(path, span)
                         if physical:
-                            self.data.mention_ranges[mention] = self.with_placement(
-                                physical, block
+                            if placements is None:
+                                placements = self.include_placements(
+                                    self.source_context(block)
+                                )
+                            self.data.mention_ranges[mention] = (
+                                replace(physical, placements=placements)
+                                if placements
+                                else physical
                             )
         for word, flat in words.items():
             self.data.words[word] = self.data.words.get(word, ()) + tuple(flat)
