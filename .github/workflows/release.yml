@@ -81,6 +81,7 @@ jobs:
             dist/*.whl
             dist/*.tar.gz
             dist/SHA256SUMS
+            dist/check_release_controls.py
           if-no-files-found: error
 
   publish:
@@ -99,6 +100,8 @@ jobs:
       - name: Verify the exact tested bundle
         run: |
           cd dist
-          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 3
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 4
           sha256sum --check --strict SHA256SUMS
+      - name: Recheck live protection immediately before publishing
+        run: python3 dist/check_release_controls.py "$GITHUB_REPOSITORY"
       - run: uv publish --trusted-publishing always dist/*.whl dist/*.tar.gz

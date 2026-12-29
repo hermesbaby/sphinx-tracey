@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -31,9 +32,13 @@ def build(version: str, root: Path) -> None:
     )
     if {p.name for p in dist.iterdir()} - {".gitignore"} != set(names):
         raise ValueError("unexpected distribution filename")
+    # Include the exact tested read-only control checker for a second
+    # preflight after the protected environment's approval, without checkout.
+    control = "check_release_controls.py"
+    shutil.copyfile(root / "tools" / control, dist / control)
     manifest = "".join(
         f"{hashlib.sha256((dist / name).read_bytes()).hexdigest()}  {name}\n"
-        for name in names
+        for name in (*names, control)
     )
     (dist / "SHA256SUMS").write_text(manifest, encoding="ascii", newline="\n")
     print(manifest, end="")

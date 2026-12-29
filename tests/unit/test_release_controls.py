@@ -134,7 +134,12 @@ def test_only_validated_successful_tag_can_publish():
         for i, step in enumerate(publish_steps)
         if "uv publish --trusted-publishing always" in step.get("run", "")
     )
-    assert verification < publication
+    recheck = next(
+        i
+        for i, step in enumerate(publish_steps)
+        if "dist/check_release_controls.py" in step.get("run", "")
+    )
+    assert verification < recheck < publication
     for workflow in (ROOT / ".github/workflows").glob("*.yml"):
         if workflow.name != "release.yml":
             assert "uv publish" not in workflow.read_text()
