@@ -1,0 +1,10 @@
+documents               1000
+items               10000
+references              30000
+native clean build      88.2 s
+Tracey clean build      200.0 s
+unchanged rebuild       16.3 s
+derivation of the model 2.88 s
+stored facts            34.7 MB
+model, peak memory      48 MB
+diagnostics             none
