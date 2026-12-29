@@ -116,6 +116,11 @@ jobs:
         run: |
           set -o pipefail
           uv run --locked python -u tools/benchmark.py --acceptance --repeats 3 --verify-changed --skip-memory --json reference-performance.json 2>&1 | tee reference-performance.log
+      - name: Characterize representative distributed inventory workload
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run --locked python -u tools/benchmark_federation.py --json federation-performance.json 2>&1 | tee federation-performance.log
       - name: Retain timings and diagnostics, including failed runs
         if: always()
         uses: actions/upload-artifact@v4
@@ -125,6 +130,8 @@ jobs:
             reference-performance.json
             reference-performance.log
             similarity-quality.json
+            federation-performance.json
+            federation-performance.log
 
   installed-distributions:
     strategy:

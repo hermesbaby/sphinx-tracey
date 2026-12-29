@@ -289,7 +289,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-016 — Inherited TIF exact-string schema constraints
 
 - Severity: High.
-- Status: Corrected; exact-revision CI passed; independent corrective review outstanding.
+- Status: Corrected; independently checked against the raw-schema oracle and candidate CI.
 - Work package: WP-17.
 - Affected requirements: REQ-054, REQ-055, REQ-068; TST-48 and TST-54.
 
@@ -304,7 +304,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-017 — Duplicate PDF transparency-group dictionary entries
 
 - Severity: Medium (open quality risk; no demonstrated destination or semantic failure).
-- Status: Corrected locally; actual candidate and independent corrective verification outstanding.
+- Status: Closed on candidate 025acbd; integration verification required.
 - Work package: WP-16 discovery; WP-17 quality assessment.
 - Affected requirement and scenario: REQ-040, TST-29.
 
@@ -312,5 +312,17 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action and closure criteria.** Determine whether the duplicate entries originate from the native PDF artwork converter, the PDF inclusion driver or their combination, and assess rendering/interoperability impact. Preserve the actual output evidence; correct the cause if feasible and verify the resulting actual PDF with a strict structural check and the original link/layout/destination controls. Do not merely suppress the reader warning. A justified residual risk, if correction is not appropriate within scope, requires explicit documented disposition before G4.
 
-
 **Corrective evidence.** The SHA-256-verified TinyTeX v2026.12.04 archive with the CI package setup reproduces the problem on a minimal transparent SVG converted by Inkscape. Its pdftex.def sets the extra transparency-group flag on every PDF inclusion; pdfTeX also copies the input page's group. The strict reader rejects the unmodified witness. The binder-only compatibility layer restores the earlier no-synthetic-group behavior, retains the original group and fails if the affected driver interface changes unexpectedly. The executable fixture passes with the correction; the corrected and original minimal witnesses render to byte-identical PNG at 100 dpi in Poppler (SHA-256 78814427f165810ca1145430cf06832a8cd14a6df809fa39bcf24b86c034ce12). The full compiled PDF now has a strict reachable-object structural checker; exact CI and the existing destination and layout checks remain required. No runtime or general user Sphinx configuration is changed.
+
+**Actual candidate verification.** The downloaded artifact 18155645023 from [documentation run 52544583380](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52544583380) on 025acbd passed an independent strict read of 7,242 reachable objects, 233 pages, 1,571 internal links and 2,246 destinations with zero problems. The PDF SHA-256 is `84e44fec6d905f84fba03bae47700bd1bc0d6174a2949ed763b3d778ecc53a4b`. Both downloaded HTML and PDF passed exact external Handbook link checks. These are actual candidate artifacts, not mock layouts. The standalone reader and regression fixture corroborate the correction; repeat on the integration candidate.
+
+### ^RF-018 — Unbounded family similarity index allocation
+
+- Severity: Medium.
+- Status: Corrected locally; exact candidate verification pending.
+- Work package: WP-17.
+- Affected requirement and scenario: REQ-042, TST-31.
+
+**Finding.** The family deletion-key index creates strings proportional to the square of a family name's length. Unlike the identifier suggestion index, it did not bound this intermediate allocation.
+
+**Correction and evidence.** The red test rejects index construction for a 2,048-character family and compares against exhaustive scoring in both directions. Bound the total estimated key-character budget and individual indexed family lengths, retaining exact scorer fallback for over-budget families and queries. No change to identifier grammar or fuzzy semantics. The red fixture failed before correction; all 52 similarity tests and the held-out quality calibration passed afterward. The separate CI candidate and final integrated result must verify the correction.

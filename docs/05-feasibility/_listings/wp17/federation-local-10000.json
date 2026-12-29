@@ -1,0 +1,34 @@
+{
+  "providers": [
+    {
+      "project": "system",
+      "items": 3000,
+      "seconds": 7.397475650999922,
+      "index_bytes": 2403061,
+      "inventory_revision": "5719a5efe7e03f1ed8737c437b5572e6f4c30e56"
+    },
+    {
+      "project": "components",
+      "items": 3000,
+      "seconds": 6.913939981000112,
+      "index_bytes": 2448069,
+      "inventory_revision": "3dbde9152685235b719002b1f530086312b80400"
+    }
+  ],
+  "consumer_items": 4000,
+  "total_items": 10000,
+  "cross_repository_occurrences": 8000,
+  "clean_seconds": 11.518568063999965,
+  "unchanged_seconds": 6.471172261999982,
+  "changed_seconds": 5.964464132000103,
+  "changed_fresh_seconds": 9.988897956999836,
+  "index_bytes": 14869331,
+  "changed_index_bytes": 14870153,
+  "semantic_digest": "531f2300c10516796183c930582b3bd496a2249c97e41e4fce8375ba4f5dd804",
+  "changed_digest": "0237d1318a5b253502d538db07cb9068803adbf87fb33ab46d468966eb530beb",
+  "changed_clean_digest": "0237d1318a5b253502d538db07cb9068803adbf87fb33ab46d468966eb530beb",
+  "supplier_refs_unchanged": true,
+  "largest_child_peak_rss_bytes": 434540544,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16"
+}
