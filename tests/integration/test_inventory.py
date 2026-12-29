@@ -1952,3 +1952,20 @@ def test_dirty_rendered_index_cannot_be_consumed(project, hub):
     model = load(consumer.build("tracey").out / "index.tracey.json")
     assert not model["selection"]["complete"]
     assert model["selection"]["inventoryInputs"][0]["status"] == "unavailable"
+
+
+def test_filesystem_index_without_public_base_is_semantic_only(project):
+    from sphinx_tracey.tif import load
+
+    producer = project("producer", "# Root ^SYS-001\n")
+    producer.site.conf('project = "producer"\n')
+    producer.commit()
+    output = producer.build(strict=True).out
+    consumer = project("consumer", "# Root ^REQ-001\n\nReferences SYS-001.\n")
+    consumer.site.conf(
+        f'project = "consumer"\ntracey_inventory = [{str(output) + "/"!r}]\n'
+    )
+    consumer.commit()
+    model = load(consumer.build("tracey").out / "index.tracey.json")
+    assert any(item["identity"]["id"] == "SYS-001" for item in model["items"])
+    assert not any(d["item"]["id"] == "SYS-001" for d in model["destinations"])

@@ -7,6 +7,7 @@ import os
 import tempfile
 from http.client import HTTPException
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
@@ -41,7 +42,9 @@ def write_rendered_index(app):
     context = SourceContext.discover(Path(app.srcdir))
     sync = Synchronizer("", str(app.config.project), context)
     data = None
-    if not sync.ineligible(app, model):
+    if sync.project not in {"", "Project name not set"} and not sync.ineligible(
+        app, model
+    ):
         try:
             data = sync.snapshot(app, model, rendered=True).tif
         except (TIFError, SnapshotError):
@@ -88,6 +91,14 @@ class DirectIndex(Synchronizer):
                     destination["uri"] = urljoin(self.url, destination["uri"])
                     if not safe_uri(destination["uri"]):
                         raise SnapshotError("unsafe resolved destination")
+        else:
+            # A filesystem-relative URL is not relative to the consumer's site.
+            # Do not leak absolute host paths or invent a network destination.
+            snapshot.tif["destinations"] = [
+                d
+                for d in snapshot.tif["destinations"]
+                if urlsplit(d["uri"]).scheme in {"http", "https"}
+            ]
         return snapshot
 
     def load(self):
@@ -102,7 +113,11 @@ class DirectIndex(Synchronizer):
             with file_lock(cache.with_suffix(".lock")):
                 try:
                     data = self.read()
-                except (OSError, HTTPException):
+                except (OSError, HTTPException) as exc:
+                    if isinstance(exc, HTTPError) and exc.code in {401, 403}:
+                        self.report(
+                            "inventory_authentication", "no access to the direct index"
+                        )
                     with cache.open("rb") as stream:
                         data = stream.read(MAX_BYTES + 1)
                     if len(data) > MAX_BYTES:
