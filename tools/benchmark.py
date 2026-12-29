@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import io
 import json
+import math
 import pickle
 import platform
 import random
@@ -46,6 +47,78 @@ FAMILIES = (
     "UC",
     "SRS-CAMERA",
 )
+
+
+# Fixed semantic witnesses from the frozen serial and parallel optimized
+# reference runs. Update only for an authorized, independently verified semantic
+# change, never to hide an unexpected difference.
+REFERENCE_DIGESTS = {
+    "semantic_sha256": "b1a016cc121d52a9fe09c865d7ba1e7b728b68a4b7811d3ff44d6234e056826b",
+    "changed_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a",
+    "changed_clean_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a",
+}
+RATIO_LIMITS = {
+    "tracey_clean_seconds": 3.0,
+    "unchanged_seconds": 0.5,
+    "one_document_changed_seconds": 1.5,
+}
+SIZE_LIMITS = {"stored_facts_bytes": 30 * 1024**2, "index_bytes": 32 * 1024**2}
+
+
+def positive(value: object) -> bool:
+    return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+
+def paired_ratios(samples: list[dict]) -> dict[str, list[float]]:
+    return {
+        key: [sample[key] / sample["native_clean_seconds"] for sample in samples]
+        for key in RATIO_LIMITS
+    }
+
+
+def acceptance_failures(report: dict) -> list[str]:
+    """Evaluate every mandatory observation of the fixed reference protocol."""
+    failures = []
+    if not str(report.get("platform", "")).startswith("Linux-"):
+        failures.append("Linux reference runner required")
+    if report.get("parallel") != 1:
+        failures.append("one worker required")
+    rss = report.get("process_peak_rss_bytes")
+    if type(rss) is not int or not 0 < rss <= 2 * 1024**3:
+        failures.append("invalid or excessive process peak RSS")
+    samples = report.get("samples")
+    if not isinstance(samples, list) or len(samples) != 3:
+        return [*failures, "exactly three fresh trials required"]
+    times_valid = True
+    for number, sample in enumerate(samples, 1):
+        if not isinstance(sample, dict):
+            return [*failures, f"trial {number}: missing observation"]
+        expected = {
+            "documents": 1000,
+            "items": 10000,
+            "references": 30000,
+            "diagnostics": {},
+            **REFERENCE_DIGESTS,
+        }
+        for key, value in expected.items():
+            if sample.get(key) != value:
+                failures.append(f"trial {number}: unexpected {key}")
+        for key, limit in SIZE_LIMITS.items():
+            size = sample.get(key)
+            if type(size) is not int or not 0 < size <= limit:
+                failures.append(f"trial {number}: invalid or excessive {key}")
+        for key in ("native_clean_seconds", *RATIO_LIMITS):
+            if not positive(sample.get(key)):
+                times_valid = False
+                failures.append(f"trial {number}: invalid {key}")
+    if times_valid:
+        for key, ratios in paired_ratios(samples).items():
+            median = statistics.median(ratios)
+            if median > RATIO_LIMITS[key]:
+                failures.append(
+                    f"{key}: median paired ratio {median:.3f} exceeds {RATIO_LIMITS[key]}"
+                )
+    return failures
 
 
 def generate(root: Path, documents: int, items: int) -> None:
@@ -82,6 +155,7 @@ def build(root: Path, extension: str, parallel: int = 1) -> tuple[float, Sphinx]
     )
     with patch_docutils(root), docutils_namespace():
         start = time.perf_counter()
+        warnings = io.StringIO()
         app = Sphinx(
             root,
             root,
@@ -89,10 +163,15 @@ def build(root: Path, extension: str, parallel: int = 1) -> tuple[float, Sphinx]
             root / "_cache" / extension,
             "html",
             status=None,
-            warning=io.StringIO(),
+            warning=warnings,
+            warningiserror=True,
             parallel=parallel,
         )
         app.build()
+        if app.statuscode:
+            raise RuntimeError(
+                f"strict {extension} build failed: {warnings.getvalue()}"
+            )
         return time.perf_counter() - start, app
 
 
@@ -153,7 +232,11 @@ def measure(
             shutil.rmtree(root / "_cache" / "sphinx_tracey")
             shutil.rmtree(root / "_out" / "sphinx_tracey")
             build(root, "sphinx_tracey", parallel)
-            if result["changed_semantic_sha256"] != digest():
+            result["changed_clean_semantic_sha256"] = digest()
+            if (
+                result["changed_semantic_sha256"]
+                != result["changed_clean_semantic_sha256"]
+            ):
                 raise RuntimeError("changed incremental build differs from clean build")
         return result
 
@@ -164,6 +247,11 @@ def main() -> None:
     parser.add_argument("--items", type=int, default=10, help="per document")
     parser.add_argument("--parallel", type=int, default=1)
     parser.add_argument("--repeats", type=int, default=1)
+    parser.add_argument(
+        "--acceptance",
+        action="store_true",
+        help="enforce the reference acceptance criteria",
+    )
     parser.add_argument("--skip-memory", action="store_true")
     parser.add_argument(
         "--verify-changed",
@@ -174,6 +262,15 @@ def main() -> None:
     args = parser.parse_args()
     if min(args.documents, args.items, args.parallel, args.repeats) < 1:
         parser.error("document, item, worker and repeat counts must be positive")
+    if args.acceptance and (
+        (args.documents, args.items, args.parallel, args.repeats) != (1000, 10, 1, 3)
+        or not args.verify_changed
+        or not args.skip_memory
+        or platform.system() != "Linux"
+    ):
+        parser.error(
+            "acceptance requires the serial Linux reference, three trials, --verify-changed and --skip-memory"
+        )
     samples = []
     for repeat in range(args.repeats):
         sample = measure(
@@ -207,9 +304,25 @@ def main() -> None:
         result["process_peak_rss_bytes"] = (
             resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
         )
+    ratios = paired_ratios(samples)
+    result["paired_ratios"] = ratios
+    result["median_paired_ratios"] = {
+        key: statistics.median(values) for key, values in ratios.items()
+    }
+    result["elapsed_ranges_seconds"] = {
+        key: [
+            min(sample[key] for sample in samples),
+            max(sample[key] for sample in samples),
+        ]
+        for key in medians
+    }
+    if args.acceptance:
+        result["acceptance_failures"] = acceptance_failures(result)
     print(json.dumps(result, indent=2))
     if args.json:
         args.json.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    if args.acceptance and result["acceptance_failures"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
