@@ -144,6 +144,47 @@ class Statement(NamedTuple):
 
 
 @dataclass(slots=True)
+class MentionRanges:
+    """Compact byte witnesses; reconstruct complete ranges only for resolved facts."""
+
+    contexts: list[tuple[str, str, str, tuple[PhysicalRange, ...]]] = field(
+        default_factory=list
+    )
+    indexes: dict[tuple[str, str, str, tuple[PhysicalRange, ...]], int] = field(
+        default_factory=dict
+    )
+    records: dict[Mention, tuple[int, ...]] = field(default_factory=dict)
+
+    def context(self, path, digest, encoding, placements) -> int:
+        key = path, digest, encoding, placements
+        if key not in self.indexes:
+            self.indexes[key] = len(self.contexts)
+            self.contexts.append(key)
+        return self.indexes[key]
+
+    def record(self, mention: Mention, context: int, coordinates, span: Span) -> None:
+        self.records[mention] = (context, *coordinates, *span)
+
+    def get(self, mention: Mention) -> PhysicalRange | None:
+        value = self.records.get(mention)
+        if value is None:
+            return None
+        context, first_line, first_column, last_line, last_column, start, end = value
+        path, digest, encoding, placements = self.contexts[context]
+        return PhysicalRange(
+            path,
+            digest,
+            encoding,
+            first_line,
+            first_column,
+            last_line,
+            last_column,
+            Span(start, end),
+            placements,
+        )
+
+
+@dataclass(slots=True)
 class DocumentData:
     """Everything that reading one document yields."""
 
@@ -153,7 +194,7 @@ class DocumentData:
     #: because nearly every word is an identifier by its grammar.
     words: dict[str, tuple[int, ...]] = field(default_factory=dict)
     statements: list[Statement] = field(default_factory=list)
-    mention_ranges: dict[Mention, PhysicalRange] = field(default_factory=dict)
+    mention_ranges: MentionRanges = field(default_factory=MentionRanges)
     diagnostics: list[Diagnostic] = field(default_factory=list)
     #: ``path -> SHA-256`` of observed authored/semantic source inputs (REQ-013).
     sources: dict[str, str] = field(default_factory=dict)

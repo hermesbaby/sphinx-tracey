@@ -130,14 +130,20 @@ class SourceFile:
             return None
         start = self.starts[line - 1] + column
         first = self._byte_offset(start)
-        span = Span(first, first + len(text.encode(self.encoding)))
-        return (
-            span
-            if self.data[span.start : span.end] == text.encode(self.encoding)
-            else None
-        )
+        encoded = text.encode(self.encoding)
+        span = Span(first, first + len(encoded))
+        return span if self.data[span.start : span.end] == encoded else None
 
-    def physical_range(self, path: str, span: Span | None) -> PhysicalRange | None:
+    def inline_witness(self, line: int, column: int, text: str):
+        """Certify a literal single-line match and its exact physical coordinates."""
+        span = self.span(line, column, text)
+        if span is None:
+            return None, None
+        if self._utf8_exact and text:
+            return span, (line, column + 1, line, column + len(text) + 1)
+        return span, self.range_coordinates(span)
+
+    def range_coordinates(self, span: Span | None) -> tuple[int, int, int, int] | None:
         """Map exact original byte boundaries; never convert a guessed range."""
         if span is None or not self._bom <= span.start < span.end <= len(self.data):
             return None
@@ -156,9 +162,15 @@ class SourceFile:
                     return None
                 line = bisect_right(self.starts, char)
                 positions.extend((line, char - self.starts[line - 1] + 1))
-            return PhysicalRange(path, self.digest, self.encoding, *positions, span)
+            return tuple(positions)
         except (UnicodeError, LookupError):
             return None
+
+    def physical_range(self, path: str, span: Span | None) -> PhysicalRange | None:
+        coordinates = self.range_coordinates(span)
+        if coordinates is None:
+            return None
+        return PhysicalRange(path, self.digest, self.encoding, *coordinates, span)
 
     def line_range(self, path: str, first: int, end: int) -> PhysicalRange | None:
         """Full physical lines of a witnessed native block, excluding trailing blanks."""

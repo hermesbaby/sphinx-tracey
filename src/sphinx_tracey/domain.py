@@ -39,7 +39,7 @@ class TraceyDomain(Domain):
     object_types = {"item": ObjType("item")}
     initial_data = {"documents": {}, "fingerprints": {}, "labels": {}}
     #: Increment when the stored data change.
-    data_version = 13
+    data_version = 14
 
     app: Sphinx
     model: Model | None = None
@@ -210,16 +210,21 @@ class TraceyDomain(Domain):
             used.setdefault(occurrence.docname, set()).add(
                 (occurrence.target, occurrence.status, targets.get(occurrence.target))
             )
-        everything = repr(
-            (
-                sorted(targets.items()),
-                list(model.edges),
-                [o for o in model.occurrences if o.resource is not None],
-                sorted(self.env.titles),
-                [self.env.titles[name].astext() for name in sorted(self.env.titles)],
-                sorted((str(k), max(v)) for k, v in model.slots.items()),
+        everything = ""
+        if any(document.views for document in self.documents.values()):
+            everything = repr(
+                (
+                    sorted(targets.items()),
+                    list(model.edges),
+                    [o for o in model.occurrences if o.resource is not None],
+                    sorted(self.env.titles),
+                    [
+                        self.env.titles[name].astext()
+                        for name in sorted(self.env.titles)
+                    ],
+                    sorted((str(k), max(v)) for k, v in model.slots.items()),
+                )
             )
-        )
         analysis_fingerprint = ""
         if any(document.analysis_view for document in self.documents.values()):
             from .tif import TIFError, dumps
