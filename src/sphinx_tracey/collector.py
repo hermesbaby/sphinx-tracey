@@ -164,6 +164,7 @@ class Collector(SphinxTransform):
     def apply(self, **kwargs: object) -> None:
         document = self.document
         self.data = DocumentData()
+        self._words: dict[str, list[int]] = {}
         self.files: dict[str, SourceFile | None] = {}
         self.paths: dict[str, str] = {}
         self._safe_sources: dict[str, bool] = {}
@@ -245,6 +246,7 @@ class Collector(SphinxTransform):
                         ),
                     )
                 )
+        self.data.words = {word: tuple(flat) for word, flat in self._words.items()}
         domain.documents[docname] = self.data
 
     def is_authored(self, path: Path) -> bool:
@@ -1150,7 +1152,6 @@ class Collector(SphinxTransform):
                     masked[left:right] = "\0" * (right - left)
             masked_contents.append("".join(masked))
             start += len(content) + 1
-        words: dict[str, list[int]] = {}
         for atom in atoms(block):
             text, mentions = rows[-1]
             row = len(rows) - 1
@@ -1173,7 +1174,7 @@ class Collector(SphinxTransform):
                             column = 0
                     else:
                         column = 0 if base is None else base + column + 1
-                    words.setdefault(word, []).extend((index, line, column))
+                    self._words.setdefault(word, []).extend((index, line, column))
                     mentions[len(text) + position] = Mention(word, index, line, column)
                 rows[-1] = (text + atom.text, mentions)
             elif atom.kind == "object":
@@ -1242,8 +1243,6 @@ class Collector(SphinxTransform):
                             self.data.mention_ranges.record(
                                 mention, range_context, coordinates, span
                             )
-        for word, flat in words.items():
-            self.data.words[word] = self.data.words.get(word, ()) + tuple(flat)
         self.collect_row_subject(block, rows)
         header, in_row = self.column_header(block)
         if header:

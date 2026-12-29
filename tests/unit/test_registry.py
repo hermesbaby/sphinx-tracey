@@ -341,3 +341,27 @@ def test_order_of_documents_is_irrelevant(corpus):
     for seed in range(3):
         random.Random(seed).shuffle(items)
         assert build_model(dict(items)) == expected
+
+
+def test_repeated_diagnostics_reuse_complete_registry_queries(corpus, monkeypatch):
+    """TST-31: repeated candidates reuse queries, not diagnostic evidence."""
+    from collections import Counter
+
+    from sphinx_tracey.registry import _Builder
+
+    counts = Counter()
+    for method in ("classify", "suggest", "typo"):
+        original = getattr(_Builder, method)
+
+        def counted(self, value, original=original, method=method):
+            counts[method] += 1
+            return original(self, value)
+
+        monkeypatch.setattr(_Builder, method, counted)
+    corpus.define("REQ-001")
+    for number in range(10):
+        corpus.mention("REQ-002", "RQE-001", doc=f"doc-{number}")
+    model = corpus.build()
+    assert counts == {"classify": 2, "suggest": 1, "typo": 1}
+    assert codes(model).count("undefined_reference") == 10
+    assert codes(model).count("potential_typo") == 10
