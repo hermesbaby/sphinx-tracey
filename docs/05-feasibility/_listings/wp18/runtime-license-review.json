@@ -1,0 +1,515 @@
+{
+  "lock_sha256": "a0d5443a4790228b7442d36d6a86c72c42fe4c0704b58961eb748a34f52e2e79",
+  "runtime_dependencies": [
+    {
+      "name": "alabaster",
+      "version": "1.0.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "marker": null,
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "babel",
+      "version": "2.19.0",
+      "marker": null,
+      "license_expression": "BSD-3-Clause",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "marker": null,
+      "license_expression": null,
+      "license": "MPL-2.0",
+      "license_classifiers": [
+        "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+      ],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "marker": null,
+      "license_expression": null,
+      "license": "MIT",
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "click",
+      "version": "8.1.8",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "marker": "sys_platform == \"win32\"",
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [],
+      "evidence": "PyPI version metadata (Windows conditional runtime dependency)"
+    },
+    {
+      "name": "docutils",
+      "version": "0.22.4",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: Public Domain",
+        "License :: OSI Approved :: BSD License",
+        "License :: OSI Approved :: GNU General Public License (GPL)"
+      ],
+      "license_files": [
+        "COPYING.rst",
+        "licenses/BSD-0-Clause.rst",
+        "licenses/BSD-2-Clause.rst",
+        "licenses/gpl-3-0.txt"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "marker": null,
+      "license_expression": "BSD-3-Clause",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE.md"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "imagesize",
+      "version": "2.0.2",
+      "marker": null,
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE.rst"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "marker": null,
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "COPYING"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "jsonschema-rs",
+      "version": "0.68.0",
+      "marker": null,
+      "license_expression": null,
+      "license": "MIT",
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "marker": null,
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "COPYING"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.4.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "LICENSE",
+        "LICENSE.markdown-it"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "marker": null,
+      "license_expression": "BSD-3-Clause",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "mdit-py-plugins",
+      "version": "0.8.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "myst-parser",
+      "version": "5.2.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "marker": null,
+      "license_expression": "Apache-2.0 OR BSD-2-Clause",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE",
+        "LICENSE.APACHE",
+        "LICENSE.BSD"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "pygments",
+      "version": "2.21.1",
+      "marker": null,
+      "license_expression": "BSD-2-Clause",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "AUTHORS",
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.5",
+      "marker": null,
+      "license_expression": null,
+      "license": "MIT",
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "rapidfuzz",
+      "version": "3.14.7",
+      "marker": null,
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "marker": null,
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "COPYING"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "marker": null,
+      "license_expression": null,
+      "license": "Apache-2.0",
+      "license_classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_files": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "marker": null,
+      "license_expression": null,
+      "license": "MIT",
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "roman-numerals",
+      "version": "4.1.0",
+      "marker": null,
+      "license_expression": "0BSD OR CC0-1.0",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENCE.rst"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.12.2",
+      "marker": null,
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "shellingham",
+      "version": "1.5.4",
+      "marker": null,
+      "license_expression": null,
+      "license": "ISC License",
+      "license_classifiers": [
+        "License :: OSI Approved :: ISC License (ISCL)"
+      ],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "snowballstemmer",
+      "version": "3.2.1",
+      "marker": null,
+      "license_expression": null,
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "license_files": [
+        "COPYING"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "sphinx",
+      "version": "9.1.1",
+      "marker": null,
+      "license_expression": "BSD-2-Clause",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE.rst"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "sphinxcontrib-applehelp",
+      "version": "2.0.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "sphinxcontrib-devhelp",
+      "version": "2.0.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "sphinxcontrib-htmlhelp",
+      "version": "2.1.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "sphinxcontrib-jsmath",
+      "version": "2.0.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "LICENCE.rst"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "sphinxcontrib-qthelp",
+      "version": "2.0.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "sphinxcontrib-serializinghtml",
+      "version": "2.0.0",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "typer",
+      "version": "0.15.4",
+      "marker": null,
+      "license_expression": null,
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "marker": null,
+      "license_expression": "PSF-2.0",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.1",
+      "marker": null,
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "evidence": "installed Linux runtime package metadata"
+    }
+  ]
+}

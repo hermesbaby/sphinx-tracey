@@ -626,7 +626,36 @@ class Renderer(native.SphinxRenderer):
         *,
         block_text=None,
     ):
-        from .adapters import observe_templates
+        from .adapters import blocked_dbm_snapshot, observe_templates
+
+        if name == "datatemplate:dbm":
+            from myst_parser.parsers.directives import MarkupError, parse_directive_text
+
+            # Use native argument/option parsing before invoking the loader.
+            # Malformed directives retain their normal native diagnostics.
+            try:
+                from sphinxcontrib.datatemplates.domain import DataTemplateDomain
+
+                parsed = parse_directive_text(
+                    DataTemplateDomain.directives["dbm"],
+                    first_line,
+                    content,
+                    line=position if block_text is not None else None,
+                    additional_options=additional_options,
+                )
+            except (ImportError, MarkupError):
+                pass
+            else:
+                problem = blocked_dbm_snapshot(
+                    self,
+                    parsed.arguments,
+                    parsed.options,
+                    self.document["source"],
+                    position,
+                )
+                if problem is not None:
+                    self._last_generated_origin = None
+                    return [problem]
 
         previous_list = self._list_table
         list_id = id(content) if name == "list-table" else previous_list

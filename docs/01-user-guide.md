@@ -61,7 +61,7 @@ Open `_build/html/index.html` in a browser. The definition caret is replaced by 
 Illustrative source and rendered result. The exact typography depends on the Sphinx theme.
 ~~~
 
-To inspect the underlying model, run `sphinx-build -b tracey -W . _build/tracey` and open `_build/tracey/tracey.json`. It records the two items, the verification relationship, its authored evidence and any diagnostics. The matrix and hyperlinks are generated output, not additional evidence.
+To inspect the underlying model, run `sphinx-build -b tracey -W . _build/tracey` and open `_build/tracey/index.tracey.json` (the canonical interchange index). It records the two items, the verification relationship, its authored evidence and any diagnostics. The matrix and hyperlinks are generated output, not additional evidence.
 
 This tutorial uses implemented functionality. For reproducible development of Tracey itself, follow the locked setup in [CONTRIBUTING.md](https://github.com/hermesbaby/sphinx-tracey/blob/main/CONTRIBUTING.md). The [continuation](06-continuation.md) records acceptance evidence and outstanding release gates.
 
@@ -76,6 +76,12 @@ extensions = ["myst_parser", "sphinx_tracey"]
 ~~~
 
 Most projects need no Tracey-specific configuration. To participate in distributed traceability, configure the Git inventory URL (configuration key `tracey_inventory`). Project identity is derived from standard Sphinx project metadata; no separately configured project or branch is required.
+
+### Trust boundaries
+
+Build only documentation projects and sources you trust. Sphinx executes Python configuration and extensions, and native markup may read local resources or generate active output. Tracey is not a sandbox for Sphinx, native renderers, data modules or TeX. Run builds of unreviewed sources in a disposable, isolated environment with no secrets, private mounts, production publication credentials or unrestricted network access. Review actual rendered outputs before publishing them. The standalone interchange validator consumes untrusted JSON as data without executing it or following embedded destinations; that guarantee does not make an arbitrary Sphinx build safe. Consult the current dependency security disposition in the [continuation](06-continuation.md).
+
+For native DBM data templates, use a stable database snapshot. Python's SQLite DBM backend may use WAL journaling by default, where a nominally read-only open can create journal files and the main file alone is not a complete source witness. Prepare a checkpointed rollback-journal copy or a stable traditional DBM backend outside Tracey. The explicit native DBM directive rejects a SQLite WAL-mode or active-journal source rather than modifying or certifying it.
 
 ## Definitions and references
 
@@ -514,7 +520,7 @@ sphinx-build -b html -W . _build/html
 sphinx-build -b tracey -W . _build/tracey
 ~~~
 
-The index lists incoming verification relationships for each requirement. The matrix has requirements as rows and tests as columns: three marked cells, with one and two incoming verification relationships respectively. A repeated declaration of the same source/type/target adds evidence, not another edge or an additional coverage count. The neutral review heading has exactly one valid orientation because the configured pair is AUDIT to REQ. The generic rationale mention is independent of that review relationship. The document section contains the requirements but does not add semantic containment edges. Open `_build/tracey/tracey.json` to inspect `items`, `occurrences`, `relationships` and `diagnostics`.
+The index lists incoming verification relationships for each requirement. The matrix has requirements as rows and tests as columns: three marked cells, with one and two incoming verification relationships respectively. A repeated declaration of the same source/type/target adds evidence, not another edge or an additional coverage count. The neutral review heading has exactly one valid orientation because the configured pair is AUDIT to REQ. The generic rationale mention is independent of that review relationship. The document section contains the requirements but does not add semantic containment edges. Open `_build/tracey/index.tracey.json` to inspect `items`, `occurrences`, `relationships` and `diagnostics`.
 
 The coverage rule is optional and project-specific. It counts unique direct relationships of the selected type for locally defined items in the configured numbered family. By default the direction is incoming, the type is `references`, the minimum is one, and severity is warning. Use `max` for an upper bound and `"severity": "error"` when specifying a stricter project policy in Python configuration. An absent `max` means no upper bound. Changing the content to remove all verification declarations targeting the second requirement makes the constraint fail; a generic mention of that requirement or an indirect path does not satisfy the rule. A strict build treats warnings as failures as well. This is a declared-link completeness check, not an execution or compliance certificate.
 

@@ -356,6 +356,18 @@ def test_native_template_loaders(site, monkeypatch, kind, file, content, express
     if kind == "dbm":
         with dbm.open(str(site.src / file), "c") as data:
             data["target"] = "REQ-001"
+        # Python 3.13 may create SQLite DBM files in WAL mode by default.
+        # Prepare a stable immutable fixture before taking source snapshots.
+        if dbm.whichdb(str(site.src / file)) == "dbm.sqlite3":
+            import sqlite3
+
+            connection = sqlite3.connect(site.src / file)
+            try:
+                assert connection.execute("PRAGMA journal_mode=delete").fetchone() == (
+                    "delete",
+                )
+            finally:
+                connection.close()
     elif kind == "import-module":
         site.put(file + ".py", content)
         monkeypatch.syspath_prepend(str(site.src))
@@ -990,3 +1002,33 @@ def test_plantuml_native_html(site):
         ("FIG-001", "references", "REQ-001"),
         ("FIG-002", "references", "REQ-001"),
     }
+
+
+@pytest.mark.parametrize("syntax", ["myst", "rst", "myst-option"])
+def test_wal_dbm_input_rejected_before_native_read(site, syntax):
+    """TST-38: a DBM SQLite WAL must not create companion files or certify a stale snapshot."""
+    import sqlite3
+
+    path = site.src / "data.dbm"
+    with sqlite3.connect(path) as connection:
+        connection.execute("PRAGMA journal_mode=wal")
+        connection.execute("CREATE TABLE witness (k TEXT)")
+        connection.execute("INSERT INTO witness VALUES ('REQ-001')")
+    connection.close()
+    assert not (site.src / "data.dbm-wal").exists()
+    site.conf('extensions += ["sphinxcontrib.datatemplates"]')
+    invocation = {
+        "myst": "```{datatemplate:dbm} data.dbm\n\n^TC-001 Verification.\n\n```",
+        "myst-option": "```{datatemplate:dbm}\n:source: data.dbm\n\n^TC-001 Verification.\n\n```",
+        "rst": "```{eval-rst}\n.. datatemplate:dbm:: data.dbm\n\n   ^TC-001 Verification.\n```",
+    }[syntax]
+    before = site.snapshot()
+    result = site.model("# Project\n\n^REQ-001 Requirement.\n\n" + invocation + "\n")
+    assert "SQLite WAL" in result.warnings
+    assert "unsupported_context" in result.warnings
+    assert set(result.ids) == {"REQ-001"}
+    assert not result.edges
+    # Site.build independently checks all source files and their timestamps.
+    assert not (site.src / "data.dbm-wal").exists()
+    assert not (site.src / "data.dbm-shm").exists()
+    assert set(site.snapshot()) == {*before, "index.md"}
