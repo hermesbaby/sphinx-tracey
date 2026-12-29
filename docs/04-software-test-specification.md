@@ -291,3 +291,7 @@ A scope conformance result is passing only when observed structural membership, 
 ### ^TST-56 — Rendered index and direct consumption
 
 Verifies REQ-069 and REQ-070. Build committed and preview projects using HTML, dirhtml, LaTeX and compiled PDF; verify the fixed output filename, validate the index independently, compare the eligible HTML index with the Git publication, and confirm the preview is not an authoritative inventory. Consume from an explicit local file, directory locator and an actual HTTP server, including relative destination resolution. Exercise invalid configuration, no Git write authority, inaccessible and cached inputs, invalid replacement, dirty source, and mixed direct/Git inputs. Verify exact content digests, validity/completeness, semantic links and no transitive fetch.
+
+## Performance optimization controls
+
+Verifies REQ-042 (TST-31). Compare the baseline and candidate using the workload and measurement protocol in EXP-07. Independently compare semantic exports, diagnostics, authored physical ranges and exact source bytes. Include a repeated-word and protected-syntax control that counts lexical scans to ensure a line is not rescanned per candidate. Verify unchanged, one-document-change and clean rebuild equivalence; report validation, serialization and collection phase costs without masking failures.

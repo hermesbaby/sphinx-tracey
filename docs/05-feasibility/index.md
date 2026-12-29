@@ -32,7 +32,7 @@ EXP-01, EXP-02 and EXP-09 have partial WP-1 experimental evidence: see [parser o
 
 ## Proposed performance workloads
 
-For WP-17 and EXP-07, evaluate representative workloads of increasing size. The following item counts are proposed benchmark scenarios, not approved capacity requirements, performance limits or acceptance criteria.
+For WP-17 and EXP-07, evaluate representative workloads of increasing size. The following item counts are benchmark scenarios, not capacity requirements. The approved relative performance targets for the 10,000-item workload are specified by REQ-042.
 
 | Workload                    | Item count     |
 | --------------------------- | -------------: |
@@ -41,7 +41,9 @@ For WP-17 and EXP-07, evaluate representative workloads of increasing size. The 
 | Large project               |         10,000 |
 | Distributed corpus          |        100,000 |
 
-The existing `tools/benchmark.py` generates synthetic local documentation (default: 1,000 documents with 10 items each). Extend the evaluation as appropriate to local and distributed corpora, recording corpus composition, document counts, relationship density, configuration and reproducible environment. Measure clean and incremental build runtime, peak memory and similarity-diagnostic precision/recall, including realistic identifier distributions and known typo/false-positive controls. Use the results to propose acceptance limits for product-owner agreement; no performance gate is closed by this plan.
+The existing `tools/benchmark.py` generates synthetic local documentation (default: 1,000 documents with 10 items each). Extend the evaluation as appropriate to local and distributed corpora, recording corpus composition, document counts, relationship density, configuration and reproducible environment. Measure clean and incremental build runtime, peak memory and similarity-diagnostic precision/recall, including realistic identifier distributions and known typo/false-positive controls. Compare the 10,000-item clean and unchanged HTML runs against the immutable pre-optimization baseline with identical source fixture, toolchain, machine, worker count and measurement procedure. Report median and dispersion over at least three independent runs, native Sphinx time separately, peak process memory, and semantic equivalence excluding execution-local build metadata. Report the serial native Sphinx floor; a different worker count is a separate experiment. No performance gate is closed by this plan.
+
+Run the maintained benchmark with `uv run --locked python tools/benchmark.py --documents 1000 --items 10 --repeats 3 --verify-changed --json results.json`. Pass `--parallel 4` for a separate worker-count experiment. Compare semantic digests between baseline and candidate and record all raw sample values; the tool reports process peak RSS on Linux and model-only traced allocation peak separately.
 
 ## Historical evidence migrated from sphinx-tracey-old
 

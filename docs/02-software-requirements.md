@@ -130,7 +130,7 @@ Status: active normative specification baseline, reconciled 2026-12-27. The Rele
 : Source and inventory operations shall be reproducible, non-destructive and independent of output builder. The specified solution excludes AI/NLP inference, a proprietary database, a central reservation service, a lifecycle/approval system and certification claims.
 
 ^REQ-042
-: Similarity diagnostics and allocation plans shall be deterministic and practical for realistic corpora. Before release, the project shall benchmark and document performance and false-positive behavior.
+: Similarity diagnostics and allocation plans shall be deterministic and practical for realistic corpora. Before release, the project shall benchmark and document performance and false-positive behavior. For the reproducible 10,000-item reference workload, clean HTML and unchanged HTML rebuild elapsed times shall improve by at least a factor of five relative to the pre-optimization integrated baseline under equivalent conditions. A factor of ten is a stretch goal. All approved semantic, provenance, diagnostic and safety obligations remain applicable.
 
 ^REQ-043
 : Tracey shall provide equivalent item definitions, references, scopes, typed relationships and safe allocation for Markdown pipe tables, supported table directives (table, list-table, inline and local external csv-table), and parsed reStructuredText in eval-rst including supported local includes. It shall use format-native provenance and preserve original source bytes outside pending anchor spans. Excel and other spreadsheet formats are excluded entirely from Tracey semantics.
