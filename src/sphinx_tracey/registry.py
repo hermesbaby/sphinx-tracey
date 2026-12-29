@@ -7,8 +7,9 @@ order of the documents nor on how they were read (REQ-037, DD-04, DD-13).
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Any
 
 from .diagnostics import ERROR, WARNING, Diagnostic, Location
@@ -31,7 +32,7 @@ from .relationships import (
     Vocabulary,
     parse_family,
 )
-from .similarity import MAX_SUGGESTIONS, FamilyIndex, closest
+from .similarity import MAX_SUGGESTIONS, FamilyIndex, IdentifierIndex, closest
 from .syntax import Family, Identifier, natural_key, parse_identifier
 
 
@@ -118,6 +119,9 @@ class _Builder:
         self.families |= {parse_identifier(d.id).family for d in self.model.pending}
         self.index = FamilyIndex(self.families)
         self.members: dict[Family, list[str]] = defaultdict(list)
+        self._number_members: dict[Family, dict[int | None, list[str]]] = {}
+        self._identifier_indexes: dict[Family, IdentifierIndex] = {}
+        self._suggestions: Counter[Family] = Counter()
         for text in sorted(self.model.items, key=natural_key):
             self.members[self.model.items[text].identifier.family].append(text)
         self.check_similarity()
@@ -286,15 +290,29 @@ class _Builder:
                     filter(None, [local[known]]),
                 )
 
+    def number_members(self, family: Family, number: int | None) -> list[str]:
+        if family not in self._number_members:
+            numbers: dict[int | None, list[str]] = defaultdict(list)
+            for text in self.members[family]:
+                numbers[self.model.items[text].identifier.number].append(text)
+            self._number_members[family] = numbers
+        return self._number_members[family].get(number, [])
+
     def suggest(self, identifier: Identifier) -> list[str]:
         """Rank corrections of an unresolved reference to a known family."""
         members = self.members[identifier.family]
-        same = [
-            t
-            for t in members
-            if self.model.items[t].identifier.number == identifier.number
-        ]
-        near = [t for t in closest(identifier.text, members) if t not in same]
+        family = identifier.family
+        same = self.number_members(family, identifier.number)
+        if len(same) >= MAX_SUGGESTIONS:
+            return same[:MAX_SUGGESTIONS]
+        self._suggestions[family] += 1
+        if len(members) >= 1000 and self._suggestions[family] >= 3:
+            if family not in self._identifier_indexes:
+                self._identifier_indexes[family] = IdentifierIndex(members)
+            corrections = self._identifier_indexes[family].closest(identifier.text)
+        else:
+            corrections = closest(identifier.text, members)
+        near = [t for t in corrections if t not in same]
         return (same + near)[:MAX_SUGGESTIONS]
 
     def typo(self, identifier: Identifier) -> list[str]:
@@ -305,21 +323,22 @@ class _Builder:
             return []  # an ordinary word
         found = []
         for family in self.index.similar(identifier.family):
-            found += [
-                t
-                for t in self.members[family]
-                if self.model.items[t].identifier.number == identifier.number
-            ]
+            found += self.number_members(family, identifier.number)
         return found[:MAX_SUGGESTIONS]
 
     # References and relationships (REQ-007, REQ-014 to REQ-018)
 
     def resolve(self) -> None:
+        # The complete item/family registry is fixed during resolution.
+        # Reserve an undefined slot once, but preserve every authored finding.
+        classify = lru_cache(maxsize=65536)(self.classify)
+        suggest = lru_cache(maxsize=65536)(self.suggest)
+        typo = lru_cache(maxsize=65536)(self.typo)
         for name in sorted(self.documents):
             document = self.documents[name]
             status: dict[str, str] = {}
             for word in document.words:
-                known = self.classify(word)
+                known = classify(word)
                 if known:
                     status[word] = known
                     if known != "resolved":
@@ -329,8 +348,10 @@ class _Builder:
                 self.evaluate(name, document, statement, status, typed)
             for word, state in status.items():
                 for mention in document.mentions(word):
-                    self.record(name, document, mention, state, typed.get(mention))
-            self.report_typos(document, status)
+                    self.record(
+                        name, document, mention, state, typed.get(mention), suggest
+                    )
+            self.report_typos(document, status, typo)
 
     def classify(self, word: str) -> str | None:
         """Decide whether a word is a reference, using the complete registry."""
@@ -354,6 +375,7 @@ class _Builder:
         mention: Mention,
         state: str,
         relationship: str | None,
+        suggest: Callable[[Identifier], list[str]],
     ) -> None:
         block = document.blocks[mention.block]
         location = Location(block.path, mention.line, mention.column)
@@ -377,7 +399,7 @@ class _Builder:
                 message = f"{mention.word} has no number yet and cannot be referenced"
             else:
                 message = f"{mention.word} is not defined"
-                suggestions = self.suggest(identifier)
+                suggestions = suggest(identifier)
                 if suggestions:
                     message += f"; did you mean {' or '.join(suggestions)}?"
             if block.resource:
@@ -467,12 +489,17 @@ class _Builder:
                         ),
                     )
 
-    def report_typos(self, document: DocumentData, status: Mapping[str, str]) -> None:
+    def report_typos(
+        self,
+        document: DocumentData,
+        status: Mapping[str, str],
+        typo: Callable[[Identifier], list[str]],
+    ) -> None:
         for word in document.words:
             if word in status:
                 continue
             identifier = parse_identifier(word)
-            suggestions = self.typo(identifier) if identifier else []
+            suggestions = typo(identifier) if identifier else []
             if suggestions:
                 for mention in document.mentions(word):
                     block = document.blocks[mention.block]

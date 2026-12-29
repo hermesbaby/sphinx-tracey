@@ -32,7 +32,7 @@ EXP-01, EXP-02 and EXP-09 have partial WP-1 experimental evidence: see [parser o
 
 ## Proposed performance workloads
 
-For WP-17 and EXP-07, evaluate representative workloads of increasing size. The following item counts are proposed benchmark scenarios, not approved capacity requirements, performance limits or acceptance criteria.
+For WP-17 and EXP-07, evaluate representative workloads of increasing size. The following item counts are benchmark scenarios, not capacity requirements. The approved runtime, memory and storage limits for the 10,000-item workload are specified by REQ-042.
 
 | Workload                    | Item count     |
 | --------------------------- | -------------: |
@@ -41,7 +41,21 @@ For WP-17 and EXP-07, evaluate representative workloads of increasing size. The 
 | Large project               |         10,000 |
 | Distributed corpus          |        100,000 |
 
-The existing `tools/benchmark.py` generates synthetic local documentation (default: 1,000 documents with 10 items each). Extend the evaluation as appropriate to local and distributed corpora, recording corpus composition, document counts, relationship density, configuration and reproducible environment. Measure clean and incremental build runtime, peak memory and similarity-diagnostic precision/recall, including realistic identifier distributions and known typo/false-positive controls. Use the results to propose acceptance limits for product-owner agreement; no performance gate is closed by this plan.
+The existing `tools/benchmark.py` generates synthetic local documentation (default: 1,000 documents with 10 items each). Extend the evaluation as appropriate to local and distributed corpora, recording corpus composition, document counts, relationship density, configuration and reproducible environment. Measure clean and incremental build runtime, peak memory and similarity-diagnostic precision/recall, including realistic identifier distributions and known typo/false-positive controls. The mandatory reference consists of 1,000 generated Markdown documents with ten items each, three references per item, a fixed seed of 42 and the basic HTML theme. Use exactly three fresh source and build directories, with one worker on a dedicated Linux runner and the locked toolchain. Each trial first builds the native MyST/Sphinx project, then the same project with Tracey, then an unchanged rebuild and a one-document-change rebuild. Divide each Tracey elapsed time by the native clean elapsed time from that trial and take the median of those paired ratios. Check all three trials against the item/reference, diagnostic, digest, storage and memory obligations in REQ-042, including a fresh clean build of the edited source. Report native and absolute elapsed times and ranges in addition to the ratios; do not compare unrelated runner timings as a speedup claim. A different worker count is a separate experiment. The historical pre-optimization baseline remains comparison evidence, not the normative acceptance threshold. The product owner accepted the observed optimized performance; the former fivefold and tenfold improvement objectives are not release gates. The ratio limits provide headroom over the observed serial ratios of 2.42, 0.30 and 1.06 without depending on a particular CPU model. Memory and serialized-size ceilings likewise allow modest headroom over the measured result.
+
+Run the maintained acceptance benchmark with `uv run --locked python tools/benchmark.py --acceptance --repeats 3 --verify-changed --skip-memory --json results.json`. The acceptance command exits unsuccessfully if the reference protocol or any limit fails. The optional separately instrumented model-memory experiment is excluded from timed acceptance; whole-process RSS remains mandatory. Pass `--parallel 4` for a separate worker-count experiment. Compare semantic digests against the preserved reference witness and record all raw sample values; the tool reports process peak RSS on Linux and model-only traced allocation peak separately.
+
+### Similarity quality calibration
+
+Use the held-out labeled corpus `tests/fixtures/similarity/calibration.json` (16 deliberately authored typo pairs, 24 deliberately different engineering-family pairs). On this finite fixture, require precision of at least 90% and recall of at least 80%, with a preference for conservative suggestions. These are engineering acceptance limits for the fixture, not population estimates or guarantees for arbitrary user vocabulary. The pre-existing mandatory exact-case, known typo, numeric-variation, negative and semantic non-inference controls remain unchanged. Run `uv run --locked python tools/check_similarity_quality.py`; verify both orientations and the indexed result against the direct scorer. Report the confusion counts, false positives and missed typos; do not make fuzzy identity or allocation decisions.
+
+### Distributed workload evaluation
+
+Run `uv run --locked python tools/benchmark_federation.py --json federation.json` in a disposable workspace. The default experiment builds two independent 3,000-item Git inventory producers with strict HTML and a 4,000-item consumer using immutable read-only pins, with 8,000 authored cross-repository occurrences. Check the expected selected revisions, zero diagnostics, complete selection, correct counts, no supplier-ref writes or source changes, unchanged-build semantic equality and changed-incremental versus fresh-clean semantic equality. Record consumer clean, unchanged, edited and fresh-build times, publication times, index sizes and largest individual child RSS on Linux. This representative 10,000-item federation complements the mandatory single-project HTML reference; 100,000 items remains an exploratory scale scenario, not an accepted capacity or latency guarantee.
+
+### Bounded similarity indexes
+
+The family deletion-key index has an estimated eight-million-character key budget and a 1,024-character individual indexing bound. Over-budget candidates or long queries retain the same exhaustive scorer and deterministic ordering; this is an internal memory safeguard, not an identifier length restriction. TST-31 compares the fallback with exhaustive scoring.
 
 ## Historical evidence migrated from sphinx-tracey-old
 

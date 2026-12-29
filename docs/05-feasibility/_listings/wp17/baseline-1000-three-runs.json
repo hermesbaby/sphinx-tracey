@@ -1,0 +1,62 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "sphinx": "9.1.1",
+  "myst": "5.2.0",
+  "parallel": 1,
+  "samples": [
+    {
+      "documents": 100,
+      "items": 1000,
+      "references": 3000,
+      "native_clean_seconds": 4.445211922999988,
+      "tracey_clean_seconds": 32.300774077999904,
+      "unchanged_seconds": 7.895130289999997,
+      "derive_seconds": 0.8351359610001055,
+      "stored_facts_bytes": 3464871,
+      "index_bytes": 4960125,
+      "semantic_sha256": "7b66839b0c2ff69f2b8e45e0b4cf93b27d0107a46c614c024bc3c1002dbe95e4",
+      "diagnostics": {},
+      "one_document_changed_seconds": 12.349895556999854,
+      "changed_semantic_sha256": "1cdc40e308471fdb9ced1882e43ac654ec61fac718ea37de061cfe1cd743b52c"
+    },
+    {
+      "documents": 100,
+      "items": 1000,
+      "references": 3000,
+      "native_clean_seconds": 4.640222047999941,
+      "tracey_clean_seconds": 37.27074580499993,
+      "unchanged_seconds": 8.910071243999937,
+      "derive_seconds": 0.8652472799999487,
+      "stored_facts_bytes": 3464871,
+      "index_bytes": 4960125,
+      "semantic_sha256": "7b66839b0c2ff69f2b8e45e0b4cf93b27d0107a46c614c024bc3c1002dbe95e4",
+      "diagnostics": {},
+      "one_document_changed_seconds": 8.685788241999944,
+      "changed_semantic_sha256": "1cdc40e308471fdb9ced1882e43ac654ec61fac718ea37de061cfe1cd743b52c"
+    },
+    {
+      "documents": 100,
+      "items": 1000,
+      "references": 3000,
+      "native_clean_seconds": 4.116565750000063,
+      "tracey_clean_seconds": 33.762869091999846,
+      "unchanged_seconds": 11.695161938999945,
+      "derive_seconds": 0.9563120620000518,
+      "stored_facts_bytes": 3464871,
+      "index_bytes": 4960125,
+      "semantic_sha256": "7b66839b0c2ff69f2b8e45e0b4cf93b27d0107a46c614c024bc3c1002dbe95e4",
+      "diagnostics": {},
+      "one_document_changed_seconds": 9.109182076000025,
+      "changed_semantic_sha256": "1cdc40e308471fdb9ced1882e43ac654ec61fac718ea37de061cfe1cd743b52c"
+    }
+  ],
+  "median_seconds": {
+    "native_clean_seconds": 4.445211922999988,
+    "tracey_clean_seconds": 33.762869091999846,
+    "unchanged_seconds": 8.910071243999937,
+    "derive_seconds": 0.8652472799999487,
+    "one_document_changed_seconds": 9.109182076000025
+  },
+  "process_peak_rss_bytes": 232804352
+}

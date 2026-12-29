@@ -92,6 +92,47 @@ jobs:
             integration-evidence.json
       - run: uv build
 
+  reference-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Require held-out similarity quality
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run --locked python tools/check_similarity_quality.py | tee similarity-quality.json
+      - name: Require the serial reference performance and semantic acceptance
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run --locked python -u tools/benchmark.py --acceptance --repeats 3 --verify-changed --skip-memory --json reference-performance.json 2>&1 | tee reference-performance.log
+      - name: Characterize representative distributed inventory workload
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run --locked python -u tools/benchmark_federation.py --json federation-performance.json 2>&1 | tee federation-performance.log
+      - name: Retain timings and diagnostics, including failed runs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-performance
+          path: |
+            reference-performance.json
+            reference-performance.log
+            similarity-quality.json
+            federation-performance.json
+            federation-performance.log
+
   installed-distributions:
     strategy:
       fail-fast: false
@@ -189,6 +230,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Validate the wire schema and fixtures independently
         run: uv run --no-project --python 3.12 --with-requirements tools/tif-schema-requirements.txt python tools/check_tif_schema.py
+
+      - name: Compare compiled and independent structural validation
+        run: uv run --locked python tools/check_tif_validator_equivalence.py
 
   native-adapter-compatibility:
     runs-on: ubuntu-latest

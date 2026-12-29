@@ -71,17 +71,30 @@ class FamilyIndex:
 
     def __init__(self, families: Iterable[Family]) -> None:
         self._index: dict[tuple[bool, str], list[Family]] = {}
-        for family in sorted(set(families)):
+        self._families = tuple(sorted(set(families)))
+        self._fallback: list[Family] = []
+        budget = 8_000_000
+        for family in self._families:
+            length = sum(map(len, family.segments))
+            cost = (length + 1) ** 2
+            if length > 1024 or cost > budget:
+                self._fallback.append(family)
+                continue
+            budget -= cost
             for key in _keys(family):
                 self._index.setdefault((family.numbered, key), []).append(family)
 
     def similar(self, family: Family) -> list[Family]:
         """Return the similar known families in a deterministic order."""
-        found = {
-            candidate
-            for key in _keys(family)
-            for candidate in self._index.get((family.numbered, key), ())
-        }
+        if sum(map(len, family.segments)) > 1024:
+            found = self._families
+        else:
+            found = set(self._fallback)
+            found.update(
+                candidate
+                for key in _keys(family)
+                for candidate in self._index.get((family.numbered, key), ())
+            )
         return sorted(
             candidate for candidate in found if similar_families(family, candidate)
         )
@@ -94,3 +107,31 @@ def closest(word: str, candidates: Sequence[str]) -> list[str]:
     )
     ranked.sort(key=lambda item: (item[1], natural_key(item[0])))
     return [text for text, _, _ in ranked[:MAX_SUGGESTIONS]]
+
+
+def _deletion_keys(word: str) -> set[str]:
+    return {word, *(word[:i] + word[i + 1 :] for i in range(len(word)))}
+
+
+class IdentifierIndex:
+    """Bounded candidate index; the original scorer still decides the result."""
+
+    def __init__(self, members: Sequence[str]) -> None:
+        self.members = tuple(members)
+        self.index: dict[str, set[str]] = {}
+        # A long identifier or huge family must not cause quadratic allocation.
+        self.enabled = sum((len(word) + 1) ** 2 for word in members) <= 8_000_000
+        if self.enabled:
+            for word in members:
+                for key in _deletion_keys(word):
+                    self.index.setdefault(key, set()).add(word)
+
+    def closest(self, word: str) -> list[str]:
+        if not self.enabled or len(word) > 1024:
+            return closest(word, self.members)
+        candidates = {
+            candidate
+            for key in _deletion_keys(word)
+            for candidate in self.index.get(key, ())
+        }
+        return closest(word, sorted(candidates))

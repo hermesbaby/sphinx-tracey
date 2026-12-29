@@ -354,7 +354,7 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^[A-Za-z][A-Za-z0-9]*(?:[-_.:][A-Za-z0-9]+)*$"
+          "pattern": "^[A-Za-z][A-Za-z0-9]*(?:[-_.:][A-Za-z0-9]+)*(?![\\s\\S])"
         }
       },
       "required": [
@@ -377,7 +377,7 @@
         "revisionId": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])"
         },
         "branch": {
           "type": "string",
@@ -404,7 +404,7 @@
         "uri": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^(?!/|[A-Za-z]:|.*(?:^|/)\\.\\.?(/|$)|.*\\\\|.*//|.*/$)[^\\u0000-\\u001f]+$"
+          "pattern": "^(?!/|[A-Za-z]:|.*(?:^|/)\\.\\.?(/|$)|.*\\\\|.*//|.*/$)[^\\u0000-\\u001f]+(?![\\s\\S])"
         },
         "state": {
           "enum": [
@@ -422,7 +422,7 @@
         "sha256": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^[0-9a-f]{64}$"
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
         },
         "encoding": {
           "type": "string",
@@ -839,7 +839,7 @@
         },
         "contentSha256": {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
         }
       },
       "required": [
@@ -986,7 +986,7 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^[A-Za-z][A-Za-z0-9]*(?:[-_.:][A-Za-z0-9]+)*$"
+          "pattern": "^[A-Za-z][A-Za-z0-9]*(?:[-_.:][A-Za-z0-9]+)*(?![\\s\\S])"
         },
         "document": {
           "type": "string",
@@ -1029,7 +1029,7 @@
         "target": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^[A-Za-z][A-Za-z0-9]*(?:[-_.:][A-Za-z0-9]+)*$"
+          "pattern": "^[A-Za-z][A-Za-z0-9]*(?:[-_.:][A-Za-z0-9]+)*(?![\\s\\S])"
         },
         "status": {
           "enum": [
@@ -1053,7 +1053,7 @@
             },
             "revisionId": {
               "type": "string",
-              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])"
             }
           },
           "required": ["branch", "revisionId"],
@@ -1341,7 +1341,7 @@
         },
         "revisionId": {
           "type": "string",
-          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])"
         },
         "format": {
           "enum": [

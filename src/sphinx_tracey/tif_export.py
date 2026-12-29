@@ -18,7 +18,14 @@ from .git import GitError, SourceContext, query, redact
 from .git import text as git_text
 from .provenance import repository_uri
 from .relationships import GENERIC
-from .tif import TIFError, safe_relative, safe_uri, schema, scope_hash, validate
+from .tif import (
+    TIFError,
+    safe_relative,
+    safe_uri,
+    schema,
+    scope_hash,
+    validate,
+)
 
 
 def ref(project, text):

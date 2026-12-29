@@ -1,0 +1,13 @@
+% RF-017: the graphics-def PDF driver in the pinned 2026 TinyTeX adds a
+% synthetic Form XObject transparency group even if the source page already
+% has a group. pdfTeX copies that original group too, creating duplicate keys.
+% Restore the earlier inclusion behavior: preserve the source group and avoid
+% injecting an additional one. This applies only to the repository binder.
+\RequirePackage{graphicx,etoolbox}
+\makeatletter
+\@ifundefined{Gread@transgrouptrue}{}{%
+  \patchcmd{\Gread@pdf}{\Gread@transgrouptrue}{\Gread@transgroupfalse}{}{%
+    \PackageError{tracey-pdf-driver}{Unexpected graphics-def PDF inclusion driver}%
+      {Review RF-017 against the changed driver before building the binder.}}%
+}
+\makeatother

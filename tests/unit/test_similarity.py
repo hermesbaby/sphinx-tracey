@@ -114,3 +114,66 @@ def test_large_corpus():
     pairs = sum(len(index.similar(family(n))) for n in names)
     assert pairs < 20
     assert time.perf_counter() - start < 10
+
+
+def test_identifier_index_matches_exhaustive_search():
+    """TST-31: deletion keys preserve all edit-distance-one corrections."""
+    from sphinx_tracey.similarity import IdentifierIndex
+
+    members = [f"REQ-{n:04d}" for n in range(1, 2001)]
+    members += ["REQ-01", "REQ-2", "REQ_003", "REQ:04"]
+    index = IdentifierIndex(members)
+    queries = [
+        "REQ-0010",
+        "REQ-010",
+        "REQ-1000",
+        "REQ-0201",
+        "REQ-2100",
+        "REQ-040",
+        "REQ-00001",
+        "REQ_001",
+        "REQ:04",
+        "req-0001",
+        "REQ-9999",
+    ]
+    random.Random(71).shuffle(members)
+    for query in queries:
+        assert index.closest(query) == closest(query, members)
+
+
+def test_held_out_calibration():
+    """TST-31 (REQ-020, REQ-042): precision-first held-out family-pair labels."""
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location(
+        "check_similarity_quality", root / "tools/check_similarity_quality.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    report = module.evaluate(json.loads(module.FIXTURE.read_text(encoding="utf-8")))
+    assert report["precision"] >= 0.9
+    assert report["recall"] >= 0.8
+    assert report["tp"] + report["fn"] == 16
+    assert report["tn"] + report["fp"] == 24
+
+
+def test_family_index_bounds_long_names_without_losing_suggestions(monkeypatch):
+    """TST-31: long names do not allocate quadratic deletion keys."""
+    import sphinx_tracey.similarity as similarity
+
+    original = similarity._keys
+
+    def bounded_keys(candidate):
+        assert sum(map(len, candidate.segments)) <= 1024
+        return original(candidate)
+
+    monkeypatch.setattr(similarity, "_keys", bounded_keys)
+    names = [family("A" * 2048), family("A" * 2047 + "S"), family("REQ")]
+    index = FamilyIndex(names)
+    for candidate in [*names, family("A" * 2049), family("REQS")]:
+        assert index.similar(candidate) == sorted(
+            f for f in names if similar_families(candidate, f)
+        )

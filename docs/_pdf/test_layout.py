@@ -542,3 +542,50 @@ def test_adaptive_plantuml_figure(tmp_path):
     assert tex.count(r"\begin{AdaptiveFigureCaption}") == 1
     assert r"\sphinxincludegraphics[width=" not in tex
     assert r"\caption{Native caption.}" in tex
+
+
+def test_pdf_artwork_inclusion_structure(tmp_path):
+    """TST-29/RF-017: a native artwork transparency group survives exactly once."""
+    from pathlib import Path
+
+    from pypdf import PdfReader
+
+    svg = tmp_path / "figure.svg"
+    svg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">'
+        '<rect width="100" height="100" fill="red" opacity=".5"/></svg>',
+        encoding="utf-8",
+    )
+    figure = tmp_path / "figure.pdf"
+    subprocess.run(
+        ["inkscape", str(svg), "--export-type=pdf", f"--export-filename={figure}"],
+        check=True,
+        capture_output=True,
+    )
+    source_group = PdfReader(figure, strict=True).pages[0]["/Group"].get_object()
+    assert source_group["/S"] == "/Transparency"
+    driver = Path(__file__).with_name("tracey-pdf-driver.sty")
+    (tmp_path / driver.name).write_bytes(driver.read_bytes())
+    (tmp_path / "witness.tex").write_text(
+        r"""\documentclass{article}
+\usepackage{graphicx}
+\input{tracey-pdf-driver.sty}
+\begin{document}
+\includegraphics{figure.pdf}
+\end{document}
+""",
+        encoding="utf-8",
+    )
+    subprocess.run(
+        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "witness.tex"],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+    )
+    page = PdfReader(tmp_path / "witness.pdf", strict=True).pages[0]
+    objects = page["/Resources"]["/XObject"].get_object()
+    assert len(objects) == 1
+    form = next(iter(objects.values())).get_object()
+    assert form["/Subtype"] == "/Form"
+    group = form["/Group"].get_object()
+    assert group == source_group

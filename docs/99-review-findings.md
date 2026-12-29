@@ -284,15 +284,45 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action and verification.** The [corrective revision](https://github.com/hermesbaby/engineering-handbook/commit/7c5f483356a3dac8c76dd4f103fc0ec97d1e8588) checks both actual diagnostic strings. Independent corrective review confirmed the change. The [feature CI](https://github.com/hermesbaby/engineering-handbook/actions/runs/52330054236) and [main CI](https://github.com/hermesbaby/engineering-handbook/actions/runs/52330920242) passed the compiled PDF check. Public HTML deployment was subsequently verified; see the continuation ledger for the historical and current revision-specific evidence.
 
+## WP-17 performance feasibility review — 2026-12-29
+
+### ^RF-016 — Inherited TIF exact-string schema constraints
+
+- Severity: High.
+- Status: Corrected; independently checked against the raw-schema oracle and candidate CI.
+- Work package: WP-17.
+- Affected requirements: REQ-054, REQ-055, REQ-068; TST-48 and TST-54.
+
+**Finding.** The inherited terminal-dollar patterns noted for follow-up in RF-013 allowed a final newline in a Python structural match. Direct runtime controls reproduced acceptance of a newline-terminated repository revision and source SHA-256. A differential experiment reported 33 differences in 5,431 version-1 fixture mutations; the compiled validator rejected those strings. This is a feasibility finding, not an independent review closure.
+
+**Corrective action.** Require the actual end of the string in both bundled schemas, including inherited identifier, repository revision, path and digest patterns. Preserve all valid values, offline semantics, and existing independent structural and semantic checks. The compiled runtime validator may process external inputs only with the full semantic reader and independent conformance controls.
+
+**Verification evidence.** The four version-specific hash/revision negative controls pass after correction. The same 5,431-mutation experiment now has zero differences; the maintained differential checker extends this to 7,328 mutations across both versions with zero differences. The independent Python schema checker passes 28 version-1 and 25 version-2 structural rejection cases, plus the valid profiles/states and byte witnesses. Local TIF runtime and inventory-input suites passed; the [complete implementation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52531766016) on the acceptance candidate passed, including independent schema conformance, compiled/runtime equivalence and Linux/Windows integration. Independent corrective review and verification of the final integrated revision remain open.
+
 ## WP-16 rendered-artifact inspection — 2026-12-29
 
 ### ^RF-017 — Duplicate PDF transparency-group dictionary entries
 
 - Severity: Medium (open quality risk; no demonstrated destination or semantic failure).
-- Status: Open; disposition required before G4.
+- Status: Closed on candidate 025acbd; integration verification required.
 - Work package: WP-16 discovery; WP-17 quality assessment.
 - Affected requirement and scenario: REQ-040, TST-29.
 
 **Finding.** The actual compiled PDF from candidate 99ead78928a67d81377bc8bb2786940c1aa174d8 ([documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52538027270), artifact 18152505355) emits pypdf warnings for duplicate `/Group` dictionary keys in embedded artwork Form XObjects, including the cover logo and handbook illustration. Raw PDF inspection confirms two `/Group` keys within one dictionary. The existing actual-output checks report 228 pages, 1,543 internal links, 2,230 named destinations and zero link/layout problems, and all four external Handbook links are present. This does not establish syntactic cleanliness of every embedded PDF object.
 
 **Corrective action and closure criteria.** Determine whether the duplicate entries originate from the native PDF artwork converter, the PDF inclusion driver or their combination, and assess rendering/interoperability impact. Preserve the actual output evidence; correct the cause if feasible and verify the resulting actual PDF with a strict structural check and the original link/layout/destination controls. Do not merely suppress the reader warning. A justified residual risk, if correction is not appropriate within scope, requires explicit documented disposition before G4.
+
+**Corrective evidence.** The SHA-256-verified TinyTeX v2026.12.04 archive with the CI package setup reproduces the problem on a minimal transparent SVG converted by Inkscape. Its pdftex.def sets the extra transparency-group flag on every PDF inclusion; pdfTeX also copies the input page's group. The strict reader rejects the unmodified witness. The binder-only compatibility layer restores the earlier no-synthetic-group behavior, retains the original group and fails if the affected driver interface changes unexpectedly. The executable fixture passes with the correction; the corrected and original minimal witnesses render to byte-identical PNG at 100 dpi in Poppler (SHA-256 78814427f165810ca1145430cf06832a8cd14a6df809fa39bcf24b86c034ce12). The full compiled PDF now has a strict reachable-object structural checker; exact CI and the existing destination and layout checks remain required. No runtime or general user Sphinx configuration is changed.
+
+**Actual candidate verification.** The downloaded artifact 18155645023 from [documentation run 52544583380](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52544583380) on 025acbd passed an independent strict read of 7,242 reachable objects, 233 pages, 1,571 internal links and 2,246 destinations with zero problems. The PDF SHA-256 is `84e44fec6d905f84fba03bae47700bd1bc0d6174a2949ed763b3d778ecc53a4b`. Both downloaded HTML and PDF passed exact external Handbook link checks. These are actual candidate artifacts, not mock layouts. The standalone reader and regression fixture corroborate the correction; repeat on the integration candidate.
+
+### ^RF-018 — Unbounded family similarity index allocation
+
+- Severity: Medium.
+- Status: Corrected locally; exact candidate verification pending.
+- Work package: WP-17.
+- Affected requirement and scenario: REQ-042, TST-31.
+
+**Finding.** The family deletion-key index creates strings proportional to the square of a family name's length. Unlike the identifier suggestion index, it did not bound this intermediate allocation.
+
+**Correction and evidence.** The red test rejects index construction for a 2,048-character family and compares against exhaustive scoring in both directions. Bound the total estimated key-character budget and individual indexed family lengths, retaining exact scorer fallback for over-budget families and queries. No change to identifier grammar or fuzzy semantics. The red fixture failed before correction; all 52 similarity tests and the held-out quality calibration passed afterward. The separate CI candidate and final integrated result must verify the correction.

@@ -164,8 +164,11 @@ class Collector(SphinxTransform):
     def apply(self, **kwargs: object) -> None:
         document = self.document
         self.data = DocumentData()
+        self._words: dict[str, list[int]] = {}
         self.files: dict[str, SourceFile | None] = {}
         self.paths: dict[str, str] = {}
+        self._safe_sources: dict[str, bool] = {}
+        self._source_root: Path | None = None
         self.source_encodings = dict(
             node["tracey_csv_encoding"]
             for node in document.findall(nodes.Element)
@@ -243,6 +246,7 @@ class Collector(SphinxTransform):
                         ),
                     )
                 )
+        self.data.words = {word: tuple(flat) for word, flat in self._words.items()}
         domain.documents[docname] = self.data
 
     def is_authored(self, path: Path) -> bool:
@@ -736,13 +740,24 @@ class Collector(SphinxTransform):
         return ()
 
     def safe_source(self, path):
-        """New provenance never exposes a machine-local or escaping range."""
-        try:
-            path = Path(path).absolute()
-            root = Path(self.env.srcdir).resolve()
-            return path.resolve() == path and path.is_relative_to(root)
-        except (OSError, ValueError):
-            return False
+        """Certify the path of a document-local observed source snapshot.
+
+        Collection reuses the already observed bytes. Source-version/export
+        checks and allocation independently recheck physical paths and bytes.
+        This cache never grants authority to read new bytes or write a file.
+        """
+        if path not in self._safe_sources:
+            try:
+                physical = Path(path).absolute()
+                if self._source_root is None:
+                    self._source_root = Path(self.env.srcdir).resolve()
+                self._safe_sources[path] = (
+                    physical.is_relative_to(self._source_root)
+                    and physical.resolve() == physical
+                )
+            except (OSError, ValueError):
+                self._safe_sources[path] = False
+        return self._safe_sources[path]
 
     def witnessed_lines(self, witness):
         if not witness:
@@ -1137,7 +1152,6 @@ class Collector(SphinxTransform):
                     masked[left:right] = "\0" * (right - left)
             masked_contents.append("".join(masked))
             start += len(content) + 1
-        words: dict[str, list[int]] = {}
         for atom in atoms(block):
             text, mentions = rows[-1]
             row = len(rows) - 1
@@ -1160,13 +1174,15 @@ class Collector(SphinxTransform):
                             column = 0
                     else:
                         column = 0 if base is None else base + column + 1
-                    words.setdefault(word, []).extend((index, line, column))
+                    self._words.setdefault(word, []).extend((index, line, column))
                     mentions[len(text) + position] = Mention(word, index, line, column)
                 rows[-1] = (text + atom.text, mentions)
             elif atom.kind == "object":
                 rows[-1] = (text + OPAQUE, mentions)
         file = self.file(source.path) if source.generated is None else None
         if file is not None and self.safe_source(source.path):
+            path = self.display(source.path)
+            range_context = None
             for row, (_, found) in enumerate(rows):
                 if row >= len(contents):
                     continue
@@ -1174,13 +1190,23 @@ class Collector(SphinxTransform):
                 line, _ = self.locate(source, row)
                 witness = self.source_witness(block, source.path)
                 base = exact_inline_base(file.line(line), content, source.cell)
-                for word in dict.fromkeys(m.word for m in found.values()):
-                    mentions = [m for m in found.values() if m.word == word]
-                    columns = exact_word_offsets(masked_contents[row], word)
+                if not found:
+                    continue
+                indexed = (
+                    finders[row][0].exact_positions
+                    if row in finders
+                    else exact_word_offsets(masked_contents[row])
+                )
+                by_word: dict[str, list[Mention]] = {}
+                for mention in found.values():
+                    by_word.setdefault(mention.word, []).append(mention)
+                for word, mentions in by_word.items():
+                    columns = indexed.get(word, [])
                     if len(columns) != len(mentions):
                         continue
                     for mention, column in zip(mentions, columns, strict=True):
                         span = None
+                        coordinates = None
                         if source.coordinates is not None:
                             from .csv_source import Field, exact_span
 
@@ -1195,6 +1221,7 @@ class Collector(SphinxTransform):
                                 file.encoding,
                             )
                             span = Span(*physical) if physical else None
+                            coordinates = file.range_coordinates(span)
                         elif (
                             witness
                             and witness[2] <= line < witness[3]
@@ -1202,14 +1229,20 @@ class Collector(SphinxTransform):
                         ):
                             if source.cell is not None:
                                 column += content.count("|", 0, column)
-                            span = file.span(line, base + column, word)
-                        physical = file.physical_range(self.display(source.path), span)
-                        if physical:
-                            self.data.mention_ranges[mention] = self.with_placement(
-                                physical, block
+                            span, coordinates = file.inline_witness(
+                                line, base + column, word
                             )
-        for word, flat in words.items():
-            self.data.words[word] = self.data.words.get(word, ()) + tuple(flat)
+                        if coordinates is not None:
+                            if range_context is None:
+                                placements = self.include_placements(
+                                    self.source_context(block)
+                                )
+                                range_context = self.data.mention_ranges.context(
+                                    path, file.digest, file.encoding, placements
+                                )
+                            self.data.mention_ranges.record(
+                                mention, range_context, coordinates, span
+                            )
         self.collect_row_subject(block, rows)
         header, in_row = self.column_header(block)
         if header:

@@ -227,3 +227,17 @@ def test_tif_generated_and_native_location(site):
         o["location"]["kind"] for o in model["occurrences"] if o["target"] == "REQ-001"
     } == {"generated", "native"}
     validate(model)
+
+
+def test_repeated_mentions_in_one_large_document(site):
+    """TST-31: repeated candidates preserve multiplicity and exact witnesses."""
+    content = (
+        "# Root ^REQ-001\n\n"
+        + "\n\n".join("See REQ-001 and `REQ-001`." for _ in range(200))
+        + "\n"
+    )
+    export = data(site.model(content))
+    references = [o for o in export["occurrences"] if o["target"] == "REQ-001"]
+    assert len(references) == 200
+    assert len({o["location"]["region"]["startLine"] for o in references}) == 200
+    assert set(verify_source_bytes(export, site.src).values()) == {"verified"}

@@ -97,7 +97,11 @@ latex_documents = [
         "howto",
     ),
 ]
-latex_additional_files = ["_pdf/tracey-layout.sty", "_pdf/adaptive-figures.sty"]
+latex_additional_files = [
+    "_pdf/tracey-layout.sty",
+    "_pdf/adaptive-figures.sty",
+    "_pdf/tracey-pdf-driver.sty",
+]
 latex_elements = {
     "figure_align": "!htb",
     "papersize": "a4paper",
@@ -105,7 +109,7 @@ latex_elements = {
     "geometry": r"\usepackage[left=20mm,right=20mm,top=39mm,bottom=34mm,headheight=33pt,headsep=40pt,footskip=31pt]{geometry}",
     # Give long framed listings slightly more vertical room at page breaks.
     "sphinxsetup": "pre_padding-top=2pt,pre_padding-bottom=2pt",
-    "preamble": r"\input{tracey-layout.sty}\input{adaptive-figures.sty}",
+    "preamble": r"\input{tracey-pdf-driver.sty}\input{tracey-layout.sty}\input{adaptive-figures.sty}",
     "maketitle": r"\TraceyCover",
 }
 
