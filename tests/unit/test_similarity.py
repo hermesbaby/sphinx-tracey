@@ -139,3 +139,22 @@ def test_identifier_index_matches_exhaustive_search():
     random.Random(71).shuffle(members)
     for query in queries:
         assert index.closest(query) == closest(query, members)
+
+
+def test_held_out_calibration():
+    """TST-31 (REQ-020, REQ-042): precision-first held-out family-pair labels."""
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location(
+        "check_similarity_quality", root / "tools/check_similarity_quality.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    report = module.evaluate(json.loads(module.FIXTURE.read_text(encoding="utf-8")))
+    assert report["precision"] >= 0.9
+    assert report["recall"] >= 0.8
+    assert report["tp"] + report["fn"] == 16
+    assert report["tn"] + report["fp"] == 24
