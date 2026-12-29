@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from jsonschema import Draft202012Validator
+from jsonschema_rs import Draft202012Validator as CompiledValidator
 from referencing import Registry
 
 from .diagnostics import UNSAFE
@@ -36,6 +37,17 @@ def schema(version=1):
     )
     Draft202012Validator.check_schema(data)
     return data
+
+
+@lru_cache(maxsize=2)
+def _schema_validator(version: int):
+    """Compile the bundled schema once, with all external retrieval disabled."""
+    return CompiledValidator(schema(version), offline=True)
+
+
+def validate_generated(model: dict) -> None:
+    """Check internally generated data using the compiled structural validator."""
+    validate(model, _generated=True)
 
 
 def _pairs(pairs):
@@ -70,7 +82,13 @@ def load(path: Path) -> dict:
 
 def dumps(model: dict) -> str:
     return (
-        json.dumps(model, ensure_ascii=False, allow_nan=False, sort_keys=True, indent=2)
+        json.dumps(
+            model,
+            ensure_ascii=False,
+            allow_nan=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
         + "\n"
     )
 
@@ -276,18 +294,29 @@ def _validate_inventory_inputs(model, selected):
             )
 
 
-def validate(model: dict) -> None:
+def validate(model: dict, *, _generated: bool = False) -> None:
     """Reject malformed or internally contradictory records, not honest invalid models."""
-    # No retrieval callback: even a malicious reference cannot initiate network access.
-    error = next(
-        Draft202012Validator(
-            schema(model.get("schemaVersion") if isinstance(model, dict) else None),
-            registry=Registry(),
-        ).iter_errors(model),
-        None,
-    )
-    if error is not None:
-        raise TIFError(f"schema at {error.json_path}: {error.message}")
+    version = model.get("schemaVersion") if isinstance(model, dict) else None
+    if type(version) is not int or version not in (1, 2):
+        raise TIFError("unsupported TIF schema version")
+    # Keep the independent reader's structural checks for untrusted inputs.
+    # Generated data uses the compiled offline schema on the success path.
+    # Fall back to the existing validator for diagnostics and unusual values.
+    compiled_valid = False
+    if _generated:
+        try:
+            compiled_valid = _schema_validator(version).is_valid(model)
+        except (ValueError, TypeError, OverflowError):
+            pass
+    if not compiled_valid:
+        error = next(
+            Draft202012Validator(schema(version), registry=Registry()).iter_errors(
+                model
+            ),
+            None,
+        )
+        if error is not None:
+            raise TIFError(f"schema at {error.json_path}: {error.message}")
     project = model["project"]["id"]
     selected = unique(
         model["selection"]["externalProjects"], lambda x: x["id"], "selected project"

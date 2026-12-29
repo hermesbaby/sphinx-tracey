@@ -18,7 +18,15 @@ from .git import GitError, SourceContext, query, redact
 from .git import text as git_text
 from .provenance import repository_uri
 from .relationships import GENERIC
-from .tif import TIFError, safe_relative, safe_uri, schema, scope_hash, validate
+from .tif import (
+    TIFError,
+    safe_relative,
+    safe_uri,
+    schema,
+    scope_hash,
+    validate,
+    validate_generated,
+)
 
 
 def ref(project, text):
@@ -607,15 +615,18 @@ def export_tif(app, model, *, content=False, documents=()):
             include_imported=not selected_docs,
             unavailable_projects=inventory.selection_records.values(),
         )
-    validate(result)
+    validate_generated(result)
     return result
 
 
-def inventory_projection(export, *, relative_destinations=False):
+def inventory_projection(export, *, relative_destinations=False, _generated=False):
     """Project a complete, committed local export onto the publication contract."""
     from copy import deepcopy
 
-    validate(export)
+    if _generated:
+        validate_generated(export)
+    else:
+        validate(export)
     if (
         export["purpose"] != "export"
         or export["contentProfile"] != "reference-only"
@@ -709,5 +720,5 @@ def inventory_projection(export, *, relative_destinations=False):
         r for r in result["versionControlProvenance"] if r["id"] in repos
     ]
     result["sources"] = [s for s in result["sources"] if s.get("repository") == own]
-    validate(result)
+    validate_generated(result)
     return result

@@ -86,6 +86,14 @@ class Snapshot:
         """Read a validated authoritative local publication; never import content."""
         try:
             content = load_tif(data.decode("utf-8"))
+        except (TIFError, UnicodeError, KeyError, TypeError, ValueError) as exc:
+            raise SnapshotError(f"invalid TIF inventory: {exc}") from exc
+        return cls._from_validated_tif(content, path)
+
+    @classmethod
+    def _from_validated_tif(cls, content: dict, path: str | None) -> Snapshot:
+        """Use only the result of a successful complete TIF validation."""
+        try:
             meta = content["project"]
             project, branch, default_branch = (
                 meta[k] for k in ("id", "branch", "defaultBranch")
@@ -793,10 +801,11 @@ class Synchronizer:
                             "uri": uri,
                         }
                     )
-        publication = inventory_projection(export, relative_destinations=rendered)
-        return Snapshot.parse_tif(
-            dump_tif(publication).encode("utf-8"),
-            tif_path(self.project, self.context.branch),
+        publication = inventory_projection(
+            export, relative_destinations=rendered, _generated=True
+        )
+        return Snapshot._from_validated_tif(
+            publication, tif_path(self.project, self.context.branch)
         )
 
     def upload(self, snapshot: Snapshot) -> bool:
