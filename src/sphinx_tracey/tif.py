@@ -101,7 +101,8 @@ def unique(items, key, label):
     indexed = {}
     for item in items:
         name = key(item)
-        _require(name not in indexed, f"duplicate {label}: {name!r}")
+        if name in indexed:
+            raise TIFError(f"duplicate {label}: {name!r}")
         indexed[name] = item
     return indexed
 
@@ -177,10 +178,12 @@ def _locations(value, sources):
                 "unknown generated dependency",
             )
         for child in value.values():
-            _locations(child, sources)
+            if isinstance(child, (dict, list)):
+                _locations(child, sources)
     elif isinstance(value, list):
         for child in value:
-            _locations(child, sources)
+            if isinstance(child, (dict, list)):
+                _locations(child, sources)
 
 
 def location_sources(value):
@@ -191,10 +194,12 @@ def location_sources(value):
         if value.get("kind") == "generated":
             yield from value["dependencies"]
         for item in value.values():
-            yield from location_sources(item)
+            if isinstance(item, (dict, list)):
+                yield from location_sources(item)
     elif isinstance(value, list):
         for item in value:
-            yield from location_sources(item)
+            if isinstance(item, (dict, list)):
+                yield from location_sources(item)
 
 
 def scope_hash(pieces):
@@ -372,6 +377,8 @@ def validate(model: dict) -> None:
             except LookupError as exc:
                 raise TIFError("unsupported source encoding") from exc
     _locations(model, sources)
+    # Cache only within this validation; document paths recur in many records.
+    document_is_safe = lru_cache(maxsize=4096)(safe_relative)
 
     def check_author_sources(record, author):
         repository = (
@@ -399,7 +406,7 @@ def validate(model: dict) -> None:
             owner != project or "document" in trace_item, "local item lacks document"
         )
         if "document" in trace_item:
-            _require(safe_relative(trace_item["document"]), "unsafe item document")
+            _require(document_is_safe(trace_item["document"]), "unsafe item document")
         if model["validity"] == "valid":
             _require(id_ not in id_names, "globally ambiguous item ID")
             if identifier.number is not None:
@@ -430,7 +437,7 @@ def validate(model: dict) -> None:
         _require(
             identifier is not None and identifier.pending, "invalid pending identifier"
         )
-        _require(safe_relative(pending["document"]), "unsafe pending document")
+        _require(document_is_safe(pending["document"]), "unsafe pending document")
         _scope(pending["scope"], sources)
         check_author_sources(pending, project)
     types = unique(model["relationshipTypes"], lambda x: x["key"], "relationship type")
@@ -459,7 +466,7 @@ def validate(model: dict) -> None:
             "imported occurrence in inventory",
         )
         _require(
-            safe_relative(occurrence["document"])
+            document_is_safe(occurrence["document"])
             and parse_identifier(occurrence["target"]) is not None,
             "invalid occurrence",
         )

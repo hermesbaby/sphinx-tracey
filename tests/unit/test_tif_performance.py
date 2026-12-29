@@ -99,3 +99,36 @@ def test_external_success_path_uses_compiled_validator(monkeypatch):
     value["occurrences"][0]["resolved"]["project"] = "not-selected"
     with pytest.raises(tif.TIFError):
         tif.validate(value)
+
+
+def test_unique_does_not_format_successful_records():
+    """TST-31: error details are constructed only when uniqueness fails."""
+
+    class Key:
+        def __repr__(self):
+            raise AssertionError("formatting a successful index key")
+
+    key = Key()
+    assert tif.unique([{"key": key}], lambda row: row["key"], "record") == {
+        key: {"key": key}
+    }
+    with pytest.raises(tif.TIFError, match="duplicate record: 'same'"):
+        tif.unique(["same", "same"], lambda row: row, "record")
+
+
+def test_document_path_checks_are_reused_within_validation(monkeypatch):
+    """TST-31/48: repeated paths are checked once, unsafe paths still rejected."""
+    value = json.loads((FIXTURES / "reference.tracey.json").read_text())
+    original = tif.safe_relative
+    observed = []
+
+    def observe(path):
+        observed.append(path)
+        return original(path)
+
+    monkeypatch.setattr(tif, "safe_relative", observe)
+    tif.validate(value)
+    assert observed.count("index") == 1
+    value["occurrences"][0]["document"] = "../unsafe"
+    with pytest.raises(tif.TIFError):
+        tif.validate(value)
