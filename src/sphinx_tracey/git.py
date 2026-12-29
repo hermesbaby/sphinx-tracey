@@ -163,7 +163,19 @@ class SourceContext:
 
     def modified(self) -> set[Path]:
         """Return the tracked files that differ from the commit."""
-        output = git("diff", "--name-only", "--no-renames", "-z", "HEAD", cwd=self.root)
+        # Git diff can refresh cached stat data and rewrite .git/index even
+        # though it only reads source files. A documentation build is read-only.
+        output = git(
+            "--no-optional-locks",
+            "-c",
+            "diff.autoRefreshIndex=false",
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            cwd=self.root,
+        )
         return {self.root / os.fsdecode(name) for name in output.split(b"\0") if name}
 
     def tracked(self) -> set[Path]:
