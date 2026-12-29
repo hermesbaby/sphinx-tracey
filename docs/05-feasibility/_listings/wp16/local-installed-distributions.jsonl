@@ -1,0 +1,2 @@
+{"artifact": "sphinx_tracey-0.1.dev213+ge8c07bd3b.d20261229-py3-none-any.whl", "sha256": "103997b9675ad933564fa01976faec351470eac23652bc64f0dd7ccb2f141944", "version": "0.1.dev213+ge8c07bd3b.d20261229", "python": "3.12.16", "sphinx": "9.1.1", "myst": "5.2.0", "result": "passed"}
+{"artifact": "sphinx_tracey-0.1.dev213+ge8c07bd3b.d20261229.tar.gz", "sha256": "0b02a90d70c1f753ec9e35d2c7da33f7cfa09305fc8723d18f5dd4fb3b120cde", "version": "0.1.dev213+ge8c07bd3b.d20261229", "python": "3.12.16", "sphinx": "9.1.1", "myst": "5.2.0", "result": "passed"}

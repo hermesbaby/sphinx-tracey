@@ -72,19 +72,56 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: bash .github/scripts/setup-tinytex.sh
-      - name: Verify recovered implementation and known acceptance gaps
-        if: ${{ !inputs.release }}
+      - name: Require unmasked integrated acceptance
         env:
+          TRACEY_TEST_COLLECTION: integration-collected.json
           TRACEY_REQUIRE_PDF: ${{ runner.os == 'Linux' && '1' || '' }}
           TRACEY_REQUIRE_DIAGRAMS: ${{ runner.os == 'Linux' && '1' || '' }}
-        run: uv run --no-sync pytest
-      - name: Require complete acceptance for release
-        if: inputs.release
-        env:
-          TRACEY_REQUIRE_PDF: ${{ runner.os == 'Linux' && '1' || '' }}
-          TRACEY_REQUIRE_DIAGRAMS: ${{ runner.os == 'Linux' && '1' || '' }}
-        run: uv run --no-sync pytest --runxfail
+        run: uv run --no-sync pytest --runxfail --junitxml=integration-results.xml
+      - name: Check actual scenario and platform execution evidence
+        if: always()
+        run: uv run --no-sync python tools/check_test_evidence.py integration-results.xml --collection integration-collected.json --profile ${{ runner.os == 'Windows' && 'windows' || 'linux' }} --output integration-evidence.json
+      - name: Preserve actual test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrated-tests-${{ matrix.os }}
+          path: |
+            integration-results.xml
+            integration-collected.json
+            integration-evidence.json
       - run: uv build
+
+  installed-distributions:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Build candidate distributions without publication
+        run: uv build
+      - name: Verify each installed distribution with the locked runtime
+        shell: bash
+        run: |
+          set -o pipefail
+          python tools/check_installed_distributions.py dist | tee installed-distributions.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installed-${{ matrix.os }}-python-${{ matrix.python }}
+          path: installed-distributions.jsonl
 
   explorer-browser:
     runs-on: ubuntu-latest
@@ -105,7 +142,40 @@ jobs:
       - name: Require offline browser acceptance and analysis parity
         env:
           TRACEY_REQUIRE_EXPLORER: "1"
-        run: uv run --no-sync pytest -q tests/integration/test_explorer.py
+          TRACEY_TEST_COLLECTION: browser-collected.json
+        run: uv run --no-sync pytest --runxfail -q tests/integration/test_explorer.py --junitxml=browser-results.xml
+      - name: Check the real browser witness
+        if: always()
+        run: uv run --no-sync python tools/check_test_evidence.py browser-results.xml --collection browser-collected.json --profile browser --output browser-evidence.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-execution-evidence
+          path: |
+            browser-results.xml
+            browser-collected.json
+            browser-evidence.json
+
+  complementary-execution:
+    needs: [test, explorer-browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: integrated-tests-*
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-execution-evidence
+          path: evidence/browser
+      - name: Require actual passing counterparts for all platform omissions
+        run: python tools/check_combined_test_evidence.py evidence/integrated-tests-ubuntu-latest/integration-evidence.json evidence/integrated-tests-windows-latest/integration-evidence.json evidence/browser/browser-evidence.json
 
   tif-schema-conformance:
     runs-on: ubuntu-latest
@@ -138,7 +208,7 @@ jobs:
       # production verification environment used by the main matrix.
       - run: uv pip install --no-deps "sphinx==9.1.0"
       - run: uv pip check
-      - run: uv run --no-sync pytest tests/integration/test_source_adapters.py tests/integration/test_adapter_acceptance.py tests/integration/test_scope_conformance.py -m "not pdf"
+      - run: uv run --no-sync pytest --runxfail tests/integration/test_source_adapters.py tests/integration/test_adapter_acceptance.py tests/integration/test_scope_conformance.py -m "not pdf"
 
   hermesbaby-i18n:
     runs-on: ubuntu-latest
@@ -158,7 +228,7 @@ jobs:
           uv pip freeze
       - name: Verify native directives and translation semantics on the HermesBaby stack
         run: |
-          uv run --no-sync pytest -q tests/integration/test_source_adapters.py -k "directive_list_table or glossary_entry"
-          uv run --no-sync pytest -q tests/integration/test_rendering.py -k "translation_identifier or localized_catalog_refresh"
+          uv run --no-sync pytest --runxfail -q tests/integration/test_source_adapters.py -k "directive_list_table or glossary_entry"
+          uv run --no-sync pytest --runxfail -q tests/integration/test_rendering.py -k "translation_identifier or localized_catalog_refresh"
       - name: Real native gettext and localized rendering
         run: uv run --no-sync python tools/check_hermesbaby_i18n.py
