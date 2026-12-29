@@ -28,14 +28,15 @@ uv sync --locked
 npm ci
 ```
 
-Run the applicable non-mutating checks before integration. The traceability completeness assertions in tests/unit/test_traceability.py require every release-allocated requirement and scenario to be traced. G3b adds the inventory federation requirement and scenario; complete their implementation and verification before integration. The exact-gap regression records any not-yet-traced items until their implementation and test traces exist. The release gate runs the full suite with `--runxfail` to prevent masked failures. Do not remove or suppress other failing checks.
+Run the applicable non-mutating checks before integration. The traceability completeness assertions in tests/unit/test_traceability.py require every release-allocated requirement and scenario to be traced. G3b added the inventory federation and published-index requirements and scenarios; the implementation is integrated. Reverify the expanded baseline in WP-16. The exact-gap regression records any not-yet-traced items until their implementation and test traces exist. The ordinary CI and release gate run the full suite with `--runxfail` to prevent masked failures. The installed-distribution matrix exercises each candidate wheel and source distribution without a release tag, across the documented runtime versions. Do not remove or suppress other failing checks.
 
 ```bash
 npm run lint:markdown
 uv run --locked ruff check .
 uv run --locked ruff format --check .
-uv run --locked pytest
+uv run --locked pytest --runxfail
 uv build
+python tools/check_installed_distributions.py dist
 ```
 
 Build strict HTML and article-style PDF using PlantUML and Graphviz on PATH for UML rendering, plus the pinned TinyTeX distribution and Inkscape

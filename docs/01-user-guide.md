@@ -648,7 +648,7 @@ Authoritative external relationships appear in incoming and outgoing views witho
 
 ### Selecting an inventory storage reference
 
-The storage reference syntax (ADR-024) is implemented in the WP-20 development increment; independent and integration acceptance remain pending. Use a URL ending in `@inventory` to select an existing orphan branch in a documentation repository. Without a suffix, Tracey selects the default branch. An explicit `refs/heads/inventory` is equivalent to the bare branch suffix.
+The storage reference syntax (ADR-024) is implemented and independently verified in WP-20. Use a URL ending in `@inventory` to select an existing orphan branch in a documentation repository. Without a suffix, Tracey selects the default branch. An explicit `refs/heads/inventory` is equivalent to the bare branch suffix.
 
 ~~~python
 tracey_inventory = {
