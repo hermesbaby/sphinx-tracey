@@ -510,9 +510,13 @@ Use uv sync --locked, uv run pytest, uv run sphinx-build, uv build and uv publis
 
 1. Push strict release tag; validate calendar, counter sequence, unique immutable identity, reachability from origin/main; fetch complete required history, fail closed.
 2. Test exact commit across required Linux/Windows matrix, incremental and parallel cases, real HTML/PDF, strict self-documentation builds and independent unit/integration suites.
-3. Build wheel/sdist once, verify normalized version metadata, install/smoke-test both, retain exact tested artifacts.
-4. Separate protected publishing job downloads those artifacts and runs uv publish using PyPI Trusted Publishing OIDC, minimal job-only publication authority. No ordinary PR/branch publication.
-5. Record tag, commit, test results and workflow provenance. Retry failed publication only same version/artifacts when possible; corrections require new tag. Never replace published version with different content. Protect tags; configure PyPI publisher and GitHub release rules first.
+3. Build wheel/sdist once, use the installed-distribution checker with the locked runtime and exact version, retain SHA-256 manifest and both exact tested artifacts. Reject extra files and mismatched versions.
+4. Separate protected publishing job downloads those artifacts, verifies the manifest against the two tested distributions, and runs uv publish using PyPI Trusted Publishing OIDC, minimal job-only publication authority. Require a tag push and successful build/test/documentation prerequisites; no ordinary PR/branch publication. The read-only release preflight rejects absent or incomplete visible tag/deployment rules. An administrator independently verifies private bypass permissions and the actual PyPI publisher before the first release.
+5. Record tag, commit, test results and workflow provenance. Retry only the failed publication job with the same retained tested files when possible; never rebuild after a publication attempt and substitute different bytes. If the original artifact is unavailable or code must change, use the next authorized tag. Never replace a published version with different content. Protect tags; configure PyPI publisher and GitHub release rules first.
+
+Ordinary CI uses a nonpublishing synthetic ChronVer tag in a disposable local clone with no Git remote; it exercises the same build and smoke script, then discards the tag and files. Reject missing tag and corrupt bundle controls. This does not test the actual provider's OIDC exchange or authorize a production release.
+
+The release administrator establishes two active tag rulesets for the `v*` name pattern: restricted creation by designated release authorities, and immutable updates/deletions without bypass. The protected `pypi` environment permits only the `v*` tag deployment policy, with an authorized reviewer and no administrator bypass. For the first upload, configure a PyPI pending trusted publisher for project `sphinx-tracey`: owner `hermesbaby`, repository `sphinx-tracey`, workflow `release.yml`, environment `pypi`. Verify authorized actor assignments and exact publisher binding through administrator views; the public preflight does not certify their private details. No API token, production tag or test publication is needed for preparation.
 
 ### Development and maintenance workflow
 

@@ -60,6 +60,12 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
                 == (ROOT / "src/sphinx_tracey" / path).read_bytes()
             )
         assert "Requires-Dist: uv" not in str(wheel_metadata)
+        assert wheel_metadata["License-Expression"] == "MIT"
+        (license_name,) = [
+            n for n in archive.namelist() if n.endswith(".dist-info/licenses/LICENSE")
+        ]
+        assert archive.read(license_name) == (ROOT / "LICENSE").read_bytes()
+        assert not any("branding/" in n for n in archive.namelist())
     with tarfile.open(sdist) as archive:
         (name,) = [n for n in archive.getnames() if re.fullmatch(r"[^/]+/PKG-INFO", n)]
         sdist_metadata = email.message_from_bytes(archive.extractfile(name).read())
@@ -92,6 +98,20 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
             assert (
                 archive.extractfile(name).read()
                 == (ROOT / "src/sphinx_tracey" / path).read_bytes()
+            )
+        assert sdist_metadata["License-Expression"] == "MIT"
+        for path in (
+            "LICENSE",
+            "docs/_static/branding/LICENSE.md",
+            "docs/_static/branding/sphinx-tracey-favicon.ico.license",
+            "docs/_pdf/hermesbaby-license.txt",
+            "docs/05-feasibility/_listings/historical/LICENSE",
+        ):
+            (license_name,) = [
+                n for n in archive.getnames() if n.partition("/")[2] == path
+            ]
+            assert (
+                archive.extractfile(license_name).read() == (ROOT / path).read_bytes()
             )
         for example in (ROOT / "examples/vocabularies").glob("*.yaml"):
             (name,) = [

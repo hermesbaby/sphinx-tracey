@@ -34,6 +34,8 @@ jobs:
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
           version="$(python3 tools/chronver.py validate "$TAG" --main origin/main)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Require visible tag and deployment protections
+        run: python3 tools/check_release_controls.py "$GITHUB_REPOSITORY"
       - name: Require a license
         run: test -s LICENSE
 
