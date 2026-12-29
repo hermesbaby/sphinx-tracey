@@ -1,0 +1,62 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "sphinx": "9.1.1",
+  "myst": "5.2.0",
+  "parallel": 1,
+  "samples": [
+    {
+      "documents": 100,
+      "items": 1000,
+      "references": 3000,
+      "native_clean_seconds": 5.208981991999963,
+      "tracey_clean_seconds": 12.92993168299995,
+      "unchanged_seconds": 1.8793455190000259,
+      "derive_seconds": 0.5642035619998751,
+      "stored_facts_bytes": 2436670,
+      "index_bytes": 3009071,
+      "semantic_sha256": "7b66839b0c2ff69f2b8e45e0b4cf93b27d0107a46c614c024bc3c1002dbe95e4",
+      "diagnostics": {},
+      "one_document_changed_seconds": 3.481495159999895,
+      "changed_semantic_sha256": "1cdc40e308471fdb9ced1882e43ac654ec61fac718ea37de061cfe1cd743b52c"
+    },
+    {
+      "documents": 100,
+      "items": 1000,
+      "references": 3000,
+      "native_clean_seconds": 4.64286700599996,
+      "tracey_clean_seconds": 9.928219241000079,
+      "unchanged_seconds": 2.1861957039998288,
+      "derive_seconds": 0.5238782430001265,
+      "stored_facts_bytes": 2436670,
+      "index_bytes": 3009071,
+      "semantic_sha256": "7b66839b0c2ff69f2b8e45e0b4cf93b27d0107a46c614c024bc3c1002dbe95e4",
+      "diagnostics": {},
+      "one_document_changed_seconds": 3.450300891000097,
+      "changed_semantic_sha256": "1cdc40e308471fdb9ced1882e43ac654ec61fac718ea37de061cfe1cd743b52c"
+    },
+    {
+      "documents": 100,
+      "items": 1000,
+      "references": 3000,
+      "native_clean_seconds": 4.836426184999937,
+      "tracey_clean_seconds": 9.179966868999827,
+      "unchanged_seconds": 2.300024800000074,
+      "derive_seconds": 0.7277389690000291,
+      "stored_facts_bytes": 2436670,
+      "index_bytes": 3009071,
+      "semantic_sha256": "7b66839b0c2ff69f2b8e45e0b4cf93b27d0107a46c614c024bc3c1002dbe95e4",
+      "diagnostics": {},
+      "one_document_changed_seconds": 2.7943940550001116,
+      "changed_semantic_sha256": "1cdc40e308471fdb9ced1882e43ac654ec61fac718ea37de061cfe1cd743b52c"
+    }
+  ],
+  "median_seconds": {
+    "native_clean_seconds": 4.836426184999937,
+    "tracey_clean_seconds": 9.928219241000079,
+    "unchanged_seconds": 2.1861957039998288,
+    "derive_seconds": 0.5642035619998751,
+    "one_document_changed_seconds": 3.450300891000097
+  },
+  "process_peak_rss_bytes": 215191552
+}

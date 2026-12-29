@@ -295,3 +295,5 @@ Verifies REQ-069 and REQ-070. Build committed and preview projects using HTML, d
 ## Performance optimization controls
 
 Verifies REQ-042 (TST-31). Compare the baseline and candidate using the workload and measurement protocol in EXP-07. Independently compare semantic exports, diagnostics, authored physical ranges and exact source bytes. Include a repeated-word and protected-syntax control that counts lexical scans to ensure a line is not rescanned per candidate. Verify unchanged, one-document-change and clean rebuild equivalence; report validation, serialization and collection phase costs without masking failures.
+
+The schema conformance checks compare the compiled structural validator with the independent Python Draft 2020-12 verifier against all valid interchange profiles and deterministic field mutations of both schema versions. Include terminal-newline revision and digest rejection and external-input semantic negative controls; structural agreement is not a substitute for semantic verification.
