@@ -45,11 +45,6 @@ def _schema_validator(version: int):
     return CompiledValidator(schema(version), offline=True)
 
 
-def validate_generated(model: dict) -> None:
-    """Check internally generated data using the compiled structural validator."""
-    validate(model, _generated=True)
-
-
 def _pairs(pairs):
     result = {}
     for key, value in pairs:
@@ -294,20 +289,20 @@ def _validate_inventory_inputs(model, selected):
             )
 
 
-def validate(model: dict, *, _generated: bool = False) -> None:
+def validate(model: dict) -> None:
     """Reject malformed or internally contradictory records, not honest invalid models."""
     version = model.get("schemaVersion") if isinstance(model, dict) else None
     if type(version) is not int or version not in (1, 2):
         raise TIFError("unsupported TIF schema version")
-    # Keep the independent reader's structural checks for untrusted inputs.
-    # Generated data uses the compiled offline schema on the success path.
-    # Fall back to the existing validator for diagnostics and unusual values.
+    # Both external and generated records undergo the same offline schema
+    # and full semantic checks. The independent Python implementation remains
+    # the reference for schema meta-validation, diagnostic details and
+    # unusual values the native validator cannot convert.
     compiled_valid = False
-    if _generated:
-        try:
-            compiled_valid = _schema_validator(version).is_valid(model)
-        except (ValueError, TypeError, OverflowError):
-            pass
+    try:
+        compiled_valid = _schema_validator(version).is_valid(model)
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        pass
     if not compiled_valid:
         error = next(
             Draft202012Validator(schema(version), registry=Registry()).iter_errors(

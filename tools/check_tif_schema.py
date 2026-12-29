@@ -41,6 +41,18 @@ def check():
     rejected(
         reference,
         [
+            (
+                "newline source revision",
+                lambda v: v["versionControlProvenance"][0].update(
+                    revisionId=v["versionControlProvenance"][0]["revisionId"] + "\n"
+                ),
+            ),
+            (
+                "newline source digest",
+                lambda v: v["sources"][0].update(
+                    sha256=v["sources"][0]["sha256"] + "\n"
+                ),
+            ),
             ("legacy format", lambda v: v.pop("format")),
             ("unknown version", lambda v: v.update(schemaVersion=2)),
             (
@@ -130,7 +142,7 @@ def check():
             start, length = region["byteOffset"], region["byteLength"]
             assert raw[start : start + length] == fragment["text"].encode("utf-8")
     print(
-        "Draft 2020-12 schema; 3 valid profiles, 26 rejection cases, exact byte witnesses passed."
+        "Draft 2020-12 schema; 3 valid profiles, 28 rejection cases, exact byte witnesses passed."
     )
 
     # Build witnesses from the hand-authored raw fixture, not the production
@@ -246,6 +258,18 @@ def check():
                     inventoryInputs=["HEAD"]
                 ),
             ),
+            (
+                "newline source revision",
+                lambda v: v["versionControlProvenance"][0].update(
+                    revisionId=v["versionControlProvenance"][0]["revisionId"] + "\n"
+                ),
+            ),
+            (
+                "newline source digest",
+                lambda v: v["sources"][0].update(
+                    sha256=v["sources"][0]["sha256"] + "\n"
+                ),
+            ),
             ("v1 discriminator", lambda v: v.update(schemaVersion=1)),
             (
                 "bad ref provenance",
@@ -276,7 +300,7 @@ def check():
         ],
     )
     print(
-        "TIF-2: 5 valid states, 23 structural rejection cases, cross-version rejection passed."
+        "TIF-2: 5 valid states, 25 structural rejection cases, cross-version rejection passed."
     )
 
 

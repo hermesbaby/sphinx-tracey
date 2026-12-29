@@ -801,9 +801,7 @@ class Synchronizer:
                             "uri": uri,
                         }
                     )
-        publication = inventory_projection(
-            export, relative_destinations=rendered, _generated=True
-        )
+        publication = inventory_projection(export, relative_destinations=rendered)
         return Snapshot._from_validated_tif(
             publication, tif_path(self.project, self.context.branch)
         )

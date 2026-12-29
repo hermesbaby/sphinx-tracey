@@ -283,3 +283,18 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Finding.** The initial workflow searched for two literal backslashes before the TeX vertical-box diagnostic rather than the single backslash present in actual logs; it also omitted the horizontal-box diagnostic.
 
 **Corrective action and verification.** The [corrective revision](https://github.com/hermesbaby/engineering-handbook/commit/7c5f483356a3dac8c76dd4f103fc0ec97d1e8588) checks both actual diagnostic strings. Independent corrective review confirmed the change. The [feature CI](https://github.com/hermesbaby/engineering-handbook/actions/runs/52330054236) and [main CI](https://github.com/hermesbaby/engineering-handbook/actions/runs/52330920242) passed the compiled PDF check. Public HTML deployment remains a separate outstanding acceptance activity.
+
+## WP-17 performance feasibility review — 2026-12-29
+
+### ^RF-016 — Inherited TIF exact-string schema constraints
+
+- Severity: High.
+- Status: Corrected locally; independent corrective review and exact-revision CI outstanding.
+- Work package: WP-17.
+- Affected requirements: REQ-054, REQ-055, REQ-068; TST-48 and TST-54.
+
+**Finding.** The inherited terminal-dollar patterns noted for follow-up in RF-013 allowed a final newline in a Python structural match. Direct runtime controls reproduced acceptance of a newline-terminated repository revision and source SHA-256. A differential experiment reported 33 differences in 5,431 version-1 fixture mutations; the compiled validator rejected those strings. This is a feasibility finding, not an independent review closure.
+
+**Corrective action.** Require the actual end of the string in both bundled schemas, including inherited identifier, repository revision, path and digest patterns. Preserve all valid values, offline semantics, and existing independent structural and semantic checks. The compiled runtime validator may process external inputs only with the full semantic reader and independent conformance controls.
+
+**Verification evidence.** The four version-specific hash/revision negative controls pass after correction. The same 5,431-mutation experiment now has zero differences; the maintained differential checker extends this to 7,328 mutations across both versions with zero differences. The independent Python schema checker passes 28 version-1 and 25 version-2 structural rejection cases, plus the valid profiles/states and byte witnesses. Local TIF runtime and inventory-input suites passed; independent corrective review and applicable integration CI remain open.

@@ -25,7 +25,6 @@ from .tif import (
     schema,
     scope_hash,
     validate,
-    validate_generated,
 )
 
 
@@ -615,18 +614,15 @@ def export_tif(app, model, *, content=False, documents=()):
             include_imported=not selected_docs,
             unavailable_projects=inventory.selection_records.values(),
         )
-    validate_generated(result)
+    validate(result)
     return result
 
 
-def inventory_projection(export, *, relative_destinations=False, _generated=False):
+def inventory_projection(export, *, relative_destinations=False):
     """Project a complete, committed local export onto the publication contract."""
     from copy import deepcopy
 
-    if _generated:
-        validate_generated(export)
-    else:
-        validate(export)
+    validate(export)
     if (
         export["purpose"] != "export"
         or export["contentProfile"] != "reference-only"
@@ -720,5 +716,5 @@ def inventory_projection(export, *, relative_destinations=False, _generated=Fals
         r for r in result["versionControlProvenance"] if r["id"] in repos
     ]
     result["sources"] = [s for s in result["sources"] if s.get("repository") == own]
-    validate_generated(result)
+    validate(result)
     return result

@@ -34,10 +34,12 @@ def test_compiled_schema_matches_independent_validator(name):
 def test_version_two_compiled_schema():
     value = json.loads((FIXTURES / "reference.tracey.json").read_text())
     value.update(schemaVersion=2, **{"$schema": tif.schema(2)["$id"]})
-    value["selection"]["inventoryInputs"] = []
+    value["selection"]["inventoryInputs"] = [
+        {"id": "inventory-" + "1" * 64, "status": "empty", "publish": False}
+    ]
     reference = Draft202012Validator(tif.schema(2))
     validator = tif._schema_validator(2)
-    assert validator.is_valid(value) == reference.is_valid(value)
+    assert validator.is_valid(value) and reference.is_valid(value)
     value["selection"]["inventoryInputs"] = [{"id": "\n"}]
     assert not validator.is_valid(value)
     assert not reference.is_valid(value)
@@ -60,3 +62,40 @@ def test_snapshot_from_validated_projection_matches_independent_reader():
     raw = (FIXTURES / "inventory.tracey.json").read_bytes()
     value = tif.loads(raw.decode("utf-8"))
     assert Snapshot._from_validated_tif(value, None) == Snapshot.parse_tif(raw, None)
+
+
+@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize("field", ["revision", "digest"])
+def test_exact_provenance_fields_reject_trailing_newline(version, field):
+    """TST-48/54: exact source hashes and revisions must not admit a newline."""
+    value = json.loads((FIXTURES / "reference.tracey.json").read_text())
+    if version == 2:
+        value.update(schemaVersion=2, **{"$schema": tif.schema(2)["$id"]})
+        value["selection"]["inventoryInputs"] = [
+            {"id": "inventory-" + "1" * 64, "status": "empty", "publish": False}
+        ]
+    tif.validate(value)
+    if field == "revision":
+        value["versionControlProvenance"][0]["revisionId"] += "\n"
+    else:
+        value["sources"][0]["sha256"] += "\n"
+    assert not Draft202012Validator(tif.schema(version)).is_valid(value)
+    assert not tif._schema_validator(version).is_valid(value)
+    with pytest.raises(tif.TIFError):
+        tif.validate(value)
+
+
+def test_external_success_path_uses_compiled_validator(monkeypatch):
+    """TST-48/31: untrusted records still undergo full schema and semantic checks."""
+    raw = (FIXTURES / "inventory.tracey.json").read_text()
+    tif._schema_validator(1)
+
+    class SlowValidator:
+        def __init__(self, *args, **kwargs):
+            raise AssertionError("unnecessary second structural traversal")
+
+    monkeypatch.setattr(tif, "Draft202012Validator", SlowValidator)
+    value = tif.loads(raw)
+    value["occurrences"][0]["resolved"]["project"] = "not-selected"
+    with pytest.raises(tif.TIFError):
+        tif.validate(value)

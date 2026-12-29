@@ -119,6 +119,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Validate the wire schema and fixtures independently
         run: uv run --no-project --python 3.12 --with-requirements tools/tif-schema-requirements.txt python tools/check_tif_schema.py
+      - name: Compare compiled and independent structural validation
+        run: uv run --locked python tools/check_tif_validator_equivalence.py
 
   native-adapter-compatibility:
     runs-on: ubuntu-latest
