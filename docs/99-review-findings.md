@@ -289,7 +289,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-016 — Inherited TIF exact-string schema constraints
 
 - Severity: High.
-- Status: Corrected; independently checked against the raw-schema oracle and candidate CI.
+- Status: Closed. Independent raw-schema oracle and reconciled candidate CI passed.
 - Work package: WP-17.
 - Affected requirements: REQ-054, REQ-055, REQ-068; TST-48 and TST-54.
 
@@ -304,7 +304,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-017 — Duplicate PDF transparency-group dictionary entries
 
 - Severity: Medium (open quality risk; no demonstrated destination or semantic failure).
-- Status: Closed on candidate 025acbd; integration verification required.
+- Status: Closed. Strict inspection of the corrected and final candidate CI PDFs passed.
 - Work package: WP-16 discovery; WP-17 quality assessment.
 - Affected requirement and scenario: REQ-040, TST-29.
 
@@ -319,10 +319,47 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-018 — Unbounded family similarity index allocation
 
 - Severity: Medium.
-- Status: Corrected locally; exact candidate verification pending.
+- Status: Closed. Exact candidate CI passed.
 - Work package: WP-17.
 - Affected requirement and scenario: REQ-042, TST-31.
 
 **Finding.** The family deletion-key index creates strings proportional to the square of a family name's length. Unlike the identifier suggestion index, it did not bound this intermediate allocation.
 
 **Correction and evidence.** The red test rejects index construction for a 2,048-character family and compares against exhaustive scoring in both directions. Bound the total estimated key-character budget and individual indexed family lengths, retaining exact scorer fallback for over-budget families and queries. No change to identifier grammar or fuzzy semantics. The red fixture failed before correction; all 52 similarity tests and the held-out quality calibration passed afterward. The separate CI candidate and final integrated result must verify the correction.
+
+**WP-17 corrective acceptance.** The exact final candidate [90a2446](https://github.com/hermesbaby/sphinx-tracey/commit/90a24463fcc7267b5b8aed9850520a92fe5627e8) passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52546500632), including 1,052 Linux passes, 1,039 Windows passes, complementary-execution, installed distributions and independent schema/differential controls. [Documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52546500625) passed; separately downloaded PDF artifact 18155326510 strictly parsed 7,336 objects and verified 236 pages, 1,611 internal links and 2,255 destinations without problems. Both actual HTML/PDF passed four exact external Handbook links. PDF SHA-256: `4d0d8c8b14341f05b212e2b1e66abcd87abdc6f47f7bde9154709119c1dc242e`. Both source linters passed. RF-016 through RF-018 are closed on the verified candidate; evidence is maintained in the continuation. This is independent-tool/fixture verification, not a second-person sign-off. The exact tree was merged into main and post-integration CI remains applicable.
+
+## WP-18 release-preparation review — 2026-12-29
+
+### ^RF-019 — Production publication authority not configured
+
+- Severity: High (blocking G4).
+- Status: Open; code safeguards implemented, administrator verification outstanding.
+- Work package: WP-18.
+- Affected requirement and scenario: REQ-039, TST-30.
+
+**Finding.** GitHub public repository ruleset API returned only rule 30694371, targeting branches, and the environments endpoint returned zero environments. The GitHub administration page was not accessible through the available session. The public PyPI package API returned 404; this does not prove that the name is reserved or a pending trusted publisher exists. No tool could inspect or modify administrator-only publisher/authority settings in the available authenticated connector.
+
+**Corrective action.** The validated release workflow now fails closed if active creation/update/deletion tag rules or a protected tag-only reviewer-gated deployment environment are absent. The exact administrator settings and pending publisher binding are specified in DD-16. The checker cannot establish private actor bypass or trusted publisher details; an authorized administrator must verify those before G4. The dry run must not create a remote tag, request an OIDC production token or upload to PyPI. The current public preflight correctly failed with missing tag rules. No production authorization or external state change has been inferred.
+
+### ^RF-020 — Vulnerability advisories in the locked native rendering dependency
+
+- Severity: High (security risk requiring disposition).
+- Status: Mitigation and supported-stack verification pending candidate CI.
+- Work package: WP-18.
+- Affected requirements and scenario: REQ-038, REQ-040, TST-29.
+
+**Finding.** The locked 39-package runtime audit on 2026-12-29 reported two reviewed advisories in Docutils 0.22.4 ([CVE-2026-144963](https://github.com/advisories/GHSA-c3cf-rq9c-2hg9) and [CVE-2026-144966](https://github.com/advisories/GHSA-v94f-35v7-v735)), with a fix starting at 0.23.1. The affected native HTML fallback writer is called from Sphinx; Sphinx has a separate native LaTeX image writer, so the precise applicability of the upstream TeX advisory to Sphinx is not asserted. Sphinx 9.1.1 requires Docutils below 0.23. Sphinx 9.2.0 supports corrected Docutils but requires Python 3.13 or later. Do not silently drop the approved Python 3.12 support or violate Sphinx's declared dependency bounds.
+
+**Disposition.** Maintain the approved locked verification and compatibility baseline, explicitly restrict native Sphinx builds to trusted projects/sources and document isolation of unreviewed content, no credentials or private mounts, and output review. This is a risk-reduction operational boundary, not a claim that the vulnerable dependency is fixed. Tracey's standalone untrusted JSON contract remains independent and unchanged. Establish a separately verified recommended Python 3.13/Sphinx 9.2.0/Docutils 0.23.2/MyST 5.2.0 stack. The alternate exact runtime audit returned no known vulnerabilities in the scanned package set; this is a time-bound database result, not a guarantee of security. Preserve both raw reports. Track upgrading the primary lock or receiving a compatible upstream fix for the older stack before broadening the trust boundary. Do not endorse untrusted native rendering with the older stack.
+
+### ^RF-021 — SQLite DBM journal side effects and provenance
+
+- Severity: High (source-integrity and incomplete-witness risk).
+- Status: Corrected locally; exact candidate verification pending.
+- Work package: WP-18 discovery through newer dependency compatibility.
+- Affected requirement and scenario: REQ-050, TST-38.
+
+**Finding.** An actual Python 3.13/Sphinx 9.2/Docutils 0.23.2 native-adapter batch initially reported 255 passes, one PlantUML tool omission and one failed DBM loader test. The standard library's SQLite DBM backend defaults to WAL mode; even a native read-only connection creates WAL/SHM companions in the source directory. Main-file bytes alone cannot certify this database's effective state.
+
+**Corrective action and verification.** The new negative control reproduced unwanted native file creation before correction. Check the explicit native DBM invocation's local SQLite header and existing journal companions before native loading in both MyST and embedded rST. Reject an unstable source without adopting claims or changing its files. The approved stable native DBM fixture prepares a rollback-journal snapshot before taking original hashes, retaining the positive native loader, real links and exact source checks. On both Python 3.12 and 3.13, the original seven loader controls plus three argument/option/rST negatives passed. The entire newer dependency integration matrix, mandatory original matrix and actual builder outputs remain required on the exact candidate. This is a safety-preserving clarification of the existing read-only contract; no native database conversion or edit is performed by Tracey.
