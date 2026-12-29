@@ -1,0 +1,112 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "sphinx": "9.1.1",
+  "myst": "5.2.0",
+  "parallel": 1,
+  "samples": [
+    {
+      "documents": 1000,
+      "items": 10000,
+      "references": 30000,
+      "native_clean_seconds": 26.056039542000008,
+      "tracey_clean_seconds": 70.44097799099995,
+      "unchanged_seconds": 13.192809544000056,
+      "derive_seconds": 4.866639708999855,
+      "stored_facts_bytes": 24399402,
+      "index_bytes": 30032598,
+      "semantic_sha256": "b1a016cc121d52a9fe09c865d7ba1e7b728b68a4b7811d3ff44d6234e056826b",
+      "diagnostics": {},
+      "one_document_changed_seconds": 19.669127649000075,
+      "changed_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a",
+      "changed_clean_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a"
+    },
+    {
+      "documents": 1000,
+      "items": 10000,
+      "references": 30000,
+      "native_clean_seconds": 35.671550299000046,
+      "tracey_clean_seconds": 67.30327920399986,
+      "unchanged_seconds": 16.095026753999946,
+      "derive_seconds": 3.1589162090001537,
+      "stored_facts_bytes": 24399402,
+      "index_bytes": 30032598,
+      "semantic_sha256": "b1a016cc121d52a9fe09c865d7ba1e7b728b68a4b7811d3ff44d6234e056826b",
+      "diagnostics": {},
+      "one_document_changed_seconds": 23.266298233000043,
+      "changed_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a",
+      "changed_clean_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a"
+    },
+    {
+      "documents": 1000,
+      "items": 10000,
+      "references": 30000,
+      "native_clean_seconds": 32.45866255200008,
+      "tracey_clean_seconds": 88.99431703699997,
+      "unchanged_seconds": 18.461242483000206,
+      "derive_seconds": 7.644668820999868,
+      "stored_facts_bytes": 24399402,
+      "index_bytes": 30032598,
+      "semantic_sha256": "b1a016cc121d52a9fe09c865d7ba1e7b728b68a4b7811d3ff44d6234e056826b",
+      "diagnostics": {},
+      "one_document_changed_seconds": 20.032268063000174,
+      "changed_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a",
+      "changed_clean_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a"
+    }
+  ],
+  "median_seconds": {
+    "native_clean_seconds": 32.45866255200008,
+    "tracey_clean_seconds": 70.44097799099995,
+    "unchanged_seconds": 16.095026753999946,
+    "derive_seconds": 4.866639708999855,
+    "one_document_changed_seconds": 20.032268063000174
+  },
+  "process_peak_rss_bytes": 1359654912,
+  "paired_ratios": {
+    "tracey_clean_seconds": [
+      2.703441475726017,
+      1.8867494863514953,
+      2.741773999296105
+    ],
+    "unchanged_seconds": [
+      0.506324436710131,
+      0.45120065203477083,
+      0.5687616504045586
+    ],
+    "one_document_changed_seconds": [
+      0.7548778707253341,
+      0.652236811632273,
+      0.6171624610505032
+    ]
+  },
+  "median_paired_ratios": {
+    "tracey_clean_seconds": 2.703441475726017,
+    "unchanged_seconds": 0.506324436710131,
+    "one_document_changed_seconds": 0.652236811632273
+  },
+  "elapsed_ranges_seconds": {
+    "native_clean_seconds": [
+      26.056039542000008,
+      35.671550299000046
+    ],
+    "tracey_clean_seconds": [
+      67.30327920399986,
+      88.99431703699997
+    ],
+    "unchanged_seconds": [
+      13.192809544000056,
+      18.461242483000206
+    ],
+    "derive_seconds": [
+      3.1589162090001537,
+      7.644668820999868
+    ],
+    "one_document_changed_seconds": [
+      19.669127649000075,
+      23.266298233000043
+    ]
+  },
+  "acceptance_failures": [
+    "unchanged_seconds: median paired ratio 0.506 exceeds 0.5"
+  ]
+}

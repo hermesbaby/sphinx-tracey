@@ -289,7 +289,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-016 — Inherited TIF exact-string schema constraints
 
 - Severity: High.
-- Status: Corrected locally; independent corrective review and exact-revision CI outstanding.
+- Status: Corrected; exact-revision CI passed; independent corrective review outstanding.
 - Work package: WP-17.
 - Affected requirements: REQ-054, REQ-055, REQ-068; TST-48 and TST-54.
 
@@ -297,4 +297,4 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action.** Require the actual end of the string in both bundled schemas, including inherited identifier, repository revision, path and digest patterns. Preserve all valid values, offline semantics, and existing independent structural and semantic checks. The compiled runtime validator may process external inputs only with the full semantic reader and independent conformance controls.
 
-**Verification evidence.** The four version-specific hash/revision negative controls pass after correction. The same 5,431-mutation experiment now has zero differences; the maintained differential checker extends this to 7,328 mutations across both versions with zero differences. The independent Python schema checker passes 28 version-1 and 25 version-2 structural rejection cases, plus the valid profiles/states and byte witnesses. Local TIF runtime and inventory-input suites passed; independent corrective review and applicable integration CI remain open.
+**Verification evidence.** The four version-specific hash/revision negative controls pass after correction. The same 5,431-mutation experiment now has zero differences; the maintained differential checker extends this to 7,328 mutations across both versions with zero differences. The independent Python schema checker passes 28 version-1 and 25 version-2 structural rejection cases, plus the valid profiles/states and byte witnesses. Local TIF runtime and inventory-input suites passed; the [complete implementation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52531766016) on the acceptance candidate passed, including independent schema conformance, compiled/runtime equivalence and Linux/Windows integration. Independent corrective review and verification of the final integrated revision remain open.
