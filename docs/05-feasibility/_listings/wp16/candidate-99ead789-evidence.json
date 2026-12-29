@@ -1,0 +1,138 @@
+{
+  "candidate_revision": "99ead78928a67d81377bc8bb2786940c1aa174d8",
+  "workflow_runs": {
+    "implementation": 52538027302,
+    "documentation": 52538027270,
+    "python_lint": 52538027271,
+    "markdown_lint": 52538027280
+  },
+  "linux": {
+    "artifact": 18151189151,
+    "sha256": {
+      "integration-collected.json": "592f5b9d13225bf9c6826f5f6ee07ad1f24e282c75da4a0efdbd451976db10be",
+      "integration-evidence.json": "901486a1dd47c5af854a43d5fa00b5b401a1a973a7ad9eb0621b469b275477c6",
+      "integration-results.xml": "0da72f3c2ae2139265d562d68d839ed4c56646a25506b75c76d7a32c87bddc60"
+    },
+    "outcomes": {
+      "passed": 1001,
+      "skipped": 1
+    },
+    "evaluator_failures": [],
+    "passing_function_associations": {
+      "REQ": 70,
+      "TST": 56
+    },
+    "scenario_passing_associations": {
+      "TST-01": 60,
+      "TST-02": 64,
+      "TST-03": 48,
+      "TST-04": 46,
+      "TST-05": 47,
+      "TST-06": 67,
+      "TST-07": 62,
+      "TST-08": 3,
+      "TST-09": 11,
+      "TST-10": 1,
+      "TST-11": 11,
+      "TST-12": 11,
+      "TST-13": 36,
+      "TST-14": 8,
+      "TST-15": 212,
+      "TST-16": 27,
+      "TST-17": 4,
+      "TST-18": 48,
+      "TST-19": 20,
+      "TST-20": 21,
+      "TST-21": 1,
+      "TST-22": 4,
+      "TST-23": 7,
+      "TST-24": 12,
+      "TST-25": 16,
+      "TST-26": 6,
+      "TST-27": 19,
+      "TST-28": 21,
+      "TST-29": 20,
+      "TST-30": 18,
+      "TST-31": 5,
+      "TST-32": 60,
+      "TST-33": 47,
+      "TST-34": 9,
+      "TST-35": 5,
+      "TST-36": 1,
+      "TST-37": 1,
+      "TST-38": 9,
+      "TST-39": 6,
+      "TST-40": 32,
+      "TST-41": 15,
+      "TST-42": 1,
+      "TST-43": 24,
+      "TST-44": 33,
+      "TST-45": 18,
+      "TST-46": 1,
+      "TST-47": 13,
+      "TST-48": 14,
+      "TST-49": 5,
+      "TST-50": 5,
+      "TST-51": 15,
+      "TST-52": 4,
+      "TST-53": 8,
+      "TST-54": 88,
+      "TST-55": 1,
+      "TST-56": 6
+    },
+    "note": "Execution associations are not proof that every specified subfixture is accepted."
+  },
+  "installed_matrix": {
+    "linux_python": [
+      "3.12",
+      "3.13",
+      "3.14"
+    ],
+    "windows_python": [
+      "3.12",
+      "3.13",
+      "3.14"
+    ],
+    "wheel_and_sdist": "passed",
+    "artifact_ids": [
+      18152175758,
+      18151761420,
+      18150933261,
+      18150768320,
+      18150743421,
+      18150458779
+    ]
+  },
+  "rendered": {
+    "html_artifact": 18150459096,
+    "pdf_artifact": 18152505355,
+    "html_index_sha256": "26b8eef83fe2f638085d6330ff710c620b8ee4b2a365e27fd85101f7018bd9ee",
+    "pdf_index_sha256": "b9f08c8ee05b735d1ca67f2ab6f1ccfee0d3575daf0b171a5530f43e1a4efb31",
+    "pdf_sha256": "c54631a4c8a7abc643280e02f5ded603c7022ef6676bc25832d9f7df79ea021b",
+    "candidate_stamp_verified": true,
+    "validity": "valid",
+    "items": 237,
+    "occurrences": 1120,
+    "relationships": 454,
+    "diagnostics": 0,
+    "local_html_anchors_checked": 237,
+    "local_html_anchors_missing": 0,
+    "semantic_index_keys_differing": [
+      "destinations"
+    ],
+    "pdf_pages": 228,
+    "pdf_internal_links": 1543,
+    "pdf_named_destinations": 2230,
+    "pdf_link_and_layout_problems": 0,
+    "external_handbook_destinations_verified": 4,
+    "warning": "pypdf reports duplicate /Group dictionary keys in embedded artwork Form XObjects; investigation remains open."
+  },
+  "additional_local_inventory_batch": {
+    "passed": 106,
+    "failed": 3,
+    "seconds": 192.02,
+    "failure_cause": "system TeX Live lacks pdflatex.fmt, confirmed by direct compilation retry; not pinned TinyTeX",
+    "junit_sha256": "8549dafdac1cb4bf40c582f0addf75121166d96d0cfda4d43378a72dc53d81d4",
+    "collection_sha256": "50e6d1a6eeaef2380e8e2e6537d273f810f23f4ec286986256d0aaa03c3ce98d"
+  }
+}
