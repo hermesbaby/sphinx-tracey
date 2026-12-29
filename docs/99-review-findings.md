@@ -345,7 +345,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-020 — Vulnerability advisories in the locked native rendering dependency
 
 - Severity: High (security risk requiring disposition).
-- Status: Mitigation and supported-stack verification pending candidate CI.
+- Status: Mitigated within the approved trusted native-source boundary; known older-stack residual risk remains monitored.
 - Work package: WP-18.
 - Affected requirements and scenario: REQ-038, REQ-040, TST-29.
 
@@ -356,10 +356,14 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-021 — SQLite DBM journal side effects and provenance
 
 - Severity: High (source-integrity and incomplete-witness risk).
-- Status: Corrected locally; exact candidate verification pending.
+- Status: Closed. Exact candidate original and newer-stack integration verification passed.
 - Work package: WP-18 discovery through newer dependency compatibility.
 - Affected requirement and scenario: REQ-050, TST-38.
 
 **Finding.** An actual Python 3.13/Sphinx 9.2/Docutils 0.23.2 native-adapter batch initially reported 255 passes, one PlantUML tool omission and one failed DBM loader test. The standard library's SQLite DBM backend defaults to WAL mode; even a native read-only connection creates WAL/SHM companions in the source directory. Main-file bytes alone cannot certify this database's effective state.
 
 **Corrective action and verification.** The new negative control reproduced unwanted native file creation before correction. Check the explicit native DBM invocation's local SQLite header and existing journal companions before native loading in both MyST and embedded rST. Reject an unstable source without adopting claims or changing its files. The approved stable native DBM fixture prepares a rollback-journal snapshot before taking original hashes, retaining the positive native loader, real links and exact source checks. On both Python 3.12 and 3.13, the original seven loader controls plus three argument/option/rST negatives passed. The entire newer dependency integration matrix, mandatory original matrix and actual builder outputs remain required on the exact candidate. This is a safety-preserving clarification of the existing read-only contract; no native database conversion or edit is performed by Tracey.
+
+**WP-18 candidate corrective verification.** The exact [candidate 19662c6](https://github.com/hermesbaby/sphinx-tracey/commit/19662c657f7fcffc8f9b0e21d79ab3df62cca858) passed [implementation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52550465718), including 260 newer-stack passes with no skips, the original Linux/Windows matrices and complementary checks. The actual strict HTML and compiled PDF passed on [documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52550466038) after retrying the HTML setup cancellation. The local read-only release preflight rejected the missing external rules. RF-021 is corrected; RF-020 is not represented as a fix to upstream Docutils. RF-019 remains open until administrator-controlled prerequisites are verified.
+
+**Integrated corrective verification.** The exact candidate was integrated by [merge a6a0491](https://github.com/hermesbaby/sphinx-tracey/commit/a6a04916d07c91e61141b7af96d991daa4b2f6d1). All post-integration CI passed, including [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52554767153) (1,058 Linux and 1,045 Windows passes; one and 14 documented omissions with complementary witnesses, plus all 260 newer-stack cases), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52554767200), both linters, candidate and integrated actual PDF checks and all four external Handbook links. RF-020 remains a monitored residual dependency risk within the documented trusted-source boundary; the original advisory is not fixed in the old lock. RF-021 is closed. RF-019 is the remaining G4 blocker; the software preflight deliberately fails while the external authority controls are absent. See the continuation ledger for raw reports, exact artifact IDs and the administrator procedure.

@@ -1,0 +1,34 @@
+{
+  "providers": [
+    {
+      "project": "system",
+      "items": 3000,
+      "seconds": 4.802856673999997,
+      "index_bytes": 2403061,
+      "inventory_revision": "50f22e3c399de2d2315b40682dffb6ce183132c2"
+    },
+    {
+      "project": "components",
+      "items": 3000,
+      "seconds": 4.606260057000043,
+      "index_bytes": 2448069,
+      "inventory_revision": "f84c20128e08c643bccd8fb3f4979148e87f9800"
+    }
+  ],
+  "consumer_items": 4000,
+  "total_items": 10000,
+  "cross_repository_occurrences": 8000,
+  "clean_seconds": 6.880513989999997,
+  "unchanged_seconds": 4.285694538999962,
+  "changed_seconds": 4.623863562999986,
+  "changed_fresh_seconds": 6.677878449000048,
+  "index_bytes": 14869471,
+  "changed_index_bytes": 14870293,
+  "semantic_digest": "1eb236e5d1c762bf743f6aa93c31e58bf320a91c5561f3cf87a6d1f62c8a0e72",
+  "changed_digest": "930c7651b06dadcccf21cf359a006b0953f05a457a14522ecd79b5171aa3ed23",
+  "changed_clean_digest": "930c7651b06dadcccf21cf359a006b0953f05a457a14522ecd79b5171aa3ed23",
+  "supplier_refs_unchanged": true,
+  "largest_child_peak_rss_bytes": 395476992,
+  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16"
+}
