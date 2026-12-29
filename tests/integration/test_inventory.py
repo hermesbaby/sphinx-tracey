@@ -1853,6 +1853,7 @@ def test_selected_storage_branch_cannot_be_recreated_after_fetch(git, tmp_path):
 
 
 def test_rendered_index_and_direct_federation(project, hub):
+    """TST-56 (REQ-069, REQ-070): output parity and mixed inventory inputs."""
     from sphinx_tracey.tif import load
 
     producer = project("producer", "# Root ^SYS-001\n")
@@ -1883,6 +1884,7 @@ def test_rendered_index_and_direct_federation(project, hub):
 
 
 def test_html_and_latex_preview_index(site):
+    """TST-56 (REQ-069): fixed output names and reference-only previews."""
     from sphinx_tracey.tif import load
 
     site.index("# Root ^REQ-001\n")
@@ -1895,6 +1897,7 @@ def test_html_and_latex_preview_index(site):
 
 
 def test_http_index_relative_destinations_and_stale_cache(project, monkeypatch):
+    """TST-56 (REQ-070): HTTP retrieval, invalid replacement and cache freshness."""
     from functools import partial
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -1937,6 +1940,7 @@ def test_http_index_relative_destinations_and_stale_cache(project, monkeypatch):
 
 
 def test_dirty_rendered_index_cannot_be_consumed(project, hub):
+    """TST-56 (REQ-069, REQ-070): dirty preview is not an authoritative inventory."""
     from sphinx_tracey.tif import load
 
     producer = project("producer", "# Root ^SYS-001\n")
@@ -1955,6 +1959,7 @@ def test_dirty_rendered_index_cannot_be_consumed(project, hub):
 
 
 def test_filesystem_index_without_public_base_is_semantic_only(project):
+    """TST-56 (REQ-070): no invented public destination for a filesystem index."""
     from sphinx_tracey.tif import load
 
     producer = project("producer", "# Root ^SYS-001\n")

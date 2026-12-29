@@ -1,4 +1,4 @@
-"""Rendered output indexes and read-only direct inventory inputs."""
+"""Rendered output indexes and read-only direct inventory inputs (REQ-069, REQ-070, ADR-026)."""
 
 from __future__ import annotations
 

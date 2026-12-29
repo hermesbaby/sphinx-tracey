@@ -151,6 +151,7 @@ def test_ssh_authority_and_literal_local_path(tmp_path):
 
 
 def test_direct_indexes_are_read_only(tmp_path):
+    """TST-56 (REQ-070): reject direct index publication authority at configuration time."""
     path = str(tmp_path / "output" / "index.tracey.json")
     url = "https://example.invalid/docs/index.tracey.json"
     assert InventoryPlan.parse(
