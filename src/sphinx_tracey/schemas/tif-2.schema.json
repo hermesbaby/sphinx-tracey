@@ -1542,6 +1542,10 @@
         },
         "publish": {
           "type": "boolean"
+        },
+        "contentSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
         }
       },
       "required": [
@@ -1563,8 +1567,17 @@
             }
           },
           "then": {
-            "required": [
-              "revisionId"
+            "oneOf": [
+              {
+                "required": [
+                  "revisionId"
+                ]
+              },
+              {
+                "required": [
+                  "contentSha256"
+                ]
+              }
             ]
           }
         },
@@ -1578,8 +1591,50 @@
           },
           "then": {
             "not": {
-              "required": [
-                "revisionId"
+              "anyOf": [
+                {
+                  "required": [
+                    "revisionId"
+                  ]
+                },
+                {
+                  "required": [
+                    "contentSha256"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "contentSha256"
+            ]
+          },
+          "then": {
+            "properties": {
+              "publish": {
+                "const": false
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "branch"
+                  ]
+                },
+                {
+                  "required": [
+                    "revisionId"
+                  ]
+                }
               ]
             }
           }

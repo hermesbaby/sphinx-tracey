@@ -172,6 +172,22 @@ def check():
     branch["selection"]["inventoryInputs"][0].update(ref="refs/heads/inventory")
     v2.validate(branch)
 
+    direct = deepcopy(federation)
+    witness = direct["selection"]["inventoryInputs"][0]
+    witness.pop("revisionId")
+    witness.update(contentSha256="a" * 64, publish=False)
+    v2.validate(direct)
+    for invalid in (
+        {"publish": True},
+        {"revisionId": "c" * 40},
+        {"ref": "refs/heads/main"},
+        {"branch": "main"},
+        {"contentSha256": "a" * 63},
+    ):
+        candidate = deepcopy(direct)
+        candidate["selection"]["inventoryInputs"][0].update(invalid)
+        assert not v2.is_valid(candidate), invalid
+
     validator = v2
     rejected(
         federation,
@@ -260,7 +276,7 @@ def check():
         ],
     )
     print(
-        "TIF-2: 4 valid states, 18 structural rejection cases, cross-version rejection passed."
+        "TIF-2: 5 valid states, 23 structural rejection cases, cross-version rejection passed."
     )
 
 

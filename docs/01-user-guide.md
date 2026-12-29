@@ -667,6 +667,22 @@ For read-only analysis, select a tag with `@refs/tags/v1.0` or a full commit has
 
 The independent format uses the suffix `.tracey.json` and a bundled version-specific [JSON Schema](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/src/sphinx_tracey/schemas/tif-1.schema.json). Configured inventory inputs are recorded in version 2 local exports, with immutable inventory revisions and freshness status. Automatic inventories continue to publish version 1 without input metadata. Its format discriminator distinguishes it from the existing `tracey.json` export. It describes identity, direct relationships, evidence, scope fragments and exact source revision information. Coordinates are one-based Unicode-code-point line/column ranges with an exclusive end; byte coordinates count the original physical file bytes. A detached definition marker remains distinct from the item's scope. Generated, dirty, native-locator and unavailable sources are labeled rather than given fictitious positions. Reference-only export is the default; scoped text is included only by explicit request. An automatic Git inventory snapshot is an even stricter content-free projection. A filtered or incomplete model cannot establish complete project coverage.
 
+### Published documentation index
+
+Ordinary HTML, dirhtml and LaTeX/PDF builds write `index.tracey.json` in their respective output roots, whether or not a Git inventory is configured. Publish the entire HTML output directory to expose the index alongside the pages. A valid committed build provides the authoritative local reference-only inventory; a dirty, invalid or otherwise noneligible build provides a reference-only preview export instead. Preview exports are not inventory inputs. The PDF remains a separate file alongside the index.
+
+Use a consumption list or mapping to read published indexes:
+
+~~~python
+tracey_inventory = [
+    "../supplier/_build/html/index.tracey.json",
+    "https://docs.example.org/handbook/",
+    "https://example.org/shared.git@inventory",
+]
+~~~
+
+A direct locator is read-only; use the explicit index filename or a directory ending in a slash. A Git locator can use the explicit VCS prefix or .git suffix to distinguish it from a documentation URL. Each direct input identifies the source revision in that index, without branch fallback. Configure Sphinx's `html_baseurl` for portable public links from filesystem inventories. HTTP(S) consumers resolve relative HTML routes against the index location. Direct inputs reject malformed or preview indexes, do not follow redirects, and use cached valid bytes only as stale evidence on access failure.
+
 The `tracey` builder writes `index.tracey.json` alongside the separate diagnostic `tracey.json`. For example:
 
 ~~~bash

@@ -287,3 +287,7 @@ A scope conformance result is passing only when observed structural membership, 
 - Record exact Python/Sphinx/MyST versions, OS, inputs, commands, actual results and output artifacts. No claim of passing from scenario specification alone.
 - Use isolated temporary repositories and sources for destructive/race tests; do not run historical allocators on production documentation.
 - Maintain direct test-to-requirement traces; a declared verification relation is not proof of a passing test. Before release every normative requirement has passing evidence or a formally approved change; critical feasibility gates must precede irreversible implementation commitments.
+
+### ^TST-56 — Rendered index and direct consumption
+
+Verifies REQ-069 and REQ-070. Build committed and preview projects using HTML, dirhtml, LaTeX and compiled PDF; verify the fixed output filename, validate the index independently, compare the eligible HTML index with the Git publication, and confirm the preview is not an authoritative inventory. Consume from an explicit local file, directory locator and an actual HTTP server, including relative destination resolution. Exercise invalid configuration, no Git write authority, inaccessible and cached inputs, invalid replacement, dirty source, and mixed direct/Git inputs. Verify exact content digests, validity/completeness, semantic links and no transitive fetch.
