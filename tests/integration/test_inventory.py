@@ -1850,3 +1850,105 @@ def test_selected_storage_branch_cannot_be_recreated_after_fetch(git, tmp_path):
         selected.push(new)
     assert "refs/heads/inventory" not in git(hub.path, "for-each-ref")
     assert hub.head() == old
+
+
+def test_rendered_index_and_direct_federation(project, hub):
+    from sphinx_tracey.tif import load
+
+    producer = project("producer", "# Root ^SYS-001\n")
+    output = producer.build(strict=True).out
+    index = output / "index.tracey.json"
+    assert load(index) == hub.snapshot("producer")
+    consumer = project("consumer", "# Root ^REQ-001\n\nReferences SYS-001.\n")
+    consumer.site.conf(f'project = "consumer"\ntracey_inventory = [{str(index)!r}]\n')
+    consumer.commit()
+    result = consumer.build(strict=True)
+    assert result.warnings == ""
+    assert "https://docs.example.org/producer/index.html#SYS-001" in result.body()
+    model = load(consumer.build("tracey").out / "index.tracey.json")
+    assert model["selection"]["complete"]
+    assert model["selection"]["inventoryInputs"][0]["contentSha256"]
+    assert model["selection"]["externalProjects"][0]["id"] == "producer"
+
+    # Equivalent read inputs deduplicate facts; retain both independent witnesses.
+    consumer.site.conf(
+        f'project = "consumer"\ntracey_inventory = [{str(index)!r}, {str(hub.path)!r}]\n'
+    )
+    consumer.commit()
+    combined = load(consumer.build("tracey", strict=True).out / "index.tracey.json")
+    assert combined["selection"]["complete"]
+    assert len(combined["selection"]["inventoryInputs"]) == 2
+    assert len(combined["selection"]["externalProjects"]) == 1
+    assert len(combined["selection"]["externalProjects"][0]["inventoryInputs"]) == 2
+
+
+def test_html_and_latex_preview_index(site):
+    from sphinx_tracey.tif import load
+
+    site.index("# Root ^REQ-001\n")
+    for builder in ("html", "dirhtml", "latex"):
+        result = site.build(builder, strict=True)
+        index = load(result.out / "index.tracey.json")
+        assert index["purpose"] == "export"
+        assert index["contentProfile"] == "reference-only"
+        assert index["items"][0]["identity"]["id"] == "REQ-001"
+
+
+def test_http_index_relative_destinations_and_stale_cache(project, monkeypatch):
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    from sphinx_tracey.tif import load
+
+    producer = project("producer", "# Root ^SYS-001\n")
+    producer.site.conf('project = "producer"\n')
+    producer.commit()
+    output = producer.build(strict=True).out
+    index = output / "index.tracey.json"
+    assert load(index)["destinations"][0]["uri"] == "index.html#SYS-001"
+    handler = partial(SimpleHTTPRequestHandler, directory=output)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_port}/"
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    consumer = project("consumer", "# Root ^REQ-001\n\nReferences SYS-001.\n")
+    consumer.site.conf(f'project = "consumer"\ntracey_inventory = [{base!r}]\n')
+    consumer.commit()
+    try:
+        result = consumer.build(strict=True)
+        assert not result.warnings
+        assert base + "index.html#SYS-001" in result.body()
+        original = index.read_bytes()
+        index.write_text('{"corrupt": true}', encoding="utf-8")
+        invalid = load(consumer.build("tracey").out / "index.tracey.json")
+        assert not invalid["selection"]["complete"]
+        assert invalid["selection"]["inventoryInputs"][0]["status"] == "unavailable"
+        assert not invalid["selection"]["externalProjects"]
+        index.write_bytes(original)
+    finally:
+        server.shutdown()
+        thread.join()
+        server.server_close()
+    stale = load(consumer.build("tracey").out / "index.tracey.json")
+    assert stale["selection"]["inventoryInputs"][0]["status"] == "stale"
+    assert not stale["selection"]["complete"]
+    assert stale["selection"]["externalProjects"][0]["id"] == "producer"
+
+
+def test_dirty_rendered_index_cannot_be_consumed(project, hub):
+    from sphinx_tracey.tif import load
+
+    producer = project("producer", "# Root ^SYS-001\n")
+    index = producer.build(strict=True).out / "index.tracey.json"
+    assert load(index)["purpose"] == "inventory"
+    producer.site.index("# Changed ^SYS-002\n")
+    producer.build()
+    assert load(index)["purpose"] == "export"
+    assert hub.ids("producer") == ["SYS-001"]
+    consumer = project("consumer", "# Root ^REQ-001\n")
+    consumer.site.conf(f'project = "consumer"\ntracey_inventory = [{str(index)!r}]\n')
+    consumer.commit()
+    model = load(consumer.build("tracey").out / "index.tracey.json")
+    assert not model["selection"]["complete"]
+    assert model["selection"]["inventoryInputs"][0]["status"] == "unavailable"

@@ -165,6 +165,10 @@ def _domain(env: BuildEnvironment) -> TraceyDomain:
 def initialize(app: Sphinx) -> None:
     """Synchronize the inventory before anything is read (REQ-032)."""
     app._tracey_started = datetime.now(UTC).isoformat()
+    from .published_index import RENDERED
+
+    if app.builder.name in RENDERED:
+        Path(app.outdir, "index.tracey.json").unlink(missing_ok=True)
     domain = _domain(app.env)
     domain.app = app
     # Datatemplates falls back to a process-global template loader for builders
@@ -212,5 +216,8 @@ def publish(app: Sphinx, exception: Exception | None) -> None:
     """Publish a snapshot of a valid, committed state (REQ-033)."""
     inventory = getattr(app, "_tracey_inventory", None)
     if exception is None and inventory is not None:
+        from .published_index import write_rendered_index
+
+        write_rendered_index(app)
         for diagnostic in inventory.publish(app):
             _domain(app.env).log(diagnostic)

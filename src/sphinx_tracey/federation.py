@@ -9,7 +9,8 @@ from typing import TYPE_CHECKING
 from .diagnostics import Diagnostic
 from .git import SourceContext
 from .inventory import Repository, Snapshot, Synchronizer
-from .inventory_config import InventoryPlan, input_identity
+from .inventory_config import InventoryPlan, direct_index, input_identity
+from .published_index import DirectIndex
 
 if TYPE_CHECKING:
     from sphinx.application import Sphinx
@@ -22,7 +23,9 @@ class Federation:
         self.plan = plan
         self.language = language
         self.inputs = {
-            locator: Synchronizer(
+            locator: DirectIndex(locator, project, context, language=language)
+            if direct_index(locator)
+            else Synchronizer(
                 locator, project, context, Repository(locator), language=language
             )
             for locator in plan.consume
@@ -49,7 +52,10 @@ class Federation:
         return bool(self.inputs) and (
             self.plan.publish is None
             or len(self.inputs) > 1
-            or any(child.repository.ref for child in self.inputs.values())
+            or any(
+                child.repository and child.repository.ref
+                for child in self.inputs.values()
+            )
         )
 
     def load(self):
@@ -67,11 +73,17 @@ class Federation:
                 "status": child.status,
                 "publish": locator == self.plan.publish,
             }
-            if child.repository.ref:
+            if child.repository and child.repository.ref:
                 record["ref"] = child.repository.ref
+            if getattr(child, "content_sha256", None):
+                record["contentSha256"] = child.content_sha256
             if child.revision:
                 record["revisionId"] = child.revision
-            if child.repository.branch and child.status == "current":
+            if (
+                child.repository
+                and child.repository.branch
+                and child.status == "current"
+            ):
                 record["branch"] = child.repository.branch
             self.input_records.append(record)
             for project, snapshot in child.selected.items():

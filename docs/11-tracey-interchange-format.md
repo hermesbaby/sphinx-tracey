@@ -88,6 +88,8 @@ Local reference-only exports omit scoped text but may retain short titles, evide
 
 (inventory-input-provenance-tif-2)=
 
+Published documentation roots expose the same fixed-name inventory projection as Git when publication-eligible. Direct HTTP(S) indexes may contain safe relative HTML destinations, resolved against the configured index URL; filesystem indexes use public absolute destinations for links. The direct input witness in TIF-2 records `contentSha256` (SHA-256 of exact received bytes) instead of `revisionId` (Git storage revision). Current and stale inputs require exactly one of these witnesses; a direct input cannot carry a storage ref, storage branch or publication authority. A digest identifies bytes, not an authenticated publisher. Source revision provenance remains in the selected project record. Standalone readers never retrieve the index or its destinations implicitly.
+
 ## Inventory input provenance (TIF-2)
 
 WP-20 extends the local export profile with independently witnessed inventory inputs. The version-1 JSON schema remains unchanged, and authoritative publication continues to use version 1. A local export with configured inventories uses the version-2 discriminator and packaged `schemas/tif-2.schema.json`; without inventory inputs it uses version 1. The reader selects either bundled version without network access. No version-2 inventory-purpose document is valid. The local-only input metadata is removed when deriving the version-1 publication, including links from external project descriptions to input IDs; the existing endpoint and authored-source provenance remains.

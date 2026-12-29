@@ -75,6 +75,16 @@ def split_locator(locator: str) -> tuple[str, str | None]:
     return urlunsplit((scheme, parts.netloc, path, parts.query, parts.fragment)), ref
 
 
+INDEX_NAME = "index.tracey.json"
+
+
+def direct_index(locator: str) -> bool:
+    """An explicit index locator, as distinct from a Git repository."""
+    return urlsplit(locator).path.endswith("/" + INDEX_NAME) or (
+        Path(locator).name == INDEX_NAME and "://" not in locator
+    )
+
+
 def _locator(value: object, confdir: Path) -> str:
     if not isinstance(value, str) or not value.strip():
         raise InventoryConfigurationError("inventory locators must be nonblank strings")
@@ -87,6 +97,24 @@ def _locator(value: object, confdir: Path) -> str:
         try:
             url, ref = split_locator(value)
             parts = urlsplit(url)
+            if (
+                parts.scheme in {"http", "https"}
+                and not value.startswith("git+")
+                and ref is None
+                and parts.path.endswith("/")
+                and not parts.path.rstrip("/").endswith(".git")
+            ):
+                url = urlunsplit(parts._replace(path=parts.path + INDEX_NAME))
+                parts = urlsplit(url)
+            if direct_index(url) and (
+                parts.scheme not in {"http", "https"}
+                or ref
+                or parts.username
+                or parts.password
+                or parts.query
+                or parts.fragment
+            ):
+                raise ValueError
             if parts.scheme not in _TRANSPORTS:
                 raise ValueError
             if parts.scheme == "file":
@@ -120,6 +148,8 @@ def _locator(value: object, confdir: Path) -> str:
     if not path.drive and not path.is_absolute() and ":" in value.split("/", 1)[0]:
         raise InventoryConfigurationError("invalid inventory locator")
     try:
+        if value.endswith(("/", "\\")) and not path.name.endswith(".git"):
+            path /= INDEX_NAME
         return str((confdir / path).resolve())
     except (OSError, RuntimeError):
         raise InventoryConfigurationError("invalid local inventory path") from None
@@ -175,6 +205,8 @@ class InventoryPlan:
             )
         consumption = {_locator(reader, confdir) for reader in readers}
         if publisher is not None:
+            if direct_index(publisher):
+                raise InventoryConfigurationError("published indexes are read-only")
             _, ref = split_locator(publisher)
             if ref is not None and not ref.startswith("refs/heads/"):
                 raise InventoryConfigurationError(

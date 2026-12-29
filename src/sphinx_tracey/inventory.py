@@ -82,7 +82,7 @@ class Snapshot:
     tif: dict | None = None
 
     @classmethod
-    def parse_tif(cls, data: bytes, path: str) -> Snapshot:
+    def parse_tif(cls, data: bytes, path: str | None) -> Snapshot:
         """Read a validated authoritative local publication; never import content."""
         try:
             content = load_tif(data.decode("utf-8"))
@@ -91,7 +91,7 @@ class Snapshot:
                 meta[k] for k in ("id", "branch", "defaultBranch")
             )
             expected = tif_path(project, branch)
-            if path != expected:
+            if path is not None and path != expected:
                 raise SnapshotError("project and branch contradict the path")
             if (
                 content["purpose"] != "inventory"
@@ -762,7 +762,7 @@ class Synchronizer:
                 dirty.add(path)
         return min(dirty, default=None)
 
-    def snapshot(self, app: Sphinx, model: Model) -> Snapshot:
+    def snapshot(self, app: Sphinx, model: Model, *, rendered=False) -> Snapshot:
         export = export_tif(app, model)
         if (
             getattr(app._tracey_inventory, "federated", False)
@@ -771,11 +771,18 @@ class Synchronizer:
             raise TIFError("federated input evidence is incomplete")
         base = str(app.config.html_baseurl or "").rstrip("/")
         export["destinations"] = []
-        if urlsplit(base).scheme in ("http", "https"):
+        if app.builder.name in PUBLISHING_BUILDERS and (
+            rendered or urlsplit(base).scheme in ("http", "https")
+        ):
             for trace_item in model.items.values():
                 item = trace_item.definition
                 if item is not None:
-                    uri = f"{base}/{app.builder.get_target_uri(item.docname)}#{item.anchor}"
+                    target = app.builder.get_target_uri(item.docname)
+                    if not base and target.endswith("/"):
+                        target += "index.html"
+                    if not base and not target:
+                        target = "index.html"
+                    uri = f"{base + '/' if base else ''}{target}#{item.anchor}"
                     if not safe_uri(uri):
                         continue
                     export["destinations"].append(
@@ -786,7 +793,7 @@ class Synchronizer:
                             "uri": uri,
                         }
                     )
-        publication = inventory_projection(export)
+        publication = inventory_projection(export, relative_destinations=rendered)
         return Snapshot.parse_tif(
             dump_tif(publication).encode("utf-8"),
             tif_path(self.project, self.context.branch),

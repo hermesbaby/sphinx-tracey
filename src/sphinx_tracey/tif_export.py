@@ -611,7 +611,7 @@ def export_tif(app, model, *, content=False, documents=()):
     return result
 
 
-def inventory_projection(export):
+def inventory_projection(export, *, relative_destinations=False):
     """Project a complete, committed local export onto the publication contract."""
     from copy import deepcopy
 
@@ -660,7 +660,7 @@ def inventory_projection(export):
         d
         for d in result["destinations"]
         if d["item"]["project"] == project
-        and urlsplit(d["uri"]).scheme in ("http", "https")
+        and (relative_destinations or urlsplit(d["uri"]).scheme in ("http", "https"))
     ]
     result["occurrences"] = [
         o for o in result["occurrences"] if o["declaringProject"] == project

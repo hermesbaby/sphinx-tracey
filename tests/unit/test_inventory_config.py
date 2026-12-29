@@ -148,3 +148,15 @@ def test_ssh_authority_and_literal_local_path(tmp_path):
     assert InventoryPlan.parse(["literal@path"], tmp_path).consume == (
         str(tmp_path / "literal@path"),
     )
+
+
+def test_direct_indexes_are_read_only(tmp_path):
+    path = str(tmp_path / "output" / "index.tracey.json")
+    url = "https://example.invalid/docs/index.tracey.json"
+    assert InventoryPlan.parse(
+        ["output/", path, "https://example.invalid/docs/", url], tmp_path
+    ).consume == tuple(sorted((path, url)))
+    for locator in (path, url, "output/", "https://example.invalid/docs/"):
+        for value in (locator, {"publish": locator}):
+            with pytest.raises(InventoryConfigurationError):
+                InventoryPlan.parse(value, tmp_path)
