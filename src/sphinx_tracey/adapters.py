@@ -55,6 +55,49 @@ def _problem(node, message, source, line):
     node[PROBLEM] = (message, str(source), line)
 
 
+def blocked_dbm_snapshot(renderer, arguments, options, source, line):
+    """Reject SQLite WAL stores before native reads can create sidecars.
+
+    A read-only SQLite connection may create or update WAL/SHM companions.
+    The main file alone is also not a complete provenance witness in WAL mode.
+    A stable rollback-journal snapshot and traditional DBM stores remain native.
+    """
+    data = options.get("source") or (arguments[0] if arguments else None)
+    if not data:
+        return None  # native directive reports the missing input
+    env = renderer.sphinx_env
+    _, filename = env.relfn2path(data)
+    path = Path(filename)
+    try:
+        # Observe only an ordinary local project file, never probe an external
+        # path or a special file on behalf of the native directive.
+        if (
+            not path.resolve().is_relative_to(Path(env.srcdir).resolve())
+            or not path.is_file()
+        ):
+            return None
+        with path.open("rb") as stream:
+            header = stream.read(20)
+    except OSError:
+        return None  # native directive reports unavailable input
+    if not header.startswith(b"SQLite format 3\x00"):
+        return None
+    companions = [Path(str(path) + suffix) for suffix in ("-wal", "-shm", "-journal")]
+    present = [companion for companion in companions if companion.exists()]
+    if header[18:20] == b"\x01\x01" and not present:
+        return None
+    env.note_dependency(path)
+    for companion in present:
+        env.note_dependency(companion)
+    message = (
+        "SQLite WAL or active journal is not a stable read-only DBM snapshot; "
+        "use a checkpointed rollback-journal copy or another DBM backend"
+    )
+    node = nodes.paragraph("", message)
+    _problem(node, message, source, line)
+    return node
+
+
 def _marked(text, offset=0, full=None):
     """Return ordinary inline text, with native unescaped carets annotated."""
     full = text if full is None else full
@@ -221,6 +264,16 @@ def render_rst(renderer, token):
                     nonlocal generation
                     start = len(observations)
                     source, line = self.state_machine.get_source_and_line(self.lineno)
+                    if name == "datatemplate:dbm":
+                        problem = blocked_dbm_snapshot(
+                            renderer,
+                            self.arguments,
+                            self.options,
+                            source or newdoc["source"],
+                            line,
+                        )
+                        if problem is not None:
+                            return [problem]
                     with observe_templates(renderer, name) as loaded:
                         result = super().run()
                     try:

@@ -81,6 +81,8 @@ Most projects need no Tracey-specific configuration. To participate in distribut
 
 Build only documentation projects and sources you trust. Sphinx executes Python configuration and extensions, and native markup may read local resources or generate active output. Tracey is not a sandbox for Sphinx, native renderers, data modules or TeX. Run builds of unreviewed sources in a disposable, isolated environment with no secrets, private mounts, production publication credentials or unrestricted network access. Review actual rendered outputs before publishing them. The standalone interchange validator consumes untrusted JSON as data without executing it or following embedded destinations; that guarantee does not make an arbitrary Sphinx build safe. Consult the current dependency security disposition in the [continuation](06-continuation.md).
 
+For native DBM data templates, use a stable database snapshot. Python's SQLite DBM backend may use WAL journaling by default, where a nominally read-only open can create journal files and the main file alone is not a complete source witness. Prepare a checkpointed rollback-journal copy or a stable traditional DBM backend outside Tracey. The explicit native DBM directive rejects a SQLite WAL-mode or active-journal source rather than modifying or certifying it.
+
 ## Definitions and references
 
 ~~~markdown
