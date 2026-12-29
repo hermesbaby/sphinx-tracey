@@ -89,3 +89,15 @@ def test_index_checks_actual_authored_byte_witnesses():
     )
     with pytest.raises(AssertionError):
         smoke.check_index(model, source)
+
+
+def test_windows_system_directory_accepts_actual_environment_key_case():
+    """TST-29 (REQ-038): Windows Python normalizes environment keys to uppercase."""
+    assert smoke.windows_system_directory({"SYSTEMROOT": "C:/Windows"}) == Path(
+        "C:/Windows/System32"
+    )
+    assert smoke.windows_system_directory({"SystemRoot": "C:/Windows"}) == Path(
+        "C:/Windows/System32"
+    )
+    with pytest.raises(ValueError):
+        smoke.windows_system_directory({})

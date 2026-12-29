@@ -100,6 +100,15 @@ def run(*args, cwd: Path, env=None, expect=0) -> str:
     return result.stdout
 
 
+def windows_system_directory(env: dict[str, str]) -> Path:
+    root = next(
+        (value for key, value in env.items() if key.upper() == "SYSTEMROOT"), None
+    )
+    if not root:
+        raise ValueError("Windows system directory is unavailable")
+    return Path(root) / "System32"
+
+
 def runtime_environment(scripts: Path) -> dict[str, str]:
     env = {
         k: v
@@ -108,7 +117,7 @@ def runtime_environment(scripts: Path) -> dict[str, str]:
     }
     entries = [str(scripts)]
     if os.name == "nt":
-        entries.append(str(Path(env["SystemRoot"]) / "System32"))
+        entries.append(str(windows_system_directory(env)))
     env["PATH"] = os.pathsep.join(entries)
     env["PYTHONUTF8"] = "1"
     for executable in ("uv", "git", "latexmk", "pdflatex"):

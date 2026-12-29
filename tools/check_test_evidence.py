@@ -75,12 +75,13 @@ def summarize(xml: Path, profile: str, expected: set[str], collection=None) -> d
             status == "skipped" and allowed.get(identity) == reason
         ):
             result["failures"].append(f"{identity}: {status}: {reason}")
-        associations = {
-            prop.attrib["name"]: prop.attrib.get("value", "").split(",")
+        properties = {
+            prop.attrib["name"]: prop.attrib.get("value", "")
             for prop in case.findall("./properties/property")
             if prop.attrib["name"].startswith("tracey.")
         }
-        nodeid = associations.pop("tracey.nodeid", [None])[0]
+        nodeid = properties.pop("tracey.nodeid", None)
+        associations = {key: value.split(",") for key, value in properties.items()}
         executed.append(nodeid)
         result["cases"].append(
             {

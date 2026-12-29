@@ -117,3 +117,15 @@ def test_allowed_skip_needs_passing_complement():
             report("browser", "passed"),
         ]
     )
+
+
+def test_parameter_nodeid_preserves_comma(tmp_path):
+    """TST-29 (REQ-040): parameter identities are opaque, not comma-separated lists."""
+    nodeid = "tests/test_sample.py::test_one[a,b]"
+    report = xml(
+        tmp_path,
+        f"""<testcase classname="test_sample" name="test_one[a,b]">
+        <properties><property name="tracey.nodeid" value="{nodeid}"/></properties>
+        </testcase>""",
+    )
+    assert evidence.summarize(report, "windows", set(), [nodeid])["failures"] == []
