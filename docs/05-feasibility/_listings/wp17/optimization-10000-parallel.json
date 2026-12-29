@@ -1,0 +1,32 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "sphinx": "9.1.1",
+  "myst": "5.2.0",
+  "parallel": 4,
+  "samples": [
+    {
+      "documents": 1000,
+      "items": 10000,
+      "references": 30000,
+      "native_clean_seconds": 60.661250738000035,
+      "tracey_clean_seconds": 190.9540349419999,
+      "unchanged_seconds": 28.807501109999976,
+      "derive_seconds": 9.678105163000055,
+      "stored_facts_bytes": 25891865,
+      "index_bytes": 30032598,
+      "semantic_sha256": "b1a016cc121d52a9fe09c865d7ba1e7b728b68a4b7811d3ff44d6234e056826b",
+      "diagnostics": {},
+      "one_document_changed_seconds": 56.44303489999993,
+      "changed_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a"
+    }
+  ],
+  "median_seconds": {
+    "native_clean_seconds": 60.661250738000035,
+    "tracey_clean_seconds": 190.9540349419999,
+    "unchanged_seconds": 28.807501109999976,
+    "derive_seconds": 9.678105163000055,
+    "one_document_changed_seconds": 56.44303489999993
+  },
+  "process_peak_rss_bytes": 1404321792
+}
