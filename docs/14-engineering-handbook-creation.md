@@ -21,7 +21,7 @@ One shared engineering baseline, explicit project tailoring and independent prod
 ## Name and terminology
 
 | Candidate             | Rationale and disposition                                                                                   |
-| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| :-------------------- | :---------------------------------------------------------------------------------------------------------- |
 | engineering           | Broad, but describes a field or organization rather than the nature of the repository. Not selected.        |
 | engineering-handbook  | Selected: a durable reference covering why, what, how, standards, methods and practical procedures.         |
 | engineering-playbook  | Strong for repeatable actions and response patterns, but too narrow for the entire reference. Not selected. |
@@ -40,7 +40,7 @@ Use **tailoring** for the project-level document, not project profile or project
 The following is an initial extraction map, not authority to delete or weaken source material. WP-21 reviews each source section, with a record of what is shared, generalized, retained or linked. References below identify the immutable preparation baseline; the current destinations are the temporary handbook and project tailoring.
 
 | Existing source                                                                                          | Candidate shared material                                                                   | Tracey-owned application and evidence                                        |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------- |
 | [Standards][baseline standards]                                                                          | Reference framework, applicability, assessment, conformance evidence and maturity approach. | Exact editions selected, applicable clauses, gaps, rationale and assessment. |
 | [Quality][baseline quality]                                                                              | Quality model, risk-based objectives, indicators, evidence and corrective action.           | Priorities, thresholds, trace integrity, workload and actual evidence.       |
 | [Methodology][baseline methodology]                                                                      | Workflow, feedback paths, TDD, feasibility, technical writing, review, Definition of Done.  | Concrete requirements, scenarios, experiments, changes and gate status.      |
@@ -62,7 +62,7 @@ The quality model and standards assessment methods are common; Tracey's specific
 The handbook is organized by purpose, not by the history of the source documents.
 
 | Chapter             | Intended content                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------- |
+| :------------------ | :------------------------------------------------------------------------------------------- |
 | Philosophy          | Engineering values, evidence over assertion, simplicity, human-readable documentation.       |
 | Methodology         | Iterative specification-driven engineering, feedback, TDD, feasibility, reviews and quality. |
 | Standards           | Reference framework, applicability, tailoring, conformance and tool assurance.               |
@@ -85,7 +85,7 @@ Candidate tailoring dimensions include product type and intended use, risk and a
 [Bats (Bash Automated Testing System)](https://bats-core.readthedocs.io/) is a candidate technology profile, not a universal engineering requirement. The handbook should explain why a dedicated shell-level test framework might add value, when to use it, and when a different mechanism already supplies the required evidence.
 
 | Context                          | Assessment of potential value                                                                   |
-| -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| :------------------------------- | :---------------------------------------------------------------------------------------------- |
 | Shell scripts and wrappers       | Useful for executable shell contracts, argument parsing, exit status, environment and files.    |
 | Installation and CLI workflows   | Useful if the supported workflow uses Bash and realistic command-level behavior is untested.    |
 | Native cross-platform Python CLI | Python subprocess and integration tests may express the same contracts with fewer dependencies. |
@@ -230,7 +230,7 @@ This chapter records the target policy; the existing Tracey MIT license, package
 ## Decisions and alternatives
 
 | Decision                  | Alternative not selected                                                     | Rationale                                                                    |
-| ------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| :------------------------ | :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
 | Shared handbook           | Maintain separate equivalent engineering manuals in each repository.         | Avoid duplication, divergence and repeated evidence of rationale.            |
 | Generalize before moving  | Immediately copy the existing Tracey-specific engineering documents.         | Preserve precision and review the shared/project boundary before transfer.   |
 | Explicit tailoring        | Impose every technique everywhere or maintain unrelated project profiles.    | Common principles can govern different contextual practices.                 |

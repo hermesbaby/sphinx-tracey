@@ -1,0 +1,16 @@
+{# Preserve Material's page renderer, including table_fix, via super(). #}
+{% extends "!page.html" %}
+{% block body %}
+  {% if pagename == master_doc %}
+    <a class="hermesbaby-ecosystem" href="https://github.com/hermesbaby">
+      <img class="hermesbaby-ecosystem-icon"
+           src="https://raw.githubusercontent.com/hermesbaby/.github/7970ed08663f67b9431c232e7ff73340747ffdcb/branding/hermesbaby-favicon.svg"
+           width="40" height="40" alt="">
+      <span class="hermesbaby-ecosystem-copy">
+        <strong>Part of the HermesBaby ecosystem</strong>
+        <span>github.com/hermesbaby</span>
+      </span>
+    </a>
+  {% endif %}
+  {{ super() }}
+{% endblock %}

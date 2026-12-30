@@ -7,7 +7,7 @@ Design discussion, 2026-12-27. The product owner's direction and explicit exclus
 ## Decisions and disposition of ideas
 
 | Topic                      | Direction                                                                                                         |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| :------------------------- | :---------------------------------------------------------------------------------------------------------------- |
 | A and B: graph exploration | Explore items through tables, cards, trees, matrices and relationship navigation, not a 2D node-edge diagram.     |
 | C: backlinks               | Derive incoming and outgoing connections inside the explorer.                                                     |
 | D: orphan detection        | Provide explicit findings and optional quality criteria.                                                          |
@@ -96,7 +96,7 @@ A locally parameterized initial view could be requested:
 The implemented directive accepts optional initial view, family, project and canonical relationship filters. See the [user reference](12-user-reference.md) for precise options. The matrix shows direct authored edges, while path inspection uses the shared breadth-first analysis semantics. Other controls select document, scope, target family/project, traversal project, direction, depth, grouping and sort.
 
 | Output                                | Candidate behavior                                                                     |
-| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| :------------------------------------ | :------------------------------------------------------------------------------------- |
 | Sphinx HTML                           | Render the requested explorer in the documentation, with native item destinations.     |
 | LaTeX/PDF and other non-HTML builders | Skip the interactive explorer without substituting a 2D graph.                         |
 | Tracey model builder                  | Export the model as usual; never render the explorer as source.                        |

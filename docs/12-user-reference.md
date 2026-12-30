@@ -7,7 +7,7 @@ Use this chapter to look up authoring syntax, supported scopes, commands, config
 An identifier starts with an ASCII letter; it may contain ASCII letters and digits, with internal hyphen, underscore, dot or colon separators. No slash, whitespace, adjacent separators or trailing separator is allowed. The final decimal suffix (if present) contains at most 18 digits, including leading zeroes. A caret immediately precedes a definition at an eligible boundary; a bare exact, case-sensitive identifier denotes a reference. A zero-only suffix requests allocation, not a reference target.
 
 | Example                        | Meaning                                   |
-| ------------------------------ | ----------------------------------------- |
+| :----------------------------- | :---------------------------------------- |
 | `^REQ-001` or `^REQ_001`       | Different spellings; same numerical slot. |
 | `^REQ-002`, `^REQ.003`         | Same numbered family, distinct slots.     |
 | `^REQ-2D-001`                  | Valid family with an internal digit.      |
@@ -41,7 +41,7 @@ Use a local `asset.svg` for figure and image examples, for instance:
 ### Scope overview
 
 | Element                                      | Definition placement                                | Scope                  |
-| -------------------------------------------- | --------------------------------------------------- | ---------------------- |
+| :------------------------------------------- | :-------------------------------------------------- | :--------------------- |
 | Document title                               | Leading or trailing on title text                   | Entire document        |
 | ATX or Setext heading                        | Leading or trailing on heading text                 | Section and children   |
 | Paragraph, including wrapped content         | Leading or trailing logical boundary                | Paragraph              |
@@ -915,7 +915,7 @@ None of these tokens defines an item or contributes a Tracey reference. A native
 Tracey requires no additional configuration for local authoring. Add `"sphinx_tracey"` to `extensions`; MyST is activated automatically. If also listing `"myst_parser"`, list it first.
 
 | Setting                | Default    | Purpose                                                            |
-| ---------------------- | ---------- | ------------------------------------------------------------------ |
+| :--------------------- | :--------- | :----------------------------------------------------------------- |
 | `tracey_inventory`     | `""`       | Optional Git inventory string, list or mapping.                    |
 | `tracey_vocabulary`    | `{}`       | Select packaged, file and inline YAML relationship vocabulary.     |
 | `tracey_relationships` | `{}`       | Extend typed relationship vocabulary.                              |
@@ -956,7 +956,7 @@ The existing `tracey_relationships` Python dictionary remains supported as an ad
 Relevant native Sphinx settings:
 
 | Setting                  | Purpose                                                            |
-| ------------------------ | ------------------------------------------------------------------ |
+| :----------------------- | :----------------------------------------------------------------- |
 | `project`                | Unique project name for the shared inventory.                      |
 | `html_baseurl`           | Absolute HTTP(S) base URL for published external destinations.     |
 | `language`               | Output language, independent of authoring vocabulary.              |
@@ -969,7 +969,7 @@ See [distributed traceability](01-user-guide.md#distributed-traceability) before
 ## Command-line interface
 
 | Command or option                         | Effect                                                 |
-| ----------------------------------------- | ------------------------------------------------------ |
+| :---------------------------------------- | :----------------------------------------------------- |
 | `sphinx-tracey --help`                    | Show commands and help.                                |
 | `sphinx-tracey --version`                 | Show the installed version.                            |
 | `sphinx-tracey allocate --help`           | Show allocation arguments and options.                 |
@@ -1006,7 +1006,7 @@ The engineering meanings apply across languages. The tables describe engineering
 ### English (en)
 
 | Canonical type | Forward phrases               | Inverse phrases                   | Engineering meaning                                             |
-| -------------- | ----------------------------- | --------------------------------- | --------------------------------------------------------------- |
+| :------------- | :---------------------------- | :-------------------------------- | :-------------------------------------------------------------- |
 | `see`          | see, see also                 | —                                 | Related information without a stronger claim.                   |
 | `satisfies`    | satisfies                     | is satisfied by, satisfied by     | An item fulfills a requirement or need.                         |
 | `verifies`     | verifies                      | is verified by, verified by       | A verification item checks a requirement.                       |
@@ -1031,7 +1031,7 @@ Additive conjunctions: `and`.
 ### German (de)
 
 | Canonical type | Forward phrases                                             | Inverse phrases                                                              |
-| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| :------------- | :---------------------------------------------------------- | :--------------------------------------------------------------------------- |
 | `see`          | siehe, siehe auch                                           | —                                                                            |
 | `satisfies`    | erfüllt                                                     | wird erfüllt durch, wird erfüllt von, ist erfüllt durch, erfüllt durch       |
 | `verifies`     | verifiziert, prüft                                          | wird verifiziert durch, verifiziert durch, wird geprüft durch, geprüft durch |
@@ -1056,7 +1056,7 @@ Additive conjunctions: `und`.
 ### French (fr)
 
 | Canonical type | Forward phrases       | Inverse phrases                         |
-| -------------- | --------------------- | --------------------------------------- |
+| :------------- | :-------------------- | :-------------------------------------- |
 | `see`          | voir, voir aussi      | —                                       |
 | `satisfies`    | satisfait             | est satisfait par, est satisfaite par   |
 | `verifies`     | vérifie               | est vérifié par, est vérifiée par       |
@@ -1081,7 +1081,7 @@ Additive conjunctions: `et`.
 ### Spanish (es)
 
 | Canonical type | Forward phrases                        | Inverse phrases                                                              |
-| -------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
+| :------------- | :------------------------------------- | :--------------------------------------------------------------------------- |
 | `see`          | véase, véase también, ver, ver también | —                                                                            |
 | `satisfies`    | satisface                              | es satisfecho por, es satisfecha por                                         |
 | `verifies`     | verifica                               | es verificado por, es verificada por                                         |
@@ -1106,7 +1106,7 @@ Additive conjunctions: `y`.
 ### Italian (it)
 
 | Canonical type | Forward phrases          | Inverse phrases                      |
-| -------------- | ------------------------ | ------------------------------------ |
+| :------------- | :----------------------- | :----------------------------------- |
 | `see`          | vedi, vedi anche         | —                                    |
 | `satisfies`    | soddisfa                 | è soddisfatto da, è soddisfatta da   |
 | `verifies`     | verifica                 | è verificato da, è verificata da     |
@@ -1143,7 +1143,7 @@ The canonical edges point from the change to the defect, from the first decision
 Start with a saved, disposable project. The explicit `allocate` command discovers occupied numerical slots across all eligible files and the selected effective inventory, including recognized unresolved references. It uses the highest occupied slot plus one, not the lowest unused slot. Every pending request is ordered by physical project-relative path and byte position. The chosen suffix uses the greatest existing completed width, requested width and required digit count. Delimiter and case are preserved.
 
 | Existing definitions / reserved slots | Pending request(s)     | Result(s)                      |
-| ------------------------------------- | ---------------------- | ------------------------------ |
+| :------------------------------------ | :--------------------- | :----------------------------- |
 | `REQ-001`, `REQ-003`, `REQ-007`       | `^REQ-000`             | `^REQ-008` (gaps not reused)   |
 | `REQ-009`                             | `^REQ:0000`            | `^REQ:0010`                    |
 | `REQ-009`, `REQ-012` unresolved       | `^REQ-0`               | `^REQ-013`                     |
@@ -1247,7 +1247,7 @@ Shows the next available ID, last completed ID and item count for each selected 
 These options apply to the index and list; the matrix has the same row filters except `:family:` and uses the separately required row families.
 
 | Option             | Meaning                                                        |
-| ------------------ | -------------------------------------------------------------- |
+| :----------------- | :------------------------------------------------------------- |
 | `:family:`         | Comma-separated inferred family names.                         |
 | `:id:`             | Comma-separated case-sensitive identifier/glob patterns.       |
 | `:document:`       | Sphinx document names or glob patterns, without extensions.    |
@@ -1264,7 +1264,7 @@ Filters combine conjunctively; a comma-separated filter permits any of its liste
 The independent CLI accepts a local TIF export; it never rebuilds or retrieves an inventory. Run `sphinx-tracey --help` or the individual subcommand help for all arguments.
 
 | Command                 | Purpose                                           |
-| ----------------------- | ------------------------------------------------- |
+| :---------------------- | :------------------------------------------------ |
 | `validate MODEL`        | Validate wire structure and model validity.       |
 | `query MODEL`           | Inspect direct or indirect paths and coverage.    |
 | `check MODEL`           | Evaluate the required `--min-coverage` threshold. |
@@ -1272,7 +1272,7 @@ The independent CLI accepts a local TIF export; it never rebuilds or retrieves a
 All three commands accept `--format text` (default) or `--format json`. Validation also accepts `--source-root ROOT` for explicit local source-byte verification. Query and check accept the following options; the corresponding `tracey-report` directive uses colon-delimited option names, with multiple values separated by commas rather than repeated flags.
 
 | CLI option                             | Meaning                                                       |
-| -------------------------------------- | ------------------------------------------------------------- |
+| :------------------------------------- | :------------------------------------------------------------ |
 | `--source`, `--target`                 | Select source and target by inferred family.                  |
 | `--source-id`, `--target-id`           | Select exact, case-sensitive completed identifiers.           |
 | `--source-project`, `--target-project` | Select endpoint projects by exact project identity.           |
@@ -1308,7 +1308,7 @@ The directive is rendered only by Sphinx HTML, DirHTML and SingleHTML builders. 
 Tracey uses stable diagnostic codes, normally displayed by Sphinx as `[tracey.code]`. Use the source location and related locations, correct source rather than suppressing findings, and rebuild. Strict builds (`-W`) fail on warnings too. Errors indicate invalid or unsafe semantics; the diagnostic export may still contain the unaffected portions. A valid local model is not a guarantee of complete external evidence.
 
 | Code                        | Default severity | What to check                                                                 |
-| --------------------------- | ---------------- | ----------------------------------------------------------------------------- |
+| :-------------------------- | :--------------: | :---------------------------------------------------------------------------- |
 | `malformed_definition`      | Warning          | Grammar, separators, initial letter and suffix width.                         |
 | `misplaced_anchor`          | Warning          | Put marker at an eligible logical boundary.                                   |
 | `stray_identifier`          | Warning          | Detached markers attach only to supported preceding structured blocks.        |

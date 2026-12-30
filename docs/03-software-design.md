@@ -31,7 +31,7 @@ This illustrates logical dependencies. The implemented Sphinx event integration 
 ## 2. Terminology and model
 
 | Term                | Definition                                                                                                                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| :------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Identity            | Exact, case-sensitive full identifier; independent of location.                                                                                                              |
 | Family              | Canonical key of numbered kind + segmented prefix, or singleton kind + exact non-numbered identity; delimiter kind is irrelevant to numbered family key, not exact identity. |
 | Numeric slot        | Family key plus integer suffix, independent of zero padding. Zero denotes pending request, not a completed slot.                                                             |
@@ -47,7 +47,7 @@ The logical design stores definitions with authored ID, family kind/key, numeric
 ## 3. Consolidated design decisions
 
 | ID     | Decision and rationale                                                                                                                                                                                                                                                                                    | Related requirements               |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| :----- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------- |
 | ^DD-01 | The definition syntax uses a single caret, and references are bare identifiers. Markdown remains the primary source. Trailing syntax aligns where possible with Foam/Obsidian; leading syntax improves engineering readability. Neither full Wikilink semantics nor legacy paired punctuation is adopted. | REQ-001, REQ-002, REQ-023          |
 | ^DD-02 | Item scopes comprise whole structural blocks, with leading or trailing boundaries, the first or last row column, whole sections and restricted detached backward anchors. Physical line fragments, sentence-level item scopes and forward attachment are excluded.                                        | REQ-003, REQ-004                   |
 | ^DD-03 | Identity and resolution are exact, case-sensitive and globally unambiguous. Numbered family keys are delimiter-independent; different lexical IDs are never aliases.                                                                                                                                      | REQ-005, REQ-006, REQ-031          |
@@ -84,7 +84,7 @@ Under ADR-004 and DD-07, the design uses one canonical relationship vocabulary a
 The following decisions describe the agreed future architectural direction. They do not supersede the current release requirements or freeze candidate interfaces. See the [evolution strategy](09-evolution-strategy.md).
 
 | ID     | Decision and rationale                                                                                                                        | Architecture decision |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| :----- | :-------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------- |
 | ^DD-23 | Explicit vocabulary types are collected before parsing; authored typed claims retain canonical direction and occurrence provenance.           | ADR-008, ADR-009      |
 | ^DD-24 | Standalone evaluation reuses the versioned model export and distinguishes model validity from the result of an evaluation.                    | ADR-010               |
 | ^DD-25 | Selection and evaluation are parameterized at the point of use via directives and CLI arguments, with shared vocabulary and semantics.        | ADR-008, ADR-011      |
@@ -567,7 +567,7 @@ Archive docs/_build/html/ and docs/_build/latex/sphinx-tracey.pdf as independent
 ## 8. Explicit risks and technical gates
 
 | ID       | Risk                                                                                                                                    | Mitigation / gate                                                                                          |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| :------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
 | ^RSK-001 | Nonstandard caret parsing damages native syntax, link boundaries or offsets.                                                            | EXP-01, EXP-02; protected contexts, grammar fixtures and round-trip byte checks.                           |
 | ^RSK-002 | Nested directives, rows, includes and virtual indexes are assigned wrong scope.                                                         | EXP-02, EXP-08; reject unsupported ambiguous cases.                                                        |
 | ^RSK-003 | Native labels normalize case or PDF links target wrong anchors.                                                                         | EXP-03; collision-checked mapping, verify actual destinations.                                             |

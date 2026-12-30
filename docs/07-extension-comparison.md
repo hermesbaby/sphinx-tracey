@@ -39,7 +39,7 @@ The information model is central. Authors create typed objects with identifiers,
 **Motto:** Model once. Validate systematically. Represent many ways.
 
 | Aspect                        | sphinx-tracey                     | Melexis                       | Sphinx-Needs                    |
-| ----------------------------- | --------------------------------- | ----------------------------- | ------------------------------- |
+| :---------------------------- | :-------------------------------- | :---------------------------- | :------------------------------ |
 | First-class entity            | Document structure / item         | Item / relationship           | Typed information object        |
 | Main motivation               | Accessible traceability           | Traceability assurance        | Information management          |
 | Source of semantics           | Authoring conventions             | Explicit declarations         | Configurable model              |
@@ -127,7 +127,7 @@ The following matrices describe the documented approaches, not a certification o
 ### Authoring and identity
 
 | Capability                                        | Tracey        | Melexis                                | Sphinx-Needs                     |
-| ------------------------------------------------- | ------------- | -------------------------------------- | -------------------------------- |
+| :------------------------------------------------ | :-----------: | :------------------------------------- | :------------------------------- |
 | Explicit identifiers and duplicate detection      | Target        | Yes                                    | Yes                              |
 | Identifier families                               | Inferred      | Naming conventions                     | Configured types / prefixes      |
 | Sequential allocation into authored source        | Target        | Not identified                         | Not identified                   |
@@ -144,7 +144,7 @@ The following matrices describe the documented approaches, not a certification o
 ### Relationships, validation and analysis
 
 | Capability                                            | Tracey        | Melexis                         | Sphinx-Needs                     |
-| ----------------------------------------------------- | ------------- | ------------------------------- | -------------------------------- |
+| :---------------------------------------------------- | :-----------: | :------------------------------ | :------------------------------- |
 | Explicit typed relationships and reverse relations    | Target        | Yes                             | Yes                              |
 | Bare identifier references and backlinks              | Target        | Explicit roles                  | Explicit roles                   |
 | Controlled relationship declarations in prose / cells | Target        | Directive options               | Directive options                |
@@ -178,7 +178,7 @@ Tracey also specifies read-only semantic observation of incorporated templated d
 ### Distributed information and ecosystem
 
 | Capability                                       | Tracey            | Melexis                    | Sphinx-Needs                              |
-| ------------------------------------------------ | ----------------- | -------------------------- | ----------------------------------------- |
+| :----------------------------------------------- | :---------------: | :------------------------- | :---------------------------------------- |
 | Local project traceability                       | Target            | Yes                        | Yes                                       |
 | External item links                              | Target            | Yes                        | Yes                                       |
 | External items in model analysis                 | Target            | Partial                    | Yes                                       |
@@ -211,7 +211,7 @@ Select the extension according to the engineering workflow rather than the numbe
 ### Match common scenarios
 
 | Scenario                                                  | Recommended starting point | Main reason                                               |
-| --------------------------------------------------------- | -------------------------- | --------------------------------------------------------- |
+| :-------------------------------------------------------- | :------------------------- | :-------------------------------------------------------- |
 | Existing Markdown architecture and requirements documents | Tracey                     | Native structures and low migration overhead              |
 | Markdown tables shared in GitHub and ordinary editors     | Tracey                     | Minimal markup and portable source                        |
 | Authors maintain diagrams with engineering identifiers    | Tracey                     | Source-based reference extraction target                  |
@@ -264,7 +264,7 @@ The strategic direction is to increase semantic and analytical capabilities whil
 The following opportunities were identified in the comparison. They are **candidates for requirements elicitation**, not approved scope, a release commitment, or a replacement for the existing requirements, design and verification process.
 
 | Candidate                                                     | Inspiration           | Suggested priority |
-| ------------------------------------------------------------- | --------------------- | ------------------ |
+| :------------------------------------------------------------ | :-------------------- | :----------------: |
 | Explicit coverage thresholds suitable for CI                  | Melexis               | High               |
 | Multi-hop traceability matrices and gap statistics            | Melexis               | High               |
 | Generated relationship graphs complementing authored diagrams | Sphinx-Needs          | High               |

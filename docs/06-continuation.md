@@ -110,7 +110,7 @@ Local dogfood evidence for these four existing directives before reconciliation 
 Every current requirement is listed below, with the corresponding specified scenario(s), the formal trace status and the main remaining qualification. Traced means present in the implementation and test trace checks, not accepted. The complete G3b baseline is integrated; all items must satisfy their entire stated acceptance criteria before release.
 
 | Requirement | Subject                          | Specified scenarios                            | Trace  | Review / remaining qualification                                        |
-| ----------- | -------------------------------- | ---------------------------------------------- | ------ | ----------------------------------------------------------------------- |
+| :---------- | :------------------------------- | :--------------------------------------------- | :----: | :---------------------------------------------------------------------- |
 | REQ-001     | Caret grammar                    | TST-01, TST-02                                 | Traced | Regression evidence; final acceptance pending                           |
 | REQ-002     | Protected malformed tokens       | TST-01, TST-02, TST-05, TST-06, TST-07, TST-13 | Traced | Regression evidence; final acceptance pending                           |
 | REQ-003     | Whole structural scopes          | TST-01, TST-03, TST-04, TST-05, TST-06, TST-32 | Traced | Scope witnesses; detached grid regression covered                       |
@@ -187,7 +187,7 @@ Every current requirement is listed below, with the corresponding specified scen
 The scenario groups below account for all 56 scenarios. Existing executable tests cite the scenario IDs in test docstrings; the trace regression independently checks their existence. Use the [reviewed tests tree](https://github.com/hermesbaby/sphinx-tracey/tree/90c2ec7242adf2c9d1e2364365e0348ca758b74a/tests) and the named executable fixtures and compare against the **entire** scenario specification, including its negative and boundary cases.
 
 | Scenarios     | Executable evidence / location                                             | Disposition                                                   |
-| ------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| :------------ | :------------------------------------------------------------------------- | :------------------------------------------------------------ |
 | TST-01–TST-10 | `test_syntax.py`, `test_scope_conformance.py`, registry and adapter suites | Traced; remaining scope matrix open                           |
 | TST-11–TST-13 | `test_allocation.py`                                                       | Traced; exhaustion regression covered; final safety open      |
 | TST-14–TST-18 | `test_relationships.py`, registry, similarity, native scope/adapter suites | Traced; provenance and precision remain open                  |
@@ -221,7 +221,7 @@ The scenario groups below account for all 56 scenarios. Existing executable test
 Experiments are not marked closed simply because production fixtures exist. The original reports and historical probes are retained in the [feasibility binder](05-feasibility/index.md). Each remaining gap has an execution owner in the work-package plan below.
 
 | Experiment | Open decision | Evidence / remaining action                                                      | Work package        |
-| ---------- | ------------- | -------------------------------------------------------------------------------- | ------------------- |
+| :--------- | :------------ | :------------------------------------------------------------------------------- | :------------------ |
 | EXP-01     | OD-01         | Parser/lexical fixtures; verify approved lexical bounds and version matrix       | WP-04, WP-16        |
 | EXP-02     | OD-02         | Scope witnesses, selected byte mappings; grid defect and exact scope ranges      | WP-04, WP-09, WP-16 |
 | EXP-03     | OD-03         | Native actual HTML/PDF link tests; final case and bookmark matrix                | WP-16               |
@@ -238,7 +238,7 @@ Experiments are not marked closed simply because production fixtures exist. The 
 Risk dispositions: all 16 risks remain monitored; the controls and evidence exist in varying degrees, not formal risk acceptance.
 
 | Risks                              | Disposition / residual risk                                                                 | Work package        |
-| ---------------------------------- | ------------------------------------------------------------------------------------------- | ------------------- |
+| :--------------------------------- | :------------------------------------------------------------------------------------------ | :------------------ |
 | RSK-001, RSK-002, RSK-013, RSK-016 | Parser/byte/scope controls tested; complex native boundary and provenance gaps remain       | WP-04, WP-09, WP-16 |
 | RSK-003, RSK-010                   | Native destination and Filetree tests pass selected stacks; repeat final matrix             | WP-16               |
 | RSK-004, RSK-008                   | Source safety and exhaustion tests; unsaved-buffer limitation                               | WP-04, WP-17        |
@@ -318,7 +318,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 ### Phase 1 — Consolidation
 
 | Work package                               | Status                    | Deliverable / acceptance                                                                                                                         |
-| ------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| :----------------------------------------- | :-----------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------- |
 | WP-01 Specification reconciliation         | Approved                  | Align statuses, batch behavior, actual interfaces and design; resolve product-owner choices before dependent work                                |
 | WP-02 Verification/evidence reconciliation | Reviewed; acceptance open | Inventory all 52 requirements, 40 scenarios, 19 ADRs, 12 experiments, 16 risks; retain gaps and CI provenance; correct numbered-binder discovery |
 | WP-03 Backlog consolidation                | Approved                  | One current backlog and historical evidence link; verify documentation and test infrastructure before integration                                |
@@ -328,7 +328,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 ### Phase 2 — Existing functionality
 
 | Work package                       | Status      | Deliverable / acceptance                                                                                                                                                                                                           |
-| ---------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| :--------------------------------- | :---------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WP-04 Core defect correction       | Implemented | Identifier bounds, exhaustion, detached grid-item normalization, next-ID boundary, physical order and allocation preflight covered; full scope/provenance and safety acceptance remains in WP-07/09/16/17                          |
 | WP-05 Typed prose relationships    | Implemented | REQ-052 and TST-40: exact sentence boundaries, multilingual predicates, line/cell parity, wrapped text, provenance and negative controls; no duplicate evidence or free-form NLP                                                   |
 | WP-06 Relationship authoring guide | Implemented | All five built-in phrase/conjunction tables; runnable verified authoring, direction, configuration and coverage example; view options and diagnostics documented                                                                   |
@@ -340,7 +340,7 @@ Follow the agreed incremental methodology, including risk-driven feasibility, ex
 ### Phase 3 — New architecture and functionality
 
 | Work package                      | Status                  | Deliverable / acceptance                                                                                                                                                                                                                |
-| --------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| :-------------------------------- | :---------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WP-08 TIF specification           | Specified               | Normative wire contract, independent schema fixtures, coordinate framing, compatibility and migration specified; runtime verification in WP-09–WP-11                                                                                    |
 | WP-09 Source and scope provenance | Implemented; verified   | Native byte witnesses and ordered fragments; independent fixtures and dogfood; RF-001–006 corrected and verified; closure evidence in review register                                                                                   |
 | WP-10 TIF implementation          | Implemented; verified   | Reference/content profiles, offline semantic reader, explicit byte verification, execution and revision metadata; localized and inventory integration in WP-11/12                                                                       |
@@ -376,7 +376,7 @@ The first production release still requires G4 and explicit authorization to tag
 ### Phase 4 — Production readiness
 
 | Work package                  | Status                         | Deliverable / acceptance                                                                                                                                                                                                                                                                                                                              |
-| ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| :---------------------------- | :----------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WP-16 Integrated verification | Accepted                       | All mandatory scenarios and subfixtures pass unmasked; scope extent/context/containment/exclusive ownership witnesses and negative controls; Linux/Windows dependency matrix, native links, actual strict HTML and TinyTeX howto PDF with both extensions, clean/incremental/parallel and actual installed wheel/sdist; record exact commit and items |
 | WP-17 Quality and performance | Accepted                       | Realistic runtime/memory and similarity precision limits/results; safety, invalid inputs, cache/offline/concurrency, path/secret safeguards, partial failures/recovery; review risk dispositions                                                                                                                                                      |
 | WP-18 Release preparation     | Integrated; external gate open | Review documentation/code/test evidence, license and onboarding; OD-10 protected tags/environment, OIDC publisher, tag/date/counter/reachability, failed builds and untagged dry controls; no publication                                                                                                                                             |
