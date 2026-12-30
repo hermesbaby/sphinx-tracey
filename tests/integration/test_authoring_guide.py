@@ -87,6 +87,40 @@ def test_getting_started_tutorial(site):
     assert matrix.count("×") == 1
 
 
+def test_product_overview_example(site):
+    """TST-18, TST-20, TST-49 (REQ-020, REQ-027, REQ-062): run the overview."""
+    from sphinx_tracey.cli import main
+
+    overview = Path(__file__).parents[2] / "docs" / "01-overview/index.md"
+    text = overview.read_text(encoding="utf-8")
+    source = re.search(r"^~~~markdown\n(.*?)\n~~~", text, re.M | re.S)[1]
+    documented = re.search(r"^~~~text\n(.*?)\n~~~", text, re.M | re.S)[1]
+    result = site.model(source, strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert result.ids == {
+        "HAZ-001": "paragraph",
+        "ALM-001": "section",
+        "CHK-001": "section",
+    }
+    assert result.edges == {
+        ("ALM-001", "mitigates", "HAZ-001"),
+        ("CHK-001", "verifies", "ALM-001"),
+    }
+    # The hazard is covered by the test in two steps, without a direct edge.
+    check = ["check", str(result.out / "index.tracey.json"), "--source", "HAZ"]
+    check += ["--target", "CHK", "--direction", "backward", "--min-coverage", "100"]
+    assert main([*check, "--max-depth", "2"]) == 0
+    assert main([*check, "--max-depth", "1"]) == 1
+    # The documented typing error produces exactly the two documented warnings.
+    site.conf('tracey_constraints = [{"family": "ALM", "type": "verifies"}]')
+    broken = site.model(source.replace("Verifies ALM-001.", "Verifies ALM-01."))
+    actual = re.findall(
+        r"index\.md:(\d+):\d+: (WARNING: .*?) \[tracey\.", broken.warnings
+    )
+    expected = re.findall(r"^index\.md:(\d+): (WARNING: .*)$", documented, re.M)
+    assert len(expected) == 2 and sorted(actual) == sorted(expected)
+
+
 def test_later_traceability_example(site):
     """TST-14–TST-16 (REQ-014–REQ-019): add traceability to finished text."""
     chapter_dir = (

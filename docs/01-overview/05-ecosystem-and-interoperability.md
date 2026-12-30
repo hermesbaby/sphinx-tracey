@@ -95,12 +95,12 @@ Tracey derives a generic reference from a recognized bare identifier. If an elig
 | Capability                                     | Foam and Obsidian (native) | Tracey                           |
 | :--------------------------------------------- | :------------------------- | :------------------------------- |
 | Outgoing links and backlinks                   | Yes                        | Yes                              |
-| Interactive note graph                         | Yes                        | Not a first-release commitment   |
+| Interactive note graph                         | Yes                        | No; tables, trees and matrices   |
 | Item-level typed edges                         | Not equivalent             | Yes                              |
 | Automatic engineering ID allocation            | Not equivalent             | Yes                              |
 | Coverage/constraints and traceability matrices | Not equivalent             | Yes                              |
 | Shared branch-aware Git inventory              | Not equivalent             | Yes                              |
-| Graphical source reference extraction          | Not equivalent             | Specified; see acceptance ledger |
+| Graphical source reference extraction          | Not equivalent             | Yes                              |
 
 The graph of notes and links is useful for navigation and discovery. Tracey's item graph instead distinguishes scope ownership, occurrences and typed edges, including multiple items in a single document. Native capabilities are compared here; community extensions are outside the comparison.
 
@@ -170,7 +170,7 @@ A Foam/VS Code adapter could derive navigation, completions and backlinks from t
 
 This is an opportunity, not an approved implementation commitment. A shared-reference representation or an editor adapter would require explicit design, feasibility and interoperability tests; do not silently change the protected wikilink rule or infer typed relationships from arbitrary links.
 
-The product-owner discussion of Foam-inspired features is developed further in the [traceability explorer concept and evolution decisions](../03-specification/05-interface-specifications/02-traceability-explorer.md). This proposes interactive tabular and hierarchical exploration with backlinks and orphan findings, plus CLI-based agent access, without copying Foam's note graph visualization or adopting placeholders and transclusion.
+The product-owner discussion of Foam-inspired features is developed further in the [traceability explorer concept and evolution decisions](../03-specification/05-interface-specifications/02-traceability-explorer.md). The implemented explorer provides interactive tabular and hierarchical exploration with backlinks and orphan findings, plus CLI-based agent access, without copying Foam's note graph visualization or adopting placeholders and transclusion.
 
 ## Evidence and limitations
 
@@ -186,4 +186,4 @@ See the [continuation ledger](../05-development-and-maintenance/08-evidence-ledg
 - [Foam: Link reference definitions](https://docs.foam.md/features/link-reference-definitions/)
 - [Obsidian: Internal links](https://obsidian.md/help/links)
 - [Obsidian: Backlinks](https://obsidian.md/help/plugins/backlinks)
-- [Choosing a Sphinx traceability extension](04-solution-comparison.md)
+- [Choosing a Sphinx traceability extension](06-solution-comparison.md)
