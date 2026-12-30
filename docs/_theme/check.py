@@ -14,12 +14,15 @@ class Page(HTMLParser):
         self.pdf_links = []
         self.css_links = []
         self.repo_links = []
+        self.logo_links = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         classes = attrs.get("class", "").split()
         self.header |= tag == "header" and "md-header" in classes
         self.sidebar |= "md-sidebar--primary" in classes
+        if tag == "img" and "hermesbaby-project-logo" in classes:
+            self.logo_links.append(attrs.get("src", ""))
         if tag == "a":
             if attrs.get("title") == "PDF" and "md-header-nav__button" in classes:
                 self.pdf_links.append(attrs.get("href", ""))
@@ -55,6 +58,18 @@ def verify(root, project):
         assert f"https://github.com/hermesbaby/{project}" in page.repo_links, (
             f"{path}: incorrect source link"
         )
+        if project == "sphinx-tracey":
+            expected_logo = root / "_static/sphinx-tracey-logo.svg"
+            assert (
+                len(page.logo_links) == 2
+                and all(
+                    (path.parent / href).resolve() == expected_logo
+                    for href in page.logo_links
+                )
+                and expected_logo.is_file()
+            ), f"{path}: missing project logo"
+        else:
+            assert not page.logo_links, f"{path}: unexpected project logo"
     if project == "sphinx-tracey":
         reference = (root / "12-user-reference.html").read_text(encoding="utf-8")
         assert "tracey-view tracey-matrix" in reference, (
