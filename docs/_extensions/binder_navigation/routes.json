@@ -295,35 +295,51 @@
     }
   },
   "07-extension-comparison.html": {
-    "default": "01-overview/04-solution-comparison.html",
+    "default": "01-overview/06-solution-comparison.html",
     "pages": [
-      "01-overview/04-solution-comparison.html"
+      "01-overview/06-solution-comparison.html"
     ],
     "preferred": {
-      "choosing-a-sphinx-traceability-extension": "01-overview/04-solution-comparison.html",
-      "philosophies": "01-overview/04-solution-comparison.html",
-      "sphinx-tracey-document-centric": "01-overview/04-solution-comparison.html",
-      "melexis-relationship-centric": "01-overview/04-solution-comparison.html",
-      "sphinx-needs-model-centric": "01-overview/04-solution-comparison.html",
-      "a-second-structure-beside-the-document": "01-overview/04-solution-comparison.html",
-      "a-section-is-an-item-rather-than-containing-an-item": "01-overview/04-solution-comparison.html",
-      "a-comparable-authoring-example": "01-overview/04-solution-comparison.html",
-      "tracey": "01-overview/04-solution-comparison.html",
-      "melexis": "01-overview/04-solution-comparison.html",
-      "sphinx-needs": "01-overview/04-solution-comparison.html",
-      "functional-comparison": "01-overview/04-solution-comparison.html",
-      "authoring-and-identity": "01-overview/04-solution-comparison.html",
-      "relationships-validation-and-analysis": "01-overview/04-solution-comparison.html",
-      "graphical-and-generated-information": "01-overview/04-solution-comparison.html",
-      "distributed-information-and-ecosystem": "01-overview/04-solution-comparison.html",
-      "selection-guide": "01-overview/04-solution-comparison.html",
-      "start-with-the-source-of-truth": "01-overview/04-solution-comparison.html",
-      "match-common-scenarios": "01-overview/04-solution-comparison.html",
-      "evaluate-mandatory-criteria-before-preferences": "01-overview/04-solution-comparison.html",
-      "run-a-representative-pilot": "01-overview/04-solution-comparison.html",
-      "traceys-strategic-design-principles": "01-overview/04-solution-comparison.html",
-      "ideas-for-future-evaluation": "01-overview/04-solution-comparison.html",
-      "sources-and-limitations": "01-overview/04-solution-comparison.html"
+      "choosing-a-sphinx-traceability-extension": "01-overview/06-solution-comparison.html",
+      "philosophies": "01-overview/06-solution-comparison.html",
+      "a-second-structure-beside-the-document": "01-overview/06-solution-comparison.html",
+      "a-comparable-authoring-example": "01-overview/06-solution-comparison.html",
+      "tracey": "01-overview/06-solution-comparison.html",
+      "melexis": "01-overview/06-solution-comparison.html",
+      "sphinx-needs": "01-overview/06-solution-comparison.html",
+      "functional-comparison": "01-overview/06-solution-comparison.html",
+      "authoring-and-identity": "01-overview/06-solution-comparison.html",
+      "relationships-validation-and-analysis": "01-overview/06-solution-comparison.html",
+      "graphical-and-generated-information": "01-overview/06-solution-comparison.html",
+      "distributed-information-and-ecosystem": "01-overview/06-solution-comparison.html",
+      "selection-guide": "01-overview/06-solution-comparison.html",
+      "match-common-scenarios": "01-overview/06-solution-comparison.html",
+      "run-a-representative-pilot": "01-overview/06-solution-comparison.html",
+      "sources-and-limitations": "01-overview/06-solution-comparison.html"
+    }
+  },
+  "01-overview/04-solution-comparison.html": {
+    "default": "01-overview/06-solution-comparison.html",
+    "pages": [
+      "01-overview/06-solution-comparison.html"
+    ],
+    "preferred": {
+      "choosing-a-sphinx-traceability-extension": "01-overview/06-solution-comparison.html",
+      "philosophies": "01-overview/06-solution-comparison.html",
+      "a-second-structure-beside-the-document": "01-overview/06-solution-comparison.html",
+      "a-comparable-authoring-example": "01-overview/06-solution-comparison.html",
+      "tracey": "01-overview/06-solution-comparison.html",
+      "melexis": "01-overview/06-solution-comparison.html",
+      "sphinx-needs": "01-overview/06-solution-comparison.html",
+      "functional-comparison": "01-overview/06-solution-comparison.html",
+      "authoring-and-identity": "01-overview/06-solution-comparison.html",
+      "relationships-validation-and-analysis": "01-overview/06-solution-comparison.html",
+      "graphical-and-generated-information": "01-overview/06-solution-comparison.html",
+      "distributed-information-and-ecosystem": "01-overview/06-solution-comparison.html",
+      "selection-guide": "01-overview/06-solution-comparison.html",
+      "match-common-scenarios": "01-overview/06-solution-comparison.html",
+      "run-a-representative-pilot": "01-overview/06-solution-comparison.html",
+      "sources-and-limitations": "01-overview/06-solution-comparison.html"
     }
   },
   "08-foam-obsidian-alignment.html": {

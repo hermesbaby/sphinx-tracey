@@ -28,7 +28,7 @@ The product owner requested the exact three-panel visual from the original stake
 
 ## Natural document structure in the binder — 2026-12-30
 
-The product owner asked to bring the refined article argument into the binder: directives create a second world beside the document, while Tracey makes the natural document structure traceable from the start or later. The [stakeholder motivation](../../03-specification/01-stakeholder-requirements.md), the [extension comparison](../../01-overview/04-solution-comparison.md), the [user guide](../../02-user-documentation/01-user-guide/index.md) and [ideas and impulses](../../02-user-documentation/03-engineering-practices/01-ideas-and-impulses.md) contain the respective aspects and three further editable illustrations. An executable test covers the user guide example, including the unchanged text. No need, stakeholder requirement, software requirement, runtime behavior or release scope is changed. A separate stakeholder requirement for adding traceability at a later stage is a proposal awaiting a product-owner decision. Applicable CI remains the integration gate.
+The product owner asked to bring the refined article argument into the binder: directives create a second world beside the document, while Tracey makes the natural document structure traceable from the start or later. The [stakeholder motivation](../../03-specification/01-stakeholder-requirements.md), the [extension comparison](../../01-overview/06-solution-comparison.md), the [user guide](../../02-user-documentation/01-user-guide/index.md) and [ideas and impulses](../../02-user-documentation/03-engineering-practices/01-ideas-and-impulses.md) contain the respective aspects and three further editable illustrations. An executable test covers the user guide example, including the unchanged text. No need, stakeholder requirement, software requirement, runtime behavior or release scope is changed. A separate stakeholder requirement for adding traceability at a later stage is a proposal awaiting a product-owner decision. Applicable CI remains the integration gate.
 
 (release-readiness-reassessment-2026-12-30)=
 
@@ -108,3 +108,11 @@ The preflight now accepts the tag rules. It cannot complete in the assessment en
 - administrator view of the `pypi` environment with the required reviewer, disabled administrator bypass and `v*` as the only deployment policy, of type tag
 
 No release tag, GitHub release or PyPI upload exists. A pending publisher does not reserve the project name. WP-18 and G4 remain open, and WP-19 remains unauthorized.
+
+## Product overview for new readers — 2026-12-30
+
+The product owner reported three defects of the product overview: the comparison with the two other extensions took too much space at the beginning, implemented Tracey features were still labeled as targets, and the text did not make readers curious about document-first authoring. The [product overview](../../01-overview/index.md) now opens with one complete example, the benefits for writers and readers, a live coverage report and the capabilities. The [comparison](../../01-overview/06-solution-comparison.md) is condensed and follows as the last chapter of the part; its former page address remains a legacy route.
+
+The capability entries for Tracey were reconciled with the implementation and its automated tests on the baseline `6bde0da`. Implemented capabilities, including numeric coverage thresholds and multi-hop coverage, are marked as available. Typed item fields, schemas, test results, calculated fields and generated relationship graphs are explicitly marked as not provided. The entries for the other extensions are unchanged and were not reviewed again. The chapters keep the statement that the first production release is not accepted.
+
+An executable test covers the overview example, including the documented diagnostics. No requirement, runtime behavior, release scope or release authorization is changed. Applicable CI remains the integration gate.

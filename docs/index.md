@@ -51,7 +51,7 @@ Status: implementation and repository-controlled release preparation are integra
 
 ## Find your reading path
 
-- **Evaluate Tracey:** [Product overview](01-overview/index.md), then [solution comparison](01-overview/04-solution-comparison.md).
+- **Discover Tracey:** [Product overview](01-overview/index.md) — one complete example, the benefits and the capabilities; a [comparison with alternatives](01-overview/06-solution-comparison.md) follows at the end.
 - **Learn or use Tracey:** [User documentation](02-user-documentation/index.md) — tutorial, practical workflows and reference.
 - **Integrate or develop Tracey:** [Product specification](03-specification/index.md) — requirements, architecture and interfaces.
 - **Review or audit:** [Verification and assurance](04-verification-and-assurance/index.md) — test specification and evidence.
