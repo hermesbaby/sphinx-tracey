@@ -569,6 +569,8 @@ An unsafe or rejected declaration may leave resolved generic occurrences but can
 
 The [user reference](12-user-reference.md) provides the complete examples for syntax, views, allocation and diagnostics.
 
+See [ideas and impulses](15-ideas-and-impulses.md) for suggestions beyond authoring, such as recording approvals by engineers and stakeholders.
+
 ## Data-driven documentation
 
 Tracey supports a bounded native [sphinxcontrib.datatemplates](https://pypi.org/project/sphinxcontrib.datatemplates/) integration. Eligible content rendered from templates and data may contain completed item definitions, bare references and typed relationships just like native document structures. Only the incorporated result is inspected, not unused data fields or template source. Data and templates are read-only to Tracey; use completed IDs in rendered definitions, because zero-suffix allocation cannot write back through a template. Tracey's own generated indexes and diagram reference-only rules remain unchanged. The supported versions and exact integration behavior are recorded by EXP-12 and the continuation ledger. If a Python data module changes while cached by a persistent Sphinx process, restart Sphinx. Tracey rejects stale semantic observations rather than reloading or independently executing the module. Separate normal Sphinx CLI builds observe changed local module files.

@@ -33,6 +33,7 @@ Status: active implementation and verification, not yet release accepted. The ap
 - [Tracey engineering tailoring](00-engineering-tailoring.md): exact project obligations, standards selection, quality and tool assurance, technology and documentation infrastructure.
 - [User guide](01-user-guide.md): tutorials, authoring patterns and engineering workflows.
 - [User reference](12-user-reference.md): structural syntax examples, CLI, configuration, directives, relationship vocabulary and diagnostics.
+- [Ideas and impulses](15-ideas-and-impulses.md): suggestions for using Tracey in an engineering organization, starting with approvals by engineers and stakeholders.
 - [Software requirements](02-software-requirements.md): normative behavior, decision tables and acceptance conditions.
 - [Software design](03-software-design.md): architecture, design decisions, risks, infrastructure and release procedure.
 - [Software test specification](04-software-test-specification.md): verification scenarios and explicit traces.
@@ -59,6 +60,7 @@ The project follows the documentation organization of [sphinx-filetree](https://
 00-engineering-tailoring
 01-user-guide
 12-user-reference
+15-ideas-and-impulses
 02-software-requirements
 03-software-design
 04-software-test-specification
