@@ -143,7 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           baseline="$RUNNER_TEMP/tracey-binder-baseline"
-          git worktree add --detach "$baseline" 5b6ee9790f7b844464a138c17299cc4700caa569
+          git worktree add -b "tracey-binder-baseline-$GITHUB_RUN_ID" "$baseline" 5b6ee9790f7b844464a138c17299cc4700caa569
           .venv/bin/python -m sphinx -M tracey "$baseline/docs" "$baseline/docs/_build" -W --keep-going
           .venv/bin/python tools/check_binder_refactor.py "$baseline/docs/_build/tracey/index.tracey.json" docs/_build/tracey/index.tracey.json
 
