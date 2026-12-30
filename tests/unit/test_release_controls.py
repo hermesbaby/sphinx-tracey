@@ -150,3 +150,20 @@ def test_only_validated_successful_tag_can_publish():
     assert ordinary["jobs"]["release-dry-run"]["if"] == "github.ref_type != 'tag'"
     assert "environment" not in ordinary["jobs"]["release-dry-run"]
     assert "permissions" not in ordinary["jobs"]["release-dry-run"]
+
+
+def test_manual_preflight_cannot_publish():
+    preflight = yaml.load(
+        (ROOT / ".github/workflows/release-controls.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    assert set(preflight["on"]) == {"workflow_dispatch"}
+    assert preflight["permissions"] == {"contents": "read"}
+    (job,) = preflight["jobs"].values()
+    assert not {"environment", "permissions", "secrets", "continue-on-error"} & set(job)
+    checkout, check = job["steps"]
+    assert checkout["with"] == {"persist-credentials": "false"}
+    assert check["run"] == (
+        'python3 tools/check_release_controls.py "$GITHUB_REPOSITORY"'
+    )
+    assert "continue-on-error" not in check

@@ -134,5 +134,5 @@ See [software design section 7](docs/03-specification/03-software-design/05-infr
 Release tags and publication require the separately documented release gates;
 do not publish development artifacts. Ordinary CI verifies the synthetic tagged-build dry run without a remote tag.
 Before first release, configure and verify the tag rulesets, protected PyPI deployment environment and pending trusted publisher
-as specified in the design. Run `python tools/check_release_controls.py hermesbaby/sphinx-tracey` for the public preflight.
+as specified in the design. Run `python tools/check_release_controls.py hermesbaby/sphinx-tracey` for the public preflight, or start the read-only Release Controls workflow manually.
 An administrator must also verify private authority and publisher binding. A failed preflight or missing authorization blocks release.
