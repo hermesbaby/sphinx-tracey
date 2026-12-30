@@ -104,7 +104,7 @@ The first release on PyPI is still pending. Until then, [install Tracey from the
 
 - **Try it:** The [tutorial](../02-user-documentation/01-user-guide/01-getting-started.md) takes you from an empty folder to a linked document with a matrix.
 - **Use it with your notes:** [Alignment with Foam and Obsidian](05-ecosystem-and-interoperability.md) shows how one repository serves both.
-- **Compare it:** [Choosing a Sphinx traceability extension](06-solution-comparison.md) explains when mlx.traceability or Sphinx-Needs is the better choice.
+- **Compare it:** [Comparison with other Sphinx traceability extensions](06-solution-comparison.md) shows how Tracey, mlx.traceability and Sphinx-Needs differ.
 
 ~~~{toctree}
 :hidden:

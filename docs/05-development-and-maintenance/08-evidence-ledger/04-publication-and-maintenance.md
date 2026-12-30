@@ -141,3 +141,7 @@ The product owner closed RF-019, WP-18 and G4 and authorized the first productio
 | WP-19   | Authorized                                                                                           |
 
 **Release documentation.** The README becomes the description on PyPI. Its links and logo now use absolute addresses, because relative targets do not work there.
+
+## Comparison without selection guide — 2026-12-31
+
+The product owner rejected the selection guide in the [extension comparison](../../01-overview/06-solution-comparison.md). The guide, its scenario table and the pilot recommendation are removed. The comparison now describes the particular strengths of each extension instead of recommending one, and its title and summary are adjusted accordingly. No capability entry, requirement, runtime behavior or release scope is changed. Applicable CI remains the integration gate.
