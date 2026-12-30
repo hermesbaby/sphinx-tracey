@@ -19,7 +19,7 @@ This tailoring records the intended adoption and assessment strategy. See the [c
 ### Selected reference framework
 
 | Reference          | Subject                       | Intended adoption                                      |
-| ------------------ | ----------------------------- | ------------------------------------------------------ |
+| :----------------- | :---------------------------- | :----------------------------------------------------- |
 | [ISO 12207]        | Software life cycle           | Tailor life cycle processes to the project.            |
 | [ISO 29110]        | Very small entities           | Assess the applicable software Basic profile.          |
 | [ISO 29148]        | Requirements engineering      | Assess requirements and their management.              |
@@ -53,7 +53,7 @@ ISO/IEC/IEEE 15288:2023 is a complementary reference for systems engineering and
 ### Applicability to regulated domains
 
 | Reference                  | Intended relevance to Tracey                                                   |
-| -------------------------- | ------------------------------------------------------------------------------ |
+| :------------------------- | :----------------------------------------------------------------------------- |
 | MDR, ISO 13485             | Customer quality system and tool-validation context; not device certification. |
 | ISO 14971                  | Customer risk traceability; selected risk-based thinking for the project.      |
 | IEC 62304                  | Customer medical device software life cycle; not Tracey's intended purpose.    |
@@ -68,7 +68,7 @@ The applicability of any regulation or sector-specific standard depends on the u
 The following mapping is a starting point for the gap analysis. It identifies relevant existing practices, not verified coverage of individual normative provisions.
 
 | Engineering area        | Existing binder or repository evidence                                                         | Assessment reference         |
-| ----------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------- |
+| :---------------------- | :--------------------------------------------------------------------------------------------- | :--------------------------- |
 | Life cycle and planning | [Methodology][handbook-methodology], [continuation](06-continuation.md)                        | 12207, 29110                 |
 | Requirements            | [Software requirements](02-software-requirements.md) and acceptance criteria                   | 29148                        |
 | Architecture and design | [Architecture and design](03-software-design.md), decisions and rationale                      | 42010                        |
@@ -117,7 +117,7 @@ Tracey must not create a false sense of completeness, consistency or verificatio
 The table maps the nine characteristics of the [ISO/IEC 25010:2023 product quality model](https://www.iso.org/standard/25010) to the project's proposed quality emphasis. Priorities, interpretations and candidate evidence below are project-specific, not ratings defined by ISO. They are inputs to requirements refinement rather than new numerical acceptance limits.
 
 | Characteristic         | Priority | Tracey quality objective and candidate evidence                                       |
-| ---------------------- | -------- | ------------------------------------------------------------------------------------- |
+| :--------------------- | :------: | :------------------------------------------------------------------------------------ |
 | Functional suitability | Critical | Correct and complete results within the specified scope; independent expected models. |
 | Reliability            | Critical | Deterministic analysis, explicit failures, safe recovery; repeat and fault tests.     |
 | Maintainability        | Critical | Modular semantic core and adapters; design review and regression tests.               |
@@ -169,7 +169,7 @@ The consequence of a tool error depends on how its output is used. A missing lin
 ### Representative tool failure modes
 
 | Potential failure                  | Potential consequence                           | Candidate assurance measure                           |
-| ---------------------------------- | ----------------------------------------------- | ----------------------------------------------------- |
+| :--------------------------------- | :---------------------------------------------- | :---------------------------------------------------- |
 | Missing item or relationship       | Incomplete trace graph appears sufficient.      | Independent scope and completeness fixtures.          |
 | Incorrect or inverted relationship | Incorrect verification or dependency inference. | Direction, vocabulary and negative fixtures.          |
 | Incorrect source provenance        | Evidence attributed to the wrong baseline.      | Independent source and revision checks.               |

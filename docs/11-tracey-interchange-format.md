@@ -21,7 +21,7 @@ One derived semantic model and interchange format, multiple consumers and an ind
 ~~~
 
 | Standard                                                                                                                | Decision and boundary                                                                                           |
-| ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| :---------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
 | [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12)                                                      | Specify the syntax and structural constraints of the independent Tracey format.                                 |
 | [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html)                                         | Reuse relevant location, revision and execution concepts without adopting the entire analysis-result schema.    |
 | [OSLC Configuration Management](https://docs.oasis-open-projects.org/oslc-op/config/v1.0/oslc-config-mgt.html)          | Align concept versus version resource semantics; evaluate established relationship vocabularies.                |
@@ -36,7 +36,7 @@ The format is not a SARIF extension or a claim of OSLC, SLSA or other standards 
 ## Format contract
 
 | Property      | Direction                                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------- |
+| :------------ | :------------------------------------------------------------------------------------------------- |
 | Suffix        | `.tracey.json` (for example, `bodyloop.tracey.json`); ordinary JSON tools remain useful.           |
 | Serialization | UTF-8 JSON with a version-specific schema reference in each document.                              |
 | Formal schema | JSON Schema Draft 2020-12, a public immutable version-specific identifier and an offline copy.     |

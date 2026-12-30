@@ -11,7 +11,7 @@ Informative comparison, 2026-12-27. This document describes the current design a
 Tracey shares their document-centric approach: information is authored naturally, marked with lightweight identifiers and connected into a derived graph. Its focus is engineering item identity, scope, explicit traceability and build-time validation rather than personal note management.
 
 | Dimension                                            | Foam                 | Obsidian             |
-| ---------------------------------------------------- | -------------------- | -------------------- |
+| :--------------------------------------------------- | :------------------: | :------------------: |
 | Markdown-first authoring and graph-oriented thinking | High                 | High                 |
 | Definition syntax                                    | High (shared subset) | High (shared subset) |
 | Structural semantics and identity                    | Partial              | Partial              |
@@ -39,7 +39,7 @@ These forms are shared at the definition level; authors should not assume the sa
 ```
 
 | Definition context                                     | Tracey        | Foam                       | Obsidian                                |
-| ------------------------------------------------------ | ------------- | -------------------------- | --------------------------------------- |
+| :----------------------------------------------------- | :-----------: | :------------------------- | :-------------------------------------- |
 | Trailing paragraph anchor                              | Yes           | Yes                        | Yes                                     |
 | Multiline paragraph                                    | Yes           | Yes                        | Yes                                     |
 | Leading paragraph or list-item anchor                  | Yes           | No documented equivalent   | No documented equivalent                |
@@ -93,7 +93,7 @@ Verifies REQ-001.
 Tracey derives a generic reference from a recognized bare identifier. If an eligible declaration uses a recognized predicate, it additionally derives a typed relationship with canonical direction and validated endpoints. Native links, wikilinks and embeds are protected syntax, not alternative Tracey reference forms. A similar concept in Obsidian is an unlinked mention of a note name or alias, but that is not an explicit block link or typed engineering relationship.
 
 | Capability                                     | Foam and Obsidian (native) | Tracey                           |
-| ---------------------------------------------- | -------------------------- | -------------------------------- |
+| :--------------------------------------------- | :------------------------- | :------------------------------- |
 | Outgoing links and backlinks                   | Yes                        | Yes                              |
 | Interactive note graph                         | Yes                        | Not a first-release commitment   |
 | Item-level typed edges                         | Not equivalent             | Yes                              |
@@ -142,7 +142,7 @@ Verifies REQ-001. ^TC-001
 The declaration is inside the identified paragraph, so Tracey attributes the reference to the test item. Alternatively use a heading-defined section in Tracey when its larger scope is desired; Foam can navigate to the heading but does not assign the same semantic scope to it.
 
 | Authored form                    | Foam                | Tracey                                   |
-| -------------------------------- | ------------------- | ---------------------------------------- |
+| :------------------------------- | :------------------ | :--------------------------------------- |
 | `^REQ-001` at end of a paragraph | Block destination   | Item definition                          |
 | `REQ-001` in ordinary prose      | Plain text          | Exact item reference when recognized     |
 | `[[requirements#^REQ-001]]`      | Block link          | Protected; no trace occurrence           |

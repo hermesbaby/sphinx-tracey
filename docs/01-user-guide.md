@@ -371,7 +371,7 @@ The first cell is an ordinary reference, not a new structural scope. A numbered 
 This document uses the same syntax to refer to existing verification scenarios and requirements:
 
 | Scenario | Verifies |
-| -------- | -------- |
+| :------- | :------- |
 | TST-41   | REQ-053  |
 
 ### Adding languages and project terminology
@@ -529,7 +529,7 @@ The coverage rule is optional and project-specific. It counts unique direct rela
 All Tracey directives use the `tracey-` prefix. The following directives work with direct relationships in the effective model. Their options belong to each invocation, not to a global view catalog.
 
 | Directive        | Purpose                                                               |
-| ---------------- | --------------------------------------------------------------------- |
+| :--------------- | :-------------------------------------------------------------------- |
 | `tracey-index`   | Table of selected items, with optional incoming/outgoing links.       |
 | `tracey-list`    | Compact linked item list.                                             |
 | `tracey-matrix`  | Direct edges between two sets of numbered item families.              |
@@ -544,7 +544,7 @@ For more examples with real project items, inspect the generated views in the [c
 ### Troubleshooting authored relationships
 
 | Symptom or diagnostic                      | What to check                                                                                         |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| :----------------------------------------- | :---------------------------------------------------------------------------------------------------- |
 | `undefined_reference`                      | Match the exact defined spelling, case and delimiters; check the selected inventory.                  |
 | No typed relationship, only a generic edge | Write a complete supported predicate sentence or typed cell; avoid qualifiers and protected contexts. |
 | `missing_subject`                          | Put an implicit declaration inside an identified scope or explicitly name its subject.                |
@@ -766,7 +766,7 @@ The explorer is included in HTML only; PDF and model exports omit it. It embeds 
 ### Current feature boundary
 
 | Capability                              | Status                                         |
-| --------------------------------------- | ---------------------------------------------- |
+| :-------------------------------------- | :--------------------------------------------- |
 | Definitions, scopes, references         | Implemented; final acceptance pending          |
 | Allocation, direct typed relationships  | Implemented; final acceptance pending          |
 | Native views and diagnostic JSON export | Implemented; final acceptance pending          |

@@ -153,7 +153,7 @@ An optional document-local coverage check could use the common evaluator and rep
 The following opportunities should be evaluated for value, feasibility and philosophical compatibility before requirements are approved.
 
 | Candidate                                       | Inspiration           | Fit                    | Suggested priority |
-| ----------------------------------------------- | --------------------- | ---------------------- | ------------------ |
+| :---------------------------------------------- | :-------------------- | :--------------------: | :----------------: |
 | Coverage statistics and missing-trace lists     | Melexis               | Strong                 | High               |
 | Independent coverage thresholds / quality gates | Melexis               | Strong                 | High               |
 | Multi-hop coverage and traceability matrices    | Melexis               | Strong                 | High               |
