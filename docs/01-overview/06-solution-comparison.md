@@ -106,7 +106,7 @@ An inline reference uses the need role. Compact list-based authoring is also pos
 
 **Yes** denotes native or configured functionality. **Partial** means a restricted, indirect or alternative mechanism. **No** means that Tracey does not provide the capability. **Not identified** means that the reviewed sources show no directly comparable native mechanism, not that a custom implementation is impossible.
 
-For Tracey, **Yes** means implemented and covered by automated tests. It does not anticipate the acceptance of the first production release, which the [current project status](../05-development-and-maintenance/05-current-status.md) records.
+For Tracey, **Yes** means implemented and covered by automated tests. The [current project status](../05-development-and-maintenance/05-current-status.md) records the state of the first production release.
 
 ### Authoring and identity
 
