@@ -812,6 +812,39 @@ The product owner requested the exact three-panel visual from the original stake
 
 The product owner asked to bring the refined article argument into the binder: directives create a second world beside the document, while Tracey makes the natural document structure traceable from the start or later. The [stakeholder motivation](02-a-stakeholder-requirements.md), the [extension comparison](07-extension-comparison.md), the [user guide](01-user-guide.md) and [ideas and impulses](15-ideas-and-impulses.md) contain the respective aspects and three further editable illustrations. An executable test covers the user guide example, including the unchanged text. No need, stakeholder requirement, software requirement, runtime behavior or release scope is changed. A separate stakeholder requirement for adding traceability at a later stage is a proposal awaiting a product-owner decision. Applicable CI remains the integration gate.
 
+## Release-readiness reassessment — 2026-12-30
+
+Initial Assessment on resuming the G4 work. Assessed baseline: Tracey `19723d4f5de873651dfe58eb4cc2ccc1e34b6bb1`, Handbook `995d9841f640bc624942394b8dd21ac568421fd1`. The handover revision `0b4264ec27beef859de4661748ff54a243115e5d` is superseded by ten documentation and publication merges. They leave `src/` unchanged and add one development-only dependency (`sphinx-material`); the runtime dependency declarations are unchanged.
+
+**Integration evidence.** The entries above for 2026-12-30 describe their CI and deployment gates as pending. The following post-integration runs all completed successfully, as did the triggered Markdown and Python lint runs. Path filters did not select the implementation workflow for two merges.
+
+| Merge   | Implementation                                                                      | Documentation Pages                                                                 |
+| :------ | :---------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------- |
+| 26842be | [52713696943](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52713696943) | [52713696958](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52713696958) |
+| 16366cf | [52718984684](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52718984684) | [52718984612](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52718984612) |
+| 7d5b588 | [52734497637](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52734497637) | [52734497592](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52734497592) |
+| acb01f7 | Not triggered                                                                       | [52735789670](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52735789670) |
+| d81a804 | Not triggered                                                                       | [52737846017](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52737846017) |
+| 9b3134f | [52739035470](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52739035470) | [52739035399](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52739035399) |
+| fb5df49 | [52742251478](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52742251478) | [52742251476](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52742251476) |
+| 914b78f | [52748314666](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52748314666) | [52748312840](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52748312840) |
+| 7c625da | [52753726818](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52753726818) | [52753726832](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52753726832) |
+| 19723d4 | [52791211095](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52791211095) | [52791211123](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52791211123) |
+
+The implementation run on `19723d4` includes the Linux and Windows suites, complementary execution, all six installed-distribution combinations, the newer dependency stack, the reference performance gate and the release dry run. This reassessment used the job results reported by GitHub. The contents of the run artifacts and the public website could not be retrieved from the assessment environment, so no new counts, ratios or artifact digests are recorded.
+
+**External authority.** The read-only preflight still fails with missing creation, update and deletion rules for release tags. The only ruleset is 30694371 for the default branch, without bypass actors. No tag or GitHub release exists, and the public PyPI endpoint returns 404. The available repository connection reports administrator permission and shows bypass actors, but its access policy rejects ruleset changes and any access to deployment environments. An attempt to create the immutable-tag ruleset was rejected with HTTP 403 and changed nothing. The `pypi` environment and the pending publisher were not observable. An administrator must configure them as specified in the design, and the product owner must designate the release authorities.
+
+**Dependency security.** On 2026-12-30 the PyPI advisory data still lists both Docutils advisories for 0.22.4 and none for 0.23.2. Sphinx 9.2.0 is still the latest release and requires Python 3.13 or later. MyST 5.2.1 is available but not verified here. The recorded risk disposition and the lock remain unchanged.
+
+**Handbook compatibility.** The Handbook published newer snapshots. The four shared identities are unchanged, but three scope digests differ from the pinned snapshot because of table alignment markers and an added dogfooding illustration. The normative text is unchanged. The earlier statement that the public index is byte-identical to the pin applies to its observation time only. Retain the immutable pins; adopting a newer snapshot is a separate decision.
+
+**Branches.** Neither repository has an open pull request. In addition to the two recorded historical branches, `docs/ecosystem-affiliation` contains one unmerged commit, `9ca7300`. Its documentation, implementation and Markdown lint checks failed; the commit replaced the end of the software design, including a risk list and an architectural decision, with text from this ledger. The corrected `docs/ecosystem-affiliation-verified` was integrated instead. Do not merge the failed branch; no branch was deleted.
+
+**Record verification.** Strict local trace extraction of this record preserves all 303 combined identities and 874 canonical relationships of `19723d4`, without diagnostics or pending identifiers. Only the scopes of the two rechecked findings changed. Applicable CI remains the integration gate.
+
+**Disposition.** WP-18 stays open on its external prerequisites only, and G4 is not accepted. WP-19 remains unauthorized.
+
 ## Footnote syntax coexistence — 2026-12-30
 
 The product owner approved four changes after a review of caret definitions beside MyST footnotes: explicit regression fixtures, a warning for a definition directly after a footnote reference, a user guide section on footnotes and an explicit compatibility statement in REQ-023. [RF-022](99-review-findings.md) records the corrected silent loss. Existing valid definitions, footnotes and rendered output are unchanged; the only new behavior is the `misplaced_anchor` warning, which also blocks allocation. Release scope and release authorization are unchanged. Applicable CI remains the integration gate.
