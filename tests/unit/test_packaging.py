@@ -105,7 +105,7 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
             "docs/_static/branding/LICENSE.md",
             "docs/_static/branding/sphinx-tracey-favicon.ico.license",
             "docs/_pdf/hermesbaby-license.txt",
-            "docs/05-feasibility/_listings/historical/LICENSE",
+            "docs/04-verification-and-assurance/03-technical-feasibility/_listings/historical/LICENSE",
         ):
             (license_name,) = [
                 n for n in archive.getnames() if n.partition("/")[2] == path

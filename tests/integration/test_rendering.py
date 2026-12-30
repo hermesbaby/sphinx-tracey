@@ -148,7 +148,11 @@ def test_native_inventories(book):
 
 def test_native_documents_are_unchanged(make_site):
     """TST-07, TST-19 (REQ-023): documents without the syntax render identically."""
-    source = Path(__file__).parents[2] / "docs/05-feasibility/_listings/historical/docs"
+    source = (
+        Path(__file__).parents[2]
+        / "docs/04-verification-and-assurance/03-technical-feasibility"
+        / "_listings/historical/docs"
+    )
     if not source.is_dir():
         pytest.skip("no documentation")
     outputs = []

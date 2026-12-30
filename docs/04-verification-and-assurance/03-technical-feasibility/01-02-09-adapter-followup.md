@@ -7,11 +7,11 @@
 Run the six disposable probes from the repository root in an isolated Python 3.12 environment. The current stack uses the pinned requirements already in `_listings/exp09-11/requirements.txt`; the alternate stack uses `_listings/wp1-round2/legacy-requirements.txt`.
 
 ~~~bash
-python -m pip install -r docs/05-feasibility/_listings/exp09-11/requirements.txt
-python docs/05-feasibility/_listings/wp1-round2/run_all.py
+python -m pip install -r docs/04-verification-and-assurance/03-technical-feasibility/_listings/exp09-11/requirements.txt
+python docs/04-verification-and-assurance/03-technical-feasibility/_listings/wp1-round2/run_all.py
 # In a separate environment, install the alternate lock and repeat:
-python -m pip install -r docs/05-feasibility/_listings/wp1-round2/legacy-requirements.txt
-python docs/05-feasibility/_listings/wp1-round2/run_all.py
+python -m pip install -r docs/04-verification-and-assurance/03-technical-feasibility/_listings/wp1-round2/legacy-requirements.txt
+python docs/04-verification-and-assurance/03-technical-feasibility/_listings/wp1-round2/run_all.py
 ~~~
 
 Both tested Linux x86_64/Python 3.12.16 stacks:

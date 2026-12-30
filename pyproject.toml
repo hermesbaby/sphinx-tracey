@@ -53,10 +53,10 @@ markers = ["pdf: requires an actual PDF toolchain", "packaging: builds distribut
 target-version = "py312"
 include = ["*.py", "*.pyi"]
 extend-exclude = [
-    "docs/05-feasibility/_listings/historical",
-    "docs/05-feasibility/_listings/exp09-11",
-    "docs/05-feasibility/_listings/wp1",
-    "docs/05-feasibility/_listings/wp1-round2",
+    "docs/04-verification-and-assurance/03-technical-feasibility/_listings/historical",
+    "docs/04-verification-and-assurance/03-technical-feasibility/_listings/exp09-11",
+    "docs/04-verification-and-assurance/03-technical-feasibility/_listings/wp1",
+    "docs/04-verification-and-assurance/03-technical-feasibility/_listings/wp1-round2",
 ]
 
 [tool.ruff.lint]

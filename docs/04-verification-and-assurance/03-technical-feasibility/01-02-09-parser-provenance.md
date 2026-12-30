@@ -9,10 +9,10 @@ A per-parser observation layer can capture candidate positions in the original i
 Tested on Linux x86_64, Python 3.12.16; Sphinx 9.1.1, MyST 5.2.0, markdown-it-py 4.4.0, Docutils 0.22.4 and sphinx-design 0.8.0. Use the existing pinned dependencies under `_listings/exp09-11/requirements.txt`. From the repository root in an isolated environment:
 
 ~~~bash
-python -m pip install -r docs/05-feasibility/_listings/exp09-11/requirements.txt
-python docs/05-feasibility/_listings/wp1/run.py
+python -m pip install -r docs/04-verification-and-assurance/03-technical-feasibility/_listings/exp09-11/requirements.txt
+python docs/04-verification-and-assurance/03-technical-feasibility/_listings/wp1/run.py
 # With the pinned TinyTeX bin directory first on PATH:
-python docs/05-feasibility/_listings/exp09-11/exp09.py
+python docs/04-verification-and-assurance/03-technical-feasibility/_listings/exp09-11/exp09.py
 ~~~
 
 Both runners use disposable temporary directories. The observer never modifies the source; the pending-ID edit test constructs a new byte string. Raw results are in `_listings/wp1/run.log` and `_listings/wp1/exp09-tinytex.log`. Probe code is not an installable extension.
