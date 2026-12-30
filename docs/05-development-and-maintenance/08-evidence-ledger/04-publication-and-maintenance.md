@@ -116,3 +116,7 @@ The product owner reported three defects of the product overview: the comparison
 The capability entries for Tracey were reconciled with the implementation and its automated tests on the baseline `6bde0da`. Implemented capabilities, including numeric coverage thresholds and multi-hop coverage, are marked as available. Typed item fields, schemas, test results, calculated fields and generated relationship graphs are explicitly marked as not provided. The entries for the other extensions are unchanged and were not reviewed again. The chapters keep the statement that the first production release is not accepted.
 
 An executable test covers the overview example, including the documented diagnostics. No requirement, runtime behavior, release scope or release authorization is changed. Applicable CI remains the integration gate.
+
+## Comparison without selection guide — 2026-12-31
+
+The product owner rejected the selection guide in the [extension comparison](../../01-overview/06-solution-comparison.md). The guide, its scenario table and the pilot recommendation are removed. The comparison now describes the particular strengths of each extension instead of recommending one, and its title and summary are adjusted accordingly. No capability entry, requirement, runtime behavior or release scope is changed. Applicable CI remains the integration gate.

@@ -186,4 +186,4 @@ See the [continuation ledger](../05-development-and-maintenance/08-evidence-ledg
 - [Foam: Link reference definitions](https://docs.foam.md/features/link-reference-definitions/)
 - [Obsidian: Internal links](https://obsidian.md/help/links)
 - [Obsidian: Backlinks](https://obsidian.md/help/plugins/backlinks)
-- [Choosing a Sphinx traceability extension](06-solution-comparison.md)
+- [Comparison with other Sphinx traceability extensions](06-solution-comparison.md)

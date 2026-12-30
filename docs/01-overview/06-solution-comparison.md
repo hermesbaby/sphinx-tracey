@@ -1,6 +1,6 @@
-# Choosing a Sphinx traceability extension
+# Comparison with other Sphinx traceability extensions
 
-**DR;TL:** Choose Tracey if the document comes first, mlx.traceability by Melexis if items and coverage come first, and Sphinx-Needs if a structured information model comes first. All three bring engineering traceability into docs-as-code.
+**DR;TL:** All three extensions bring engineering traceability into docs-as-code, but they start from different points: Tracey from the document, mlx.traceability by Melexis from items and their relationships, and Sphinx-Needs from a structured information model.
 
 Informative comparison. The entries for the other extensions date from 2026-12-27 and rely on their published documentation, not on a benchmark. The entries for Tracey were updated on 2026-12-30 against its implementation and automated tests. The characterizations are interpretations, not statements by the other projects.
 
@@ -12,13 +12,14 @@ Informative comparison. The entries for the other extensions date from 2026-12-2
 The three authoring paradigms: information model first, items and relationships first, and document first.
 ```
 
-| Aspect                     | sphinx-tracey                                 | Melexis                                              | Sphinx-Needs                             |
-| :------------------------- | :-------------------------------------------- | :--------------------------------------------------- | :--------------------------------------- |
-| Guiding idea               | Make naturally written documents traceable    | Demonstrate sufficient traceability between items    | Manage engineering information in Sphinx |
-| Source of truth            | The document                                  | Declared items and relations                         | A configurable, typed model              |
-| Define an item             | Identifier on an existing structural element  | Item directive                                       | Directive for each need type             |
-| Define a typed link        | Controlled sentence or table cell             | Option of the item directive or a separate directive | Option of the need directive             |
-| Make finished text an item | Add an identifier; the text stays where it is | Move the text into a directive                       | Move the text into a directive           |
+| Aspect                     | sphinx-tracey                                                                                           | Melexis                                                                   | Sphinx-Needs                                                                                  |
+| :------------------------- | :------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------- |
+| Guiding idea               | Make naturally written documents traceable                                                              | Demonstrate sufficient traceability between items                         | Manage engineering information in Sphinx                                                      |
+| Source of truth            | The document                                                                                            | Declared items and relations                                              | A configurable, typed model                                                                   |
+| Define an item             | Identifier on an existing structural element                                                            | Item directive                                                            | Directive for each need type                                                                  |
+| Define a typed link        | Controlled sentence or table cell                                                                       | Option of the item directive or a separate directive                      | Option of the need directive                                                                  |
+| Make finished text an item | Add an identifier; the text stays where it is                                                           | Move the text into a directive                                            | Move the text into a directive                                                                |
+| Particular strengths       | Existing Markdown stays in place and useful outside Sphinx; identifiers in drawings count as references | Coverage matrices for verification; checklists in pull and merge requests | Typed fields, schemas and queries; generated diagrams; connections to other engineering tools |
 
 These are different emphases, not a ranking.
 
@@ -171,35 +172,6 @@ Tracey selects one snapshot for each external project: the matching branch, or o
 
 License labels are descriptive, not legal advice. Check the actual license and dependencies for the intended distribution model.
 
-## Selection guide
-
-- **Choose Tracey** if people read your engineering documents from start to end, and the Markdown should stay useful outside Sphinx. Accept that the first production release is still pending.
-- **Choose Melexis** if explicit items, verification coverage and matrix-based evidence are the central needs, and directives fit your team.
-- **Choose Sphinx-Needs** if you need typed fields, statuses, schemas, rich queries, dashboards or connections to other engineering tools.
-
-### Match common scenarios
-
-| Scenario                                                  | Recommended starting point | Main reason                                               |
-| :-------------------------------------------------------- | :------------------------- | :-------------------------------------------------------- |
-| Existing Markdown architecture and requirements documents | Tracey                     | Native structures and low migration overhead              |
-| Markdown tables shared in GitHub and ordinary editors     | Tracey                     | Minimal markup and portable source                        |
-| Authors maintain diagrams with engineering identifiers    | Tracey                     | References are read from the drawings                     |
-| Several Git repositories on feature and release branches  | Tracey / Needs             | Automatic branch policy versus explicit version selection |
-| Verification-driven embedded software project             | Melexis                    | Focused relationships and coverage matrices               |
-| Review checklists in pull / merge requests                | Melexis                    | Documented checklist integration                          |
-| Formal information schemas with mandatory typed fields    | Needs                      | Type-specific field and relationship validation           |
-| Generated relationship graphs and charts                  | Needs                      | Rich filtered views and graph generation                  |
-| Existing ALM services and test-data integration           | Needs                      | Extensible integration ecosystem                          |
-| Immediate production deployment with established releases | Melexis / Needs            | Tracey has not reached first-release acceptance           |
-
-### Run a representative pilot
-
-First exclude candidates that fail a mandatory criterion, such as license, supported Sphinx versions or production maturity. Then model the same small project with each remaining candidate: a need, derived requirements, a verification case, a table, a diagram and a second repository. Include a missing relationship, a duplicate identifier and an unresolved target. Compare the authoring effort, the diagnostics and the actual HTML and PDF output.
-
-None of these extensions alone establishes regulatory compliance or makes a test result valid. Confirm the intended use, tool validation and evidence under your organization's requirements.
-
-Ideas that the other extensions inspired are collected in the [evolution strategy](../06-evolution/01-evolution-strategy.md).
-
 ## Sources and limitations
 
 - [sphinx-tracey repository](https://github.com/hermesbaby/sphinx-tracey), especially the [user guide](../02-user-documentation/01-user-guide/index.md), [software requirements](../03-specification/02-software-requirements.md), [software design](../03-specification/03-software-design/index.md) and [continuation ledger](../05-development-and-maintenance/08-evidence-ledger/index.md).
@@ -207,3 +179,7 @@ Ideas that the other extensions inspired are collected in the [evolution strateg
 - [Sphinx-Needs repository](https://github.com/useblocks/sphinx-needs), [tutorial](https://sphinx-needs.readthedocs.io/en/stable/tutorial.html), [need items](https://sphinx-needs.readthedocs.io/en/latest/directives/need.html), [schema validation](https://sphinx-needs.readthedocs.io/en/latest/schema/), [configuration](https://sphinx-needs.readthedocs.io/en/stable/configuration.html), [list-based authoring](https://sphinx-needs.readthedocs.io/en/latest/directives/list2need.html), [filtering](https://sphinx-needs.readthedocs.io/en/latest/filter.html), [builders](https://sphinx-needs.readthedocs.io/en/latest/builders.html) and [services](https://sphinx-needs.readthedocs.io/en/stable/services/index.html).
 
 The external documentation is evolving; confirm version-specific capabilities and supported dependency matrices before a final tool decision. The normative binder and the continuation ledger, not this comparison, govern Tracey's requirements and release status.
+
+None of these extensions alone establishes regulatory compliance or makes a test result valid.
+
+Ideas that the other extensions inspired are collected in the [evolution strategy](../06-evolution/01-evolution-strategy.md).
