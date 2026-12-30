@@ -342,6 +342,8 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action.** The validated release workflow now fails closed if active creation/update/deletion tag rules or a protected tag-only reviewer-gated deployment environment are absent. The exact administrator settings and pending publisher binding are specified in DD-16. The checker cannot establish private actor bypass or trusted publisher details; an authorized administrator must verify those before G4. The dry run must not create a remote tag, request an OIDC production token or upload to PyPI. The current public preflight correctly failed with missing tag rules. No production authorization or external state change has been inferred.
 
+**Recheck on 2026-12-30.** The preflight still fails: no tag ruleset exists. The deployment environment and the pending publisher were not observable with the available connection, and its attempt to create the immutable-tag ruleset was rejected. The finding remains open. The [continuation](06-continuation.md) contains the full reassessment.
+
 ### ^RF-020 — Vulnerability advisories in the locked native rendering dependency
 
 - Severity: High (security risk requiring disposition).
@@ -352,6 +354,8 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 **Finding.** The locked 39-package runtime audit on 2026-12-29 reported two reviewed advisories in Docutils 0.22.4 ([CVE-2026-144963](https://github.com/advisories/GHSA-c3cf-rq9c-2hg9) and [CVE-2026-144966](https://github.com/advisories/GHSA-v94f-35v7-v735)), with a fix starting at 0.23.1. The affected native HTML fallback writer is called from Sphinx; Sphinx has a separate native LaTeX image writer, so the precise applicability of the upstream TeX advisory to Sphinx is not asserted. Sphinx 9.1.1 requires Docutils below 0.23. Sphinx 9.2.0 supports corrected Docutils but requires Python 3.13 or later. Do not silently drop the approved Python 3.12 support or violate Sphinx's declared dependency bounds.
 
 **Disposition.** Maintain the approved locked verification and compatibility baseline, explicitly restrict native Sphinx builds to trusted projects/sources and document isolation of unreviewed content, no credentials or private mounts, and output review. This is a risk-reduction operational boundary, not a claim that the vulnerable dependency is fixed. Tracey's standalone untrusted JSON contract remains independent and unchanged. Establish a separately verified recommended Python 3.13/Sphinx 9.2.0/Docutils 0.23.2/MyST 5.2.0 stack. The alternate exact runtime audit returned no known vulnerabilities in the scanned package set; this is a time-bound database result, not a guarantee of security. Preserve both raw reports. Track upgrading the primary lock or receiving a compatible upstream fix for the older stack before broadening the trust boundary. Do not endorse untrusted native rendering with the older stack.
+
+**Recheck on 2026-12-30.** The PyPI advisory data still lists both advisories for Docutils 0.22.4 and none for 0.23.2. No compatible fix for the Python 3.12 stack was found. The disposition is unchanged.
 
 ### ^RF-021 — SQLite DBM journal side effects and provenance
 
