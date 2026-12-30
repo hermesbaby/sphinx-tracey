@@ -131,11 +131,21 @@ jobs:
           test -s docs/_build/html/index.tracey.json
           .venv/bin/python docs/_theme/check.py docs/_build/html sphinx-tracey
           .venv/bin/python tools/check_handbook_destinations.py --homepage docs/_build/html/index.html
-          .venv/bin/python tools/check_handbook_destinations.py --html docs/_build/html/00-engineering-tailoring.html
+          .venv/bin/python tools/check_handbook_destinations.py --html docs/_build/html/05-development-and-maintenance/01-engineering-tailoring.html
           .venv/bin/python -m sphinx_tracey.cli validate docs/_build/html/index.tracey.json
           .venv/bin/python -m sphinx -M tracey docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/provenance.log
           .venv/bin/python tools/check_provenance.py docs docs/_build/tracey/tracey.json
           .venv/bin/python tools/check_tif_runtime.py . docs/_build/tracey/index.tracey.json
+
+      - name: Compare semantic model to the original binder
+        if: matrix.format == 'html' && github.ref == 'refs/heads/docs/binder-refactor'
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/tracey-binder-baseline"
+          git worktree add --detach "$baseline" 5b6ee9790f7b844464a138c17299cc4700caa569
+          .venv/bin/python -m sphinx -M tracey "$baseline/docs" "$baseline/docs/_build" -W --keep-going
+          .venv/bin/python tools/check_binder_refactor.py "$baseline/docs/_build/tracey/index.tracey.json" docs/_build/tracey/index.tracey.json
 
       - name: Verify actual product publication and independent handbook backlinks
         if: matrix.format == 'html' && github.event_name == 'push' && github.ref_type == 'branch'

@@ -390,8 +390,12 @@ def observed(site, source, extra=""):
 )
 def test_scope_content(site, body, kind, members, owned):
     """TST-01, TST-03, TST-04, TST-05, TST-06, TST-07, TST-32, TST-33 (REQ-003, REQ-015): exact witness membership and ownership."""
-    catalog = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/04-reference"
+    )
+    catalog = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     assert f"~~~markdown\n{body}\n~~~" in catalog, (
         "scope fixture missing from user reference"

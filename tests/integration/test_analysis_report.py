@@ -78,8 +78,12 @@ def test_analysis_report_failed_gate(site):
 
 def test_readable_unrecognized_phrase_fails_typed_coverage(site):
     """TST-50 (REQ-016, REQ-027, REQ-062, REQ-063): silent semantic omission."""
-    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/01-user-guide"
+    )
+    guide = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = guide.split("### AI-assisted authoring and independent checks", 1)[
         1

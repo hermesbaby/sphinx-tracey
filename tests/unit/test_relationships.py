@@ -455,8 +455,12 @@ def test_problem_resolution_not_inferred(text):
 
 def test_user_guide_documents_complete_builtin_vocabulary():
     """TST-15 (REQ-019): exhaustive reference stays synchronized with the packs."""
-    guide = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/04-reference"
+    )
+    guide = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = guide.split("## Built-in relationship vocabulary", 1)[1].split(
         "## Identifier allocation examples", 1

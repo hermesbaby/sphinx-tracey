@@ -134,7 +134,9 @@ def verify(root, project):
             assert page.logo_links == [icon, icon], f"{path}: missing HermesBaby icon"
             assert page.favicon_links == [icon], f"{path}: missing HermesBaby favicon"
     if project == "sphinx-tracey":
-        reference = (root / "12-user-reference.html").read_text(encoding="utf-8")
+        reference = (
+            root / "02-user-documentation/04-reference/04-generated-views.html"
+        ).read_text(encoding="utf-8")
         assert "tracey-view tracey-matrix" in reference, (
             "Tracey matrix classes stripped"
         )

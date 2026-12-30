@@ -16,8 +16,8 @@ on:
       - ".github/workflows/implementation.yml"
       - ".github/workflows/release.yml"
       - ".github/scripts/setup-tinytex.sh"
-      - "docs/[0-9][0-9]-*.md"
-      - "docs/05-feasibility/index.md"
+      - "docs/[0-9][0-9]-*/**/*.md"
+      - "docs/index.md"
   pull_request:
     paths:
       - "src/**"
@@ -33,8 +33,8 @@ on:
       - ".github/workflows/implementation.yml"
       - ".github/workflows/release.yml"
       - ".github/scripts/setup-tinytex.sh"
-      - "docs/[0-9][0-9]-*.md"
-      - "docs/05-feasibility/index.md"
+      - "docs/[0-9][0-9]-*/**/*.md"
+      - "docs/index.md"
   workflow_dispatch:
   workflow_call:
     inputs:

@@ -41,14 +41,15 @@ def verify(root: Path, model: dict) -> int:
         count += 1
     guide = next(a for a in model["items"] if a["id"] == "GUIDE-001")
     assert guide["scope"]["status"] == "exact", guide
+    guide_path = "02-user-documentation/01-user-guide/05-exports-and-analysis.md"
     fragments = guide["scope"]["fragments"]
     assert [f["path"] for f in fragments] == [
-        "01-user-guide.md",
+        guide_path,
         "_includes/provenance.inc",
-        "01-user-guide.md",
+        guide_path,
     ], fragments
     included = fragments[1]
-    assert included["placements"][0]["path"] == "01-user-guide.md", included
+    assert included["placements"][0]["path"] == guide_path, included
     assert count > 0
     return count
 

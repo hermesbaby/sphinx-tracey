@@ -6,8 +6,12 @@ from pathlib import Path
 
 def test_verification_and_review_example(site):
     """TST-14–TST-20 (REQ-014–REQ-019, REQ-026, REQ-027): documented workflow."""
-    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/01-user-guide"
+    )
+    guide = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = guide.split("### A complete verification and review example", 1)[1].split(
         "### Using generated relationship views", 1
@@ -56,8 +60,12 @@ def test_verification_and_review_example(site):
 
 def test_getting_started_tutorial(site):
     """TST-19, TST-20 (REQ-024, REQ-026): run the documented first project."""
-    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/01-user-guide"
+    )
+    guide = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = guide.split("## Getting started", 1)[1].split(
         "## Purpose and workflow", 1
@@ -81,8 +89,12 @@ def test_getting_started_tutorial(site):
 
 def test_later_traceability_example(site):
     """TST-14–TST-16 (REQ-014–REQ-019): add traceability to finished text."""
-    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/01-user-guide"
+    )
+    guide = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = guide.split("### Traceable from the start or later", 1)[1].split(
         "### Trust boundaries", 1
@@ -103,8 +115,12 @@ def test_later_traceability_example(site):
 
 def test_engineering_workflow_example(site):
     """TST-14–TST-16 (REQ-014–REQ-019): exercise the example engineering claims."""
-    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/01-user-guide"
+    )
+    guide = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = guide.split("## Engineering workflows", 1)[1].split(
         "### A complete verification and review example", 1
@@ -125,9 +141,12 @@ def test_engineering_workflow_example(site):
 
 def test_stakeholder_approval_example(site):
     """TST-14–TST-16 (REQ-014–REQ-019, REQ-027): documented approval outcomes."""
-    chapter = (
-        Path(__file__).parents[2] / "docs" / "15-ideas-and-impulses.md"
-    ).read_text(encoding="utf-8")
+    chapter_path = (
+        Path(__file__).parents[2]
+        / "docs"
+        / "02-user-documentation/03-engineering-practices/01-ideas-and-impulses.md"
+    )
+    chapter = chapter_path.read_text(encoding="utf-8")
     conf = re.search(r"^~~~python\n(.*?)\n~~~", chapter, re.M | re.S)[1]
     source = re.search(r"^~~~markdown\n(.*?)\n~~~", chapter, re.M | re.S)[1]
     site.put("conf.py", conf)
@@ -157,8 +176,12 @@ def test_reference_covers_vocabulary_and_diagnostics():
     from sphinx_tracey.diagnostics import SEVERITY
     from sphinx_tracey.relationship_vocabulary import CONJUNCTIONS, LANGUAGE_PACKS
 
-    reference = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/04-reference"
+    )
+    reference = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     for language, types in LANGUAGE_PACKS.items():
         section = reference.split(f"({language})\n", 1)[1].split("\n### ", 1)[0]
@@ -184,8 +207,12 @@ def test_reference_covers_vocabulary_and_diagnostics():
 
 def test_distributed_tutorial(make_site, git, tmp_path):
     """TST-22, TST-23, TST-25 (REQ-029–REQ-035): build the documented two-project example."""
-    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/01-user-guide"
+    )
+    guide = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = guide.split("## Distributed traceability", 1)[1].split(
         "### Synchronization and publication", 1
@@ -233,8 +260,12 @@ def test_distributed_tutorial(make_site, git, tmp_path):
 
 def test_reference_extra_scopes(site):
     """TST-06, TST-32 (REQ-003, REQ-044): verify additional reference catalog examples."""
-    ref = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/04-reference"
+    )
+    ref = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     site.conf('extensions += ["sphinx_design"]')
     site.put(
@@ -281,8 +312,12 @@ def test_reference_allocation_example(site, capsys):
     """TST-11, TST-12 (REQ-008–REQ-013): run the documented multi-file allocation."""
     from sphinx_tracey.cli import main
 
-    ref = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/04-reference"
+    )
+    ref = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = ref.split("## Identifier allocation examples", 1)[1].split(
         "## Generated views", 1
@@ -306,8 +341,12 @@ def test_reference_allocation_example(site, capsys):
 
 def test_reference_generated_example(site):
     """TST-38 (REQ-050): run the documented read-only datatemplate example."""
-    ref = (Path(__file__).parents[2] / "docs" / "12-user-reference.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/04-reference"
+    )
+    ref = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = ref.split("### Template-generated and unknown directive content", 1)[
         1
@@ -325,8 +364,12 @@ def test_reference_generated_example(site):
 
 def test_footnote_example(site):
     """TST-07 (REQ-023): run the documented footnotes beside definitions."""
-    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
-        encoding="utf-8"
+    chapter_dir = (
+        Path(__file__).parents[2] / "docs" / "02-user-documentation/01-user-guide"
+    )
+    guide = "\n".join(
+        chapter.read_text(encoding="utf-8")
+        for chapter in sorted(chapter_dir.glob("[0-9][0-9]-*.md"))
     )
     section = guide.split("### Footnotes", 1)[1].split("\n## ", 1)[0]
     source = re.search(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)[1]

@@ -19,7 +19,12 @@ def test_examples_compose_and_match_uml(builtin):
     combined = Vocabulary.from_resources(
         {"builtin": builtin, "files": [p.name for p in FILES]}, EXAMPLES
     )
-    doc = (ROOT / "docs" / "13-domain-vocabularies.md").read_text(encoding="utf-8")
+    path = (
+        ROOT
+        / "docs"
+        / "02-user-documentation/03-engineering-practices/02-domain-vocabularies.md"
+    )
+    doc = path.read_text(encoding="utf-8")
     sections = re.findall(
         r"@startuml\n(.*?)@enduml.*?\{literalinclude\} ../examples/vocabularies/([^\n]+)",
         doc,
