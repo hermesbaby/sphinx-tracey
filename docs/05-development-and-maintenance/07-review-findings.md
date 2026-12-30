@@ -334,7 +334,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-019 — Production publication authority not configured
 
 - Severity: High (blocking G4).
-- Status: Open; code safeguards implemented, administrator verification outstanding.
+- Status: Closed. External controls configured and verified; environment details confirmed by the administrator.
 - Work package: WP-18.
 - Affected requirement and scenario: REQ-039, TST-30.
 
@@ -350,7 +350,9 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 - PyPI pending publisher: confirmed from the product owner's screenshot of the PyPI administration page.
 - Protected `pypi` environment: not confirmed. The product owner reports that the repository settings are done, but neither the settings nor a complete preflight result has been observed.
 
-The finding remains open until the environment is confirmed.
+The finding remained open until the environment was confirmed.
+
+**Closure on 2026-12-31.** The [complete preflight](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52856591769) passed on `fff1f8d` and confirms the tag rules, the required reviewer and the tag-only deployment policy. The preflight does not cover the reviewer's identity and the disabled administrator bypass. The product owner checked both settings as administrator and confirmed them by statement; no screenshot was provided. The [acceptance record](08-evidence-ledger/04-publication-and-maintenance.md#g4-acceptance-2026-12-31) contains the complete evidence.
 
 ### ^RF-020 — Vulnerability advisories in the locked native rendering dependency
 
