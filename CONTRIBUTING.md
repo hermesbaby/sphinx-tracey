@@ -52,7 +52,7 @@ For every new or materially changed Tracey directive, add a meaningful, live inv
 
 CI checks are non-mutating, path-filtered, and must pass for the affected change. The reusable Documentation workflow verifies both rendered formats and assembles a preview site artifact. The Documentation Pages workflow invokes it for relevant main-branch pushes and manual main runs, then publishes the verified site; it does not authorize software releases.
 
-The HTML publication uses the HermesBaby Material presentation (the pinned theme, table stylesheet, navigation and PDF header template). The files in `docs/_theme/` are derived from the exact upstream revision recorded in their attribution comments. This is documentation-only infrastructure; the existing PDF format, Tracey runtime and inventory policy are unchanged. The documentation workflow checks the actual rendered navigation and relative PDF links.
+The HTML publication uses the HermesBaby Material presentation (the pinned theme, table stylesheet, navigation and PDF header template). The files in `docs/_theme/` are derived from the exact upstream revision recorded in their attribution comments. This is documentation-only infrastructure; the existing PDF format, Tracey runtime and inventory policy are unchanged. The documentation workflow checks the actual rendered navigation and relative PDF links. The website uses the exact [HermesBaby visual identity palette](https://github.com/hermesbaby/.github/blob/7970ed08663f67b9431c232e7ff73340747ffdcb/branding/README.md); the project artwork is not recolored.
 
 ## Markdown source conventions
 
