@@ -85,6 +85,9 @@ relationships:
 tracey_constraints = [{"family": "REQ", "type": "verifies"}]
 root_doc = "index"
 exclude_patterns = [
+    # The local icon extension maintains a separate component specification.
+    "_extensions/sphinx_icons/docs",
+    "_extensions/sphinx_icons/docs/**",
     "_build",
     "**/_listings/**",
     "**/_attachments/**",
