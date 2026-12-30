@@ -367,3 +367,18 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 **WP-18 candidate corrective verification.** The exact [candidate 19662c6](https://github.com/hermesbaby/sphinx-tracey/commit/19662c657f7fcffc8f9b0e21d79ab3df62cca858) passed [implementation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52550465718), including 260 newer-stack passes with no skips, the original Linux/Windows matrices and complementary checks. The actual strict HTML and compiled PDF passed on [documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52550466038) after retrying the HTML setup cancellation. The local read-only release preflight rejected the missing external rules. RF-021 is corrected; RF-020 is not represented as a fix to upstream Docutils. RF-019 remains open until administrator-controlled prerequisites are verified.
 
 **Integrated corrective verification.** The exact candidate was integrated by [merge a6a0491](https://github.com/hermesbaby/sphinx-tracey/commit/a6a04916d07c91e61141b7af96d991daa4b2f6d1). All post-integration CI passed, including [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52554767153) (1,058 Linux and 1,045 Windows passes; one and 14 documented omissions with complementary witnesses, plus all 260 newer-stack cases), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52554767200), both linters, candidate and integrated actual PDF checks and all four external Handbook links. RF-020 remains a monitored residual dependency risk within the documented trusted-source boundary; the original advisory is not fixed in the old lock. RF-021 is closed. RF-019 is the remaining G4 blocker; the software preflight deliberately fails while the external authority controls are absent. See the continuation ledger for raw reports, exact artifact IDs and the administrator procedure.
+
+## Footnote syntax coexistence review — 2026-12-30
+
+The product owner asked whether caret definitions can collide with MyST footnotes. Reviewed baseline: [19723d4](https://github.com/hermesbaby/sphinx-tracey/commit/19723d4f5de873651dfe58eb4cc2ccc1e34b6bb1). Native footnote references and definitions whose labels have the form of an identifier were processed correctly, but no executable fixture demonstrated it. The review also found RF-022.
+
+### ^RF-022 — Definition directly after a footnote reference was lost silently
+
+- Severity: Medium (silent loss of an authored definition).
+- Status: Corrected; integration verification pending.
+- Work package: Maintenance after WP-18.
+- Affected requirements and scenario: REQ-002, REQ-013, REQ-021, REQ-023; TST-07.
+
+**Finding.** `Text[^1]^REQ-001`, without a space before the caret, neither defined an item nor produced a diagnostic. For a pending `^REQ-000`, the allocator changed other files or items and reported success, although this request was ignored.
+
+**Corrective action and verification.** The parser adapter recognizes a definition candidate directly after a native footnote reference, and the collector rejects it as `misplaced_anchor` with a corrective hint. This also blocks allocation before any write. An exponent such as `[^1]^2` and an escaped caret remain plain text. The new controls failed before the correction and pass afterwards. They cover paragraphs, emphasis, table rows, translations and allocation. Further regression fixtures cover equal footnote labels and identifiers, undefined footnotes, separate HTML destinations and unchanged native rendering.
