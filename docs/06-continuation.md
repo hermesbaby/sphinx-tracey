@@ -793,3 +793,7 @@ The first Tracey Pages publication succeeded after the repository's Pages source
 ## HermesBaby HTML presentation — 2026-12-30
 
 The product owner requested consistent HTML presentation for the Handbook and this specification. Adopt the pinned Material theme, upstream table stylesheet, three-level sidebar and project-relative PDF header link, keeping the existing Tracey artwork, English labels, verified PDF and inventory configuration. The Sphinx 9 compatibility hooks preserve strict cache checking and Tracey view classes. This changes documentation infrastructure only; no runtime behavior, release scope or release authorization changes. Local serial HTML rendering passed with a test-only replacement of the theme's socket-based multiprocessing manager (unavailable in this execution environment). Normal unmodified CI remains the integration gate.
+
+## Ideas and impulses chapter — 2026-12-30
+
+The product owner requested a chapter for ideas and impulses within the user documentation. [Ideas and impulses](15-ideas-and-impulses.md) starts with a suggestion for combining pull requests with stakeholder approval items. The chapter is informative and changes no requirement, runtime behavior or release scope. An executable test covers its documented example, including the documented limit that a changed item text does not invalidate a recorded approval. Detection of outdated approvals is an idea without a commitment. Full documentation CI remains the integration gate.

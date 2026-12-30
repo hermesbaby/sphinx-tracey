@@ -101,6 +101,35 @@ def test_engineering_workflow_example(site):
     }
 
 
+def test_stakeholder_approval_example(site):
+    """TST-14–TST-16 (REQ-014–REQ-019, REQ-027): documented approval outcomes."""
+    chapter = (
+        Path(__file__).parents[2] / "docs" / "15-ideas-and-impulses.md"
+    ).read_text(encoding="utf-8")
+    conf = re.search(r"^~~~python\n(.*?)\n~~~", chapter, re.M | re.S)[1]
+    source = re.search(r"^~~~markdown\n(.*?)\n~~~", chapter, re.M | re.S)[1]
+    site.put("conf.py", conf)
+    model = site.model(source, strict=True)
+    assert model.statuscode == 0, model.warnings
+    approved = {("APR-001", "approves", "STR-001"), ("APR-001", "given-by", "STK-001")}
+    assert model.edges == approved
+    # Documented limit: a changed requirement text does not invalidate the approval.
+    changed = site.model(source.replace("the corridor", "the building"), strict=True)
+    assert changed.statuscode == 0, changed.warnings
+    assert changed.edges == approved
+    missing = site.model(source.replace("Approves STR-001.", "Pending."), strict=True)
+    assert missing.statuscode != 0
+    assert "STR-001 has 0 incoming 'approves' relationships" in missing.warnings
+    direct = site.model(
+        source.replace("in the corridor.", "in the corridor.\n\nApproved by STK-001."),
+        strict=True,
+    )
+    assert direct.statuscode != 0
+    assert "STK-001 approves STR-001 violates the configured families" in (
+        direct.warnings
+    )
+
+
 def test_reference_covers_vocabulary_and_diagnostics():
     """TST-15, TST-16, TST-18 (REQ-019, REQ-021): keep public reference exhaustive."""
     from sphinx_tracey.diagnostics import SEVERITY

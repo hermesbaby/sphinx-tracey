@@ -146,6 +146,8 @@ CLI options and directive arguments share the same selection vocabulary and sema
 
 An optional document-local coverage check could use the common evaluator and report a Sphinx diagnostic; CI thresholds can instead be defined entirely by command-line arguments without modifying the engineering documents. The interactive HTML explorer is elaborated in the [traceability explorer concept](10-traceability-explorer.md). It should use tables, cards, trees and matrices rather than 2D node-edge diagrams; the example directive is only a candidate.
 
+(candidate-capabilities)=
+
 ## Candidate capabilities
 
 The following opportunities should be evaluated for value, feasibility and philosophical compatibility before requirements are approved.
@@ -181,6 +183,8 @@ Optional attributes and constraints must preserve natural document authoring. Ex
 - Including generated views in the semantic input, causing self-reinforcing or duplicate traces.
 - Large collections of built-in external connectors or general project management features unrelated to Tracey's purpose.
 - Placeholder items for unresolved references, item transclusion and an AI-specific MCP server; see the [Foam-inspired evolution decisions](10-traceability-explorer.md).
+
+(adoption-process)=
 
 ## Adoption process
 
