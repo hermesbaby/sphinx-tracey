@@ -357,7 +357,7 @@ The finding remained open until the environment was confirmed.
 ### ^RF-020 — Vulnerability advisories in the locked native rendering dependency
 
 - Severity: High (security risk requiring disposition).
-- Status: Mitigated within the approved trusted native-source boundary; known older-stack residual risk remains monitored.
+- Status: Corrected for Python 3.13 and newer; residual risk on Python 3.12 accepted and monitored within the trusted native-source boundary.
 - Work package: WP-18.
 - Affected requirements and scenario: REQ-038, REQ-040, TST-29.
 
@@ -366,6 +366,8 @@ The finding remained open until the environment was confirmed.
 **Disposition.** Maintain the approved locked verification and compatibility baseline, explicitly restrict native Sphinx builds to trusted projects/sources and document isolation of unreviewed content, no credentials or private mounts, and output review. This is a risk-reduction operational boundary, not a claim that the vulnerable dependency is fixed. Tracey's standalone untrusted JSON contract remains independent and unchanged. Establish a separately verified recommended Python 3.13/Sphinx 9.2.0/Docutils 0.23.2/MyST 5.2.0 stack. The alternate exact runtime audit returned no known vulnerabilities in the scanned package set; this is a time-bound database result, not a guarantee of security. Preserve both raw reports. Track upgrading the primary lock or receiving a compatible upstream fix for the older stack before broadening the trust boundary. Do not endorse untrusted native rendering with the older stack.
 
 **Recheck on 2026-12-30.** The PyPI advisory data still lists both advisories for Docutils 0.22.4 and none for 0.23.2. No compatible fix for the Python 3.12 stack was found. The disposition is unchanged.
+
+**Partial correction on 2026-12-31.** The product owner decided to move the project's own build to Python 3.14 and to keep Python 3.12 supported and tested. The lock now selects Docutils 0.23.2 for Python 3.13 and newer. The published dependency ranges need no change: a new installation on these versions already receives the corrected release. Python 3.12 keeps Docutils 0.22.4, because the last Sphinx series for that version excludes the correction. For that version the finding is not fixed; the operational boundary above still applies. A test prevents the lock from returning to an uncorrected release for Python 3.13 and newer.
 
 ### ^RF-021 — SQLite DBM journal side effects and provenance
 

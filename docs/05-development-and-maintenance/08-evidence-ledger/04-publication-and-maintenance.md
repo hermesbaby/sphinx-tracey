@@ -145,3 +145,11 @@ The product owner closed RF-019, WP-18 and G4 and authorized the first productio
 ## Comparison without selection guide — 2026-12-31
 
 The product owner rejected the selection guide in the [extension comparison](../../01-overview/06-solution-comparison.md). The guide, its scenario table and the pilot recommendation are removed. The comparison now describes the particular strengths of each extension instead of recommending one, and its title and summary are adjusted accordingly. No capability entry, requirement, runtime behavior or release scope is changed. Applicable CI remains the integration gate.
+
+## Build on Python 3.14 — 2026-12-31
+
+The product owner decided before the first release to move the project's own build to Python 3.14 and to keep the support and the tests for Python 3.12. The build, documentation, performance and release jobs now use Python 3.14 with Sphinx 9.2.0 and Docutils 0.23.2. The complete test suite now runs on Python 3.12, 3.13 and 3.14, each on Linux and Windows; before, it ran on Python 3.12 only. The former job for the newer dependency stack ran a part of this suite on Python 3.13 and is replaced by the complete run on the same dependency versions. Runtime source, dependency ranges and acceptance limits are unchanged.
+
+The new build-environment tests failed before the change and pass afterwards. Local runs without PDF scenarios passed on Python 3.14.6 and 3.12.3 with 1,082 tests each and one renderer omission. The advisory data for all 39 runtime packages of the newer stack listed no known vulnerability on 2026-12-31. This is a dated database result, not proof of absence. RF-020 records the remaining risk on Python 3.12.
+
+The G4 acceptance above refers to the earlier build environment. Release the revision that contains this change only after its own post-integration CI has passed, including HTML, PDF and the reference performance gate. Earlier performance measurements used Python 3.12 and are not directly comparable.

@@ -53,7 +53,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,12 +64,17 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
       - run: uv sync --locked
       - run: uv pip install --no-deps -r requirements-dogfood.txt
+      - name: Record the actual Python version and dependency stack
+        run: |
+          uv run --no-sync python --version
+          uv pip check
+          uv pip freeze
       - name: Install native graphical renderers for integration tests
         if: runner.os == 'Linux'
         run: |
@@ -89,7 +97,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: integrated-tests-${{ matrix.os }}
+          name: integrated-tests-${{ matrix.os }}-python-${{ matrix.python }}
           path: |
             integration-results.xml
             integration-collected.json
@@ -105,7 +113,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -147,7 +155,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
       - uses: astral-sh/setup-uv@v6
       - name: Exercise the exact release build without any remote tag or publication
         shell: bash
@@ -167,6 +175,8 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python: ["3.12", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -199,7 +209,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
       - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-node@v4
         with:
@@ -226,6 +236,10 @@ jobs:
 
   complementary-execution:
     needs: [test, explorer-browser]
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -233,17 +247,17 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
       - uses: actions/download-artifact@v4
         with:
-          pattern: integrated-tests-*
+          pattern: integrated-tests-*-python-${{ matrix.python }}
           path: evidence
       - uses: actions/download-artifact@v4
         with:
           name: browser-execution-evidence
           path: evidence/browser
       - name: Require actual passing counterparts for all platform omissions
-        run: python tools/check_combined_test_evidence.py evidence/integrated-tests-ubuntu-latest/integration-evidence.json evidence/integrated-tests-windows-latest/integration-evidence.json evidence/browser/browser-evidence.json
+        run: python tools/check_combined_test_evidence.py evidence/integrated-tests-ubuntu-latest-python-${{ matrix.python }}/integration-evidence.json evidence/integrated-tests-windows-latest-python-${{ matrix.python }}/integration-evidence.json evidence/browser/browser-evidence.json
 
   tif-schema-conformance:
     runs-on: ubuntu-latest
@@ -253,10 +267,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
       - uses: astral-sh/setup-uv@v6
       - name: Validate the wire schema and fixtures independently
-        run: uv run --no-project --python 3.12 --with-requirements tools/tif-schema-requirements.txt python tools/check_tif_schema.py
+        run: uv run --no-project --python 3.14 --with-requirements tools/tif-schema-requirements.txt python tools/check_tif_schema.py
 
       - name: Compare compiled and independent structural validation
         run: uv run --locked python tools/check_tif_validator_equivalence.py
@@ -280,42 +294,6 @@ jobs:
       - run: uv pip install --no-deps "sphinx==9.1.0"
       - run: uv pip check
       - run: uv run --no-sync pytest --runxfail tests/integration/test_source_adapters.py tests/integration/test_adapter_acceptance.py tests/integration/test_scope_conformance.py -m "not pdf"
-
-  modern-dependency-compatibility:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - uses: astral-sh/setup-uv@v6
-      - run: uv sync --locked --python 3.13
-      - name: Verify the newer stack with corrected Docutils
-        run: |
-          uv pip install --no-deps "sphinx==9.2.0" "docutils==0.23.2"
-          uv pip install --no-deps -r requirements-dogfood.txt
-          uv pip check
-          uv pip freeze
-      - name: Install native graphical renderers
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends inkscape plantuml graphviz
-      - name: Install actual PDF toolchain
-        run: bash .github/scripts/setup-tinytex.sh
-      - name: Verify integration with the security-corrected dependency stack
-        env:
-          TRACEY_REQUIRE_PDF: "1"
-          TRACEY_REQUIRE_DIAGRAMS: "1"
-        run: |
-          uv run --no-sync pytest --runxfail tests/integration/test_source_adapters.py tests/integration/test_scope_conformance.py tests/integration/test_adapter_acceptance.py tests/integration/test_inventory.py tests/integration/test_relationship_rows.py --junitxml=modern-dependencies.xml
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: modern-dependency-compatibility
-          path: modern-dependencies.xml
 
   hermesbaby-i18n:
     runs-on: ubuntu-latest

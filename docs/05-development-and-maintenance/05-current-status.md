@@ -4,7 +4,7 @@
 
 ## Release readiness
 
-The approved Release 1 scope is integrated, verified and accepted. The external release controls are configured. No blocking review finding is open. RF-020 remains a monitored residual risk of the older dependency stack within the trusted native-source boundary.
+The approved Release 1 scope is integrated, verified and accepted. The external release controls are configured. No blocking review finding is open. The project's own build uses Python 3.14 with the corrected Docutils. RF-020 remains a monitored residual risk on Python 3.12 only, within the trusted native-source boundary.
 
 ## Next activities
 

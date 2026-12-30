@@ -2,7 +2,7 @@
 
 ## Getting started
 
-This tutorial takes an existing Python installation to a small, navigable documentation project. Tracey requires Python 3.12 or newer; the development baseline uses Sphinx 9.1 and MyST 5.2. The first production release is still pending. For evaluation of the current source, clone the repository and install it in a dedicated virtual environment.
+This tutorial takes an existing Python installation to a small, navigable documentation project. Tracey requires Python 3.12 or newer. Prefer Python 3.13 or newer, because only these versions can use the [corrected Docutils release](#trust-boundaries). The development baseline uses Python 3.14, Sphinx 9.2 and MyST 5.2. The first production release is still pending. For evaluation of the current source, clone the repository and install it in a dedicated virtual environment.
 
 ~~~bash
 git clone https://github.com/hermesbaby/sphinx-tracey.git
@@ -117,7 +117,7 @@ Text without identifiers is valid and produces no items, so a document can be pa
 
 ### Trust boundaries
 
-Build only documentation projects and sources you trust. Sphinx executes Python configuration and extensions, and native markup may read local resources or generate active output. Tracey is not a sandbox for Sphinx, native renderers, data modules or TeX. Run builds of unreviewed sources in a disposable, isolated environment with no secrets, private mounts, production publication credentials or unrestricted network access. Review actual rendered outputs before publishing them. The standalone interchange validator consumes untrusted JSON as data without executing it or following embedded destinations; that guarantee does not make an arbitrary Sphinx build safe. Consult the current dependency security disposition in the [continuation](../../05-development-and-maintenance/08-evidence-ledger/index.md).
+Build only documentation projects and sources you trust. Sphinx executes Python configuration and extensions, and native markup may read local resources or generate active output. Tracey is not a sandbox for Sphinx, native renderers, data modules or TeX. Run builds of unreviewed sources in a disposable, isolated environment with no secrets, private mounts, production publication credentials or unrestricted network access. Review actual rendered outputs before publishing them. The standalone interchange validator consumes untrusted JSON as data without executing it or following embedded destinations; that guarantee does not make an arbitrary Sphinx build safe. On Python 3.12, Sphinx requires a Docutils release with two known vulnerabilities in the processing of untrusted reStructuredText images ([CVE-2026-144963](https://github.com/advisories/GHSA-c3cf-rq9c-2hg9) and [CVE-2026-144966](https://github.com/advisories/GHSA-v94f-35v7-v735)). Use Python 3.13 or newer with Docutils 0.23.1 or newer to receive the corrections. Consult the current dependency security disposition in the [continuation](../../05-development-and-maintenance/08-evidence-ledger/index.md).
 
 For native DBM data templates, use a stable database snapshot. Python's SQLite DBM backend may use WAL journaling by default, where a nominally read-only open can create journal files and the main file alone is not a complete source witness. Prepare a checkpointed rollback-journal copy or a stable traditional DBM backend outside Tracey. The explicit native DBM directive rejects a SQLite WAL-mode or active-journal source rather than modifying or certifying it.
 

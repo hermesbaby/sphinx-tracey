@@ -19,12 +19,13 @@ Link changes to their requirement, test scenario and issue or decision when appl
 
 ## Setup and checks
 
-Use Python 3.12 and uv, plus Node.js 24 and npm for the Markdown development tool.
+Use Python 3.14 and uv, plus Node.js 24 and npm for the Markdown development tool.
 The committed `uv.lock` and `package-lock.json` define the tool versions.
+The lock contains two stacks: Python 3.13 and newer use Sphinx 9.2 with the corrected Docutils, Python 3.12 uses the last Sphinx series that supports it. To check a compatibility problem, run the tests with the affected version, for example after `uv sync --locked --python 3.12`.
 Update locks explicitly when changing dependencies.
 
 ```bash
-uv sync --locked
+uv sync --locked --python 3.14
 npm ci
 ```
 
