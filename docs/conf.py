@@ -81,6 +81,7 @@ exclude_patterns = [
     "_pdf/**",
 ]
 html_theme = "alabaster"
+html_baseurl = os.environ.get("TRACEY_DOCS_HTML_BASEURL", "")
 html_static_path = ["_static"]
 html_logo = "_static/branding/sphinx-tracey-logo.svg"
 html_favicon = "_static/branding/sphinx-tracey-favicon.ico"

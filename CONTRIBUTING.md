@@ -50,7 +50,7 @@ uv run --locked sphinx-build -M latexpdf docs docs/_build -W --keep-going
 The documentation CI uses the locked environment and both Tracey and Filetree. Since Filetree is not yet available from the package registry, install the exact revision in requirements-dogfood.txt after `uv sync --locked` with `uv pip install --no-deps -r requirements-dogfood.txt`. Run the full tests using `uv run --no-sync pytest` and documentation builds with `TRACEY_DOCS_DOGFOOD=1` (set the equivalent environment variable in PowerShell). An intermediate local native toctree fallback is not full dogfood acceptance.
 For every new or materially changed Tracey directive, add a meaningful, live invocation to the project documentation in the same increment. Verify the actual rendered result in HTML and PDF, including specified omission for builder-specific directives, and keep independent fixtures. A fenced example is not dogfooding. See the [directive dogfooding gate](docs/00-engineering-tailoring.md#directive-dogfooding).
 
-CI checks are non-mutating, path-filtered, and must pass for the affected change.
+CI checks are non-mutating, path-filtered, and must pass for the affected change. The reusable Documentation workflow verifies both rendered formats and assembles a preview site artifact. The Documentation Pages workflow invokes it for relevant main-branch pushes and manual main runs, then publishes the verified site; it does not authorize software releases.
 
 ## Markdown source conventions
 

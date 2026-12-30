@@ -2,6 +2,7 @@ name: Documentation
 
 on:
   push:
+    branches-ignore: [main]
     paths:
       - "docs/**"
       - "examples/vocabularies/**"
@@ -12,6 +13,7 @@ on:
       - "tools/check_handbook_federation.py"
       - "tools/check_handbook_destinations.py"
       - ".github/workflows/docs.yml"
+      - ".github/workflows/pages.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
       - "uv.lock"
@@ -27,6 +29,7 @@ on:
       - "tools/check_handbook_federation.py"
       - "tools/check_handbook_destinations.py"
       - ".github/workflows/docs.yml"
+      - ".github/workflows/pages.yml"
       - ".github/scripts/setup-tinytex.sh"
       - "pyproject.toml"
       - "uv.lock"
@@ -52,6 +55,7 @@ jobs:
     timeout-minutes: 20
     env:
       TRACEY_DOCS_DOGFOOD: "1"
+      TRACEY_DOCS_HTML_BASEURL: ${{ github.ref == 'refs/heads/main' && 'https://hermesbaby.github.io/sphinx-tracey/' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -192,3 +196,37 @@ jobs:
             docs/_build/ci/
             docs/_build/latex/sphinx-tracey.log
           if-no-files-found: warn
+
+  assemble:
+    name: Assemble verified documentation site
+    needs: docs
+    if: ${{ !inputs.release }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified HTML
+        uses: actions/download-artifact@v4
+        with:
+          name: sphinx-tracey-html
+          path: site
+      - name: Download verified PDF
+        uses: actions/download-artifact@v4
+        with:
+          name: sphinx-tracey-pdf
+          path: pdf
+      - name: Assemble and verify publication files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s site/index.html
+          test -s site/index.tracey.json
+          test -s pdf/sphinx-tracey.pdf
+          grep -Fq 'href="sphinx-tracey.pdf"' site/index.html
+          cp pdf/sphinx-tracey.pdf site/sphinx-tracey.pdf
+          cmp pdf/sphinx-tracey.pdf site/sphinx-tracey.pdf
+          sha256sum site/index.html site/index.tracey.json site/sphinx-tracey.pdf
+      - name: Upload assembled preview site
+        uses: actions/upload-artifact@v4
+        with:
+          name: sphinx-tracey-site
+          path: site/
+          if-no-files-found: error

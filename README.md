@@ -6,6 +6,8 @@ Pronounced *“Sphinx, trace why!”*
 
 **Trace what. Understand why.**
 
+[Online documentation](https://hermesbaby.github.io/sphinx-tracey/) · [Complete specification (PDF)](https://hermesbaby.github.io/sphinx-tracey/sphinx-tracey.pdf)
+
 A Sphinx extension for docs-as-code engineering traceability, using minimal Markdown syntax, structural item scopes, explicit relationships, automatic numbering and a Git-backed shared inventory.
 
 ## Philosophy of sphinx-tracey

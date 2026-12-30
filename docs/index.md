@@ -1,5 +1,11 @@
 # sphinx-tracey
 
+~~~{eval-rst}
+.. raw:: html
+
+   <p><strong><a href="sphinx-tracey.pdf">Download the complete software specification (PDF)</a></strong></p>
+~~~
+
 Pronounced *“Sphinx, trace why!”*
 
 **Trace what. Understand why.**
