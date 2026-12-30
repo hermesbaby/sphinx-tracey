@@ -16,6 +16,11 @@ EXPECTED = (
     BASE + "02-methodology.html#HB-002",
     BASE + "04-conventions.html#HB-003",
     BASE + "02-methodology.html#HB-004",
+    BASE,
+    BASE + "02-methodology.html",
+    BASE + "03-standards.html",
+    BASE + "04-conventions.html",
+    BASE + "05-technology-profiles/index.html",
 )
 
 
@@ -55,3 +60,17 @@ class HandbookDestinationTests(unittest.TestCase):
                 with path.open("wb") as stream:
                     writer.write(stream)
                 self.assert_check("--pdf", path, valid=not change)
+
+    def test_published_homepage_link_not_repository(self):
+        with TemporaryDirectory() as directory:
+            page = Path(directory) / "index.html"
+            page.write_text(
+                f'<a href="{BASE}">Engineering Handbook</a>', encoding="utf-8"
+            )
+            self.assert_check("--homepage", page, valid=True)
+            page.write_text(
+                '<a href="https://github.com/hermesbaby/engineering-handbook">'
+                "Engineering Handbook</a>",
+                encoding="utf-8",
+            )
+            self.assert_check("--homepage", page, valid=False)

@@ -129,6 +129,7 @@ jobs:
           .venv/bin/python -m sphinx -M html docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/html.log
           test -s docs/_build/html/index.html
           test -s docs/_build/html/index.tracey.json
+          .venv/bin/python tools/check_handbook_destinations.py --homepage docs/_build/html/index.html
           .venv/bin/python tools/check_handbook_destinations.py --html docs/_build/html/00-engineering-tailoring.html
           .venv/bin/python -m sphinx_tracey.cli validate docs/_build/html/index.tracey.json
           .venv/bin/python -m sphinx -M tracey docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/provenance.log

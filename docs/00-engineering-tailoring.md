@@ -2,7 +2,7 @@
 
 **DR;TL:** Tracey applies the common engineering baseline while retaining its own product obligations, exact standards selection, assurance evidence, development infrastructure and presentation rules.
 
-^TAIL-001 Tracey applies the shared [Engineering Handbook](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/index.md) at the reviewed source revision, using the immutable [inventory revision](https://github.com/hermesbaby/engineering-handbook/commit/f3e1b2242b5b064d6ec4f6b16de9f59bf73a6cf5). See HB-001, HB-002, HB-003 and HB-004 for the shared development workflow, dogfooding, writing conventions and Initial Assessment. This tailoring preserves all product obligations, acceptance thresholds, approval states and release scope. The original source baseline, mapping and verification evidence are in the [creation plan](14-engineering-handbook-creation.md).
+^TAIL-001 Tracey applies the shared [Engineering Handbook](https://hermesbaby.github.io/engineering-handbook/) at the [reviewed source revision](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/index.md), using the immutable [inventory revision](https://github.com/hermesbaby/engineering-handbook/commit/f3e1b2242b5b064d6ec4f6b16de9f59bf73a6cf5). See HB-001, HB-002, HB-003 and HB-004 for the shared development workflow, dogfooding, writing conventions and Initial Assessment. This tailoring preserves all product obligations, acceptance thresholds, approval states and release scope. The original source baseline, mapping and verification evidence are in the [creation plan](14-engineering-handbook-creation.md).
 
 (standards-and-conformance)=
 
@@ -14,7 +14,7 @@
 
 Tracey is a general-purpose engineering documentation and traceability tool. Its development practices should offer a credible example of rigorous, lightweight software engineering with Git, docs-as-code and automated verification. The standards selection does not impose an engineering methodology on users or restrict the tool to a particular industry.
 
-This tailoring records the intended adoption and assessment strategy. See the [common reference framework](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/03-standards.md). It is not a declaration of conformance, a completed normative assessment, or an expansion of the Release 1 functional scope. The published descriptions of the standards establish their relevance; detailed assessments require authorized access to the applicable normative editions.
+This tailoring records the intended adoption and assessment strategy. See the [common reference framework](https://hermesbaby.github.io/engineering-handbook/03-standards.html). It is not a declaration of conformance, a completed normative assessment, or an expansion of the Release 1 functional scope. The published descriptions of the standards establish their relevance; detailed assessments require authorized access to the applicable normative editions.
 
 ### Selected reference framework
 
@@ -89,7 +89,7 @@ The project's own binder is a candidate for dogfooding standards traceability. I
 2. **Demonstrable conformance:** close applicable gaps, document permitted tailoring, maintain evidence and independently review the scoped assessment.
 3. **Qualification-ready:** provide version-specific tool assurance evidence that users can reuse in their own qualification or validation.
 
-The long-term aim is the second level; the third is a strategic differentiator. These project maturity descriptions are not standardized capability ratings. External certification is not initially pursued. Any new obligation affecting product behavior or release acceptance follows the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md) and requires agreement on scope.
+The long-term aim is the second level; the third is a strategic differentiator. These project maturity descriptions are not standardized capability ratings. External certification is not initially pursued. Any new obligation affecting product behavior or release acceptance follows the [development methodology](https://hermesbaby.github.io/engineering-handbook/02-methodology.html) and requires agreement on scope.
 
 [ISO 12207]: https://www.iso.org/standard/90219.html
 [ISO 29110]: https://www.iso.org/standard/82669.html
@@ -146,7 +146,7 @@ No universal line-coverage percentage, performance limit or severity threshold i
 
 For Tracey's own development, supplement the common Initial Assessment by inspecting the applicable numbered binder chapters, the continuation ledger and review register, the pinned Handbook source and inventory, current Git branches and integration candidates, and applicable CI and actual-rendering evidence. Check for concurrent changes and reconcile reported work-package status with observed behavior, tests and exact revision evidence. A discrepant baseline is not authority to change approved product behavior. Confirm release authorization separately from engineering acceptance.
 
-Use the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md) and its Initial Assessment, Definition of Ready and Definition of Done to assess impacted requirements, design, tests, documentation and verification. The dedicated [review register](99-review-findings.md) records issues and closure evidence; the [continuation ledger](06-continuation.md) records gate status and planned work. These are maintained within the same controlled repository rather than duplicated in a parallel quality system.
+Use the [development methodology](https://hermesbaby.github.io/engineering-handbook/02-methodology.html) and its Initial Assessment, Definition of Ready and Definition of Done to assess impacted requirements, design, tests, documentation and verification. The dedicated [review register](99-review-findings.md) records issues and closure evidence; the [continuation ledger](06-continuation.md) records gate status and planned work. These are maintained within the same controlled repository rather than duplicated in a parallel quality system.
 
 For security and open-source supply chain assurance, assess the practices identified in the [standards framework](00-engineering-tailoring.md#standards-and-conformance). Candidate improvements include dependency inventory and license review, vulnerability reporting and remediation policy, restricted CI permissions, controlled release credentials, and verifiable artifact provenance. Record their status and assess gaps; their appearance here does not assert implementation.
 
@@ -185,9 +185,9 @@ This is an illustrative failure-mode inventory, not a completed risk analysis or
 
 Dogfooding exercises the real documentation workflow and exposes integration and usability defects. It is not sufficient as the sole oracle for Tracey: a defect in the extraction or analysis engine could also affect the project's own reports.
 
-Maintain independent expected results for positive, negative, boundary and regression cases. Exercise the candidate tool in supported environments, verify actual reports and output, and preserve the distinction between declared traceability and observed test execution. Use external checks where appropriate, for example independently validating source ranges or interchange data. See the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md) and [test specification](04-software-test-specification.md).
+Maintain independent expected results for positive, negative, boundary and regression cases. Exercise the candidate tool in supported environments, verify actual reports and output, and preserve the distinction between declared traceability and observed test execution. Use external checks where appropriate, for example independently validating source ranges or interchange data. See the [development methodology](https://hermesbaby.github.io/engineering-handbook/02-methodology.html) and [test specification](04-software-test-specification.md).
 
-See the [shared supplier evidence target](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/03-standards.md); for Tracey this remains a future release evidence target, not a claim that every element is already available. Release acceptance follows existing documented gates until additional obligations have been agreed.
+See the [shared supplier evidence target](https://hermesbaby.github.io/engineering-handbook/03-standards.html); for Tracey this remains a future release evidence target, not a claim that every element is already available. Release acceptance follows existing documented gates until additional obligations have been agreed.
 
 Tracey's aim is to facilitate those activities with auditable information, not prescribe a universal tool confidence level or medical device classification, offer certification, or guarantee suitability for an individual safety-critical workflow. This complements the [standards adoption roadmap](00-engineering-tailoring.md#standards-and-conformance).
 
@@ -215,11 +215,11 @@ Use ordinary Tracey references to affected requirements, design decisions and sc
 
 During initial implementation, make small coherent commits for minor steps and use feature branches for major increments. Integrate directly into main after applicable checks pass, without pull requests. After acceptance of the first production-grade version, use the pull-request workflow. The repository's CONTRIBUTING.md provides commands, Markdown and Python source conventions, lint/format rules and narrow exclusion policy; the [software design](03-software-design.md) specifies infrastructure, ChronVer and release gates.
 
-For Tracey's own dogfood documentation, wording and structural changes can affect recognized occurrences and typed edges even when the prose appears equivalent. The [writing conventions](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/04-conventions.md) require comparison of both meanings and trace models. The [common methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md) applies without other deviations. Select the writing references and modal conventions in the common conventions chapter without asserting conformance to those publications.
+For Tracey's own dogfood documentation, wording and structural changes can affect recognized occurrences and typed edges even when the prose appears equivalent. The [writing conventions](https://hermesbaby.github.io/engineering-handbook/04-conventions.html) require comparison of both meanings and trace models. The [common methodology](https://hermesbaby.github.io/engineering-handbook/02-methodology.html) applies without other deviations. Select the writing references and modal conventions in the common conventions chapter without asserting conformance to those publications.
 
 ### Technology selection
 
-Tracey uses Python, Typer, Sphinx/MyST, Filetree and locked tooling described in CONTRIBUTING.md and the design. Native subprocess and integration tests on Linux and Windows cover CLI behavior; BATS is not selected for Tracey's Python CLI at this stage. The Bash TinyTeX setup script remains a candidate for targeted shell tests if release preparation establishes an actual uncovered contract. See the [BATS applicability assessment](14-engineering-handbook-creation.md) and [common technology profiles](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/05-technology-profiles/index.md).
+Tracey uses Python, Typer, Sphinx/MyST, Filetree and locked tooling described in CONTRIBUTING.md and the design. Native subprocess and integration tests on Linux and Windows cover CLI behavior; BATS is not selected for Tracey's Python CLI at this stage. The Bash TinyTeX setup script remains a candidate for targeted shell tests if release preparation establishes an actual uncovered contract. See the [BATS applicability assessment](14-engineering-handbook-creation.md) and [common technology profiles](https://hermesbaby.github.io/engineering-handbook/05-technology-profiles/index.html).
 
 (pdf-document-identity)=
 
@@ -269,4 +269,4 @@ Obtain the body geometry from the existing LaTeX configuration, rather than dupl
 
 Verification: cover alternate paper formats, asymmetric margins, landscape, custom sizes, changed font size, cached acquisition and unavailable geometry in addition to short and long automatically sized tables, explicitly sized columns, and the unchanged HTML path in the PDF layout tests. Check the generated column specifications and the rendered native table rules against the available text width; review representative short and multi-page tables for wrapping and page margins. Arbitrary raw LaTeX tables and tables embedded in figures are not native Sphinx tables and are outside this policy.
 
-[handbook-methodology]: https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md
+[handbook-methodology]: https://hermesbaby.github.io/engineering-handbook/02-methodology.html
