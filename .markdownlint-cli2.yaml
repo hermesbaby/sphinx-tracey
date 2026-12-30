@@ -4,7 +4,7 @@ gitignore: true
 globs:
   - "**/*.md"
 ignores:
-  - "docs/04-verification-and-assurance/03-technical-feasibility/_listings/historical/**"
+  - "docs/_listings/historical/**"
   - "docs/04-verification-and-assurance/03-technical-feasibility/_listings/wp2/links/*.md"
   - "docs/_build/**"
   - "node_modules/**"
