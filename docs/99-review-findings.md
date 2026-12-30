@@ -379,10 +379,12 @@ The product owner asked whether caret definitions can collide with MyST footnote
 ### ^RF-022 — Definition directly after a footnote reference was lost silently
 
 - Severity: Medium (silent loss of an authored definition).
-- Status: Corrected; integration verification pending.
+- Status: Closed. Candidate and post-integration CI passed.
 - Work package: Maintenance after WP-18.
 - Affected requirements and scenario: REQ-002, REQ-013, REQ-021, REQ-023; TST-07.
 
 **Finding.** `Text[^1]^REQ-001`, without a space before the caret, neither defined an item nor produced a diagnostic. For a pending `^REQ-000`, the allocator changed other files or items and reported success, although this request was ignored.
 
 **Corrective action and verification.** The parser adapter recognizes a definition candidate directly after a native footnote reference, and the collector rejects it as `misplaced_anchor` with a corrective hint. This also blocks allocation before any write. An exponent such as `[^1]^2` and an escaped caret remain plain text. The new controls failed before the correction and pass afterwards. They cover paragraphs, emphasis, table rows, translations and allocation. Further regression fixtures cover equal footnote labels and identifiers, undefined footnotes, separate HTML destinations and unchanged native rendering.
+
+**Closure evidence.** The [reconciled candidate](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52797606983) `83b0902` and the [integrated revision](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52800416353) [caa6266](https://github.com/hermesbaby/sphinx-tracey/commit/caa62661760f90dd3fca22f2396030789b60689a) passed the complete implementation workflow. The integrated run reports 1,080 passed and one skipped test on Linux, 1,067 passed and 14 skipped tests on Windows, and all 260 newer-stack cases. The complementary execution job passed.
