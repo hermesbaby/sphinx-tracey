@@ -50,6 +50,12 @@ The information model is central. Authors create typed objects with identifiers,
 
 All three share the docs-as-code paradigm. They can be characterized as document-centric docs-as-code, traceability-as-code, and engineering-information-model-as-code, respectively. These are complementary emphases rather than mutually exclusive categories.
 
+```{figure} _figures/authoring-paradigms.drawio.svg
+:alt: Three side-by-side panels. Sphinx-Needs shows information cards; mlx.traceability shows interconnected items; sphinx-tracey shows continuous prose with explicit identifiers, highlighted with a teal border.
+
+The three authoring paradigms: information model first, items and relationships first, and document first.
+```
+
 ## A section is an item, rather than containing an item
 
 The originating author's preference is to preserve the train of thought carried by the headings, surrounding prose, rationale, tables and figures. A model-centric representation can provide valuable bidirectional metadata and structured field validation, but repeated object cards may interrupt continuous reading. The preferred authoring experience is a stakeholder-specific evaluation, not a claim that the established extensions cannot meet other workflows.
