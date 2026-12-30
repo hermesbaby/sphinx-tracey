@@ -84,3 +84,27 @@ The product owner approved the six-part reader-oriented structure. The candidate
 The initial source check retains the same 220 identifiers in the release coverage families; local Markdown link and directive targets resolve in the candidate tree. These observations do not establish semantic equivalence or successful rendering. The branch CI requires a separately built baseline traceability model and compares item identities and containment, relationships, authored occurrences and ownership, and diagnostics with the candidate. Strict HTML and compiled PDF, executable examples, provenance, coverage and existing quality gates remain mandatory. Review published legacy page routes and preserve or explicitly disposition them before integration. No runtime, acceptance criteria, release authorization or third-party dependency is changed by this increment.
 
 The first candidate exposed misaligned Markdown table columns after link length changes, outdated vocabulary download paths, and an unresolved current-status section anchor. Corrective work realigns only the affected tables, updates both download and literalinclude verification paths and adds an explicit section label. The HTML build now also generates offline legacy page routes from an explicit migration map and actual rendered target anchors; redirect targets and the original theme checks are verified separately. Full candidate verification remains pending.
+
+**Integration evidence.** The candidate `6ef0a60` passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52841133920), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52841133941) and both lint workflows; the documentation run includes the comparison with the original semantic model. Merge [4a90b27](https://github.com/hermesbaby/sphinx-tracey/commit/4a90b27) has the same tree and passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52843620173), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52843620114) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52843620185). Its first [Documentation Pages run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52843620027) built and assembled the site, but the deployment failed: the deployment action did not find the uploaded artifact, and the retried job then found two artifacts with the same name. A [new run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52845923089) on the same revision built and deployed the site successfully. Recover from this failure with a new run, not by retrying the failed job.
+
+(release-control-evidence-2026-12-30)=
+
+## Release-control evidence — 2026-12-30
+
+The product owner configured the external release controls on GitHub and PyPI. This record supersedes the external-authority observations in the reassessment above.
+
+| Control                  | Observed setting                                                                                                        | Evidence                                        | Result        |
+| :----------------------- | :---------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------- | :-----------: |
+| `release-tags-creation`  | Ruleset 30920242, active, `refs/tags/v*`, no exclusions, creation restricted; only bypass actor is the user `basejumpa` | Authenticated repository API                    | Confirmed     |
+| `release-tags-immutable` | Ruleset 30920332, active, `refs/tags/v*`, no exclusions, updates and deletions restricted; no bypass actors             | Authenticated repository API                    | Confirmed     |
+| PyPI pending publisher   | Project `sphinx-tracey`, repository `hermesbaby/sphinx-tracey`, workflow `release.yml`, environment `pypi`              | Product owner's screenshot of the PyPI settings | Confirmed     |
+| `pypi` environment       | Not observed                                                                                                            | None                                            | Not confirmed |
+
+The first version of the creation ruleset was disabled and targeted `*v`. The recheck found this, and the product owner corrected it. The product owner's account is the only designated release authority.
+
+The preflight now accepts the tag rules. It cannot complete in the assessment environment, whose access policy rejects requests for deployment environments. The following evidence is still required:
+
+- complete preflight output from an environment with access to the public API
+- administrator view of the `pypi` environment with the required reviewer, disabled administrator bypass and `v*` as the only deployment policy, of type tag
+
+No release tag, GitHub release or PyPI upload exists. A pending publisher does not reserve the project name. WP-18 and G4 remain open, and WP-19 remains unauthorized.

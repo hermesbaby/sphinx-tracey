@@ -344,6 +344,14 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Recheck on 2026-12-30.** The preflight still fails: no tag ruleset exists. The deployment environment and the pending publisher were not observable with the available connection, and its attempt to create the immutable-tag ruleset was rejected. The finding remains open. The [continuation](08-evidence-ledger/index.md) contains the full reassessment.
 
+**Partial evidence on 2026-12-30, after administrator configuration.** Two of the three external controls are confirmed. The evidence ledger contains the [observed settings](08-evidence-ledger/04-publication-and-maintenance.md#release-control-evidence-2026-12-30).
+
+- Release-tag rulesets: confirmed through the authenticated repository API, including bypass actors.
+- PyPI pending publisher: confirmed from the product owner's screenshot of the PyPI administration page.
+- Protected `pypi` environment: not confirmed. The product owner reports that the repository settings are done, but neither the settings nor a complete preflight result has been observed.
+
+The finding remains open until the environment is confirmed.
+
 ### ^RF-020 — Vulnerability advisories in the locked native rendering dependency
 
 - Severity: High (security risk requiring disposition).
