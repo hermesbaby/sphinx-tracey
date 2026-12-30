@@ -164,7 +164,9 @@ def test_native_documents_are_unchanged(make_site):
         site.put(
             "extra.md",
             "# Extra {{ a }} \\^2\n\nAn {{ a }} \\^2 x^2 &#94;\n"
-            "~~s~~ <b>b</b> `c` -- UTF-8\n",
+            "~~s~~ <b>b</b> `c` -- UTF-8\n\n"
+            "Notes [^REQ-001], [^a] and [^1]^2.\n\n"
+            "[^REQ-001]: Identifier\n[^a]: Word\n[^1]: Number\n",
         )
         result = site.build()
         assert "[tracey." not in result.warnings
@@ -766,6 +768,30 @@ def test_pdf(book, require_pdf):
     log = (result.out / "fixture.log").read_text(encoding="utf-8", errors="replace")
     assert "Token not allowed in a PDF string" not in log
     assert "undefined references" not in log
+
+
+@pytest.mark.parametrize(
+    ("authored", "translated", "codes"),
+    [
+        ("Text[^1] ^REQ-001", "Satz[^1] ^REQ-001", []),
+        ("Text[^1] ^REQ-001", "Satz[^1]^REQ-001", ["translation_identifier"] * 2),
+        ("Text[^1]^REQ-001", "Satz[^1]^REQ-001", ["misplaced_anchor"]),
+    ],
+)
+def test_translated_anchor_after_footnote(site, authored, translated, codes):
+    """TST-07, TST-39 (REQ-023, REQ-051): translations do not hide a lost definition."""
+    from babel.messages import Catalog, mofile
+
+    site.index(f"# Title\n\n{authored}\n\n[^1]: Note.\n")
+    site.conf('language = "de"\nlocale_dirs = ["_locales"]\n')
+    catalog = Catalog(locale="de")
+    catalog.add(authored, translated)
+    with site.put("_locales/de/LC_MESSAGES/index.mo").open("wb") as stream:
+        mofile.write_mo(stream, catalog)
+    result = site.build()
+    assert [c.partition(":")[2] for c in result.codes] == codes
+    lost = '<span class="tracey-invalid">^REQ-001</span>' in result.body()
+    assert lost is ("]^" in translated)
 
 
 def test_translation_identifier_diagnostics(site):

@@ -844,3 +844,7 @@ The implementation run on `19723d4` includes the Linux and Windows suites, compl
 **Record verification.** Strict local trace extraction of this record preserves all 303 combined identities and 874 canonical relationships of `19723d4`, without diagnostics or pending identifiers. Only the scopes of the two rechecked findings changed. Applicable CI remains the integration gate.
 
 **Disposition.** WP-18 stays open on its external prerequisites only, and G4 is not accepted. WP-19 remains unauthorized.
+
+## Footnote syntax coexistence — 2026-12-30
+
+The product owner approved four changes after a review of caret definitions beside MyST footnotes: explicit regression fixtures, a warning for a definition directly after a footnote reference, a user guide section on footnotes and an explicit compatibility statement in REQ-023. [RF-022](99-review-findings.md) records the corrected silent loss. Existing valid definitions, footnotes and rendered output are unchanged; the only new behavior is the `misplaced_anchor` warning, which also blocks allocation. Release scope and release authorization are unchanged. Applicable CI remains the integration gate.

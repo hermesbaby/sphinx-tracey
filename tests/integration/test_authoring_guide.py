@@ -321,3 +321,18 @@ def test_reference_generated_example(site):
     assert model.ids == {"REQ-001": "paragraph", "TC-001": "paragraph"}
     assert model.edges == {("TC-001", "verifies", "REQ-001")}
     assert [o["target"] for o in model.model["occurrences"]] == ["REQ-001"]
+
+
+def test_footnote_example(site):
+    """TST-07 (REQ-023): run the documented footnotes beside definitions."""
+    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
+        encoding="utf-8"
+    )
+    section = guide.split("### Footnotes", 1)[1].split("\n## ", 1)[0]
+    source = re.search(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)[1]
+    result = site.model("# Example\n\n" + source, strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert result.ids == {"REQ-001": "paragraph", "REQ-002": "paragraph"}
+    assert result.model["occurrences"] == []
+    body = site.build(strict=True).body()
+    assert body.count('role="doc-noteref"') == body.count('role="doc-footnote"') == 2

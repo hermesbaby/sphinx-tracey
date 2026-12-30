@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 
@@ -62,6 +64,11 @@ def test_paragraph_boundaries(site):
         ("| A | B |\n|---|---|\n| a ^REQ-001 | c |", "misplaced_anchor"),
         ("```{rubric} Rubric ^REQ-001\n```", "unsupported_context"),
         ("```{only} html\n^REQ-001 text\n```", "unsupported_context"),
+        ("Text[^1]^REQ-001\n\n[^1]: Note.", "misplaced_anchor"),
+        ("Text[^1]^REQ-001 more\n\n[^1]: Note.", "misplaced_anchor"),
+        ("Text **bold[^1]^REQ-000**\n\n[^1]: Note.", "misplaced_anchor"),
+        ("Text[^1]^REQ-001.\n\n[^1]: Note.", "malformed_definition"),
+        ("| A |\n|---|\n| b[^1]^REQ-001 |\n\n[^1]: Note.", "misplaced_anchor"),
     ],
 )
 def test_invalid_anchors(site, text, code):
@@ -402,6 +409,11 @@ Prefix-REQ-001 REQ-001abc REQ-001-x REQ-0011 1.2.3 UTF-8
 ```
 ^REQ-022 REQ-001
 ```
+
+Footnotes [^REQ-001] and [^REQ-023].
+
+[^REQ-001]: The label is the name of an item.
+[^REQ-023]: The label only looks like a definition.
 """.lstrip()
 
 
@@ -419,6 +431,76 @@ def test_protected_contexts(site):
     assert "Escaped ^REQ-012 and ^REQ-001 and REQ-001 and ^REQ-001." in body
     assert body.count('href="#REQ-001"') == 0
     assert "[[requirements#^REQ-019]]" in body
+    assert body.count('role="doc-noteref"') == body.count('role="doc-footnote"') == 2
+
+
+@pytest.mark.parametrize("identifier", ["REQ-001", "req-001", "login"])
+def test_footnote_label_equals_identifier(site, identifier):
+    """TST-07 (REQ-002, REQ-023): a footnote and an item can share their name."""
+    text = f"""\
+        # Title
+
+        ^{identifier} Item [^{identifier}].
+
+        ^TC-001 Test of {identifier}.
+
+        [^{identifier}]: Note.
+        """
+    result = site.model(text)
+    assert result.warnings == ""
+    assert result.ids == {identifier: "paragraph", "TC-001": "paragraph"}
+    assert result.edges == {("TC-001", "references", identifier)}
+    html = site.build(strict=True)
+    assert html.statuscode == 0
+    body = html.body()
+    ids = re.findall(r'\bid="([^"]+)"', body)
+    assert len(ids) == len(set(ids))
+    note = re.search(r'<aside class="footnote brackets" id="([^"]+)"', body)[1]
+    marker = re.search(r'class="footnote-reference brackets" href="#([^"]+)"', body)[1]
+    item = re.search(r'class="reference internal" href="#([^"]+)"', body)[1]
+    assert marker == note != item
+    assert item in ids
+
+
+@pytest.mark.parametrize("text", ["Text [^REQ-001].", "[^REQ-001] text."])
+def test_undefined_footnote_is_no_definition(site, text):
+    """TST-07 (REQ-002, REQ-023): the native error is the only diagnostic."""
+    result = site.model(f"# Title\n\n{text}\n")
+    assert result.model["items"] == result.model["occurrences"] == []
+    assert "Unknown target name" in result.warnings
+    assert "[tracey." not in result.warnings
+
+
+def test_anchors_beside_footnotes(site):
+    """TST-01, TST-07 (REQ-001, REQ-023): a space separates both syntaxes."""
+    result = site.model("""\
+        # Title
+
+        ^REQ-001 Leading[^1]
+
+        Trailing[^1] ^REQ-002
+
+        ^REQ-003[^1] Adjacent
+
+        Escaped[^1]\\^REQ-004 and exponent[^1]^2
+
+        [^1]: Note.
+        """)
+    assert result.warnings == ""
+    assert anchors(result) == {
+        "REQ-001": (3, 1, "leading"),
+        "REQ-002": (5, 14, "trailing"),
+        "REQ-003": (7, 1, "leading"),
+    }
+
+
+def test_anchor_after_footnote_explains_the_space(site):
+    """TST-07 (REQ-002, REQ-021): a lost definition is never silent."""
+    result = site.model("# Title\n\nText[^1]^REQ-001\n\n[^1]: Note.\n")
+    assert "3:9: WARNING: ^REQ-001 directly follows a footnote" in result.warnings
+    assert "put a space before the caret" in result.warnings
+    body = site.build().body()
+    assert '<span class="tracey-invalid">^REQ-001</span>' in body
 
 
 def test_eligible_contexts(site):

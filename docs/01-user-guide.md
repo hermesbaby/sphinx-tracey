@@ -309,6 +309,21 @@ Another paragraph.
 
 The embedded anchor and detached paragraph anchor are invalid. A caret inside a linking expression, code, math, comment, literal context or graphical source does not define an item. A diagram caret token is not reinterpreted as a bare reference. A single physical newline inside a paragraph does not create another scope. For Setext headings, put the identifier at the end or beginning of the heading text; unsupported or ambiguous marker placement warns.
 
+### Footnotes
+
+A MyST footnote also uses a caret, but inside square brackets. Tracey leaves footnotes unchanged, even if the label has the form of an identifier. In the following example, `^REQ-001` defines an item, whereas `[^REQ-001]` is a footnote with an independent link destination:
+
+~~~markdown
+^REQ-001 The system shall authenticate users[^REQ-001].
+
+The system shall log failed attempts[^1]. ^REQ-002
+
+[^REQ-001]: This is a footnote, not an item.
+[^1]: See the security concept.
+~~~
+
+Do not put the identifier of a definition in square brackets: the result is a footnote and no item exists. The square brackets around a rendered identifier are only its default output format. Put a space between a footnote reference and a following definition. Without the space, as in `attempts[^1]^REQ-002`, Tracey warns and defines nothing. To avoid confusion for readers, prefer footnote labels that do not resemble identifiers.
+
 ## Identifier families and allocation
 
 Allowed identifier characters are ASCII letters/digits with internal hyphen, underscore, dot or colon separators. Slash, whitespace, empty segments and terminating separators are not allowed. The final contiguous decimal digits form a number; absence of such a suffix gives a non-numbered singleton identity.

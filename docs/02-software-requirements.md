@@ -73,7 +73,7 @@ Status: active normative specification baseline, reconciled 2026-12-27. The [sta
 : Tracey shall render definition IDs visibly, preserving authored leading or trailing placement, with default format [ID]. It shall render references visibly as ID and link to proper destinations where supported. Formatting affects presentation only.
 
 ^REQ-023
-: Tracey shall preserve native Sphinx/MyST processing, labels, heading/figure/table numbering, links, roles, directives, protected contexts and builder semantics. It shall register compatible native labels and separate safe internal destinations, and reject collisions. Only bare Tracey reference syntax creates custom authored trace occurrences. All public Sphinx directives registered by Tracey shall use the `tracey-` prefix.
+: Tracey shall preserve native Sphinx/MyST processing, labels, heading/figure/table numbering, links, roles, directives, protected contexts and builder semantics. It shall register compatible native labels and separate safe internal destinations, and reject collisions. Outside eligible definition and reference tokens, Tracey syntax shall not change the meaning of any valid CommonMark construct or enabled MyST construct, including a footnote whose label has the form of an identifier. Only bare Tracey reference syntax creates custom authored trace occurrences. All public Sphinx directives registered by Tracey shall use the `tracey-` prefix.
 
 ^REQ-024
 : Tracey shall support builder-independent semantics in HTML and LaTeX/PDF, including actual link destinations. It shall suppress unsafe nested links and bookmark markup as needed. Native links are not rewritten; wikilink and embedded expressions are protected, not interpreted as Tracey relationships.
@@ -339,6 +339,7 @@ The maximal nonempty decimal suffix determines a numbered identity; zero is rese
 | `REQ-001. or REQ-001:`                                              | Recognized reference plus ordinary punctuation, when exact candidate/boundary permits |
 | `REQ-001abc`                                                        | Never recognize a shorter substring                                                   |
 | `[[requirements#^REQ-001]], ![[requirements#^REQ-001]], [^REQ-001]` | Native/wikilink/footnote expression, not a Tracey definition                          |
+| `Text[^1]^REQ-001`                                                  | Missing space after a footnote reference: misplaced, warning, no definition           |
 | `escaped caret, inline/fenced code, math, comment`                  | Literal, no Tracey expression                                                         |
 
 Reference tokenization uses the maximal eligible candidate, distinguishing terminal sentence punctuation from internal separators; no partial match of a longer valid identifier. Unknown-family candidates are not reference occurrences even if a conservative typo diagnostic is emitted. Definition anchors are removed for controlled relationship parsing before evaluating text. Escaped opening carets protect the associated token from bare-reference recognition too.
