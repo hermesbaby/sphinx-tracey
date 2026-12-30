@@ -116,6 +116,24 @@ last ^REQ-000"""
     assert number == 12
 
 
+def test_footnote_labels_request_no_allocation(site):
+    """TST-07, TST-12 (REQ-002, REQ-011, REQ-023): native labels stay as authored."""
+    text = "# T\n\nNote [^REQ-000]\n\n^REQ-000 Item\n\n[^REQ-000]: ^REQ-000 Text\n"
+    site.index(text)
+    assert run(site) == 0
+    assert site.read().decode() == (
+        "# T\n\nNote [^REQ-000]\n\n^REQ-001 Item\n\n[^REQ-000]: ^REQ-002 Text\n"
+    )
+
+
+def test_anchor_after_footnote_blocks_the_allocation(site):
+    """TST-07, TST-13 (REQ-013): a lost request is reported before any write."""
+    text = b"# T\n\n^REQ-000 Item\n\nText[^1]^REQ-000\n\n[^1]: Note\n"
+    site.put("index.md", text)
+    assert run(site) != 0
+    assert site.read() == text
+
+
 def test_batches_are_deterministic(site):
     """TST-12 (REQ-011): the order of discovery is irrelevant."""
     site.index("# T\n\n```{toctree}\nb\na\nsub/c\n```\n\n^REQ-000 x\n")

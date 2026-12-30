@@ -32,6 +32,8 @@ INCLUDES = "tracey_includes"
 SOURCE_INPUT = "tracey_source_input"
 #: Attribute of an anchor: (authored text, row in content, column in content).
 ANCHOR = "tracey_anchor"
+#: Attribute of an anchor that directly follows a native footnote reference.
+AFTER_FOOTNOTE = "tracey_after_footnote"
 #: Attribute of an anchor that a substitution generated, with its line.
 GENERATED = "tracey_generated"
 #: Attribute of text that the author escaped.
@@ -42,6 +44,8 @@ MARKUP = "tracey_markup"
 _ESCAPABLE = re.compile(rf"\^*{IDENTIFIER.pattern}")
 #: A caret after these characters is an exponent, a fragment or other syntax.
 _NOT_BEFORE = re.compile(r"[\w)\]}#^\\]")
+#: Unlike an exponent, this was meant as a definition.
+_LOST = re.compile(r"\^+[A-Za-z]")
 #: The text inside of these raw HTML elements is not eligible.
 _PROTECTING_TAG = re.compile(
     r"<(/?)(a|code|del|kbd|pre|s|samp|script|style)\b", re.IGNORECASE
@@ -52,7 +56,8 @@ def _caret_rule(state: StateInline, silent: bool) -> bool:
     """Consume a definition candidate (REQ-001, REQ-002)."""
     if state.src[state.pos] != "^" or state.linkLevel:
         return False
-    if state.pos and _NOT_BEFORE.match(state.src[state.pos - 1]):
+    after_footnote = not silent and _follows_footnote(state)
+    if state.pos and not after_footnote and _NOT_BEFORE.match(state.src[state.pos - 1]):
         return False
     match = CANDIDATE.match(state.src, state.pos)
     if match is None or match.end() > state.posMax:
@@ -67,9 +72,23 @@ def _caret_rule(state: StateInline, silent: bool) -> bool:
             "tracey": "anchor",
             "row": before.count("\n"),
             "column": len(before) - before.rfind("\n") - 1,
+            "after_footnote": after_footnote,
         }
     state.pos = match.end()
     return True
+
+
+def _follows_footnote(state: StateInline) -> bool:
+    """Tell whether an author forgot the space in ``Text[^1]^REQ-001``.
+
+    The collector reports it, because the definition would be lost silently.
+    """
+    return (
+        not state.pending
+        and bool(state.tokens)
+        and state.tokens[-1].type == "footnote_ref"
+        and _LOST.match(state.src, state.pos) is not None
+    )
 
 
 def _escape_rule(state: StateCore) -> None:
@@ -492,10 +511,17 @@ class Renderer(native.SphinxRenderer):
     def render_text(self, token: SyntaxTreeNode) -> None:
         kind = (token.meta or {}).get("tracey")
         if kind == "anchor" and self._tracey_translated:
-            self.current_node.append(marker(token.content, self.sphinx_env.config))
+            if token.meta["after_footnote"]:
+                self.current_node.append(
+                    nodes.inline("", token.content, classes=["tracey-invalid"])
+                )
+            else:
+                self.current_node.append(marker(token.content, self.sphinx_env.config))
         elif kind == "anchor":
             node = nodes.inline("", token.content)
             node[ANCHOR] = (token.content, token.meta["row"], token.meta["column"])
+            if token.meta["after_footnote"]:
+                node[AFTER_FOOTNOTE] = True
             if self._tracey_generated is not None:
                 node[GENERATED] = self._tracey_generated
             self.current_node.append(node)

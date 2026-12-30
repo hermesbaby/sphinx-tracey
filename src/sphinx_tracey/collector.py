@@ -33,6 +33,7 @@ from .model import (
     Statement,
 )
 from .parser import (
+    AFTER_FOOTNOTE,
     ANCHOR,
     CONTENT,
     GENERATED,
@@ -416,6 +417,15 @@ class Collector(SphinxTransform):
                     anchor,
                     "malformed_definition",
                     f"{text} is no valid definition: {explain_malformed(text)}",
+                    location,
+                )
+                continue
+            if AFTER_FOOTNOTE in anchor.node:
+                self.reject(
+                    anchor,
+                    "misplaced_anchor",
+                    f"{text} directly follows a footnote reference; put a space before "
+                    "the caret, or escape the caret",
                     location,
                 )
                 continue
