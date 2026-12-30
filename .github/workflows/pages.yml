@@ -1,0 +1,61 @@
+name: Documentation Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "examples/vocabularies/**"
+      - "src/**"
+      - "tools/check_pdf.py"
+      - "tools/check_provenance.py"
+      - "tools/check_tif_runtime.py"
+      - "tools/check_handbook_federation.py"
+      - "tools/check_handbook_destinations.py"
+      - ".github/workflows/docs.yml"
+      - ".github/workflows/pages.yml"
+      - ".github/scripts/setup-tinytex.sh"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "requirements-dogfood.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  documentation:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/docs.yml
+
+  deploy:
+    name: Deploy verified specification to GitHub Pages
+    needs: documentation
+    if: github.ref == 'refs/heads/main' && needs.documentation.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Download assembled documentation
+        uses: actions/download-artifact@v4
+        with:
+          name: sphinx-tracey-site
+          path: site
+      - name: Upload exact verified site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Deploy documentation
+        id: deployment
+        uses: actions/deploy-pages@v4
