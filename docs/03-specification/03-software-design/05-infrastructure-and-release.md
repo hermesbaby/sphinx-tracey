@@ -34,6 +34,7 @@ Continuous integration and publication tooling:
     .github/workflows/markdown-lint.yml
     .github/workflows/python-lint.yml
     .github/workflows/release.yml
+    .github/workflows/release-controls.yml
 ~~~
 
 Use uv sync --locked, uv run pytest, uv run sphinx-build, uv build and uv publish. Reuse filetree release tooling where applicable rather than invent a divergent procedure. Project-specific ChronVer tag format `vYYYY.MM.DD.i`: UTC real calendar date, nondecreasing dates, globally increasing positive counter starting at one, independent of workflows, never resets at date boundary; allocated when tagging even if release fails. Git tags are immutable version authority. setuptools-scm derives PEP 440 package version (e.g. `v2027.01.05.2` -> `2027.1.5.2`); no manually maintained source/pyproject version. Untagged development builds never publish software distributions; the independent living documentation publication is described below. GitHub run ID/number/attempt are provenance only. Wheel and sdist metadata agree, including sdist rebuild without .git. chronver.py validates calendar/counter and reachability from origin/main.
@@ -45,6 +46,8 @@ Use uv sync --locked, uv run pytest, uv run sphinx-build, uv build and uv publis
 5. Record tag, commit, test results and workflow provenance. Retry only the failed publication job with the same retained tested files when possible; never rebuild after a publication attempt and substitute different bytes. If the original artifact is unavailable or code must change, use the next authorized tag. Never replace a published version with different content. Protect tags; configure PyPI publisher and GitHub release rules first.
 
 Ordinary CI uses a nonpublishing synthetic ChronVer tag in a disposable local clone with no Git remote; it exercises the same build and smoke script, then discards the tag and files. Reject missing tag and corrupt bundle controls. This does not test the actual provider's OIDC exchange or authorize a production release.
+
+The manually started Release Controls workflow runs the same public preflight on demand and keeps its result as CI evidence. It has read-only repository access and uses no deployment environment, secret or OIDC permission; it neither replaces the checks in the release workflow nor authorizes a release.
 
 The release administrator establishes two active tag rulesets for the `v*` name pattern: restricted creation by designated release authorities, and immutable updates/deletions without bypass. The protected `pypi` environment permits only the `v*` tag deployment policy, with an authorized reviewer and no administrator bypass. For the first upload, configure a PyPI pending trusted publisher for project `sphinx-tracey`: owner `hermesbaby`, repository `sphinx-tracey`, workflow `release.yml`, environment `pypi`. Verify authorized actor assignments and exact publisher binding through administrator views; the public preflight does not certify their private details. No API token, production tag or test publication is needed for preparation.
 

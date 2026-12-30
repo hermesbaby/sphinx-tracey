@@ -1,0 +1,22 @@
+# Read-only check of the visible release protections before a release (REQ-039, TST-30).
+#
+# It uses no environment, secret or publication authority. An administrator must
+# still verify the administrator bypass and the PyPI publisher.
+name: Release Controls
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Release-control preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require visible tag and deployment protections
+        run: python3 tools/check_release_controls.py "$GITHUB_REPOSITORY"
