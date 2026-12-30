@@ -12,12 +12,13 @@ on:
       - "requirements-dogfood.txt"
       - "README.md"
       - "LICENSE"
-      - "docs/05-feasibility/_listings/wp2/**"
+      - "docs/04-verification-and-assurance/03-technical-feasibility/_listings/wp2/**"
+      - "docs/_listings/historical/**"
       - ".github/workflows/implementation.yml"
       - ".github/workflows/release.yml"
       - ".github/scripts/setup-tinytex.sh"
-      - "docs/[0-9][0-9]-*.md"
-      - "docs/05-feasibility/index.md"
+      - "docs/[0-9][0-9]-*/**/*.md"
+      - "docs/index.md"
   pull_request:
     paths:
       - "src/**"
@@ -29,12 +30,13 @@ on:
       - "requirements-dogfood.txt"
       - "README.md"
       - "LICENSE"
-      - "docs/05-feasibility/_listings/wp2/**"
+      - "docs/04-verification-and-assurance/03-technical-feasibility/_listings/wp2/**"
+      - "docs/_listings/historical/**"
       - ".github/workflows/implementation.yml"
       - ".github/workflows/release.yml"
       - ".github/scripts/setup-tinytex.sh"
-      - "docs/[0-9][0-9]-*.md"
-      - "docs/05-feasibility/index.md"
+      - "docs/[0-9][0-9]-*/**/*.md"
+      - "docs/index.md"
   workflow_dispatch:
   workflow_call:
     inputs:

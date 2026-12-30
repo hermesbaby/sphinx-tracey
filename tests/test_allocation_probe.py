@@ -4,7 +4,14 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "docs/05-feasibility/_listings/wp2"))
+sys.path.insert(
+    0,
+    str(
+        Path(__file__).parents[1]
+        / "docs/04-verification-and-assurance/03-technical-feasibility"
+        / "_listings/wp2"
+    ),
+)
 from allocation_probe import PartialWriteError, Request, apply
 
 

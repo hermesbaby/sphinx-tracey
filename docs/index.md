@@ -47,29 +47,18 @@ Modern engineering documentation is increasingly authored, reviewed and maintain
 
 **DR;TL:** Define an engineering item by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support item authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
-Status: implementation and repository-controlled release preparation are integrated and verified; the first production release is not accepted. The approved Release 1 software baseline includes 70 software requirements, 56 test scenarios and 26 architectural decisions. The stakeholder specification records their motivation and allocation. G4 awaits external release-authority controls; production publication remains separately authorized. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read the [continuation](06-continuation.md) for evidence status and remaining gates.
+Status: implementation and repository-controlled release preparation are integrated and verified; the first production release is not accepted. The approved Release 1 software baseline includes 70 software requirements, 56 test scenarios and 26 architectural decisions. The stakeholder specification records their motivation and allocation. G4 awaits external release-authority controls; production publication remains separately authorized. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read [current project status](05-development-and-maintenance/05-current-status.md) for the remaining gates and the [evidence ledger](05-development-and-maintenance/08-evidence-ledger/index.md) for supporting records.
 
-## Documentation
+## Find your reading path
 
-- [Engineering Handbook](https://hermesbaby.github.io/engineering-handbook/): common philosophy, methodology, standards, conventions, technology profiles and playbooks.
-- [Tracey engineering tailoring](00-engineering-tailoring.md): exact project obligations, standards selection, quality and tool assurance, technology and documentation infrastructure.
-- [User guide](01-user-guide.md): tutorials, authoring patterns and engineering workflows.
-- [User reference](12-user-reference.md): structural syntax examples, CLI, configuration, directives, relationship vocabulary and diagnostics.
-- [Ideas and impulses](15-ideas-and-impulses.md): suggestions for using Tracey in an engineering organization, starting with approvals by engineers and stakeholders.
-- [Stakeholder requirements](02-a-stakeholder-requirements.md): motivation, stakeholders, needs, expected outcomes and software allocation.
-- [Software requirements](02-software-requirements.md): normative behavior, decision tables and acceptance conditions.
-- [Software design](03-software-design.md): architecture, design decisions, risks, infrastructure and release procedure.
-- [Software test specification](04-software-test-specification.md): verification scenarios and explicit traces.
-- [Technical feasibility](05-feasibility/index.md): hypotheses, evidence status and experiment plans.
-- [Continuation](06-continuation.md): current evidence, requirement review, open decisions, phased work packages and release gates.
-- [Choosing a Sphinx traceability extension](07-extension-comparison.md): informative comparison, design philosophies and practical tool-selection guidance.
-- [Alignment with Foam and Obsidian](08-foam-obsidian-alignment.md): shared philosophy, syntax and scope differences, and using one Markdown repository with both knowledge management and Tracey.
-- [Evolution strategy](09-evolution-strategy.md): configuration-light discovery, portable analysis, quality gates and future enhancements.
-- [Traceability explorer](10-traceability-explorer.md): proposed HTML exploration, backlinks, orphan findings, CLI access and explicitly deferred or rejected Foam-inspired features.
-- [Tracey Interchange Format](11-tracey-interchange-format.md): independent JSON schema, source and build provenance, optional scoped content, unified distributed inventory and engineering standards.
-- [Domain-specific vocabularies](13-domain-vocabularies.md): reusable relationship resources, engineering family models and compliance-profile boundaries.
-- [Engineering Handbook creation](14-engineering-handbook-creation.md): shared engineering guidance, tailoring, extraction plan, licensing and one-way traceability.
-- [Review findings](99-review-findings.md): persistent independent review findings, corrective actions, dispositions and verification evidence.
+- **Evaluate Tracey:** [Product overview](01-overview/index.md), then [solution comparison](01-overview/04-solution-comparison.md).
+- **Learn or use Tracey:** [User documentation](02-user-documentation/index.md) — tutorial, practical workflows and reference.
+- **Integrate or develop Tracey:** [Product specification](03-specification/index.md) — requirements, architecture and interfaces.
+- **Review or audit:** [Verification and assurance](04-verification-and-assurance/index.md) — test specification and evidence.
+- **Maintain Tracey:** [Development and maintenance](05-development-and-maintenance/index.md) — project tailoring, current status, work and findings.
+- **Explore future directions:** [Evolution](06-evolution/index.md) — strategy and historical decisions.
+
+The shared [Engineering Handbook](https://hermesbaby.github.io/engineering-handbook/) is the authoritative resource for common methodology, standards, conventions and playbooks.
 
 ## Document conventions
 
@@ -80,22 +69,10 @@ The project follows the documentation organization of [sphinx-filetree](https://
 ~~~{toctree}
 :hidden:
 
-00-engineering-tailoring
-01-user-guide
-12-user-reference
-15-ideas-and-impulses
-02-a-stakeholder-requirements
-02-software-requirements
-03-software-design
-04-software-test-specification
-05-feasibility/index
-06-continuation
-07-extension-comparison
-08-foam-obsidian-alignment
-09-evolution-strategy
-10-traceability-explorer
-11-tracey-interchange-format
-13-domain-vocabularies
-14-engineering-handbook-creation
-99-review-findings
+01-overview/index
+02-user-documentation/index
+03-specification/index
+04-verification-and-assurance/index
+05-development-and-maintenance/index
+06-evolution/index
 ~~~

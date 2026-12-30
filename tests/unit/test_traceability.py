@@ -22,10 +22,14 @@ def text(directory: str, pattern: str) -> str:
 
 
 def defined() -> set[str]:
-    files = [
-        *sorted((ROOT / "docs").glob("[0-9][0-9]-*.md")),
-        ROOT / "docs/05-feasibility/index.md",
-    ]
+    docs = ROOT / "docs"
+    files = sorted(
+        path
+        for part in docs.glob("[0-9][0-9]-*")
+        if part.is_dir()
+        for path in part.rglob("*.md")
+        if not any(name.startswith("_") for name in path.relative_to(docs).parts)
+    )
     content = "\n".join(path.read_text(encoding="utf-8") for path in files)
     content = re.sub(r"^(~~~|```).*?^\1", "", content, flags=re.DOTALL | re.MULTILINE)
     content = re.sub(r"`[^`\n]*`", "", content)
@@ -34,17 +38,25 @@ def defined() -> set[str]:
     return set(items)
 
 
-def test_numbered_binder_documents_are_discovered(tmp_path, monkeypatch):
-    """TST-29 (REQ-040): later numbered binder documents are not omitted."""
+def test_hierarchical_binder_documents_are_discovered(tmp_path, monkeypatch):
+    """TST-29 (REQ-040): nested active binder documents are not omitted."""
     docs = tmp_path / "docs"
-    docs.mkdir()
-    (docs / "01-base.md").write_text("^REQ-001\n", encoding="utf-8")
-    (docs / "11-interchange.md").write_text("^ADR-001\n", encoding="utf-8")
-    (docs / "12-more.md").write_text("^REQ-002\n", encoding="utf-8")
-    feasibility = docs / "05-feasibility"
-    feasibility.mkdir()
+    specification = docs / "03-specification"
+    specification.mkdir(parents=True)
+    (specification / "01-base.md").write_text("^REQ-001\n", encoding="utf-8")
+    design = specification / "03-design"
+    design.mkdir()
+    (design / "01-decisions.md").write_text("^ADR-001\n", encoding="utf-8")
+    (design / "02-more.md").write_text("^REQ-002\n", encoding="utf-8")
+    feasibility = docs / "04-verification-and-assurance" / "03-feasibility"
+    feasibility.mkdir(parents=True)
     (feasibility / "index.md").write_text("^EXP-01\n", encoding="utf-8")
-    (feasibility / "historical.md").write_text("^REQ-001\n", encoding="utf-8")
+    archive = feasibility / "_listings"
+    archive.mkdir()
+    (archive / "historical.md").write_text("^REQ-001\n", encoding="utf-8")
+    isolated = docs / "_extensions" / "component" / "docs"
+    isolated.mkdir(parents=True)
+    (isolated / "index.md").write_text("^REQ-001\n", encoding="utf-8")
     monkeypatch.setitem(globals(), "ROOT", tmp_path)
     assert defined() == {"REQ-001", "REQ-002", "ADR-001", "EXP-01"}
 

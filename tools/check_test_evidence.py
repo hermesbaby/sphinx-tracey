@@ -137,7 +137,7 @@ def main():
     spec = (
         Path(__file__).resolve().parents[1]
         / "docs"
-        / "04-software-test-specification.md"
+        / "04-verification-and-assurance/02-test-specification.md"
     )
     expected = set(re.findall(r"\^(TST-\d+)\b", spec.read_text(encoding="utf-8")))
     report = summarize(

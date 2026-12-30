@@ -7,7 +7,11 @@ import pytest
 
 @pytest.mark.parametrize("source", ["index", "other"])
 def test_html_exact_links(tmp_path, source):
-    fixture = Path(__file__).parents[1] / "docs/05-feasibility/_listings/wp2/links"
+    fixture = (
+        Path(__file__).parents[1]
+        / "docs/04-verification-and-assurance/03-technical-feasibility"
+        / "_listings/wp2/links"
+    )
     subprocess.run(
         [
             sys.executable,

@@ -2,8 +2,8 @@
 
 Start with the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md),
 including Initial Assessment, Definition of Ready, the common workflow and Definition of Done for human and AI contributors.
-Read the [specification binder](docs/index.md) and the [continuation checklist](docs/06-continuation.md).
-The [Tracey engineering tailoring](docs/00-engineering-tailoring.md) records supplementary obligations. The [standards framework](docs/00-engineering-tailoring.md#standards-and-conformance), [quality objectives](docs/00-engineering-tailoring.md#quality-management) and [tool assurance](docs/00-engineering-tailoring.md#tool-assurance) complement the methodology.
+Read the [current project status](docs/05-development-and-maintenance/05-current-status.md), [development plan](docs/05-development-and-maintenance/06-development-plan.md) and [specification binder](docs/index.md) and the [continuation checklist](docs/05-development-and-maintenance/08-evidence-ledger/index.md).
+The [Tracey engineering tailoring](docs/05-development-and-maintenance/01-engineering-tailoring.md) records supplementary obligations. The [standards framework](docs/05-development-and-maintenance/01-engineering-tailoring.md#standards-and-conformance), [quality objectives](docs/05-development-and-maintenance/01-engineering-tailoring.md#quality-management) and [tool assurance](docs/05-development-and-maintenance/01-engineering-tailoring.md#tool-assurance) complement the methodology.
 AI contributors shall also follow [AGENTS.md](AGENTS.md).
 
 ## Development workflow
@@ -48,7 +48,7 @@ uv run --locked sphinx-build -M latexpdf docs docs/_build -W --keep-going
 ```
 
 The documentation CI uses the locked environment and both Tracey and Filetree. Since Filetree is not yet available from the package registry, install the exact revision in requirements-dogfood.txt after `uv sync --locked` with `uv pip install --no-deps -r requirements-dogfood.txt`. Run the full tests using `uv run --no-sync pytest` and documentation builds with `TRACEY_DOCS_DOGFOOD=1` (set the equivalent environment variable in PowerShell). An intermediate local native toctree fallback is not full dogfood acceptance.
-For every new or materially changed Tracey directive, add a meaningful, live invocation to the project documentation in the same increment. Verify the actual rendered result in HTML and PDF, including specified omission for builder-specific directives, and keep independent fixtures. A fenced example is not dogfooding. See the [directive dogfooding gate](docs/00-engineering-tailoring.md#directive-dogfooding).
+For every new or materially changed Tracey directive, add a meaningful, live invocation to the project documentation in the same increment. Verify the actual rendered result in HTML and PDF, including specified omission for builder-specific directives, and keep independent fixtures. A fenced example is not dogfooding. See the [directive dogfooding gate](docs/05-development-and-maintenance/01-engineering-tailoring.md#directive-dogfooding).
 
 CI checks are non-mutating, path-filtered, and must pass for the affected change. The reusable Documentation workflow verifies both rendered formats and assembles a preview site artifact. The Documentation Pages workflow invokes it for relevant main-branch pushes and manual main runs, then publishes the verified site; it does not authorize software releases.
 
@@ -130,7 +130,7 @@ Validate source changes before writing; never modify graphical resources or gene
 Use disposable repositories for inventory experiments; never force-push inventory history.
 Do not commit credentials, private tokens, or credential-bearing logs.
 Release tags follow the immutable ChronVer convention `vYYYY.MM.DD.i` (UTC date, globally increasing counter).
-See [software design section 7](docs/03-software-design.md#7-infrastructure-versioning-and-publication).
+See [software design section 7](docs/03-specification/03-software-design/05-infrastructure-and-release.md#7-infrastructure-versioning-and-publication).
 Release tags and publication require the separately documented release gates;
 do not publish development artifacts. Ordinary CI verifies the synthetic tagged-build dry run without a remote tag.
 Before first release, configure and verify the tag rulesets, protected PyPI deployment environment and pending trusted publisher

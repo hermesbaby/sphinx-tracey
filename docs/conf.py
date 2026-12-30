@@ -12,6 +12,7 @@ from sphinx.errors import ExtensionError
 from sphinx.transforms.post_transforms.images import ImageConverter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _extensions.binder_navigation import write_legacy_routes
 from _pdf.figures import AdaptiveFigureTranslator
 from _pdf.layout import paginate_pdf_tables, prepare_pdf
 
@@ -207,3 +208,4 @@ def setup(app):
     app.add_post_transform(SvgToPdfConverter)
     app.connect("builder-inited", prepare_pdf)
     app.connect("doctree-resolved", paginate_pdf_tables)
+    app.connect("build-finished", write_legacy_routes)
