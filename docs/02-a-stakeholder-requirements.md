@@ -8,6 +8,14 @@ This product-owner-approved stakeholder baseline records the motivation and inte
 
 The originating stakeholder is Alex Mann-Wahrenberg, a systems and software engineer and the author of [Docs-as-Code Meets the Auditor](https://github.com/basejumpa/basejumpa.github.io/blob/ab99fb2876fe3362aa4c3d0bdb405c405985e8dc/docs/blog/2026-12-Docs-As-Code-Meets-The-Auditor/index.md). His experience with established traceability extensions motivates a document-centric approach: a requirement should be the section, paragraph or table row itself, rather than a separate information object that interrupts the document. See the [extension comparison](07-extension-comparison.md) for a balanced discussion of alternatives.
 
+Established extensions define items and links with dedicated directives. For the originating stakeholder, this creates a second world of information objects beside the natural structure of the document. Documents, chapters, sections, paragraphs and tables have organized human thought for centuries, and authors use them without training. Tracey therefore makes this existing structure traceable instead of adding another one. Authors can do so from the beginning or at a later stage, when the text has settled.
+
+~~~{figure} _figures/auditor-second_world.drawio.svg
+:alt: With directives, items and links exist beside the chapters, sections, paragraphs and tables of the document. With Tracey, the paragraphs and sections themselves are the items.
+
+Two worlds or one. Identifiers are fictional.
+~~~
+
 Git records changes to files and lines. Engineers reason about stable items and their relationships. Reviews, releases, and documentation publishing do not by themselves establish semantic coverage, the meaning or authority of approvals, or confidence in the tool's observations.
 
 ~~~{figure} _figures/auditor-files_and_items.drawio.svg

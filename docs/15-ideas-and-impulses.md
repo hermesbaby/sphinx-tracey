@@ -15,6 +15,12 @@ Two complementary mechanisms cover both groups.
 | Member of the engineering workflow   | Reviewed and merged pull request | Git server                                 |
 | Stakeholder outside the Git workflow | Approval item in the document    | Document, with a reference to the evidence |
 
+~~~{figure} _figures/auditor-approval_paths.drawio.svg
+:alt: Engineers approve directly in the pull request. The evidence of a stakeholder without a Git account becomes an approval item, which enters the main branch through a pull request. A missing approval stops the build, a later change of the requirement does not.
+
+Two paths for an approval. Both meet in the pull request.
+~~~
+
 ### Engineering approval: the pull request
 
 The rule is simple: everything on the main branch was reviewed and approved in a pull request. No additional items are necessary. Repeating the engineering approval in the text creates a second record that can contradict the first one.

@@ -56,6 +56,26 @@ All three share the docs-as-code paradigm. They can be characterized as document
 The three authoring paradigms: information model first, items and relationships first, and document first.
 ```
 
+## A second structure beside the document
+
+Sphinx already structures a text into documents, sections, paragraphs, lists and tables. The three extensions relate to this structure in different ways:
+
+| Task                       | sphinx-tracey                                 | Melexis                                              | Sphinx-Needs                   |
+| :------------------------- | :-------------------------------------------- | :--------------------------------------------------- | :----------------------------- |
+| Define an item             | Identifier on an existing structural element  | Item directive                                       | Directive for each need type   |
+| Define a typed link        | Controlled sentence or table cell             | Option of the item directive or a separate directive | Option of the need directive   |
+| Make finished text an item | Add an identifier; the text stays where it is | Move the text into a directive                       | Move the text into a directive |
+
+With directives, the author maintains two structures: the document for the reader, and the items and links for the tool. The section around a directive is not the item. The gain is an explicit object with its own fields, options and rendering. The cost is a repeated decision about which text belongs to the document and which belongs to the item.
+
+Tracey uses the first structure for both purposes. The trade-off is that its item metadata is limited, and that authors express links with a controlled vocabulary.
+
+```{figure} _figures/auditor-second_world.drawio.svg
+:alt: With directives, items and links exist beside the document structure. With Tracey, the paragraphs and sections themselves are the items.
+
+Two worlds or one. The document-centric approach has no separate item structure in the source.
+```
+
 ## A section is an item, rather than containing an item
 
 The originating author's preference is to preserve the train of thought carried by the headings, surrounding prose, rationale, tables and figures. A model-centric representation can provide valuable bidirectional metadata and structured field validation, but repeated object cards may interrupt continuous reading. The preferred authoring experience is a stakeholder-specific evaluation, not a claim that the established extensions cannot meet other workflows.
