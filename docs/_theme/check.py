@@ -1,6 +1,7 @@
 """Verify the HermesBaby theme, custom assets and portable PDF/repository links."""
 
 import argparse
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -15,6 +16,7 @@ class Page(HTMLParser):
         self.css_links = []
         self.repo_links = []
         self.logo_links = []
+        self.favicon_links = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -28,6 +30,8 @@ class Page(HTMLParser):
                 self.pdf_links.append(attrs.get("href", ""))
             if "md-source" in classes:
                 self.repo_links.append(attrs.get("href", ""))
+        if tag == "link" and attrs.get("rel") == "icon":
+            self.favicon_links.append(attrs.get("href", ""))
         if tag == "link" and attrs.get("rel") == "stylesheet":
             self.css_links.append(urlsplit(attrs.get("href", "")).path)
 
@@ -37,6 +41,14 @@ def verify(root, project):
     css = root / "_static/custom.css"
     source_css = Path(__file__).parent / "static/custom.css"
     assert css.read_bytes() == source_css.read_bytes(), "Custom CSS was not copied"
+    palette = dict(re.findall(r"--hb-([a-z]+):\s*(#[0-9A-F]{6});", css.read_text()))
+    assert palette == {
+        "orange": "#CF6B3B",
+        "ivory": "#F3EEE1",
+        "charcoal": "#382C29",
+        "metal": "#C6CCCA",
+        "petrol": "#426B6E",
+    }, "Rendered stylesheet must use the exact HermesBaby brand palette"
     documents = [
         p
         for p in root.rglob("*.html")
@@ -59,7 +71,7 @@ def verify(root, project):
             f"{path}: incorrect source link"
         )
         if project == "sphinx-tracey":
-            expected_logo = root / "_static/sphinx-tracey-logo.svg"
+            expected_logo = root / "_static/sphinx-tracey-favicon.svg"
             assert (
                 len(page.logo_links) == 2
                 and all(
@@ -68,8 +80,21 @@ def verify(root, project):
                 )
                 and expected_logo.is_file()
             ), f"{path}: missing project logo"
+            assert (
+                len(page.favicon_links) == 1
+                and (path.parent / page.favicon_links[0]).resolve()
+                == root / "_static/sphinx-tracey-favicon.ico"
+            )
         else:
-            assert not page.logo_links, f"{path}: unexpected project logo"
+            # Official Handbook uses the unmodified organization mark at its
+            # authoritative, immutable source rather than copying the artwork.
+            icon = (
+                "https://raw.githubusercontent.com/hermesbaby/.github/"
+                "7970ed08663f67b9431c232e7ff73340747ffdcb/"
+                "branding/hermesbaby-favicon.svg"
+            )
+            assert page.logo_links == [icon, icon], f"{path}: missing HermesBaby icon"
+            assert page.favicon_links == [icon], f"{path}: missing HermesBaby favicon"
     if project == "sphinx-tracey":
         reference = (root / "12-user-reference.html").read_text(encoding="utf-8")
         assert "tracey-view tracey-matrix" in reference, (

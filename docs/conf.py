@@ -104,7 +104,7 @@ html_theme_options = {
 }
 html_context = {"_pdf_basename": project}
 html_baseurl = os.environ.get("TRACEY_DOCS_HTML_BASEURL", "")
-html_logo = "_static/branding/sphinx-tracey-logo.svg"
+html_logo = "_static/branding/sphinx-tracey-favicon.svg"
 html_favicon = "_static/branding/sphinx-tracey-favicon.ico"
 myst_enable_extensions = ["deflist"]
 

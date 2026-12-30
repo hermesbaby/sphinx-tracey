@@ -7,7 +7,7 @@
 
 .md-typeset table th,
 .md-typeset table td {
-    border: 1px solid black;
+    border: 1px solid var(--hb-metal);
     padding: 4px;
 }
 
@@ -44,17 +44,17 @@
 
 /* Improve header row appearance */
 .md-typeset table thead th {
-    background-color: #f0f0f0;     /* light gray background */
-    color: #333;                   /* dark text */
+    background-color: var(--hb-ivory);
+    color: var(--hb-charcoal);
     font-weight: bold;             /* ensure boldness */
     font-size: 1.05em;             /* slightly larger font */
-    border-bottom: 2px solid #444; /* thicker bottom border */
+    border-bottom: 2px solid var(--hb-orange);
     padding: 6px;
 }
 
 /* Optional: add hover effect for entire row */
 .md-typeset table tbody tr:hover {
-    background-color: #f9f9f9;
+    background-color: var(--hb-ivory);
 }
 
 
@@ -63,4 +63,144 @@
 }
 .md-typeset table thead th:last-child {
     border-top-right-radius: 6px;
+}
+
+/* HermesBaby visual identity: exact sRGB palette from hermesbaby/.github
+   at 7970ed08663f67b9431c232e7ff73340747ffdcb, branding/README.md.
+   Orange identifies the ecosystem; text uses higher-contrast charcoal,
+   ivory and Petrol. White remains the document reading surface. */
+:root {
+    --hb-orange: #CF6B3B;
+    --hb-ivory: #F3EEE1;
+    --hb-charcoal: #382C29;
+    --hb-metal: #C6CCCA;
+    --hb-petrol: #426B6E;
+}
+
+/* Override Material's built-in named color palette, not its layout. */
+body[data-md-color-primary] {
+    color: var(--hb-charcoal);
+}
+
+[data-md-color-primary] .md-header,
+[data-md-color-primary] .md-hero {
+    background-color: var(--hb-charcoal);
+    color: var(--hb-ivory);
+}
+
+[data-md-color-primary] .md-header {
+    /* Inset stripe does not alter the fixed header's height. */
+    box-shadow: inset 0 4px 0 var(--hb-orange);
+}
+
+[data-md-color-primary] .md-tabs {
+    background-color: var(--hb-ivory);
+    color: var(--hb-charcoal);
+    box-shadow: inset 0 -2px 0 var(--hb-orange);
+}
+
+.md-tabs .md-tabs__link {
+    color: var(--hb-charcoal);
+    opacity: 1;
+}
+
+.md-tabs .md-tabs__link--active,
+.md-tabs .md-tabs__link:hover {
+    color: var(--hb-petrol);
+}
+
+/* Both brand icons use their original transparent artwork and proportions. */
+.hermesbaby-project-logo {
+    display: block;
+    object-fit: contain;
+    padding: 2px;
+    background: var(--hb-ivory);
+    border-radius: 4px;
+}
+
+.md-header .hermesbaby-project-logo {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.md-nav .hermesbaby-project-logo {
+    width: 2.4rem;
+    height: 2.4rem;
+}
+
+/* The search control is legible even before activation. */
+[data-md-color-primary] .md-header .md-search__input,
+[data-md-color-primary] .md-header .md-search__input:hover {
+    background-color: var(--hb-ivory);
+    color: var(--hb-charcoal);
+}
+
+[data-md-color-primary] .md-header .md-search__input::placeholder,
+[data-md-color-primary] .md-header .md-search__input ~ .md-search__icon {
+    color: var(--hb-charcoal);
+}
+
+html [data-md-color-primary] .md-nav--primary .md-nav__title--site {
+    background-color: var(--hb-charcoal);
+    color: var(--hb-ivory);
+}
+
+.md-nav__title {
+    color: var(--hb-charcoal);
+}
+
+[data-md-color-primary] .md-nav__link--active {
+    color: var(--hb-charcoal);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--hb-orange);
+    padding-inline-start: .4rem;
+}
+
+[data-md-color-primary] .md-nav__link:hover,
+[data-md-color-primary] .md-nav__link:focus {
+    color: var(--hb-petrol);
+}
+
+@media (min-width: 76.25em) {
+    .md-sidebar--primary .md-sidebar__inner {
+        background: var(--hb-ivory);
+        padding: .5rem;
+        border-radius: 4px;
+    }
+}
+
+/* Readable document typography and recognizable link states. */
+.md-typeset h1 {
+    color: var(--hb-charcoal);
+    border-bottom: 3px solid var(--hb-orange);
+    padding-bottom: .35rem;
+}
+
+[data-md-color-primary] .md-typeset a,
+[data-md-color-primary] .md-typeset a:hover,
+[data-md-color-primary] .md-typeset a:focus {
+    color: var(--hb-petrol);
+}
+
+.md-content .md-typeset a:not(.headerlink):hover,
+.md-content .md-typeset a:not(.headerlink):focus {
+    text-decoration: underline;
+}
+
+[data-md-color-primary] :focus-visible {
+    outline: 2px solid var(--hb-orange);
+    outline-offset: 2px;
+}
+
+[data-md-color-primary] .md-footer-nav,
+[data-md-color-primary] .md-footer-meta {
+    background-color: var(--hb-charcoal);
+    color: var(--hb-ivory);
+}
+
+html [data-md-color-primary] .md-footer-meta.md-typeset a,
+.md-footer-copyright,
+.md-footer-copyright__highlight,
+.md-footer-nav__direction {
+    color: var(--hb-ivory);
 }
