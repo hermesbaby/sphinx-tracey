@@ -47,7 +47,7 @@ Both declarations represent one canonical `realizes-control` edge from `SWR-001`
 
 ## Systems Engineering — ISO/IEC/IEEE 15288 and 29148
 
-Copy {download}`systems-engineering.yaml <../examples/vocabularies/systems-engineering.yaml>` and tailor the family names and claims to the project.
+Copy {download}`systems-engineering.yaml <../../../examples/vocabularies/systems-engineering.yaml>` and tailor the family names and claims to the project.
 
 ~~~{uml}
 :caption: Illustrative allowed canonical relationships.
@@ -83,7 +83,7 @@ val --> need : validates
 
 ## Software Engineering — ISO/IEC/IEEE 12207
 
-Copy {download}`software-engineering.yaml <../examples/vocabularies/software-engineering.yaml>` and tailor the family names and claims to the project.
+Copy {download}`software-engineering.yaml <../../../examples/vocabularies/software-engineering.yaml>` and tailor the family names and claims to the project.
 
 ~~~{uml}
 :caption: Illustrative allowed canonical relationships.
@@ -117,7 +117,7 @@ tst --> swr : verifies
 
 ## Risk management — ISO 14971 and general product safety
 
-Copy {download}`risk-management.yaml <../examples/vocabularies/risk-management.yaml>` and tailor the family names and claims to the project.
+Copy {download}`risk-management.yaml <../../../examples/vocabularies/risk-management.yaml>` and tailor the family names and claims to the project.
 
 ~~~{uml}
 :caption: Illustrative allowed canonical relationships.
@@ -153,7 +153,7 @@ rcm --> risk : mitigates
 
 ## Medical devices — MDR, IEC 62304 and IEC 62366-1
 
-Copy {download}`medical-device.yaml <../examples/vocabularies/medical-device.yaml>` and tailor the family names and claims to the project.
+Copy {download}`medical-device.yaml <../../../examples/vocabularies/medical-device.yaml>` and tailor the family names and claims to the project.
 
 ~~~{uml}
 :caption: Illustrative allowed canonical relationships.
@@ -188,7 +188,7 @@ evd --> clm : substantiates
 
 ## Automotive SPICE — illustrative engineering work products
 
-Copy {download}`automotive-spice.yaml <../examples/vocabularies/automotive-spice.yaml>` and tailor the family names and claims to the project.
+Copy {download}`automotive-spice.yaml <../../../examples/vocabularies/automotive-spice.yaml>` and tailor the family names and claims to the project.
 
 ~~~{uml}
 :caption: Illustrative allowed canonical relationships.
@@ -222,7 +222,7 @@ svt --> sys : verifies-system
 
 ## Automotive functional safety — ISO 26262
 
-Copy {download}`functional-safety.yaml <../examples/vocabularies/functional-safety.yaml>` and tailor the family names and claims to the project.
+Copy {download}`functional-safety.yaml <../../../examples/vocabularies/functional-safety.yaml>` and tailor the family names and claims to the project.
 
 ~~~{uml}
 :caption: Illustrative allowed canonical relationships.
@@ -260,7 +260,7 @@ hsr --> tsr : refines-tsr
 
 ## Cybersecurity — ISO/IEC 27001, IEC 81001-5-1 and ISO/SAE 21434
 
-Copy {download}`cybersecurity.yaml <../examples/vocabularies/cybersecurity.yaml>` and tailor the family names and claims to the project.
+Copy {download}`cybersecurity.yaml <../../../examples/vocabularies/cybersecurity.yaml>` and tailor the family names and claims to the project.
 
 ~~~{uml}
 :caption: Illustrative allowed canonical relationships.
@@ -296,7 +296,7 @@ ctrl --> crisk : controls-cyber-risk
 
 ## Quality management — ISO 13485, ISO 9001 and IATF 16949
 
-Copy {download}`quality-management.yaml <../examples/vocabularies/quality-management.yaml>` and tailor the family names and claims to the project.
+Copy {download}`quality-management.yaml <../../../examples/vocabularies/quality-management.yaml>` and tailor the family names and claims to the project.
 
 ~~~{uml}
 :caption: Illustrative allowed canonical relationships.

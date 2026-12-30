@@ -67,17 +67,17 @@ The applicability of any regulation or sector-specific standard depends on the u
 
 The following mapping is a starting point for the gap analysis. It identifies relevant existing practices, not verified coverage of individual normative provisions.
 
-| Engineering area        | Existing binder or repository evidence                                                         | Assessment reference         |
-| :---------------------- | :--------------------------------------------------------------------------------------------- | :--------------------------- |
-| Life cycle and planning | [Methodology][handbook-methodology], [continuation](08-evidence-ledger/index.md)                        | 12207, 29110                 |
-| Requirements            | [Software requirements](../03-specification/02-software-requirements.md) and acceptance criteria                   | 29148                        |
-| Architecture and design | [Architecture and design](../03-specification/03-software-design/index.md), decisions and rationale                      | 42010                        |
-| Testing                 | [Test specification](../04-verification-and-assurance/02-test-specification.md), executable tests and CI               | 29119                        |
-| Information items       | Version-controlled binder, user guide, test evidence and decision records                      | 15289                        |
-| Quality characteristics | [Quality management](01-engineering-tailoring.md#quality-management)                           | 25010                        |
-| Improvement             | [Review register](07-review-findings.md), corrective actions and feedback                      | 12207, 29110                 |
-| Secure development      | Dependency locks, CI controls and release gates                                                | 27001, 18974, Baseline, SSDF |
-| License compliance      | Project license and dependency metadata                                                        | 5230                         |
+| Engineering area        | Existing binder or repository evidence                                                                   | Assessment reference         |
+| :---------------------- | :------------------------------------------------------------------------------------------------------- | :--------------------------- |
+| Life cycle and planning | [Methodology][handbook-methodology], [continuation](08-evidence-ledger/index.md)                         | 12207, 29110                 |
+| Requirements            | [Software requirements](../03-specification/02-software-requirements.md) and acceptance criteria         | 29148                        |
+| Architecture and design | [Architecture and design](../03-specification/03-software-design/index.md), decisions and rationale      | 42010                        |
+| Testing                 | [Test specification](../04-verification-and-assurance/02-test-specification.md), executable tests and CI | 29119                        |
+| Information items       | Version-controlled binder, user guide, test evidence and decision records                                | 15289                        |
+| Quality characteristics | [Quality management](01-engineering-tailoring.md#quality-management)                                     | 25010                        |
+| Improvement             | [Review register](07-review-findings.md), corrective actions and feedback                                | 12207, 29110                 |
+| Secure development      | Dependency locks, CI controls and release gates                                                          | 27001, 18974, Baseline, SSDF |
+| License compliance      | Project license and dependency metadata                                                                  | 5230                         |
 
 ### Traceability of conformance
 

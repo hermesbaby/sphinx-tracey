@@ -1,15 +1,20 @@
 """Verify the HermesBaby theme, custom assets and portable PDF/repository links."""
 
 import argparse
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
+        self.ids = set()
+        self.legacy_route = False
+        self.legacy_data = []
+        self.in_legacy_data = False
         self.header = False
         self.sidebar = False
         self.pdf_links = []
@@ -26,6 +31,12 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         classes = attrs.get("class", "").split()
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
+        if tag == "meta" and attrs.get("name") == "tracey-legacy-route":
+            self.legacy_route = attrs.get("content") == "1"
+        if tag == "script" and attrs.get("id") == "legacy-route":
+            self.in_legacy_data = True
         self.header |= tag == "header" and "md-header" in classes
         self.sidebar |= "md-sidebar--primary" in classes
         if tag == "th":
@@ -52,10 +63,14 @@ class Page(HTMLParser):
     def handle_data(self, data):
         if self.in_ecosystem_link:
             self.ecosystem_text.append(data)
+        if self.in_legacy_data:
+            self.legacy_data.append(data)
 
     def handle_endtag(self, tag):
         if tag == "a":
             self.in_ecosystem_link = False
+        if tag == "script":
+            self.in_legacy_data = False
 
 
 def verify(root, project):
@@ -79,9 +94,42 @@ def verify(root, project):
     assert root / "index.html" in documents
     assert any(p.parent != root for p in documents), "Expected nested pages"
     alignments = set()
+    routes_path = (
+        Path(__file__).parents[1] / "_extensions/binder_navigation/routes.json"
+    )
+    routes = (
+        json.loads(routes_path.read_text(encoding="utf-8"))
+        if routes_path.is_file()
+        else {}
+    )
+    seen_routes = set()
+    parsed_destinations = {}
     for path in documents:
         page = Page()
         page.feed(path.read_text(encoding="utf-8"))
+        relative = path.relative_to(root).as_posix()
+        if relative in routes:
+            assert page.legacy_route, f"{path}: missing legacy redirect marker"
+            plan = json.loads("".join(page.legacy_data))
+            expected = routes[relative]
+            assert (path.parent / plan["default"]).resolve() == (
+                root / expected["default"]
+            ).resolve()
+            assert {(path.parent / p).resolve() for p in plan["pages"]} == {
+                (root / p).resolve() for p in expected["pages"]
+            }
+            for href in plan["fragments"].values():
+                parts = urlsplit(href)
+                destination = (path.parent / parts.path).resolve()
+                assert destination.is_relative_to(root) and destination.is_file()
+                if destination not in parsed_destinations:
+                    target = Page()
+                    target.feed(destination.read_text(encoding="utf-8"))
+                    parsed_destinations[destination] = target.ids
+                assert unquote(parts.fragment) in parsed_destinations[destination], href
+            seen_routes.add(relative)
+            continue
+        assert not page.legacy_route, f"{path}: unexpected legacy route"
         alignments.update(page.column_alignments)
         if path == root / "index.html":
             assert page.ecosystem_links == ["https://github.com/hermesbaby"]
@@ -133,6 +181,7 @@ def verify(root, project):
             )
             assert page.logo_links == [icon, icon], f"{path}: missing HermesBaby icon"
             assert page.favicon_links == [icon], f"{path}: missing HermesBaby favicon"
+    assert seen_routes == routes.keys(), "Missing legacy documentation routes"
     if project == "sphinx-tracey":
         reference = (
             root / "02-user-documentation/04-reference/04-generated-views.html"

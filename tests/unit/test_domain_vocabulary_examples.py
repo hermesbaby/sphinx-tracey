@@ -26,7 +26,7 @@ def test_examples_compose_and_match_uml(builtin):
     )
     doc = path.read_text(encoding="utf-8")
     sections = re.findall(
-        r"@startuml\n(.*?)@enduml.*?\{literalinclude\} ../examples/vocabularies/([^\n]+)",
+        r"@startuml\n(.*?)@enduml.*?\{literalinclude\} \.\./\.\./\.\./examples/vocabularies/([^\n]+)",
         doc,
         re.S,
     )
