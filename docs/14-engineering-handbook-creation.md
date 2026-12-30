@@ -6,7 +6,7 @@ Status: the direction, repository name, target structure and licensing policy ar
 
 ## Purpose and scope
 
-The [HermesBaby Engineering Handbook](https://github.com/hermesbaby/engineering-handbook) will be the common source of engineering philosophy, methods, applicable reference standards, conventions, technology guidance and repeatable procedures across the HermesBaby ecosystem. The independent repository now contains the reviewed and published Handbook.
+The [HermesBaby Engineering Handbook](https://hermesbaby.github.io/engineering-handbook/) will be the common source of engineering philosophy, methods, applicable reference standards, conventions, technology guidance and repeatable procedures across the HermesBaby ecosystem. The independent repository now contains the reviewed and published Handbook.
 
 The aim is one maintained body of engineering knowledge, not a separate methodology for each tool. The default assumption is that an engineering principle or method useful for Tracey is worth assessing for general applicability. Where an activity or technology does not add value in a particular context, tailor its application rather than inventing a different engineering philosophy. Common applicability does not mean that every technique is mandatory for every component.
 

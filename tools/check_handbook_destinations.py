@@ -7,12 +7,20 @@ from pathlib import Path
 from pypdf import PdfReader
 
 BASE = "https://hermesbaby.github.io/engineering-handbook/"
-EXPECTED = {
+ITEM_DESTINATIONS = {
     BASE + "02-methodology.html#HB-001",
     BASE + "02-methodology.html#HB-002",
     BASE + "04-conventions.html#HB-003",
     BASE + "02-methodology.html#HB-004",
 }
+NAVIGATION_DESTINATIONS = {
+    BASE,
+    BASE + "02-methodology.html",
+    BASE + "03-standards.html",
+    BASE + "04-conventions.html",
+    BASE + "05-technology-profiles/index.html",
+}
+EXPECTED = ITEM_DESTINATIONS | NAVIGATION_DESTINATIONS
 
 
 class Links(HTMLParser):
@@ -25,17 +33,17 @@ class Links(HTMLParser):
             self.uris.update(value for key, value in attrs if key == "href" and value)
 
 
-def check_uris(uris):
-    missing = EXPECTED - uris
+def check_uris(uris, expected=EXPECTED):
+    missing = expected - uris
     if missing:
         msg = f"Missing exact Handbook destinations: {sorted(missing)}"
         raise ValueError(msg)
 
 
-def check_html(path):
+def check_html(path, expected=EXPECTED):
     parser = Links()
     parser.feed(path.read_text(encoding="utf-8"))
-    check_uris(parser.uris)
+    check_uris(parser.uris, expected)
 
 
 def check_pdf(path):
@@ -54,9 +62,12 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--html", type=Path)
     source.add_argument("--pdf", type=Path)
+    source.add_argument("--homepage", type=Path)
     args = parser.parse_args()
     if args.html:
         check_html(args.html)
+    elif args.homepage:
+        check_html(args.homepage, {BASE})
     else:
         check_pdf(args.pdf)
-    print("Verified four exact external Handbook destinations in rendered output.")
+    print("Verified exact Handbook publication destinations in rendered output.")
