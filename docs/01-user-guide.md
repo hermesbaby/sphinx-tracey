@@ -77,6 +77,48 @@ extensions = ["myst_parser", "sphinx_tracey"]
 
 Most projects need no Tracey-specific configuration. To participate in distributed traceability, configure the Git inventory URL (configuration key `tracey_inventory`). Project identity is derived from standard Sphinx project metadata; no separately configured project or branch is required.
 
+### Traceable from the start or later
+
+Tracey uses the structure that a document already has. You decide when to make it traceable. Set identifiers while you write if you know your items, or write first and add them when the text has settled. The same approach makes existing Markdown documentation traceable step by step.
+
+~~~{figure} _figures/auditor-from_the_start_or_later.drawio.svg
+:alt: Three steps. Write the text, add identifiers behind the headings, then add a sentence that connects the test with the requirement.
+
+Write, identify and connect. The existing text stays as it is. Identifiers are fictional.
+~~~
+
+Start with ordinary text:
+
+~~~markdown
+# Blocked infusion line
+
+## Alarm on a blocked line
+
+The pump shall raise an audible alarm within 10 seconds.
+
+## Test with a clamped line
+
+Clamp the line and measure the time until the alarm sounds.
+~~~
+
+Later, add an identifier to each relevant element and one sentence for the relationship:
+
+~~~markdown
+# Blocked infusion line
+
+## Alarm on a blocked line ^ALM-001
+
+The pump shall raise an audible alarm within 10 seconds.
+
+## Test with a clamped line ^CHK-001
+
+Verifies ALM-001.
+
+Clamp the line and measure the time until the alarm sounds.
+~~~
+
+Text without identifiers is valid and produces no items, so a document can be partly traceable during the transition. A coverage check only considers items that already exist. It does not report a requirement that nobody has identified yet.
+
 ### Trust boundaries
 
 Build only documentation projects and sources you trust. Sphinx executes Python configuration and extensions, and native markup may read local resources or generate active output. Tracey is not a sandbox for Sphinx, native renderers, data modules or TeX. Run builds of unreviewed sources in a disposable, isolated environment with no secrets, private mounts, production publication credentials or unrestricted network access. Review actual rendered outputs before publishing them. The standalone interchange validator consumes untrusted JSON as data without executing it or following embedded destinations; that guarantee does not make an arbitrary Sphinx build safe. Consult the current dependency security disposition in the [continuation](06-continuation.md).

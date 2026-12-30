@@ -79,6 +79,28 @@ def test_getting_started_tutorial(site):
     assert matrix.count("×") == 1
 
 
+def test_later_traceability_example(site):
+    """TST-14–TST-16 (REQ-014–REQ-019): add traceability to finished text."""
+    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
+        encoding="utf-8"
+    )
+    section = guide.split("### Traceable from the start or later", 1)[1].split(
+        "### Trust boundaries", 1
+    )[0]
+    before, after = re.findall(r"^~~~markdown\n(.*?)\n~~~$", section, re.M | re.S)
+    plain = site.model(before, strict=True)
+    assert plain.statuscode == 0, plain.warnings
+    assert plain.ids == {}
+    assert plain.edges == set()
+    traced = site.model(after, strict=True)
+    assert traced.statuscode == 0, traced.warnings
+    assert traced.ids == {"ALM-001": "section", "CHK-001": "section"}
+    assert traced.edges == {("CHK-001", "verifies", "ALM-001")}
+    # The documented promise: only identifiers and one sentence are added.
+    stripped = after.replace("Verifies ALM-001.\n\n", "")
+    assert re.sub(r" \^[A-Z]+-\d+", "", stripped) == before
+
+
 def test_engineering_workflow_example(site):
     """TST-14–TST-16 (REQ-014–REQ-019): exercise the example engineering claims."""
     guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
