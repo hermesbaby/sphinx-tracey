@@ -2,7 +2,7 @@
 
 **DR;TL:** Tracey shall derive a deterministic, case-sensitive engineering item and relationship model from authored documentation and incorporated source resources, support safe automatic allocation and distributed traceability, and expose actionable diagnostics and native Sphinx outputs.
 
-Status: active normative specification baseline, reconciled 2026-12-27. The Release 1 scope is approved in the continuation; detailed requirements for the new architecture will be refined in its scheduled increments. The requirements, tables and grammar below are normative; examples are independent fixtures. Implementation and acceptance status are tracked separately in the [continuation](06-continuation.md). Architectural evolution does not change these requirements until explicitly approved.
+Status: active normative specification baseline, reconciled 2026-12-27. The [stakeholder specification](02-a-stakeholder-requirements.md) establishes the origins of the existing baseline. The Release 1 scope is approved in the continuation; detailed requirements for the new architecture will be refined in its scheduled increments. The requirements, tables and grammar below are normative; examples are independent fixtures. Implementation and acceptance status are tracked separately in the [continuation](06-continuation.md). Architectural evolution does not change these requirements until explicitly approved.
 
 ## Requirements
 
@@ -227,6 +227,87 @@ The following requirement is allocated to the approved Release 1 baseline in G3b
 
 ^REQ-070
 : Tracey shall permit read-only consumption of independently published indexes through filesystem paths and HTTP(S) URLs in the existing inventory configuration. An explicit `index.tracey.json` locator or directory locator ending in a slash shall select the direct index, with Git transport locators retaining their storage-ref semantics. A direct input shall identify one exact published source revision, not a Git branch-selection namespace. Reject direct publication targets before access. Independently validate the retrieved authoritative index, record the exact input byte digest and freshness status, and combine it with other selected inputs under REQ-068. Never accept an export or malformed publication as authoritative; preserve a valid cache only for access failure, report stale evidence and never retrieve external dependencies transitively. Relative HTML destinations received via HTTP(S) shall resolve relative to the index location; a filesystem input without a public destination provides semantic evidence only.
+
+(stakeholder-derivation)=
+
+## Stakeholder derivation
+
+The [stakeholder requirements](02-a-stakeholder-requirements.md) define why Tracey exists and the outcomes expected by its stakeholders. The following explicit relationship-only table allocates the existing software requirements to their stakeholder-level origins. The table defines no new software items and does not change item scopes or verification obligations. A derivation expresses a contribution to an outcome, not proof of satisfaction.
+
+The release-engineering and dogfood obligations remain in the normative baseline for continuity of existing verification and release gates; they also support stakeholder tool assurance. Their process and infrastructure responsibilities are documented in the engineering tailoring and design. A future relocation must preserve their identities, obligations and verification evidence.
+
+| Software requirement | Derives from                                                  |
+| :------------------- | :------------------------------------------------------------ |
+| REQ-001              | STR-002, STR-003, STR-004, STR-019                            |
+| REQ-002              | STR-005, STR-009, STR-014, STR-025                            |
+| REQ-003              | STR-002, STR-004, STR-019                                     |
+| REQ-004              | STR-002, STR-009, STR-014                                     |
+| REQ-005              | STR-005, STR-013, STR-023                                     |
+| REQ-006              | STR-003, STR-008                                              |
+| REQ-007              | STR-003, STR-005, STR-006, STR-014                            |
+| REQ-008              | STR-003, STR-005, STR-015                                     |
+| REQ-009              | STR-005, STR-009, STR-011, STR-015                            |
+| REQ-010              | STR-003, STR-005, STR-015                                     |
+| REQ-011              | STR-005, STR-015                                              |
+| REQ-012              | STR-003, STR-015                                              |
+| REQ-013              | STR-013, STR-014, STR-015                                     |
+| REQ-014              | STR-005, STR-006, STR-007, STR-009                            |
+| REQ-015              | STR-002, STR-007, STR-014                                     |
+| REQ-016              | STR-003, STR-007, STR-019                                     |
+| REQ-017              | STR-007, STR-009, STR-013, STR-020, STR-021, STR-024          |
+| REQ-018              | STR-002, STR-007                                              |
+| REQ-019              | STR-003, STR-007, STR-008                                     |
+| REQ-020              | STR-009, STR-014, STR-025                                     |
+| REQ-021              | STR-009, STR-014, STR-018, STR-025                            |
+| REQ-022              | STR-001, STR-005, STR-017                                     |
+| REQ-023              | STR-001, STR-002, STR-004, STR-017, STR-019                   |
+| REQ-024              | STR-004, STR-017                                              |
+| REQ-025              | STR-006, STR-012, STR-020                                     |
+| REQ-026              | STR-003, STR-009, STR-017                                     |
+| REQ-027              | STR-009, STR-010, STR-014, STR-025                            |
+| REQ-028              | STR-005, STR-006, STR-015                                     |
+| REQ-029              | STR-003, STR-011                                              |
+| REQ-030              | STR-011, STR-013                                              |
+| REQ-031              | STR-005, STR-011, STR-014                                     |
+| REQ-032              | STR-011, STR-014                                              |
+| REQ-033              | STR-011, STR-013, STR-015                                     |
+| REQ-034              | STR-011, STR-013, STR-015                                     |
+| REQ-035              | STR-011, STR-013, STR-014                                     |
+| REQ-036              | STR-002, STR-013, STR-014                                     |
+| REQ-037              | STR-014, STR-021                                              |
+| REQ-038              | STR-012, STR-018, STR-022                                     |
+| REQ-039              | STR-013, STR-018, STR-021                                     |
+| REQ-040              | STR-017, STR-018, STR-025                                     |
+| REQ-041              | STR-004, STR-006, STR-015, STR-021, STR-022                   |
+| REQ-042              | STR-016, STR-021                                              |
+| REQ-043              | STR-001, STR-002, STR-004, STR-019                            |
+| REQ-044              | STR-001, STR-002, STR-004, STR-019                            |
+| REQ-045              | STR-002, STR-006, STR-013                                     |
+| REQ-046              | STR-002, STR-007, STR-015                                     |
+| REQ-047              | STR-002, STR-006, STR-013                                     |
+| REQ-048              | STR-002, STR-013, STR-015                                     |
+| REQ-049              | STR-013, STR-017, STR-020                                     |
+| REQ-050              | STR-002, STR-006, STR-012                                     |
+| REQ-051              | STR-001, STR-005, STR-017, STR-021                            |
+| REQ-052              | STR-001, STR-003, STR-007, STR-019                            |
+| REQ-053              | STR-002, STR-003, STR-007                                     |
+| REQ-054              | STR-012, STR-018, STR-020                                     |
+| REQ-055              | STR-013, STR-014, STR-023                                     |
+| REQ-056              | STR-002, STR-013, STR-020, STR-023                            |
+| REQ-057              | STR-006, STR-012, STR-013, STR-020, STR-023                   |
+| REQ-058              | STR-013, STR-021, STR-023                                     |
+| REQ-059              | STR-006, STR-011, STR-012, STR-013                            |
+| REQ-060              | STR-012, STR-014, STR-018, STR-021, STR-025                   |
+| REQ-061              | STR-010, STR-012, STR-014, STR-020, STR-021, STR-025          |
+| REQ-062              | STR-009, STR-010, STR-014, STR-020, STR-021, STR-024, STR-025 |
+| REQ-063              | STR-009, STR-010, STR-017, STR-024                            |
+| REQ-064              | STR-003, STR-007, STR-008, STR-021                            |
+| REQ-065              | STR-008, STR-018                                              |
+| REQ-066              | STR-004, STR-009, STR-017, STR-020, STR-024                   |
+| REQ-067              | STR-009, STR-014, STR-017, STR-024                            |
+| REQ-068              | STR-011, STR-013, STR-014, STR-015                            |
+| REQ-069              | STR-011, STR-012, STR-017, STR-020, STR-023                   |
+| REQ-070              | STR-011, STR-012, STR-013, STR-014, STR-023                   |
 
 ## Syntax and boundaries
 

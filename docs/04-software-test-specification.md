@@ -154,7 +154,7 @@ Verifies REQ-061 and REQ-062. Use a valid independent TIF fixture with a cross-p
 
 ### ^TST-50 — Shared document analysis report
 
-Verifies REQ-063. Build the same multi-hop graph through native Sphinx with a live report, compare its source/targets, paths and coverage to an independent TIF query, verify linked HTML and compiled PDF, incomplete/empty reports and strict failed minimum-coverage diagnostic. Confirm directives never affect authored occurrence/edge counts. Verify the live binder report and preserve existing directive behavior.
+Verifies REQ-063. Build the same multi-hop graph through native Sphinx with a live report, compare its source/targets, paths and coverage to an independent TIF query, verify linked HTML and compiled PDF, incomplete/empty reports and strict failed minimum-coverage diagnostic. Confirm directives never affect authored occurrence/edge counts. Verify the live binder report and preserve existing directive behavior. Exercise the user guide's recognized and unrecognized verification phrases: the ordinary strict build accepts the latter as a generic reference, but an independent typed verification coverage gate must reject the missing relationship.
 
 The following live coverage report exercises the acceptance trace for these three requirements and uses the same engine as the CLI:
 

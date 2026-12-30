@@ -166,6 +166,26 @@ Tracey does not determine the technical truth of a requirement, correctness of a
 
 The consequence of a tool error depends on how its output is used. A missing link in an exploratory view and an incorrectly passing release gate may have very different consequences. Users determine their intended use, tool impact, verification arrangements and applicable regulatory or contractual obligations.
 
+### Loud and silent failures
+
+An unresolved identifier can produce a diagnostic and stop a strict build. An otherwise readable sentence using an unrecognized relationship phrase may resolve its generic reference without establishing a typed edge. The build may pass even though a required verification relationship is absent. A green build means the tool reported no failing condition; it does not prove the tool observed every intended item or relationship.
+
+~~~{figure} _figures/auditor-loud_and_silent.drawio.svg
+:alt: An unresolved identifier stops a strict build, whereas an unrecognized relationship phrase may pass and lose typed coverage.
+
+A missing typed relationship can be detected by an independently specified coverage gate.
+~~~
+
+Require explicit quality criteria and representative negative controls independently of ordinary successful build execution. The user guide demonstrates how to configure a coverage gate. Do not equate complete declared relationships with test execution, adequacy of the test or approval.
+
+~~~{figure} _figures/auditor-who_does_what.drawio.svg
+:alt: Git tracks changes, Tracey derives declared relationships, the quality management system controls evidence of approval and people evaluate truth and adequacy.
+
+Complementary responsibilities in docs-as-code and regulated engineering.
+~~~
+
+The same assurance criteria apply to engineering information written by humans and AI agents. Tracey's deterministic analysis is independent of AI interpretation; it does not decide the truth or adequacy of AI-generated information. The illustrations are attributed in the [stakeholder specification](02-a-stakeholder-requirements.md).
+
 ### Representative tool failure modes
 
 | Potential failure                  | Potential consequence                           | Candidate assurance measure                           |

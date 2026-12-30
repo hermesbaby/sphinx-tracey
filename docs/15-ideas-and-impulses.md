@@ -27,6 +27,14 @@ The rule is only as reliable as its enforcement. Consider the following settings
 
 A written procedure explains what an approval means, for example "technically correct and complete", and who may give it. The Git server does not record this meaning by itself.
 
+A merge is not a signature. A documented procedure defines which review and approval semantics a protected pull request supports, who is authorized, and when the reviewed revision becomes effective. Alternatively, the pipeline produces the released document and a suitable external quality management system records its approval. The responsible organization decides which approach is sufficient for its intended use. Tracey cannot independently verify an approver's authority or the meaning of a merge.
+
+~~~{figure} _figures/auditor-approval_gap.drawio.svg
+:alt: A pull request records identity, time and a commit, but by itself may not establish approval meaning, authority or effective date.
+
+Git review records and organizational approval evidence are complementary.
+~~~
+
 ### Stakeholder approval: an approval item
 
 An approval is an event. It has a date, a subject, an approver and evidence. A direct link from a requirement to a stakeholder has no place for this information. A separate approval item does.

@@ -70,6 +70,18 @@ if verification_inventory:
             "Verification inventory must be an empty bare Git repository"
         )
     tracey_inventory = {"consume": tracey_inventory, "publish": str(destination)}
+# Binder-only predicates. The package vocabulary and other projects remain unchanged.
+tracey_vocabulary = {
+    "inline": """
+relationships:
+  has:
+    forward: has
+    inverse: [is held by]
+  refines:
+    forward: refines
+    inverse: [is refined by]
+"""
+}
 tracey_constraints = [{"family": "REQ", "type": "verifies"}]
 root_doc = "index"
 exclude_patterns = [
