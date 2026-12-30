@@ -117,6 +117,31 @@ The capability entries for Tracey were reconciled with the implementation and it
 
 An executable test covers the overview example, including the documented diagnostics. No requirement, runtime behavior, release scope or release authorization is changed. Applicable CI remains the integration gate.
 
+(g4-acceptance-2026-12-31)=
+
+## G4 acceptance — 2026-12-31
+
+The product owner closed RF-019, WP-18 and G4 and authorized the first production release on 2026-12-30. This record supersedes the outstanding items in the release-control evidence above.
+
+**External controls.** The tag rulesets and the pending publisher are unchanged since that record. The manual [Release Controls run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52856591769) on `fff1f8d` completed the public preflight: the tag rules, the required reviewer and `v*` as the only deployment policy of type tag are present. The product owner checked the remaining private settings as administrator, namely the identity of the reviewer and the disabled administrator bypass, and confirmed them by statement. No screenshot of these two settings exists.
+
+**Integrated revision.** The reviewed revision [9761555](https://github.com/hermesbaby/sphinx-tracey/commit/9761555) passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52856894406), [Documentation Pages](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52856894425), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52856894418) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52856894453). The implementation run includes the Linux and Windows suites, complementary execution, all six installed-distribution combinations, the newer dependency stack, the reference performance gate and the release dry run. The product source is unchanged since the baseline `caa6266`.
+
+**Tagged-build simulation.** Ordinary CI does not run the documentation and integration tests on a tag. They were therefore exercised in a disposable local clone with a synthetic tag and the environment variables of a tag workflow. Strict trace extraction, provenance and TIF checks passed; 1,074 integration and unit tests passed with one renderer omission, and the packaging test passed. The release bundle produced both distributions with the exact version, and the integrity check passed. Actual HTML and PDF rendering were not part of this simulation. The clone was never pushed.
+
+**Residual risks.** RF-020 stays a documented residual risk: the locked Docutils 0.22.4 has two known advisories, and native builds remain restricted to trusted sources. A pending publisher does not reserve the project name until the first upload.
+
+| Item    | Disposition                                                                                          |
+| :------ | :--------------------------------------------------------------------------------------------------- |
+| RF-019  | Closed                                                                                               |
+| OD-10   | Decided: publisher, protected tags and full CI are in place; the release smoke test follows in WP-19 |
+| RSK-011 | Mitigated by the verified controls; recheck with the published distributions in WP-19                |
+| WP-18   | Accepted                                                                                             |
+| G4      | Passed                                                                                               |
+| WP-19   | Authorized                                                                                           |
+
+**Release documentation.** The README becomes the description on PyPI. Its links and logo now use absolute addresses, because relative targets do not work there.
+
 ## Comparison without selection guide — 2026-12-31
 
 The product owner rejected the selection guide in the [extension comparison](../../01-overview/06-solution-comparison.md). The guide, its scenario table and the pilot recommendation are removed. The comparison now describes the particular strengths of each extension instead of recommending one, and its title and summary are adjusted accordingly. No capability entry, requirement, runtime behavior or release scope is changed. Applicable CI remains the integration gate.

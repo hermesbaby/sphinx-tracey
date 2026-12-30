@@ -1,15 +1,15 @@
 # Current project status
 
-**DR;TL:** The first production release is not accepted. The last recorded readiness disposition remains in the [production-readiness evidence](08-evidence-ledger/03-production-readiness.md) and [release-readiness reassessment](08-evidence-ledger/04-publication-and-maintenance.md#release-readiness-reassessment-2026-12-30).
+**DR;TL:** The production release gate G4 is accepted, and the product owner has authorized the first production release. The [acceptance record](08-evidence-ledger/04-publication-and-maintenance.md#g4-acceptance-2026-12-31) contains the evidence. The release itself is complete only when its publication record is added.
 
 ## Release readiness
 
-The approved Release 1 scope is integrated. Integrated verification and performance acceptance are recorded as accepted. Repository-controlled release preparation is integrated; the release-tag rules and the pending PyPI publisher are confirmed, while evidence for the protected `pypi` environment is outstanding ([release-control evidence](08-evidence-ledger/04-publication-and-maintenance.md#release-control-evidence-2026-12-30)). No production tagging or publication is authorized. The footnote syntax correction is integrated and its review finding closed, as recorded in the evidence ledger; the security and external-control observations retain their original dates and limitations.
+The approved Release 1 scope is integrated, verified and accepted. The external release controls are configured. No blocking review finding is open. RF-020 remains a monitored residual risk of the older dependency stack within the trusted native-source boundary.
 
 ## Next activities
 
-- Obtain the outstanding evidence for the protected `pypi` environment before any G4 acceptance.
-- Obtain separate authorization before production publication.
+- Create the first production release, verify the published distributions and record the evidence.
+- Switch to the maintenance workflow with pull requests after the release.
 - Implement and validate the local Lucide extension against its separate component specification. This documentation enhancement does not change the approved Tracey runtime scope or release authorization.
 
 The [development plan](06-development-plan.md) preserves the approved work-package structure and original technical decisions. The [evidence ledger](08-evidence-ledger/index.md) retains the detailed dated records, including failed experiments, revisions and CI references. The [review register](07-review-findings.md) is authoritative for individual findings.
