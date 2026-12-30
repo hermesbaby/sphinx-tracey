@@ -1,5 +1,7 @@
 """Shared analysis report acceptance (TST-50)."""
 
+from pathlib import Path
+
 import pytest
 
 from sphinx_tracey.analysis import Analysis, Query, Selection
@@ -72,6 +74,45 @@ def test_analysis_report_failed_gate(site):
     site.index(GRAPH + REPORT.replace(":target: TC", ":target: MISSING"))
     result = site.build(strict=True)
     assert result.statuscode != 0 and "unknown" in result.warnings
+
+
+def test_readable_unrecognized_phrase_fails_typed_coverage(site):
+    """TST-50 (REQ-016, REQ-027, REQ-062, REQ-063): silent semantic omission."""
+    guide = (Path(__file__).parents[2] / "docs" / "01-user-guide.md").read_text(
+        encoding="utf-8"
+    )
+    section = guide.split("### AI-assisted authoring and independent checks", 1)[
+        1
+    ].split("## Definitions and references", 1)[0]
+    clauses = section.split("~~~markdown\n", 1)[1].split("\n~~~", 1)[0].split("\n\n")
+    recognized, unrecognized = clauses
+    source = "# Demonstration\n\n^DEMO-REQ-001 Alarm requirement.\n\n"
+    report = """
+```{tracey-report}
+:source: DEMO-REQ
+:target: DEMO-TC
+:relationship: verifies
+:direction: backward
+:min-coverage: 100
+```
+"""
+    site.index(source + "^DEMO-TC-001 " + recognized + "\n" + report)
+    positive = site.model(strict=True)
+    assert positive.statuscode == 0, positive.warnings
+    assert ("DEMO-TC-001", "verifies", "DEMO-REQ-001") in positive.edges
+
+    plain = source + "^DEMO-TC-001 " + unrecognized + "\n"
+    site.index(plain)
+    ordinary = site.model(strict=True)
+    assert ordinary.statuscode == 0, ordinary.warnings
+    assert ("DEMO-TC-001", "references", "DEMO-REQ-001") in ordinary.edges
+    assert ("DEMO-TC-001", "verifies", "DEMO-REQ-001") not in ordinary.edges
+
+    site.index(plain + report)
+    negative = site.model(strict=True)
+    assert negative.statuscode != 0
+    assert "tracey.report_coverage" in negative.warnings
+    assert "0/1" in negative.warnings
 
 
 @pytest.mark.pdf

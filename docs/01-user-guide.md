@@ -83,6 +83,26 @@ Build only documentation projects and sources you trust. Sphinx executes Python 
 
 For native DBM data templates, use a stable database snapshot. Python's SQLite DBM backend may use WAL journaling by default, where a nominally read-only open can create journal files and the main file alone is not a complete source witness. Prepare a checkpointed rollback-journal copy or a stable traditional DBM backend outside Tracey. The explicit native DBM directive rejects a SQLite WAL-mode or active-journal source rather than modifying or certifying it.
 
+### AI-assisted authoring and independent checks
+
+Use the same Git-controlled documentation for human and AI authors. Ask an AI assistant or agent to explain or propose relationships using the project's explicit vocabulary, then review the authored claims. Tracey does not infer a typed link from plausible natural language. A generic identifier link may resolve even when the intended typed predicate is absent.
+
+For example, the following snippets are literal alternatives in a fictional project:
+
+~~~markdown
+Verifies DEMO-REQ-001.
+
+Confirms the intent of DEMO-REQ-001.
+~~~
+
+The second sentence, if its phrase is not configured in the vocabulary, is not a verification claim. Configure a separate coverage criterion, and deliberately replace a recognized declaration with an unrecognized phrase to confirm that the gate fails. Do not treat a green build or an AI's assessment as proof of test execution, completeness or engineering approval.
+
+~~~bash
+sphinx-tracey check index.tracey.json --source DEMO-REQ --target DEMO-TC --relationship verifies --direction backward --min-coverage 100
+~~~
+
+Use the canonical index for this example and the actual family names in your own project. See the [tool assurance](00-engineering-tailoring.md#tool-assurance) guidance and [stakeholder requirements](02-a-stakeholder-requirements.md).
+
 ## Definitions and references
 
 ~~~markdown

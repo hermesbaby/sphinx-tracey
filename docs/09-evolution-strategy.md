@@ -148,6 +148,18 @@ An optional document-local coverage check could use the common evaluator and rep
 
 (candidate-capabilities)=
 
+## AI-assisted engineering integration candidates
+
+AI-assisted engineering is an intended use of the existing document, CLI and interchange model; the [stakeholder requirements](02-a-stakeholder-requirements.md) record its needs and constraints. The following are possible future improvements, not approved Release 1 features:
+
+- Document additional CLI workflows for AI agents, including explainable change-impact queries.
+- Support efficient selective context from item scopes using explicitly permitted source access.
+- Evaluate semantic differences between revisions for changed and missing relationships.
+- Explore an optional MCP interface exposing read-only query and validation capabilities.
+- Consider externally generated relationship suggestions that require explicit author acceptance; no probabilistic inference enters the authoritative model.
+
+The core remains deterministic and AI-independent. Preserve project permissions, provenance, source ownership and tool-validation boundaries.
+
 ## Candidate capabilities
 
 The following opportunities should be evaluated for value, feasibility and philosophical compatibility before requirements are approved.
