@@ -21,6 +21,7 @@ dev = [
     "pypdf>=6,<7",
     "filelock>=3,<4",
     "sphinx==9.1.1",
+    "sphinx-material==0.0.36",
     "myst-parser==5.2.0",
     "docutils==0.22.4",
     "markdown-it-py==4.4.0",
