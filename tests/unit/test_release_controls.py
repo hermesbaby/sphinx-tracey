@@ -147,7 +147,9 @@ def test_only_validated_successful_tag_can_publish():
         (ROOT / ".github/workflows/implementation.yml").read_text(),
         Loader=yaml.BaseLoader,
     )
-    assert ordinary["jobs"]["release-dry-run"]["if"] == "github.ref_type != 'tag'"
+    assert ordinary["jobs"]["release-dry-run"]["if"] == (
+        "github.ref_type != 'tag' && inputs.tests != 'documentation'"
+    )
     assert "environment" not in ordinary["jobs"]["release-dry-run"]
     assert "permissions" not in ordinary["jobs"]["release-dry-run"]
 

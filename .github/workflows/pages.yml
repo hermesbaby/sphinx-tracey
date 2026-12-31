@@ -14,7 +14,7 @@ on:
       - "tools/check_handbook_destinations.py"
       - ".github/workflows/docs.yml"
       - ".github/workflows/pages.yml"
-      - ".github/scripts/setup-tinytex.sh"
+      - ".github/scripts/*.sh"
       - "pyproject.toml"
       - "uv.lock"
       - "requirements-dogfood.txt"
@@ -37,6 +37,7 @@ jobs:
     needs: documentation
     if: github.ref == 'refs/heads/main' && needs.documentation.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: write
@@ -46,16 +47,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Download assembled documentation
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: sphinx-tracey-site
           path: site
       - name: Upload exact verified site
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - name: Deploy documentation
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
