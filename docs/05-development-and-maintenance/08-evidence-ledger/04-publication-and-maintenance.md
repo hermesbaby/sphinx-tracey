@@ -153,3 +153,33 @@ The product owner decided before the first release to move the project's own bui
 The new build-environment tests failed before the change and pass afterwards. Local runs without PDF scenarios passed on Python 3.14.6 and 3.12.3 with 1,082 tests each and one renderer omission. The advisory data for all 39 runtime packages of the newer stack listed no known vulnerability on 2026-12-31. This is a dated database result, not proof of absence. RF-020 records the remaining risk on Python 3.12.
 
 The G4 acceptance above refers to the earlier build environment. Release the revision that contains this change only after its own post-integration CI has passed, including HTML, PDF and the reference performance gate. Earlier performance measurements used Python 3.12 and are not directly comparable.
+
+(first-production-release-2026-12-31)=
+
+## First production release — 2026-12-31
+
+The product owner created the tag and the [GitHub release](https://github.com/hermesbaby/sphinx-tracey/releases/tag/v2026.12.31.1) `v2026.12.31.1` on `cdbd68ab34c3eb61a38d1e35b942d44016689a93` and approved the deployment to PyPI.
+
+**Released revision.** `cdbd68a` contains the Python 3.14 build and passed [Documentation Pages](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52867935958), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52867936037), [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52867936007) and [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52867935987) before the tag was created. In the first implementation attempt, the installation of native tools on Ubuntu with Python 3.12 did not finish within 28 minutes. The run was cancelled before any test of that job started, and only the unfinished jobs were run again on the same revision. The second attempt passed.
+
+**Release run.** [Run 52873448862](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52873448862) passed on the first attempt: 25 jobs succeeded, and the two jobs that do not apply to a tag were skipped. It validated the tag, ran the complete tests and both documentation builds, built the distributions on Python 3.14.11 and checked the live protections again before the upload. The upload used Trusted Publishing without an API token.
+
+SHA-256 of the wheel `sphinx_tracey-2026.12.31.1-py3-none-any.whl`:
+
+~~~text
+9c9c974d48b7cdc87dc4f65e030e286d566db9b6d14c9df3c675b0c854e3ca94
+~~~
+
+SHA-256 of the source distribution `sphinx_tracey-2026.12.31.1.tar.gz`:
+
+~~~text
+4ab744530e0e68e919dc1215dd741efb5c080c9d2f5356454afe828a771992d4
+~~~
+
+**Verification of the publication.** Both files were downloaded from PyPI and are identical to the files that the release run tested. The wheel and the source distribution were each installed from PyPI on Linux with Python 3.12, 3.13 and 3.14. In all six environments, allocation assigned the expected number, the strict HTML build produced the expected link and the index passed validation. Python 3.13 and 3.14 received Docutils 0.23.2, Python 3.12 received Docutils 0.22.4 as described in RF-020.
+
+**Disposition.** The release smoke test for OD-10 passed. The published metadata, the tag and the tested files agree, as RSK-011 requires. The maintenance phase begins with the pull request that contains this record. The repository protections for the pull-request workflow are still to be configured by an administrator; WP-19 remains open until then.
+
+**Limitation.** The rendered HTML and PDF of the release run exist only as CI artifacts, which GitHub deletes after its retention period. They were not archived separately.
+
+**PDF check of this record.** The first version of this record failed the strict PDF check: a listing in the user guide exceeded the page height by 0.62 pt after a text change, and a checksum table exceeded the page width. The checksums are now listings, and the user guide keeps the independently corrected version from `fb37193` on the default branch, which shows the tutorial in two steps. The check and the listing layout are unchanged. A local experiment with five padding values shows that the height problem depends on the position of the page break and can return after unrelated changes. A layout correction for listings that continue on the next page remains open.

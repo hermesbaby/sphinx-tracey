@@ -34,7 +34,7 @@ From this page, Tracey knows that the test verifies the alarm requirement and th
 
 ## Light for the writer
 
-- **Nothing to set up.** Run `pip install sphinx-tracey`, add `sphinx_tracey` to the Sphinx extensions and start. You do not declare item types, prefixes or a data model.
+- **Nothing to set up.** Install the package with [pip, uv or Poetry](../02-user-documentation/01-user-guide/01-getting-started.md), add `sphinx_tracey` to the Sphinx extensions and start. You do not declare item types, prefixes or a data model.
 - **One character to learn.** A caret in front of an identifier defines an item. The bare identifier refers to it from anywhere, regardless of files and folders.
 - **Start whenever you like.** Identify items while you write, or add identifiers to finished documents months later. The text does not move.
 - **No number bookkeeping.** Write `^REQ-000`, and the allocation command assigns the next free number.
