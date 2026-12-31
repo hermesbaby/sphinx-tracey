@@ -8,10 +8,9 @@ AI contributors shall also follow [AGENTS.md](AGENTS.md).
 
 ## Development workflow
 
-During initial implementation use small coherent commits and feature branches for major
-increments; integrate with merge commits only when applicable checks pass.
-No pull requests are used during this initial phase.
-Do not delete branches without authorization; verify commit reachability from main before any authorized cleanup. The maintenance phase uses pull requests instead.
+The project is in the maintenance phase. Use small coherent commits on a branch and open a pull request.
+Integrate with a merge commit only after review and when the applicable checks pass.
+Do not delete branches without authorization; verify commit reachability from main before any authorized cleanup.
 Keep requirements, design, ADRs, test scenarios, user-facing documentation and tests consistent.
 Ask the product owner before changing approved observable behavior or scope.
 Record progress and reproducible evidence in the continuation checklist; never claim an unverified gate has passed.
@@ -134,6 +133,6 @@ Release tags follow the immutable ChronVer convention `vYYYY.MM.DD.i` (UTC date,
 See [software design section 7](docs/03-specification/03-software-design/05-infrastructure-and-release.md#7-infrastructure-versioning-and-publication).
 Release tags and publication require the separately documented release gates;
 do not publish development artifacts. Ordinary CI verifies the synthetic tagged-build dry run without a remote tag.
-Before first release, configure and verify the tag rulesets, protected PyPI deployment environment and pending trusted publisher
+Before a release, verify the tag rulesets, the protected PyPI deployment environment and the trusted publisher
 as specified in the design. Run `python tools/check_release_controls.py hermesbaby/sphinx-tracey` for the public preflight, or start the read-only Release Controls workflow manually.
 An administrator must also verify private authority and publisher binding. A failed preflight or missing authorization blocks release.

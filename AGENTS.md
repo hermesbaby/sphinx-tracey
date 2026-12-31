@@ -38,8 +38,8 @@ Respect the documented exclusion policy; do not broaden ignore patterns to evade
 Never run experimental allocators on repository documentation. Preserve reference-only graphical
 resources, historical evidence and original fixture bytes when intentionally preserved.
 
-During initial development, make small coherent commits and use feature branches for major increments;
-integrate into main with merge commits only after applicable checks pass, without pull requests.
+The project is in the maintenance phase. Make small coherent commits on a branch and integrate into main
+through a pull request, with a merge commit, only after review and after the applicable checks pass.
 Do not delete branches without authorization and checking commit reachability from main.
-After transition to maintenance, use pull requests. Follow the documented release gates;
+Follow the documented release gates;
 do not tag or publish development artifacts without authorization.
