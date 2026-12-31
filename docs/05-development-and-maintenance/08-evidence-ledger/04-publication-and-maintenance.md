@@ -206,6 +206,22 @@ The product owner asked whether every CI check is necessary for every change. Pu
 
 The expected use for a documentation change is below 10 runner minutes for each run. Confirm this with the first documentation-only pull request.
 
+## Parallel tests and representative matrix — 2026-12-31
+
+The product owner asked how to make the CI faster and whether every change needs all combinations of Python version and platform. This increment is based on the necessary CI checks above and changes two of its decisions: the full matrix and the performance measurement no longer run for every change of source or tests.
+
+**Measurement.** The last 100 runs until the morning of 2026-12-31 used about 1,670 runner minutes. The tests on Windows used 48 % of them, with 11 to 13 minutes for each job, almost only for the tests themselves. The installation of the native tools and TinyTeX needs 35 to 40 seconds for each Linux test job. A complete run has 28 jobs and used 71 runner minutes.
+
+**Findings and decisions.**
+
+- The suite used one processor only. It now runs in parallel with `pytest-xdist`. A local comparison with two processors needed 91 instead of 155 seconds, and all 1,091 tests had the same result. Seven PDF tests failed in both runs because the local LaTeX installation is incomplete; CI verifies them.
+- Changes now run on Linux with Python 3.12 and 3.14 and on Windows with Python 3.14. Python 3.13 uses the same locked dependency stack as Python 3.14. In 28 unsuccessful implementation runs, Windows failed alone twice; no Python version failed alone, but the three versions had been tested for less than a day.
+- The full matrix runs every night, for each release and for changes of dependencies or of the implementation workflow.
+- The reference performance is measured after the integration, every night and for each release. A pull request no longer waits for it.
+- A container image with the native tools is not introduced. It could save only a part of the 40 seconds, does not help on Windows and needs its own maintenance.
+
+**Remaining risk.** A defect that appears only in an omitted combination, or a performance regression, can reach main and is found there. The release gate is unchanged and rejects both.
+
 ## Page breaks of PDF listings — 2026-12-31
 
 This increment removes the height problem that the release record describes. The debug output of framed.sty 0.96 shows the cause: the package splits a listing without the depth of its last line, but includes this depth in the size of the frame. Depending on the position on the page, the frame becomes up to 3.6 pt too high. The earlier changes of padding and text only moved the page breaks.

@@ -2,14 +2,14 @@
 
 ## Getting started
 
-This tutorial takes an existing Python installation to a small, navigable documentation project. Tracey requires Python 3.12 or newer. Prefer Python 3.13 or newer, because only these versions can use the [corrected Docutils release](#trust-boundaries). The development baseline uses Python 3.14, Sphinx 9.2 and MyST 5.2. Install the released package in a dedicated virtual environment.
+This tutorial takes an existing Python installation to a small, navigable documentation project. Tracey requires Python 3.12 or newer. Prefer Python 3.13 or newer, because only these versions can use the [corrected Docutils release](#trust-boundaries). The development baseline uses Python 3.14, Sphinx 9.2 and MyST 5.2. Install Sphinx, the Markdown parser MyST and the released Tracey package in a dedicated virtual environment.
 
 ~~~bash
 python -m venv .venv
 # POSIX shells:
 source .venv/bin/activate
 # Windows PowerShell (instead of source): .venv\Scripts\Activate.ps1
-python -m pip install sphinx-tracey
+python -m pip install sphinx myst-parser sphinx-tracey
 mkdir my-project
 cd my-project
 ~~~
@@ -19,7 +19,7 @@ With [uv](https://docs.astral.sh/uv/), use these commands instead:
 ~~~bash
 uv init --bare my-project
 cd my-project
-uv add sphinx-tracey
+uv add sphinx myst-parser sphinx-tracey
 ~~~
 
 With [Poetry](https://python-poetry.org/), use these commands instead:
@@ -28,10 +28,10 @@ With [Poetry](https://python-poetry.org/), use these commands instead:
 mkdir my-project
 cd my-project
 poetry init --no-interaction
-poetry add "sphinx-tracey>=2026.12.31.1"
+poetry add sphinx myst-parser sphinx-tracey
 ~~~
 
-In an existing uv or Poetry project, you only need the `add` command. Put `uv run` or `poetry run` in front of the commands in this guide, for example `uv run sphinx-build`. The explicit lower bound for Poetry matters: Tracey versions start with the year, and a plain `poetry add sphinx-tracey` would exclude all versions of the following years.
+In an existing uv or Poetry project, you only need the `add` command. Put `uv run` or `poetry run` in front of the commands in this guide, for example `uv run sphinx-build`.
 
 To evaluate the current development source instead, clone the [repository](https://github.com/hermesbaby/sphinx-tracey) and install the checkout with `python -m pip install ./sphinx-tracey`.
 

@@ -1,7 +1,8 @@
 """Select the CI checks that a change can affect (design section 7).
 
 The script prints GitHub step outputs. It selects every check when the change
-is unknown, and the complete tests for every file that it does not recognize::
+is unknown, and at least the representative tests for every file that it does
+not recognize::
 
     python tools/ci_scope.py BASE_COMMIT >> "$GITHUB_OUTPUT"
 """
@@ -16,6 +17,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 #: Changes to these files run the tests on the primary version on Linux only.
 DOCUMENTATION_ONLY = re.compile(r"docs/.*|[^/]+\.md")
+#: These files select the dependency stack of each Python version or the matrix
+#: itself. They run the tests on every supported combination of version and platform.
+FULL_MATRIX = re.compile(
+    r"pyproject\.toml|uv\.lock|requirements-dogfood\.txt"
+    r"|\.github/workflows/implementation\.yml"
+)
 #: The strict HTML and PDF builds read these files.
 DOCUMENTATION_INPUT = re.compile(
     r"docs/.*|src/.*|examples/vocabularies/.*|\.github/.*"
@@ -36,9 +43,14 @@ def scope(paths: list[str] | None) -> dict[str, str]:
         found = not paths or any(pattern.fullmatch(path) for path in paths)
         return str(found).lower()
 
-    reduced = paths and all(DOCUMENTATION_ONLY.fullmatch(path) for path in paths)
+    if affected(FULL_MATRIX) == "true":
+        tests = "full"
+    elif all(DOCUMENTATION_ONLY.fullmatch(path) for path in paths):
+        tests = "documentation"
+    else:
+        tests = "representative"
     return {
-        "tests": "documentation" if reduced else "full",
+        "tests": tests,
         "documentation": affected(DOCUMENTATION_INPUT),
         "performance": affected(PERFORMANCE_INPUT),
     }

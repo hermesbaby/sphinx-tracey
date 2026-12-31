@@ -1,21 +1,26 @@
 # The single entry point for the checks of a change (design section 7).
 #
 # A pull request and its integration are each checked once. tools/ci_scope.py
-# omits only checks that the changed files cannot affect. "CI result" is the
-# check that the branch protection requires; it always reports a result.
+# omits checks that the changed files cannot affect, and defers combinations that
+# rarely differ to the nightly run. "CI result" is the check that the branch
+# protection requires; it always reports a result.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
+  # The nightly run of main covers the combinations and the performance
+  # measurement that the checks of a change omit.
+  schedule:
+    - cron: "23 2 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -58,7 +63,7 @@ jobs:
     uses: ./.github/workflows/implementation.yml
     with:
       tests: ${{ needs.scope.outputs.tests }}
-      performance: ${{ needs.scope.outputs.performance == 'true' }}
+      performance: ${{ github.event_name != 'pull_request' && needs.scope.outputs.performance == 'true' }}
 
   result:
     name: CI result

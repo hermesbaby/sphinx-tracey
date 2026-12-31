@@ -2,7 +2,7 @@
 
 ## 7. Infrastructure, versioning and publication
 
-The project adopts the exact [sphinx-filetree infrastructure and release design](https://github.com/basejumpa/sphinx-filetree/blob/main/docs/03-software-design.md#71-project-infrastructure-and-technology), adapted to the package name and MyST-dependent semantics. Use Python, Sphinx, MyST, RapidFuzz, Git, MIT license, uv as single environment/dependency/package workflow, committed uv.lock, pytest, GitHub Actions. Linux and Windows are initial acceptance targets; experiments establish the dependency matrix. Actual PDF compilation in at least one CI environment with TinyTeX as the required distribution; do not substitute a different distribution for the dogfood acceptance build. Installed users need neither uv nor a PDF toolchain for ordinary package use. The ordinary implementation workflow installs both distributions into disposable isolated environments from the locked runtime dependencies and checks local authoring, allocation, HTML, index and CLI validation without a release tag. The project's own build, documentation, performance and release jobs use CPython 3.14. The compatibility verification matrix runs the complete test suite and the installed-distribution check on CPython 3.12, 3.13 and 3.14, each on Linux and Windows. The committed lock selects Sphinx 9.2.0 with Docutils 0.23.2 for CPython 3.13 and newer, and Sphinx 9.1.1 with Docutils 0.22.4 for CPython 3.12, because later Sphinx releases do not support that version. The separate lower Sphinx adapter and HermesBaby stack checks use CPython 3.12. Record actual tested combinations; do not infer exhaustive compatibility from package dependency ranges.
+The project adopts the exact [sphinx-filetree infrastructure and release design](https://github.com/basejumpa/sphinx-filetree/blob/main/docs/03-software-design.md#71-project-infrastructure-and-technology), adapted to the package name and MyST-dependent semantics. Use Python, Sphinx, MyST, RapidFuzz, Git, MIT license, uv as single environment/dependency/package workflow, committed uv.lock, pytest, GitHub Actions. Linux and Windows are initial acceptance targets; experiments establish the dependency matrix. Actual PDF compilation in at least one CI environment with TinyTeX as the required distribution; do not substitute a different distribution for the dogfood acceptance build. Installed users need neither uv nor a PDF toolchain for ordinary package use. The ordinary implementation workflow installs both distributions into disposable isolated environments from the locked runtime dependencies and checks local authoring, allocation, HTML, index and CLI validation without a release tag. The project's own build, documentation, performance and release jobs use CPython 3.14. The compatibility verification matrix runs the complete test suite and the installed-distribution check on CPython 3.12, 3.13 and 3.14, each on Linux and Windows; the [selection of CI checks](#selection-of-ci-checks) defines when it runs completely. The committed lock selects Sphinx 9.2.0 with Docutils 0.23.2 for CPython 3.13 and newer, and Sphinx 9.1.1 with Docutils 0.22.4 for CPython 3.12, because later Sphinx releases do not support that version. The separate lower Sphinx adapter and HermesBaby stack checks use CPython 3.12. Record actual tested combinations; do not infer exhaustive compatibility from package dependency ranges.
 
 ~~~text
 sphinx-tracey/
@@ -60,18 +60,31 @@ The main-only Pages workflow calls the existing reusable documentation workflow 
 
 ### Selection of CI checks
 
-The CI workflow at `.github/workflows/ci.yml` is the only entry point for the checks of a change. It runs once for each state of a pull request, once for each integration into main and on manual request. A newer state of a pull request cancels the run of the previous one. A push to a branch without a pull request starts no checks. The lint, documentation and implementation workflows are reusable parts without triggers of their own, except for manual runs. On main, the Documentation Pages workflow builds the documentation instead, so that it is not built twice.
+The CI workflow at `.github/workflows/ci.yml` is the only entry point for the checks of a change. It runs once for each state of a pull request, once for each integration into main, every night on main and on manual request. A newer state of a pull request cancels the run of the previous one. A push to a branch without a pull request starts no checks. The lint, documentation and implementation workflows are reusable parts without triggers of their own, except for manual runs. On main, the Documentation Pages workflow builds the documentation instead, so that it is not built twice.
 
-`tools/ci_scope.py` selects the checks from the changed files. It omits a check only if the change cannot affect its result, and it selects everything if the change is unknown.
+`tools/ci_scope.py` selects the checks from the changed files. It omits a check if the change cannot affect its result. It also defers combinations and measurements that rarely differ to the nightly run and the release. It selects everything if the change is unknown.
 
-| Change                                                      | Tests                                                   | Documentation builds | Reference performance |
-| :---------------------------------------------------------- | :------------------------------------------------------ | :------------------: | :-------------------: |
-| Documentation only (`docs/` and Markdown files in the root) | Complete tests on Linux with the primary Python version | If affected          | No                    |
-| Tests or development tools                                  | Full matrix and all compatibility jobs                  | If affected          | If affected           |
-| Package source, dependencies or the lock                    | Full matrix and all compatibility jobs                  | Yes                  | Yes                   |
-| Any other file                                              | Full matrix and all compatibility jobs                  | If affected          | If affected           |
+| Change                                                      | Tests          | Documentation builds | Reference performance              |
+| :---------------------------------------------------------- | :------------- | :------------------: | :--------------------------------- |
+| Documentation only (`docs/` and Markdown files in the root) | Documentation  | If affected          | No                                 |
+| Package source                                              | Representative | Yes                  | After the integration              |
+| Dependencies, the lock or the implementation workflow       | Full           | Yes                  | After the integration              |
+| Any other file, including tests and development tools       | Representative | If affected          | After the integration, if affected |
+| Nightly run, release, manual run or unknown change          | Full           | Yes                  | Yes                                |
 
-The full matrix contains the supported Python versions on Linux and Windows. The release workflow always runs every check. The job `CI result` always reports a result and accepts only the omissions that the selection intends. It is the required check for the branch protection.
+Every selection runs the complete test suite. The selections differ in the combinations of Python version and platform:
+
+| Tests          | Linux               | Windows             | Installed distributions and compatibility jobs |
+| :------------- | :------------------ | :------------------ | :--------------------------------------------- |
+| Documentation  | 3.14                | None                | No                                             |
+| Representative | 3.12 and 3.14       | 3.14                | Yes, for the same combinations                 |
+| Full           | 3.12, 3.13 and 3.14 | 3.12, 3.13 and 3.14 | Yes                                            |
+
+The representative combinations contain both locked dependency stacks and both platforms. Python 3.13 uses the same locked stack as the primary version 3.14. The nightly run finds a defect that only an omitted combination shows, at the latest one day after the integration. The release workflow always runs every check. The reference performance is measured after the integration into main, not for a pull request; for an earlier result, start the Implementation workflow manually on the branch.
+
+The test job distributes the tests to all processors of the runner. The performance measurement is a separate, serial job.
+
+The job `CI result` always reports a result and accepts only the omissions that the selection intends. It is the required check for the branch protection.
 
 Every job has a time limit. The installation of native Ubuntu packages has a limit for each of three attempts, because an installation without a limit once blocked a job. Actions of the GitHub organization use their major version; the third-party action for uv uses a fixed commit.
 
