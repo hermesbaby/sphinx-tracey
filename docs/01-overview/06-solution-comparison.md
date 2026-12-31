@@ -106,7 +106,7 @@ An inline reference uses the need role. Compact list-based authoring is also pos
 
 **Yes** denotes native or configured functionality. **Partial** means a restricted, indirect or alternative mechanism. **No** means that Tracey does not provide the capability. **Not identified** means that the reviewed sources show no directly comparable native mechanism, not that a custom implementation is impossible.
 
-For Tracey, **Yes** means implemented and covered by automated tests. The [current project status](../05-development-and-maintenance/05-current-status.md) records the release state.
+For Tracey, **Yes** means implemented and covered by automated tests.
 
 ### Authoring and identity
 
@@ -174,11 +174,11 @@ License labels are descriptive, not legal advice. Check the actual license and d
 
 ## Sources and limitations
 
-- [sphinx-tracey repository](https://github.com/hermesbaby/sphinx-tracey), especially the [user guide](../02-user-documentation/01-user-guide/index.md), [software requirements](../03-specification/02-software-requirements.md), [software design](../03-specification/03-software-design/index.md) and [continuation ledger](../05-development-and-maintenance/08-evidence-ledger/index.md).
+- [sphinx-tracey repository](https://github.com/hermesbaby/sphinx-tracey), especially the [user guide](../02-user-documentation/01-user-guide/index.md), [software requirements](../03-specification/02-software-requirements.md) and [software design](../03-specification/03-software-design/index.md).
 - [Melexis repository](https://github.com/melexis/sphinx-traceability-extension), [configuration](https://melexis.github.io/sphinx-traceability-extension/configuration.html) and [usage](https://melexis.github.io/sphinx-traceability-extension/usage.html).
 - [Sphinx-Needs repository](https://github.com/useblocks/sphinx-needs), [tutorial](https://sphinx-needs.readthedocs.io/en/stable/tutorial.html), [need items](https://sphinx-needs.readthedocs.io/en/latest/directives/need.html), [schema validation](https://sphinx-needs.readthedocs.io/en/latest/schema/), [configuration](https://sphinx-needs.readthedocs.io/en/stable/configuration.html), [list-based authoring](https://sphinx-needs.readthedocs.io/en/latest/directives/list2need.html), [filtering](https://sphinx-needs.readthedocs.io/en/latest/filter.html), [builders](https://sphinx-needs.readthedocs.io/en/latest/builders.html) and [services](https://sphinx-needs.readthedocs.io/en/stable/services/index.html).
 
-The external documentation is evolving; confirm version-specific capabilities and supported dependency matrices before a final tool decision. The normative binder and the continuation ledger, not this comparison, govern Tracey's requirements and release status.
+The external documentation is evolving; confirm version-specific capabilities and supported dependency matrices before a final tool decision. The normative binder, not this comparison, governs Tracey's requirements.
 
 None of these extensions alone establishes regulatory compliance or makes a test result valid.
 

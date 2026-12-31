@@ -2,7 +2,7 @@
 
 **DR;TL:** The evolution strategy increases the expressive, analytical and validation capabilities of sphinx-tracey without imposing additional complexity on authors who do not need them. It derives the information model from authoritative engineering sources, produces a builder-independent portable report and uses one analysis engine for locally parameterized Sphinx views and independent command-line quality gates.
 
-This document complements the [extension comparison](../01-overview/06-solution-comparison.md) and [Foam and Obsidian alignment](../01-overview/05-ecosystem-and-interoperability.md). It records the agreed architectural direction and candidate enhancements inspired by Melexis and Sphinx-Needs. Release 1 includes TIF, exact provenance, unified Git inventory, Typer CLI, independent analysis/quality gates, automatic type discovery and the HTML explorer as approved in G1. Other candidate ideas are not automatically approved. Architecture decisions are recorded in the [software design](../03-specification/03-software-design/index.md); proposed behavior must pass the normal requirements, design and verification process before entering a release.
+This document complements the [extension comparison](../01-overview/06-solution-comparison.md) and [Foam and Obsidian alignment](../01-overview/05-ecosystem-and-interoperability.md). It records the agreed architectural direction and candidate enhancements inspired by Melexis and Sphinx-Needs. Tracey includes TIF, exact provenance, unified Git inventory, Typer CLI, independent analysis/quality gates, automatic type discovery and the HTML explorer. Other candidate ideas are not automatically approved. Architecture decisions are recorded in the [software design](../03-specification/03-software-design/index.md); proposed behavior must pass the normal requirements, design and verification process before entering a release.
 
 The [Tracey Interchange Format](../03-specification/05-interface-specifications/01-tracey-interchange-format.md) further elaborates the portable report contract, source and build provenance, optional content, unified Git inventory and conformance boundaries.
 
@@ -187,6 +187,8 @@ Semantic diff should compare compatible model snapshots: added, changed or retir
 Optional attributes and constraints must preserve natural document authoring. External integrations should consume authoritative information with provenance; prefer a portable interface or companion adapter over managing third-party ALM systems. Never duplicate actual test outcomes in authored documents merely to make them queryable.
 
 ## Approaches to avoid
+
+Native MCP, placeholder items, item transclusion, mandatory project-wide catalogs, general note management and 2D node-edge explorer rendering are not planned. Spreadsheet semantics, arbitrary NLP, graphical source write-back and certification claims are excluded from the current requirements.
 
 - Mandatory dedicated item directives, manually registered families or relationship-type lists, and universal metadata schemas.
 - Repeating per-item information in configuration files or a separate editable database.
