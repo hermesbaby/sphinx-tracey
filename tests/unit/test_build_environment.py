@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 import tomllib
 from pathlib import Path
 
@@ -22,6 +24,18 @@ def workflow(name):
     return yaml.load(text, Loader=yaml.BaseLoader)
 
 
+def selected(value):
+    """Return the matrix values for the complete tests and for documentation."""
+    if isinstance(value, list):
+        return value, value
+    match = re.fullmatch(
+        r"\$\{\{ fromJSON\(inputs\.tests == 'documentation'"
+        r" && '(\[.*\])' \|\| '(\[.*\])'\) \}\}",
+        value,
+    )
+    return json.loads(match[2]), json.loads(match[1])
+
+
 def python_versions(job):
     return [
         step["with"]["python-version"]
@@ -33,10 +47,13 @@ def python_versions(job):
 @pytest.mark.parametrize("name", ["test", "installed-distributions"])
 def test_full_matrix_covers_every_supported_python(name):
     job = workflow("implementation.yml")["jobs"][name]
-    assert job["strategy"]["matrix"] == {
-        "os": ["ubuntu-latest", "windows-latest"],
-        "python": SUPPORTED,
-    }
+    matrix = job["strategy"]["matrix"]
+    systems, reduced_systems = selected(matrix["os"])
+    versions, reduced_versions = selected(matrix["python"])
+    assert systems == ["ubuntu-latest", "windows-latest"]
+    assert versions == SUPPORTED
+    if name == "test":
+        assert (reduced_systems, reduced_versions) == (["ubuntu-latest"], [PRIMARY])
     assert job["env"] == {"UV_PYTHON": "${{ matrix.python }}"}
     assert python_versions(job) == ["${{ matrix.python }}"]
 

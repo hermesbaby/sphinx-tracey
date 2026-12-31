@@ -27,6 +27,7 @@ sphinx-tracey/
 Continuous integration and publication tooling:
 
 ~~~text
+    .github/workflows/ci.yml
     .github/workflows/docs.yml
     .github/workflows/pages.yml
     .github/scripts/setup-tinytex.sh
@@ -57,6 +58,23 @@ The complete rendered specification binder shall be available at <https://hermes
 
 The main-only Pages workflow calls the existing reusable documentation workflow for strict HTML and PDF builds with the same checked-out source revision. The artifact assembly job copies the already verified PDF into the verified HTML tree without rebuilding either output and checks the actual homepage link, PDF and index. Pages publication requires both build jobs and assembly to pass. Feature-branch pushes, pull requests, tag builds and manual runs from non-main refs cannot deploy. A failed build or assembly leaves the previous publication unchanged. Manual Pages runs from main support recovery. The Pages workflow serializes main deployments and uses GitHub's native Pages artifact and deployment actions; only the deployment job receives Pages write and OIDC permissions. Repository settings select GitHub Actions as the publishing source and restrict the `github-pages` deployment environment to main. Pages publication does not create a release tag, package or GitHub release or change the PyPI release gates.
 
+### Selection of CI checks
+
+The CI workflow at `.github/workflows/ci.yml` is the only entry point for the checks of a change. It runs once for each state of a pull request, once for each integration into main and on manual request. A newer state of a pull request cancels the run of the previous one. A push to a branch without a pull request starts no checks. The lint, documentation and implementation workflows are reusable parts without triggers of their own, except for manual runs. On main, the Documentation Pages workflow builds the documentation instead, so that it is not built twice.
+
+`tools/ci_scope.py` selects the checks from the changed files. It omits a check only if the change cannot affect its result, and it selects everything if the change is unknown.
+
+| Change                                                      | Tests                                                   | Documentation builds | Reference performance |
+| :---------------------------------------------------------- | :------------------------------------------------------ | :------------------: | :-------------------: |
+| Documentation only (`docs/` and Markdown files in the root) | Complete tests on Linux with the primary Python version | If affected          | No                    |
+| Tests or development tools                                  | Full matrix and all compatibility jobs                  | If affected          | If affected           |
+| Package source, dependencies or the lock                    | Full matrix and all compatibility jobs                  | Yes                  | Yes                   |
+| Any other file                                              | Full matrix and all compatibility jobs                  | If affected          | If affected           |
+
+The full matrix contains the supported Python versions on Linux and Windows. The release workflow always runs every check. The job `CI result` always reports a result and accepts only the omissions that the selection intends. It is the required check for the branch protection.
+
+Every job has a time limit. The installation of native Ubuntu packages has a limit for each of three attempts, because an installation without a limit once blocked a job. Actions of the GitHub organization use their major version; the third-party action for uv uses a fixed commit.
+
 ### Development and maintenance workflow
 
 Follow the [development methodology](https://hermesbaby.github.io/engineering-handbook/02-methodology.html) for all development increments, including Initial Assessment, Definition of Ready, the conditional feasibility activity and feedback paths. During development of the first production-grade version, make incremental commits for minor steps and use feature branches for major steps. Integrate completed feature branches with merge commits into the default branch (main) after successful applicable tests; no pull requests during this phase. Keep commits coherent and reviewable, preserve the history of incremental work and keep the default branch buildable. The implementation and release acceptance gates remain mandatory.
@@ -69,7 +87,7 @@ Create and maintain a root CONTRIBUTING.md linked from README, covering onboardi
 
 Maintain readable Markdown source, including vertically aligned pipe-table separators and delimiter rows, and consistent Python source structure, imports and formatting. The root Markdownlint CLI2 configuration and Ruff configuration in pyproject.toml are authoritative. Markdownlint is a development-only npm dependency locked by package-lock.json; Ruff is a development-only uv dependency locked by uv.lock. Node.js is not a runtime dependency.
 
-Run independent, non-mutating Markdown lint and Python lint/format checks in GitHub Actions on pushes and pull requests that affect their input files, configuration, tooling locks or workflow definitions. Both workflows also support manual runs. Documentation builds and implementation tests remain independent, with their own path filters. Applicable quality checks must pass before integration; a lint check is not a replacement for strict documentation builds or behavioral tests.
+Run independent, non-mutating Markdown lint and Python lint/format checks in GitHub Actions for every pull request and every integration into main. Both workflows also support manual runs. Documentation builds and implementation tests follow the [selection of CI checks](#selection-of-ci-checks). Applicable quality checks must pass before integration; a lint check is not a replacement for strict documentation builds or behavioral tests.
 
 Use the same configurations locally and in CI. The optional committed VS Code workspace recommends compatible extensions and enables safe fixes on save. Preserve original historical experiment evidence and deliberate parser fixture inputs through narrow, documented exclusions. Fix violations by default; do not broaden exclusions to bypass checks. CONTRIBUTING.md describes the conventions and commands for everyone; root AGENTS.md is the canonical AI instruction file and CLAUDE.md delegates to it.
 
@@ -83,7 +101,7 @@ Each directive increment contributes a useful live invocation to the binder (for
 
 #### Required dogfood build targets
 
-The documentation workflow at `.github/workflows/docs.yml` builds independent HTML/PDF matrix jobs for changes to documentation, production code, the workflow, its TinyTeX setup script and relevant dependency configuration. It supports manual dispatch and reusable invocation; the Pages workflow invokes it for the same path-filtered pushes to main. Install the locked project environment via uv. The TinyTeX setup script pins the release archive and checks its SHA-256, installs required packages, verifies the tool paths and records the actual revisions. Both successful outputs are uploaded separately (sphinx-tracey-html and sphinx-tracey-pdf); job-specific diagnostics and environment manifests are uploaded even on failure. The intermediate Tracey-enabled builds do not constitute full dogfooding without Filetree. The release workflow requires both extensions and complete current acceptance coverage.
+The documentation workflow at `.github/workflows/docs.yml` builds independent HTML/PDF matrix jobs for changes to documentation, production code, the workflow, its setup scripts and relevant dependency configuration. It supports manual dispatch and reusable invocation: the CI workflow invokes it for pull requests, and the Pages workflow invokes it for path-filtered pushes to main. Install the locked project environment via uv. The TinyTeX setup script pins the release archive and checks its SHA-256, installs required packages, verifies the tool paths and records the actual revisions. Both successful outputs are uploaded separately (sphinx-tracey-html and sphinx-tracey-pdf); job-specific diagnostics and environment manifests are uploaded even on failure. The intermediate Tracey-enabled builds do not constitute full dogfooding without Filetree. The release workflow requires both extensions and complete current acceptance coverage.
 
 The same documentation source tree and release candidate shall produce both outputs. Configure the LaTeX document explicitly in docs/conf.py with root_doc, target sphinx-tracey.tex, document type/theme howto, and pdflatex as the selected engine. The compact article-style document includes the complete toctree, not only selected pages. The cover, running header and footer follow the [documentation identity and provenance convention](../../05-development-and-maintenance/01-engineering-tailoring.md#pdf-document-identity); these repository-local LaTeX customizations do not change Tracey semantics.
 

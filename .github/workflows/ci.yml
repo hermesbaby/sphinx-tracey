@@ -1,0 +1,77 @@
+# The single entry point for the checks of a change (design section 7).
+#
+# A pull request and its integration are each checked once. tools/ci_scope.py
+# omits only checks that the changed files cannot affect. "CI result" is the
+# check that the branch protection requires; it always reports a result.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  scope:
+    name: Select the affected checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tests: ${{ steps.scope.outputs.tests }}
+      documentation: ${{ steps.scope.outputs.documentation }}
+      performance: ${{ steps.scope.outputs.performance }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: scope
+        env:
+          # The first parent of the merge candidate is the target branch.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci_scope.py "$BASE" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+
+  markdown-lint:
+    uses: ./.github/workflows/markdown-lint.yml
+
+  python-lint:
+    uses: ./.github/workflows/python-lint.yml
+
+  # Documentation Pages builds and publishes the pushed default branch.
+  documentation:
+    needs: scope
+    if: github.event_name != 'push' && needs.scope.outputs.documentation == 'true'
+    uses: ./.github/workflows/docs.yml
+
+  implementation:
+    needs: scope
+    uses: ./.github/workflows/implementation.yml
+    with:
+      tests: ${{ needs.scope.outputs.tests }}
+      performance: ${{ needs.scope.outputs.performance == 'true' }}
+
+  result:
+    name: CI result
+    needs: [scope, markdown-lint, python-lint, documentation, implementation]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Require every selected check
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+        run: python3 tools/check_ci_result.py

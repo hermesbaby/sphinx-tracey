@@ -183,3 +183,21 @@ SHA-256 of the source distribution `sphinx_tracey-2026.12.31.1.tar.gz`:
 **Limitation.** The rendered HTML and PDF of the release run exist only as CI artifacts, which GitHub deletes after its retention period. They were not archived separately.
 
 **PDF check of this record.** The first version of this record failed the strict PDF check: a listing in the user guide exceeded the page height by 0.62 pt after a text change, and a checksum table exceeded the page width. The checksums are now listings, and the user guide keeps the independently corrected version from `fb37193` on the default branch, which shows the tutorial in two steps. The check and the listing layout are unchanged. A local experiment with five padding values shows that the height problem depends on the position of the page break and can return after unrelated changes. A layout correction for listings that continue on the next page remains open.
+
+## Necessary CI checks — 2026-12-31
+
+The product owner asked whether every CI check is necessary for every change. Pull request 3, which contains the release record, was integrated by merge `1ece8ac` before this increment.
+
+**Measurement.** Between 2026-12-30 and the morning of 2026-12-31 the implementation workflow ran 56 times. In 29 runs only documentation had changed, and in 11 further runs only documentation and tests. One run used 59 to 65 runner minutes; the tests on Windows took more than half of them and the reference performance 7 to 8.5 minutes. Each state of a pull request was checked twice, by the push and by the pull request, and once more after the integration. A change of one sentence therefore used about 190 runner minutes.
+
+**Findings and decisions.**
+
+- The second run for each pull request state added no information. Branch pushes no longer start checks.
+- A documentation change cannot affect Windows, older Python versions, the installed package or the performance. It now runs the complete tests once, on Linux with the primary Python version, because many tests read the documentation.
+- The performance measurement now runs only if package source, dependencies or the measurement itself change.
+- For changes to source, tests, tools or dependencies, the full matrix with all three Python versions on both platforms is unchanged. The release workflow is unchanged and always complete.
+- The comparison with the old binder structure applied to one former branch only. The step and its tool are removed.
+
+**Reliability.** Every job has a time limit. The installation of Ubuntu packages is stopped after a limit and repeated up to three times; a simulation with stand-in commands covers success, one blocked attempt and permanent failure. All GitHub actions now use versions on Node.js 24.
+
+The expected use for a documentation change is below 10 runner minutes for each run. Confirm this with the first documentation-only pull request.
