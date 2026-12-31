@@ -2,9 +2,11 @@
 
 ![sphinx-tracey logo](https://raw.githubusercontent.com/hermesbaby/sphinx-tracey/main/docs/_static/branding/sphinx-tracey-logo.svg)
 
-Pronounced *“Sphinx, trace why!”*
+> “Sphinx, trace why!”
 
 **Trace what. Understand why.**
+
+sphinx-tracey is called **Tracey** for short, pronounced like the first name.
 
 [Online documentation](https://hermesbaby.github.io/sphinx-tracey/) · [Complete specification (PDF)](https://hermesbaby.github.io/sphinx-tracey/sphinx-tracey.pdf)
 

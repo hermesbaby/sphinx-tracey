@@ -184,6 +184,10 @@ SHA-256 of the source distribution `sphinx_tracey-2026.12.31.1.tar.gz`:
 
 **PDF check of this record.** The first version of this record failed the strict PDF check: a listing in the user guide exceeded the page height by 0.62 pt after a text change, and a checksum table exceeded the page width. The checksums are now listings, and the user guide keeps the independently corrected version from `fb37193` on the default branch, which shows the tutorial in two steps. The check and the listing layout are unchanged. A local experiment with five padding values shows that the height problem depends on the position of the page break and can return after unrelated changes. A layout correction for listings that continue on the next page remains open.
 
+## Short name and slogan — 2026-12-31
+
+The product owner decided that the short name of the tool is Tracey, pronounced like the first name. “Sphinx, trace why!” is the slogan and no longer the pronunciation. The README and the documentation landing page are adjusted accordingly. The PDF cover already shows the sentence as the slogan and is unchanged. The package, repository and command remain `sphinx-tracey`.
+
 ## Necessary CI checks — 2026-12-31
 
 The product owner asked whether every CI check is necessary for every change. Pull request 3, which contains the release record, was integrated by merge `1ece8ac` before this increment.
