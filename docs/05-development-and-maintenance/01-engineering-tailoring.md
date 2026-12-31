@@ -286,6 +286,14 @@ Derive metadata from the actual checked-out Git repository, using the existing C
 
 Verify the metadata derivation against disposable Git repositories and the actual PDF, including the complete cover, running pages, page totals, hyperlinks and existing Tracey destinations. The documentation CI must fail on an incomplete or unreadable PDF. Review the rendered cover and representative interior pages when changing layout. The [software design](../03-specification/03-software-design/index.md) remains authoritative for build infrastructure and release gates.
 
+(decorative-icons)=
+
+### Decorative icons
+
+The binder uses named [Lucide](https://lucide.dev/) icons as decoration, for example in the reading paths of the landing page. A local Sphinx extension in `docs/_extensions/sphinx_icons/` renders them from a pinned, verified distribution. It is documentation infrastructure with a separate specification and separate tests; the Tracey package does not depend on it. An icon never replaces a word or a status. Do not place an icon directly before a relationship phrase or in a typed table column, because Tracey accepts only complete declarations there.
+
+Lucide icons are copyright of the Lucide Icons contributors and of Cole Bemis (Feather), under the ISC and MIT licenses. The published HTML contains the complete license text next to the icons.
+
 (figure-placement)=
 
 ### Figure placement

@@ -14,10 +14,8 @@ The initial scope excludes Unicode-to-icon mappings, icon fonts, online renderin
 
 - [Requirements](01-requirements.md): normative behavior and constraints.
 - [Design and authoring interface](02-design.md): local extension architecture, role syntax, resource lifecycle and decisions.
-- [Test specification](03-test-specification.md): planned verification scenarios and acceptance criteria.
+- [Test specification](03-test-specification.md): verification scenarios and acceptance criteria.
 
-## Status
+## Component boundary
 
-Initial specification, 2026-12-30. No extension implementation or verification is claimed. The next increment establishes a pinned upstream dependency, verifies feasibility with the current Sphinx and PDF toolchain, implements the agreed role with independent fixtures, and dogfoods it in the parent binder. The larger binder refactoring is a separate subsequent increment.
-
-The item identifiers in this binder are component-specific and distinct from the parent Tracey release items. This directory is not part of the parent publication or its Tracey semantic inventory; the binder can acquire its own Sphinx publication in a later increment if useful.
+The item identifiers in this binder are component-specific and distinct from the parent Tracey release items. This directory is not part of the parent publication or its Tracey semantic inventory.

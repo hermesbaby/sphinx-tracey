@@ -62,6 +62,10 @@ jobs:
             uv pip freeze --python .venv/bin/python
           } > docs/_build/ci/python-environment.txt
 
+      # Builds read only this verified archive and never download icons.
+      - name: Provide the pinned icon distribution
+        run: .venv/bin/python docs/_extensions/sphinx_icons/provider.py
+
       - name: Install native PlantUML renderer
         shell: bash
         run: |
@@ -121,6 +125,7 @@ jobs:
           test "$(command -v pdflatex)" = "$RUNNER_TEMP/tracey-tinytex/.TinyTeX/bin/x86_64-linux/pdflatex"
           test "$(command -v latexmk)" = "$RUNNER_TEMP/tracey-tinytex/.TinyTeX/bin/x86_64-linux/latexmk"
           .venv/bin/python -m pytest docs/_pdf/test_layout.py -q
+          .venv/bin/python -m pytest docs/_extensions/sphinx_icons -q -n auto
           .venv/bin/python -m sphinx -M latexpdf docs docs/_build -W --keep-going 2>&1 | tee docs/_build/ci/pdf.log
           grep -F '{sphinxhowto}' docs/_build/latex/sphinx-tracey.tex
           grep -Fq '\begin{figure}[htbp]' docs/_build/latex/sphinx-tracey.tex

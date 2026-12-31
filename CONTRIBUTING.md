@@ -42,12 +42,20 @@ python tools/check_installed_distributions.py dist
 Build strict HTML and article-style PDF using PlantUML and Graphviz on PATH for UML rendering, plus the pinned TinyTeX distribution and Inkscape
 on PATH for build-time SVG-to-PDF conversion. See the documentation workflow for setup.
 
+The binder uses icons from a pinned Lucide distribution. Provide it once and again after a change of the pin; the builds do not download it.
+
+```bash
+uv run --locked python docs/_extensions/sphinx_icons/provider.py
+```
+
 ```bash
 uv run --locked sphinx-build -M html docs docs/_build -W --keep-going
 uv run --locked sphinx-build -M latexpdf docs docs/_build -W --keep-going
 ```
 
 The documentation CI uses the locked environment and both Tracey and Filetree. Since Filetree is not yet available from the package registry, install the exact revision in requirements-dogfood.txt after `uv sync --locked` with `uv pip install --no-deps -r requirements-dogfood.txt`. Run the full tests using `uv run --no-sync pytest` and documentation builds with `TRACEY_DOCS_DOGFOOD=1` (set the equivalent environment variable in PowerShell). An intermediate local native toctree fallback is not full dogfood acceptance.
+The local icon extension has its own [specification](docs/_extensions/sphinx_icons/docs/index.md) and tests, which are not part of the Tracey test suite. Run them after a change of the extension: `uv run --locked pytest docs/_extensions/sphinx_icons -n auto`.
+
 For every new or materially changed Tracey directive, add a meaningful, live invocation to the project documentation in the same increment. Verify the actual rendered result in HTML and PDF, including specified omission for builder-specific directives, and keep independent fixtures. A fenced example is not dogfooding. See the [directive dogfooding gate](docs/05-development-and-maintenance/01-engineering-tailoring.md#directive-dogfooding).
 
 CI checks are non-mutating and must pass for the affected change. They run for pull requests and for main, not for other branch pushes; open a draft pull request to run them early. A nightly run on main covers the remaining Python versions and platforms. The [selection of CI checks](docs/03-specification/03-software-design/05-infrastructure-and-release.md#selection-of-ci-checks) describes what each kind of change runs. The reusable Documentation workflow verifies both rendered formats and assembles a preview site artifact. The Documentation Pages workflow invokes it for relevant main-branch pushes and manual main runs, then publishes the verified site; it does not authorize software releases.
