@@ -57,12 +57,12 @@ The software baseline includes 70 software requirements, 56 test scenarios and 2
 
 ## Find your reading path
 
-- **Discover Tracey:** [Product overview](01-overview/index.md) — one complete example, the benefits and the capabilities; a [comparison with alternatives](01-overview/06-solution-comparison.md) follows at the end.
-- **Learn or use Tracey:** [User documentation](02-user-documentation/index.md) — tutorial, practical workflows and reference.
-- **Integrate or develop Tracey:** [Product specification](03-specification/index.md) — requirements, architecture and interfaces.
-- **Review or audit:** [Verification and assurance](04-verification-and-assurance/index.md) — test specification and evidence.
-- **Maintain Tracey:** [Development and maintenance](05-development-and-maintenance/index.md) — project tailoring, current status, work and findings.
-- **Explore future directions:** [Evolution](06-evolution/index.md) — strategy and historical decisions.
+- {icon}`compass` **Discover Tracey:** [Product overview](01-overview/index.md) — one complete example, the benefits and the capabilities; a [comparison with alternatives](01-overview/06-solution-comparison.md) follows at the end.
+- {icon}`book-open` **Learn or use Tracey:** [User documentation](02-user-documentation/index.md) — tutorial, practical workflows and reference.
+- {icon}`blocks` **Integrate or develop Tracey:** [Product specification](03-specification/index.md) — requirements, architecture and interfaces.
+- {icon}`shield-check` **Review or audit:** [Verification and assurance](04-verification-and-assurance/index.md) — test specification and evidence.
+- {icon}`wrench` **Maintain Tracey:** [Development and maintenance](05-development-and-maintenance/index.md) — project tailoring, current status, work and findings.
+- {icon}`telescope` **Explore future directions:** [Evolution](06-evolution/index.md) — strategy and historical decisions.
 
 The shared [Engineering Handbook](https://hermesbaby.github.io/engineering-handbook/) is the authoritative resource for common methodology, standards, conventions and playbooks.
 

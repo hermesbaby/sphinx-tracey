@@ -1,6 +1,6 @@
 # Test specification
 
-All scenarios below are planned; no execution or acceptance is recorded. Use independent fixtures in addition to the live parent-binder dogfood example.
+`test_icons.py` in the extension directory contains the executable tests for these scenarios. They use independent fixtures in addition to the live parent-binder dogfood example.
 
 ## ^ICON-TST-001 — Provider and role
 
@@ -24,4 +24,4 @@ Build the same representative fixture with the existing pdfLaTeX/TinyTeX pipelin
 
 Verifies ICON-010, ICON-012 and the integration aspects of ICON-004.
 
-Build a fixture containing headings with engineering identifiers, typed relationships, references, tables and plain text with and without decorative icon roles. Compare definitions, semantic relationships, reference ownership, diagnostics and native destinations; only intentional source-coordinate and presentation differences are allowed. The icon names and generated assets add no engineering items or edges. Verify a meaningful live icon invocation in the parent binder through strict HTML and actual compiled PDF builds. Check that the component specification remains separate from the parent semantic inventory and release coverage, and that the Tracey wheel and runtime dependencies do not acquire icon assets or icon-specific dependencies.
+Build a fixture containing headings with engineering identifiers, typed relationships, references, tables and plain text with and without decorative icon roles. Compare definitions, semantic relationships, reference ownership, diagnostics and native destinations; only intentional source-coordinate and presentation differences are allowed. The icon names, the catalog and generated assets add no engineering items or edges. Confirm the documented limit that an icon directly before a relationship phrase leaves a generic reference. Verify a meaningful live icon invocation in the parent binder through strict HTML and actual compiled PDF builds. Check that the component specification remains separate from the parent semantic inventory and release coverage, and that the Tracey wheel and runtime dependencies do not acquire icon assets or icon-specific dependencies.

@@ -18,7 +18,7 @@ from _pdf.layout import paginate_pdf_tables, prepare_pdf
 
 project = "sphinx-tracey"
 author = "sphinx-tracey contributors"
-extensions = ["myst_parser", "sphinxcontrib.plantuml"]
+extensions = ["myst_parser", "sphinxcontrib.plantuml", "_extensions.sphinx_icons"]
 plantuml_output_format = "svg_img"
 plantuml_latex_output_format = "svg_pdf"
 if find_spec("sphinx_filetree") is not None:
