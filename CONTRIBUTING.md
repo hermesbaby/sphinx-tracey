@@ -120,6 +120,23 @@ Use the dedicated table prettifier command for aligned tables and inspect the re
 Other editors and AI agents remain subject to the same repository rules and CI gates.
 Use the CLI versions for authoritative checks; editor extension versions may differ.
 
+## VS Code extension of Tracey
+
+The sources of the extension are in `editors/vscode/`, with their own npm lock. Run its checks there:
+
+```bash
+npm ci
+npm run check
+npm test
+npm run test:editor
+npm run package
+```
+
+`npm run test:editor` downloads VS Code and needs a display; on Linux without one, use `xvfb-run -a`.
+The grammar of the extension is a port (ADR-027). After a change of the identifier or declaration grammar,
+the vocabulary or the source adapters, `tests/integration/test_vscode_extension.py` fails. Update its expectations
+with `TRACEY_UPDATE_VSCODE=1`, review the difference and adapt the extension until `npm test` passes.
+
 ## Feasibility, source safety and release
 
 Keep fixture experiments isolated from authored documentation, and record exact platform/dependency

@@ -9,6 +9,7 @@ This guide describes current user-facing functionality unless explicitly marked 
 - [Engineering workflows and practices](03-engineering-workflows.md)
 - [Working across projects](04-distributed-traceability.md)
 - [Exports and analysis](05-exports-and-analysis.md)
+- [Navigating in VS Code](06-editor-navigation.md)
 
 ~~~{toctree}
 :hidden:
@@ -18,4 +19,5 @@ This guide describes current user-facing functionality unless explicitly marked 
 03-engineering-workflows
 04-distributed-traceability
 05-exports-and-analysis
+06-editor-navigation
 ~~~

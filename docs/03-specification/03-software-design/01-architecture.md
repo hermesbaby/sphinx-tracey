@@ -24,6 +24,8 @@ flowchart TD
 
 This illustrates logical dependencies. The implemented Sphinx event integration is in extension.py; its compatibility and complete acceptance remain subject to the recorded gates. The registry and relationship core must be builder-independent. Generated links or labels from Tracey's own views or other protected content are not authored occurrences. REQ-050 explicitly admits eligible datatemplate-rendered document structures.
 
+The VS Code extension in `editors/vscode/` is a separate consumer of the same authored sources, not a part of this processing chain (ADR-027). It has its own source readers and an index in memory. It shares no code and no state with the Sphinx extension; common expectations connect both implementations. It uses an `index.tracey.json` of a build only as an optional input.
+
 ## 2. Terminology and model
 
 | Term                | Definition                                                                                                                                                                   |

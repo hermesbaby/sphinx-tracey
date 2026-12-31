@@ -225,6 +225,16 @@ Accepted. **Context:** A Git inventory may share a repository or storage branch 
 
 **Consequences:** No change to encoding, branch selection, storage-ref configuration or TIF wire contracts. REQ-030 and TST-55 specify and verify the layout.
 
+### ^ADR-027 — Editor navigation with an independent source index
+
+Accepted, 2026-12-31. **Context:** Authors need to follow identifiers while they write. An index of a Sphinx build describes saved files only, and it requires an installed and configured Sphinx environment. The index file is derived and read-only (ADR-014), so an editor must not update it.
+
+**Decision:** The VS Code extension derives its own index in memory from the sources, in TypeScript and without Sphinx or Python. It contains a port of the lexical grammar, the declaration grammar and the placement rules, and a tolerant reader for each source format. It determines the owner of a declaration, but it exposes no scopes. It never writes an index in the interchange format, because a partial index with the canonical name could be mistaken for the result of a build. It reads literal settings from `conf.py` without executing the file. The sources of the extension are in `editors/vscode/` of this repository, so that one change can adapt the grammar, the extension and their tests together.
+
+**Alternatives:** A language server in Python reuses the grammar, but it needs a Python environment on every workstation and still has to parse unsaved text without a build. Rebuilding with Sphinx on each save needs the complete documentation environment and does not include unsaved text. Reading only an existing index gives outdated positions as soon as the author edits. A separate repository allows the grammar and its port to diverge unnoticed between releases.
+
+**Consequences:** Two implementations of one grammar exist. This duplication is accepted only together with the tests of TST-57, which derive all expectations from Tracey and fail in both directions (RSK-017). Tolerant readers may find a reference in a construct that a build rejects; the build remains the authority. Generated items and items of other projects are visible only through an existing index. Node.js is necessary to develop the extension, but not to use or develop the Python package. The extension is not part of the wheel. See REQ-071 and REQ-072.
+
 ### Interchange contract refinements
 
 The [normative TIF wire contract](../05-interface-specifications/01-tracey-interchange-format.md) refines ADR-014 through ADR-019 for REQ-054 through REQ-060. The schema is a package resource, with a value-level format/version discriminator and closed record shapes. Keep collection (physical byte witnesses, scope/placement/ownership), graph evaluation, interchange projection, structural and semantic validation, and publication as distinct components. The collection produces authoritative fragments and markers while retaining the legacy renderer/allocator contract. The projection consumes those facts and the existing semantic model rather than re-reading mutable sources or reconstructing a doctree. Schema and semantic validation are reusable outside Sphinx; no network, Git or Sphinx dependency is required to validate a TIF file structurally. Explicit source verification is a separate capability.
