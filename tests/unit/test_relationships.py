@@ -356,6 +356,19 @@ LANGUAGE_CASES = [
         "risolve",
         "è risolta da",
     ),
+    (
+        "is-in",
+        "is in",
+        None,
+        "ist in",
+        None,
+        "est dans",
+        None,
+        "está en",
+        None,
+        "è in",
+        None,
+    ),
 ]
 
 

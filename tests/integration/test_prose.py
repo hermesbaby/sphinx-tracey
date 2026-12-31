@@ -303,3 +303,41 @@ def test_problem_resolution_inverse_table_headers(site):
     assert result.edges == {
         ("CHG-1", type_, "ISS-1") for type_ in ("fixes", "solves", "resolves")
     }
+
+
+def test_status_model_with_is_in(site):
+    """TST-15, TST-17, TST-40 (REQ-018, REQ-019, REQ-052): items are in a state."""
+    result = site.model(
+        """\
+        # Title
+
+        ^ST_todo Work remains.
+
+        ^ST_done Work is complete.
+
+        | Work package | Is in | Result |
+        |---|:---:|---|
+        | ^WP-01 First | ST_done | Text |
+        | ^WP-01a Follow-up | ST_todo | After WP-01 |
+
+        ^G-1 **Baseline: passed (2026-12-27).** Is in ST_done. Reviewed in WP-01.
+
+        ## ^RF-001 — Finding
+
+        - Severity: Low.
+        - Is in ST_done. Verified by CI.
+        - Work package: WP-01.
+
+        ## Ordinary text
+
+        Tracey is in maintenance. WP-01 is in progress. Is in use.
+        """,
+        strict=True,
+    )
+    assert result.statuscode == 0, result.warnings
+    assert {edge for edge in result.edges if edge[1] == "is-in"} == {
+        ("WP-01", "is-in", "ST_done"),
+        ("WP-01a", "is-in", "ST_todo"),
+        ("G-1", "is-in", "ST_done"),
+        ("RF-001", "is-in", "ST_done"),
+    }

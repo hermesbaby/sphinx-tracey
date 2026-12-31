@@ -1,4 +1,4 @@
-# WP-1 round 2: lexical families, specialized scopes and source adapters
+# `WP-1` round 2: lexical families, specialized scopes and source adapters
 
 **Status:** materially extended feasibility evidence for EXP-01, EXP-02 and EXP-09. The mechanisms have now been demonstrated on two concrete dependency stacks. No production implementation, broad supported-version range, complete semantic parity or release acceptance is claimed.
 
@@ -59,4 +59,4 @@ The prototypes provide feasibility evidence for this separation. They are not re
 - EXP-09: Complete rST grid/simple table and include variants, native role/target/footnote protection; bind CSV physical source, header options, exact effective dialect and inline cell origins automatically to directive invocations; expand encoding/BOM handling according to supported source policy. Integrate the format-normalized semantic model and multi-format allocator, verify typed edge parity and actual Tracey links. The native colon-fenced eval-rst exception remains OD-11, requiring owner approval if the requirement is changed.
 - Full supported-version range and Linux/Windows matrix, actual Tracey PDF link verification and production dogfooding are not proven by these probes.
 
-Recommend starting the independent package/test infrastructure and EXP-03/EXP-04 feasibility with the demonstrated adapter direction, while keeping the remaining WP-1 integration gates explicit. Do not freeze or close OD-01, OD-02 or OD-11 solely on these selected results.
+Recommend starting the independent package/test infrastructure and EXP-03/EXP-04 feasibility with the demonstrated adapter direction, while keeping the remaining `WP-1` integration gates explicit. Do not freeze or close OD-01, OD-02 or OD-11 solely on these selected results.

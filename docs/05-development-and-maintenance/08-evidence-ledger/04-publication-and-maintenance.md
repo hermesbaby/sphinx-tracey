@@ -34,7 +34,7 @@ The product owner asked to bring the refined article argument into the binder: d
 
 ## Release-readiness reassessment — 2026-12-30
 
-Initial Assessment on resuming the G4 work. Assessed baseline: Tracey `19723d4f5de873651dfe58eb4cc2ccc1e34b6bb1`, Handbook `995d9841f640bc624942394b8dd21ac568421fd1`. The handover revision `0b4264ec27beef859de4661748ff54a243115e5d` is superseded by ten documentation and publication merges. They leave `src/` unchanged and add one development-only dependency (`sphinx-material`); the runtime dependency declarations are unchanged.
+Initial Assessment on resuming the G-4 work. Assessed baseline: Tracey `19723d4f5de873651dfe58eb4cc2ccc1e34b6bb1`, Handbook `995d9841f640bc624942394b8dd21ac568421fd1`. The handover revision `0b4264ec27beef859de4661748ff54a243115e5d` is superseded by ten documentation and publication merges. They leave `src/` unchanged and add one development-only dependency (`sphinx-material`); the runtime dependency declarations are unchanged.
 
 **Integration evidence.** The entries above for 2026-12-30 describe their CI and deployment gates as pending. The following post-integration runs all completed successfully, as did the triggered Markdown and Python lint runs. Path filters did not select the implementation workflow for two merges.
 
@@ -63,7 +63,7 @@ The implementation run on `19723d4` includes the Linux and Windows suites, compl
 
 **Record verification.** Strict local trace extraction of this record preserves all 303 combined identities and 874 canonical relationships of `19723d4`, without diagnostics or pending identifiers. Only the scopes of the two rechecked findings changed. Applicable CI remains the integration gate.
 
-**Disposition.** WP-18 stays open on its external prerequisites only, and G4 is not accepted. WP-19 remains unauthorized.
+**Disposition.** WP-18 stays open on its external prerequisites only, and G-4 is not accepted. WP-19 remains unauthorized.
 
 ## Footnote syntax coexistence — 2026-12-30
 
@@ -71,11 +71,11 @@ The product owner approved four changes after a review of caret definitions besi
 
 **Integration evidence.** Merge [caa6266](https://github.com/hermesbaby/sphinx-tracey/commit/caa62661760f90dd3fca22f2396030789b60689a) passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52800416353), [Documentation Pages](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52800416379), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52800416250) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52800416333). RF-022 is closed.
 
-**Source baseline for G4.** The release-readiness reassessment above assessed `19723d4` and states that `src/` is unchanged since the handover revision. This no longer applies: `caa6266` changes `src/sphinx_tracey/parser.py` and `src/sphinx_tracey/collector.py`. Use `caa62661760f90dd3fca22f2396030789b60689a` as the source baseline for the remaining G4 work. Its implementation run includes the Linux and Windows suites, complementary execution, all six installed-distribution combinations, the newer dependency stack, the reference performance gate and the release dry run. The dependency declarations and the lock are unchanged. The external authority controls, the advisory data and the Handbook snapshots were not rechecked for this update; the reassessment remains their latest record. WP-18 stays open on its external prerequisites, G4 is not accepted and WP-19 remains unauthorized.
+**Source baseline for G-4.** The release-readiness reassessment above assessed `19723d4` and states that `src/` is unchanged since the handover revision. This no longer applies: `caa6266` changes `src/sphinx_tracey/parser.py` and `src/sphinx_tracey/collector.py`. Use `caa62661760f90dd3fca22f2396030789b60689a` as the source baseline for the remaining G-4 work. Its implementation run includes the Linux and Windows suites, complementary execution, all six installed-distribution combinations, the newer dependency stack, the reference performance gate and the release dry run. The dependency declarations and the lock are unchanged. The external authority controls, the advisory data and the Handbook snapshots were not rechecked for this update; the reassessment remains their latest record. WP-18 stays open on its external prerequisites, G-4 is not accepted and WP-19 remains unauthorized.
 
 ## Local icon extension specification — 2026-12-30
 
-The product owner selected explicit Lucide named roles rather than Unicode mappings, with a locally maintained Sphinx extension under `docs/_extensions/sphinx_icons/`. Its minimal component specification lives in `docs/_extensions/sphinx_icons/docs/`. The provider is a pinned upstream distribution outside the extension source, and used SVGs must be copied into generated publications or embedded as vectors in the PDF so that reading is independent of network access. The component binder is separate from the parent publication and Tracey release traceability baseline. Implementation, version selection, feasibility evidence, strict HTML/PDF verification and dogfooding remain open; the proposed larger binder reorganization follows separately. No new Tracey runtime requirement, G4 disposition or publication authorization is introduced.
+The product owner selected explicit Lucide named roles rather than Unicode mappings, with a locally maintained Sphinx extension under `docs/_extensions/sphinx_icons/`. Its minimal component specification lives in `docs/_extensions/sphinx_icons/docs/`. The provider is a pinned upstream distribution outside the extension source, and used SVGs must be copied into generated publications or embedded as vectors in the PDF so that reading is independent of network access. The component binder is separate from the parent publication and Tracey release traceability baseline. Implementation, version selection, feasibility evidence, strict HTML/PDF verification and dogfooding remain open; the proposed larger binder reorganization follows separately. No new Tracey runtime requirement, G-4 disposition or publication authorization is introduced.
 
 ## Documentation architecture refactoring — 2026-12-30
 
@@ -107,7 +107,7 @@ The preflight now accepts the tag rules. It cannot complete in the assessment en
 - complete preflight output from an environment with access to the public API
 - administrator view of the `pypi` environment with the required reviewer, disabled administrator bypass and `v*` as the only deployment policy, of type tag
 
-No release tag, GitHub release or PyPI upload exists. A pending publisher does not reserve the project name. WP-18 and G4 remain open, and WP-19 remains unauthorized.
+No release tag, GitHub release or PyPI upload exists. A pending publisher does not reserve the project name. WP-18 and G-4 remain open, and WP-19 remains unauthorized.
 
 ## Product overview for new readers — 2026-12-30
 
@@ -119,9 +119,9 @@ An executable test covers the overview example, including the documented diagnos
 
 (g4-acceptance-2026-12-31)=
 
-## G4 acceptance — 2026-12-31
+## G-4 acceptance — 2026-12-31
 
-The product owner closed RF-019, WP-18 and G4 and authorized the first production release on 2026-12-30. This record supersedes the outstanding items in the release-control evidence above.
+The product owner closed RF-019, WP-18 and G-4 and authorized the first production release on 2026-12-30. This record supersedes the outstanding items in the release-control evidence above.
 
 **External controls.** The tag rulesets and the pending publisher are unchanged since that record. The manual [Release Controls run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52856591769) on `fff1f8d` completed the public preflight: the tag rules, the required reviewer and `v*` as the only deployment policy of type tag are present. The product owner checked the remaining private settings as administrator, namely the identity of the reviewer and the disabled administrator bypass, and confirmed them by statement. No screenshot of these two settings exists.
 
@@ -137,7 +137,7 @@ The product owner closed RF-019, WP-18 and G4 and authorized the first productio
 | OD-10   | Decided: publisher, protected tags and full CI are in place; the release smoke test follows in WP-19 |
 | RSK-011 | Mitigated by the verified controls; recheck with the published distributions in WP-19                |
 | WP-18   | Accepted                                                                                             |
-| G4      | Passed                                                                                               |
+| G-4     | Passed                                                                                               |
 | WP-19   | Authorized                                                                                           |
 
 **Release documentation.** The README becomes the description on PyPI. Its links and logo now use absolute addresses, because relative targets do not work there.
@@ -152,7 +152,7 @@ The product owner decided before the first release to move the project's own bui
 
 The new build-environment tests failed before the change and pass afterwards. Local runs without PDF scenarios passed on Python 3.14.6 and 3.12.3 with 1,082 tests each and one renderer omission. The advisory data for all 39 runtime packages of the newer stack listed no known vulnerability on 2026-12-31. This is a dated database result, not proof of absence. RF-020 records the remaining risk on Python 3.12.
 
-The G4 acceptance above refers to the earlier build environment. Release the revision that contains this change only after its own post-integration CI has passed, including HTML, PDF and the reference performance gate. Earlier performance measurements used Python 3.12 and are not directly comparable.
+The G-4 acceptance above refers to the earlier build environment. Release the revision that contains this change only after its own post-integration CI has passed, including HTML, PDF and the reference performance gate. Earlier performance measurements used Python 3.12 and are not directly comparable.
 
 (first-production-release-2026-12-31)=
 
@@ -183,3 +183,13 @@ SHA-256 of the source distribution `sphinx_tracey-2026.12.31.1.tar.gz`:
 **Limitation.** The rendered HTML and PDF of the release run exist only as CI artifacts, which GitHub deletes after its retention period. They were not archived separately.
 
 **PDF check of this record.** The first version of this record failed the strict PDF check: a listing in the user guide exceeded the page height by 0.62 pt after a text change, and a checksum table exceeded the page width. The checksums are now listings, and the user guide keeps the independently corrected version from `fb37193` on the default branch, which shows the tutorial in two steps. The check and the listing layout are unchanged. A local experiment with five padding values shows that the height problem depends on the position of the page break and can return after unrelated changes. A layout correction for listings that continue on the next page remains open.
+
+## Work packages, gates and states as items — 2026-12-31
+
+The product owner decided that work packages and gates become items and that they and the review findings share a lightweight [status model](../06-development-plan.md#status-model). The new built-in relationship type `is-in` with the phrase “is in” and its equivalents in the other four languages connects an item to its state (REQ-019, TST-15). It has no inverse phrase.
+
+**Identifiers.** The gates are now written with a separator, for example G-1 instead of the former spelling without it. This also applies to the earlier entries of this ledger; their statements are unchanged. Shortened lists of work packages are written in full so that every work package is a reference. The feasibility probes `WP-1` and `WP-2` are not work packages and appear as code. Former heading addresses remain available.
+
+**States.** Two states are sufficient: ST_todo and ST_done. They replace the former status column of the development plan and the status line of the findings. The former values, such as implemented, verified, accepted or approved, all describe work that was completed with the passed gates. WP-02 was still marked with open acceptance, although the later gates include it; it is now done. Two items remain open: WP-19, because the repository protections are not configured, and RF-020, because the correction is not available for Python 3.12.
+
+**Verification.** The new vocabulary and status-model tests failed before the change and pass afterwards. A comparison of the exported models before and after the change shows 32 new items, no removed item and no lost relationship. Each of the 52 work packages, gates and findings has exactly one state. Applicable CI remains the integration gate.

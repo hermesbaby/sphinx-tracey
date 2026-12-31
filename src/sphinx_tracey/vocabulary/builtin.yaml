@@ -503,3 +503,15 @@ relationships:
       it:
       - è risolto da
       - è risolta da
+  is-in:
+    forward:
+      en:
+      - is in
+      de:
+      - ist in
+      fr:
+      - est dans
+      es:
+      - está en
+      it:
+      - è in

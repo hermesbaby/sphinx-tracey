@@ -1,4 +1,4 @@
-# WP-2: native links and allocation mechanisms
+# `WP-2`: native links and allocation mechanisms
 
 **DR;TL:** Native pending cross-references resolve the selected exact-case links in both HTML and compiled PDF; deterministic edits from prevalidated byte ranges work on disposable mixed-format files. EXP-03 and EXP-04 are still open.
 

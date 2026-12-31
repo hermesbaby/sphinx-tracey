@@ -75,6 +75,6 @@ Raw reproducibility sources, pinned dependency list and outputs are under `_list
 
 The updated active specification binder built successfully with `python -m sphinx -W -E -b html docs <output>` using the pinned Python dependencies, native toctree and MyST (no unimplemented Tracey and no sphinx-filetree installation). The initial bootstrap build failed on the existing `mermaid` Pygments lexer name; the design's Mermaid source remains a literal `text` fence to preserve the diagram source without requiring a diagram renderer in the bootstrap. The successful rebuild output is preserved in `binder-html.log`. This is not the final strict two-extension dogfood gate or PDF verification.
 
-## WP-1 follow-up
+## `WP-1` follow-up
 
-The same EXP-09 runner was rerun with the pinned TinyTeX distribution. Native HTML and actual PDF compilation passed. See the [WP-1 record](01-02-09-parser-provenance.md) for the retained log, parser observation, selected scope/source range evidence and remaining gates. The initial failed PDF result above remains historical evidence; full Tracey semantic and output parity remain open.
+The same EXP-09 runner was rerun with the pinned TinyTeX distribution. Native HTML and actual PDF compilation passed. See the [`WP-1` record](01-02-09-parser-provenance.md) for the retained log, parser observation, selected scope/source range evidence and remaining gates. The initial failed PDF result above remains historical evidence; full Tracey semantic and output parity remain open.

@@ -28,7 +28,7 @@ uv sync --locked --python 3.14
 npm ci
 ```
 
-Run the applicable non-mutating checks before integration. The traceability completeness assertions in tests/unit/test_traceability.py require every release-allocated requirement and scenario to be traced. G3b added the inventory federation and published-index requirements and scenarios; the implementation is integrated. Reverify the expanded baseline in WP-16. The exact-gap regression records any not-yet-traced items until their implementation and test traces exist. The ordinary CI and release gate run the full suite with `--runxfail` to prevent masked failures. The installed-distribution matrix exercises each candidate wheel and source distribution without a release tag, across the documented runtime versions. Do not remove or suppress other failing checks.
+Run the applicable non-mutating checks before integration. The traceability completeness assertions in tests/unit/test_traceability.py require every release-allocated requirement and scenario to be traced. G-3b added the inventory federation and published-index requirements and scenarios; the implementation is integrated. Reverify the expanded baseline in WP-16. The exact-gap regression records any not-yet-traced items until their implementation and test traces exist. The ordinary CI and release gate run the full suite with `--runxfail` to prevent masked failures. The installed-distribution matrix exercises each candidate wheel and source distribution without a release tag, across the documented runtime versions. Do not remove or suppress other failing checks.
 
 ```bash
 npm run lint:markdown

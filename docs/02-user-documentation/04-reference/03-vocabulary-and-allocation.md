@@ -10,6 +10,8 @@ The engineering meanings apply across languages. The tables describe engineering
 
 `addresses` expresses that an item addresses a problem or finding without necessarily solving it. Use `fixes` for correcting a defect, `solves` for providing a solution to a problem, and `resolves` for settling an issue or conflict. These are separate authored claims, not evidence that a defect has been verified as corrected or that an issue tracker has been closed. No one relationship implies another. Some natural-language translations overlap; the controlled vocabulary uses different phrases to preserve the intended canonical type.
 
+`is-in` assigns an item to a state, phase or other group that is an item itself. It suits a lightweight status model: define the states as items, for example `^ST_todo` and `^ST_done`, and write `Is in ST_done.` or use a table column with the header `Is in`. Tracey does not know the meaning of a state and does not check transitions. The type has no inverse phrase. It is an authored claim and independent of structural containment, which never creates a relationship.
+
 ### English (en)
 
 | Canonical type | Forward phrases               | Inverse phrases                   | Engineering meaning                                             |
@@ -32,6 +34,7 @@ The engineering meanings apply across languages. The tables describe engineering
 | `fixes`        | fixes                         | is fixed by, fixed by             | An item corrects a defect, fault or nonconformity.              |
 | `solves`       | solves                        | is solved by, solved by           | An item provides a solution to a problem or challenge.          |
 | `resolves`     | resolves                      | is resolved by, resolved by       | An item settles an open issue or conflict.                      |
+| `is-in`        | is in                         | —                                 | An item is in a state, phase or other group.                    |
 
 Additive conjunctions: `and`.
 
@@ -57,6 +60,7 @@ Additive conjunctions: `and`.
 | `fixes`        | behebt                                                      | wird behoben durch, behoben durch                                            |
 | `solves`       | löst                                                        | wird gelöst durch, gelöst durch                                              |
 | `resolves`     | klärt                                                       | wird geklärt durch, geklärt durch                                            |
+| `is-in`        | ist in                                                      | —                                                                            |
 
 Additive conjunctions: `und`.
 
@@ -82,6 +86,7 @@ Additive conjunctions: `und`.
 | `fixes`        | corrige               | est corrigé par, est corrigée par       |
 | `solves`       | résout                | est résolu par, est résolue par         |
 | `resolves`     | règle                 | est réglé par, est réglée par           |
+| `is-in`        | est dans              | —                                       |
 
 Additive conjunctions: `et`.
 
@@ -107,6 +112,7 @@ Additive conjunctions: `et`.
 | `fixes`        | corrige                                | es corregido por, es corregida por                                           |
 | `solves`       | soluciona                              | es solucionado por, es solucionada por                                       |
 | `resolves`     | resuelve                               | es resuelto por, es resuelta por                                             |
+| `is-in`        | está en                                | —                                                                            |
 
 Additive conjunctions: `y`.
 
@@ -132,6 +138,7 @@ Additive conjunctions: `y`.
 | `fixes`        | corregge                 | è corretto da, è corretta da         |
 | `solves`       | fornisce una soluzione a | trova soluzione in                   |
 | `resolves`     | risolve                  | è risolto da, è risolta da           |
+| `is-in`        | è in                     | —                                    |
 
 Additive conjunctions: `e`, `ed`.
 

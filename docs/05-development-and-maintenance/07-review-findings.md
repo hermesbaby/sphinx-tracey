@@ -6,11 +6,12 @@ Each finding has a permanent identifier in the RF family. Allocate a new identif
 
 ## Finding index
 
-The generated index links to all registered findings, including closed ones. Severity and status are maintained in the individual finding records.
+The generated index links to all registered findings, including closed ones, and shows their state. Severity and state are maintained in the individual finding records. The [status model](06-development-plan.md#status-model) defines the states; a finding in ST_done is closed.
 
 ~~~{tracey-index}
 :family: RF
-:columns: id, title
+:columns: id, title, outgoing
+:type: is-in
 :sort: id
 ~~~
 
@@ -25,7 +26,7 @@ Review disposition: WP-09 is implemented but not fully accepted. The two high-se
 ### ^RF-001 — Structural scope across file boundaries
 
 - Severity: High (blocking).
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-09.
 - Affected requirement and scenario: REQ-056; TST-44.
 
@@ -61,7 +62,7 @@ A strict model build succeeds. The native hierarchy places the following require
 ### ^RF-002 — Generated content without inline nodes loses provenance
 
 - Severity: High (blocking).
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-09.
 - Affected requirements and scenarios: REQ-055, REQ-056; TST-43, TST-44.
 
@@ -85,7 +86,7 @@ With a local data file containing `{"x":"hello"}`, a strict model build succeeds
 ### ^RF-003 — Occurrence ranges near protected inline content
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-09.
 - Affected requirement and scenario: REQ-055; TST-43.
 
@@ -106,7 +107,7 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 ### ^RF-004 — CSV encoding and BOM limitations
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-09.
 - Affected requirement and scenarios: REQ-055; TST-43, TST-44.
 
@@ -119,7 +120,7 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 ### ^RF-005 — Verification of completeness and ownership
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-09.
 - Affected requirements and scenarios: REQ-055, REQ-056; TST-43, TST-44.
 
@@ -132,7 +133,7 @@ A similar case with the identifier in an HTML attribute also loses the eligible 
 ### ^RF-006 — Inconsistent current implementation description
 
 - Severity: Low.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-09.
 - Affected design and documentation: ADR-015, ADR-016; [software design](../03-specification/03-software-design/index.md), [continuation](08-evidence-ledger/index.md) and [user guide](../02-user-documentation/01-user-guide/index.md).
 
@@ -151,7 +152,7 @@ The [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52
 [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671285)
 and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52178671150)
 workflows passed. The wider release adapter/version matrix still belongs to
-WP-16/17, not to this corrective increment.
+WP-16/WP-17, not to this corrective increment.
 
 ## Independent WP-11 fallback review — 2026-12-27
 
@@ -160,7 +161,7 @@ Reviewed baseline: [ca91447](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-007 — Conflicting default-branch declarations
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-11.
 - Affected requirement and scenario: REQ-059; TST-47.
 
@@ -175,7 +176,7 @@ Reviewed baseline: [ca91447](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-008 — Persisted report data schema version
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-13.
 - Affected requirement and scenario: REQ-037, REQ-063; TST-50.
 
@@ -183,16 +184,18 @@ Reviewed baseline: [ca91447](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action and closure criteria.** Increment the persisted data versions. Exercise a real Sphinx cache with the earlier version and absent slot; verify that an unchanged source tree builds without manual cache removal. Preserve existing incremental behavior.
 
-**Closure evidence.** The local regression reproduced the missing-slot failure before the correction and passed after the environment/domain version increase. The same cache regression passed on the reviewed main revision `147c357`; Linux and Windows [implementation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52280304456) and strict [documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52280304871) passed. The local G3 review reran the old-cache fixture successfully.
+**Closure evidence.** The local regression reproduced the missing-slot failure before the correction and passed after the environment/domain version increase. The same cache regression passed on the reviewed main revision `147c357`; Linux and Windows [implementation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52280304456) and strict [documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52280304871) passed. The local G-3 review reran the old-cache fixture successfully.
 
-## Independent G3 review — 2026-12-28
+(independent-g3-review-2026-12-28)=
+
+## Independent G-3 review — 2026-12-28
 
 Reviewed baseline: [147c357](https://github.com/hermesbaby/sphinx-tracey/commit/147c35766583e065e62cbb0ee9d5aa103b8510c9). Scope: WP-13 through WP-15, REQ-061–REQ-067, TST-49–TST-53, relevant architecture, user documentation, runtime and independent regression evidence. The review found no further WP-13 defect. The cross-project explorer destination probe verified the local and selected external project links; ambiguous identities are excluded by the registry rather than given another project's link.
 
 ### ^RF-009 — Equivalent family restrictions conflict
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-14.
 - Affected requirement and scenario: REQ-006, REQ-064; TST-51; ADR-020.
 
@@ -205,7 +208,7 @@ Reviewed baseline: [147c357](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-010 — Explorer findings ignore the selected maximum depth
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-15.
 - Affected requirement and scenario: REQ-062, REQ-067; TST-53; ADR-011.
 
@@ -213,7 +216,7 @@ Reviewed baseline: [147c357](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Corrective action and closure criteria.** Use the selected depth in findings and paths; the matrix remains a direct-edge view. Verify both observations in an actual offline browser, and preserve the independent portable-engine parity and invalid-depth behavior.
 
-**Closure evidence.** The expanded native Sphinx fixture and actual Chromium regression reproduced the false uncovered result before correction and passed after it. The independent cross-project destination fixture also passed. The correction is recorded in [corrective commit 3b238c2](https://github.com/hermesbaby/sphinx-tracey/commit/3b238c2fc9020b8d5bde4bdab4a1b84913f6f6a6). No authored facts, wire format or approved scope changed. The dedicated real-browser job passed in the [G3 implementation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52285979969); the strict HTML and PDF builds also passed. Closure was confirmed on [integrated revision c83ef2d](https://github.com/hermesbaby/sphinx-tracey/commit/c83ef2d4b8179f7aac768fa76370960dcdd7a04a), with all applicable CI passing, including all seven dedicated browser tests in [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921631) and the [documentation workflow](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921706).
+**Closure evidence.** The expanded native Sphinx fixture and actual Chromium regression reproduced the false uncovered result before correction and passed after it. The independent cross-project destination fixture also passed. The correction is recorded in [corrective commit 3b238c2](https://github.com/hermesbaby/sphinx-tracey/commit/3b238c2fc9020b8d5bde4bdab4a1b84913f6f6a6). No authored facts, wire format or approved scope changed. The dedicated real-browser job passed in the [G-3 implementation run](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52285979969); the strict HTML and PDF builds also passed. Closure was confirmed on [integrated revision c83ef2d](https://github.com/hermesbaby/sphinx-tracey/commit/c83ef2d4b8179f7aac768fa76370960dcdd7a04a), with all applicable CI passing, including all seven dedicated browser tests in [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921631) and the [documentation workflow](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52287921706).
 
 ## Independent WP-20 federation review — 2026-12-28
 
@@ -222,7 +225,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-011 — Missing remote HEAD treated as empty inventory
 
 - Severity: High (blocking).
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-20.
 - Affected requirements and scenario: REQ-032, REQ-068; TST-54.
 
@@ -235,7 +238,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-012 — Independent schema verification omitted TIF-2
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-20.
 - Affected requirement and scenario: REQ-068; TST-54.
 
@@ -248,7 +251,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-013 — Newline-terminated TIF-2 input hashes
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-20.
 - Affected requirement and scenario: REQ-068; TST-54.
 
@@ -258,12 +261,12 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 **Verification evidence.** Two of the focused semantic-reader cases failed before the corrective change. All 14 version-2 reader tests passed afterward. The independent-schema script passed two valid version-2 states, 16 structural rejection cases, cross-version rejection and all original version-1 cases locally.
 
-**Corrective acceptance (RF-011 through RF-013).** Independent review reran the malformed-HEAD controls, the pinned independent schema runner and all 14 version-2 reader tests using isolated archives of the corresponding corrections. The combined exact corrective revision [5ac1a77](https://github.com/hermesbaby/sphinx-tracey/commit/5ac1a7708f6d6785f8f2d7d4408184e366ef1898) passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762274), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762268), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762303) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762207). This closes the individual findings, not the expanded WP-20 scope or G3b acceptance.
+**Corrective acceptance (RF-011 through RF-013).** Independent review reran the malformed-HEAD controls, the pinned independent schema runner and all 14 version-2 reader tests using isolated archives of the corresponding corrections. The combined exact corrective revision [5ac1a77](https://github.com/hermesbaby/sphinx-tracey/commit/5ac1a7708f6d6785f8f2d7d4408184e366ef1898) passed [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762274), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762268), [Python lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762303) and [Markdown lint](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52320762207). This closes the individual findings, not the expanded WP-20 scope or G-3b acceptance.
 
 ### ^RF-014 — Concurrent deletion of an explicit inventory branch
 
 - Severity: High (blocking).
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-20.
 - Affected requirement, decision and scenario: REQ-068, ADR-024, TST-54.
 
@@ -276,7 +279,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-015 — Handbook PDF overflow diagnostic check
 
 - Severity: Medium.
-- Status: Closed.
+- Is in ST_done.
 - Work package: WP-22.
 - Affected evidence: independent handbook compiled-PDF workflow.
 
@@ -289,7 +292,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-016 — Inherited TIF exact-string schema constraints
 
 - Severity: High.
-- Status: Closed. Independent raw-schema oracle and reconciled candidate CI passed.
+- Is in ST_done. Independent raw-schema oracle and reconciled candidate CI passed.
 - Work package: WP-17.
 - Affected requirements: REQ-054, REQ-055, REQ-068; TST-48 and TST-54.
 
@@ -304,13 +307,13 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-017 — Duplicate PDF transparency-group dictionary entries
 
 - Severity: Medium (open quality risk; no demonstrated destination or semantic failure).
-- Status: Closed. Strict inspection of the corrected and final candidate CI PDFs passed.
+- Is in ST_done. Strict inspection of the corrected and final candidate CI PDFs passed.
 - Work package: WP-16 discovery; WP-17 quality assessment.
 - Affected requirement and scenario: REQ-040, TST-29.
 
 **Finding.** The actual compiled PDF from candidate 99ead78928a67d81377bc8bb2786940c1aa174d8 ([documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52538027270), artifact 18152505355) emits pypdf warnings for duplicate `/Group` dictionary keys in embedded artwork Form XObjects, including the cover logo and handbook illustration. Raw PDF inspection confirms two `/Group` keys within one dictionary. The existing actual-output checks report 228 pages, 1,543 internal links, 2,230 named destinations and zero link/layout problems, and all four external Handbook links are present. This does not establish syntactic cleanliness of every embedded PDF object.
 
-**Corrective action and closure criteria.** Determine whether the duplicate entries originate from the native PDF artwork converter, the PDF inclusion driver or their combination, and assess rendering/interoperability impact. Preserve the actual output evidence; correct the cause if feasible and verify the resulting actual PDF with a strict structural check and the original link/layout/destination controls. Do not merely suppress the reader warning. A justified residual risk, if correction is not appropriate within scope, requires explicit documented disposition before G4.
+**Corrective action and closure criteria.** Determine whether the duplicate entries originate from the native PDF artwork converter, the PDF inclusion driver or their combination, and assess rendering/interoperability impact. Preserve the actual output evidence; correct the cause if feasible and verify the resulting actual PDF with a strict structural check and the original link/layout/destination controls. Do not merely suppress the reader warning. A justified residual risk, if correction is not appropriate within scope, requires explicit documented disposition before G-4.
 
 **Corrective evidence.** The SHA-256-verified TinyTeX v2026.12.04 archive with the CI package setup reproduces the problem on a minimal transparent SVG converted by Inkscape. Its pdftex.def sets the extra transparency-group flag on every PDF inclusion; pdfTeX also copies the input page's group. The strict reader rejects the unmodified witness. The binder-only compatibility layer restores the earlier no-synthetic-group behavior, retains the original group and fails if the affected driver interface changes unexpectedly. The executable fixture passes with the correction; the corrected and original minimal witnesses render to byte-identical PNG at 100 dpi in Poppler (SHA-256 78814427f165810ca1145430cf06832a8cd14a6df809fa39bcf24b86c034ce12). The full compiled PDF now has a strict reachable-object structural checker; exact CI and the existing destination and layout checks remain required. No runtime or general user Sphinx configuration is changed.
 
@@ -319,7 +322,7 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 ### ^RF-018 — Unbounded family similarity index allocation
 
 - Severity: Medium.
-- Status: Closed. Exact candidate CI passed.
+- Is in ST_done. Exact candidate CI passed.
 - Work package: WP-17.
 - Affected requirement and scenario: REQ-042, TST-31.
 
@@ -333,14 +336,14 @@ Reviewed baseline: [84de7e8](https://github.com/hermesbaby/sphinx-tracey/commit/
 
 ### ^RF-019 — Production publication authority not configured
 
-- Severity: High (blocking G4).
-- Status: Closed. External controls configured and verified; environment details confirmed by the administrator.
+- Severity: High (blocking G-4).
+- Is in ST_done. External controls configured and verified; environment details confirmed by the administrator.
 - Work package: WP-18.
 - Affected requirement and scenario: REQ-039, TST-30.
 
 **Finding.** GitHub public repository ruleset API returned only rule 30694371, targeting branches, and the environments endpoint returned zero environments. The GitHub administration page was not accessible through the available session. The public PyPI package API returned 404; this does not prove that the name is reserved or a pending trusted publisher exists. No tool could inspect or modify administrator-only publisher/authority settings in the available authenticated connector.
 
-**Corrective action.** The validated release workflow now fails closed if active creation/update/deletion tag rules or a protected tag-only reviewer-gated deployment environment are absent. The exact administrator settings and pending publisher binding are specified in DD-16. The checker cannot establish private actor bypass or trusted publisher details; an authorized administrator must verify those before G4. The dry run must not create a remote tag, request an OIDC production token or upload to PyPI. The current public preflight correctly failed with missing tag rules. No production authorization or external state change has been inferred.
+**Corrective action.** The validated release workflow now fails closed if active creation/update/deletion tag rules or a protected tag-only reviewer-gated deployment environment are absent. The exact administrator settings and pending publisher binding are specified in DD-16. The checker cannot establish private actor bypass or trusted publisher details; an authorized administrator must verify those before G-4. The dry run must not create a remote tag, request an OIDC production token or upload to PyPI. The current public preflight correctly failed with missing tag rules. No production authorization or external state change has been inferred.
 
 **Recheck on 2026-12-30.** The preflight still fails: no tag ruleset exists. The deployment environment and the pending publisher were not observable with the available connection, and its attempt to create the immutable-tag ruleset was rejected. The finding remains open. The [continuation](08-evidence-ledger/index.md) contains the full reassessment.
 
@@ -357,7 +360,7 @@ The finding remained open until the environment was confirmed.
 ### ^RF-020 — Vulnerability advisories in the locked native rendering dependency
 
 - Severity: High (security risk requiring disposition).
-- Status: Corrected for Python 3.13 and newer; residual risk on Python 3.12 accepted and monitored within the trusted native-source boundary.
+- Is in ST_todo. Corrected for Python 3.13 and newer; residual risk on Python 3.12 accepted and monitored within the trusted native-source boundary.
 - Work package: WP-18.
 - Affected requirements and scenario: REQ-038, REQ-040, TST-29.
 
@@ -372,7 +375,7 @@ The finding remained open until the environment was confirmed.
 ### ^RF-021 — SQLite DBM journal side effects and provenance
 
 - Severity: High (source-integrity and incomplete-witness risk).
-- Status: Closed. Exact candidate original and newer-stack integration verification passed.
+- Is in ST_done. Exact candidate original and newer-stack integration verification passed.
 - Work package: WP-18 discovery through newer dependency compatibility.
 - Affected requirement and scenario: REQ-050, TST-38.
 
@@ -382,7 +385,7 @@ The finding remained open until the environment was confirmed.
 
 **WP-18 candidate corrective verification.** The exact [candidate 19662c6](https://github.com/hermesbaby/sphinx-tracey/commit/19662c657f7fcffc8f9b0e21d79ab3df62cca858) passed [implementation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52550465718), including 260 newer-stack passes with no skips, the original Linux/Windows matrices and complementary checks. The actual strict HTML and compiled PDF passed on [documentation CI](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52550466038) after retrying the HTML setup cancellation. The local read-only release preflight rejected the missing external rules. RF-021 is corrected; RF-020 is not represented as a fix to upstream Docutils. RF-019 remains open until administrator-controlled prerequisites are verified.
 
-**Integrated corrective verification.** The exact candidate was integrated by [merge a6a0491](https://github.com/hermesbaby/sphinx-tracey/commit/a6a04916d07c91e61141b7af96d991daa4b2f6d1). All post-integration CI passed, including [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52554767153) (1,058 Linux and 1,045 Windows passes; one and 14 documented omissions with complementary witnesses, plus all 260 newer-stack cases), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52554767200), both linters, candidate and integrated actual PDF checks and all four external Handbook links. RF-020 remains a monitored residual dependency risk within the documented trusted-source boundary; the original advisory is not fixed in the old lock. RF-021 is closed. RF-019 is the remaining G4 blocker; the software preflight deliberately fails while the external authority controls are absent. See the continuation ledger for raw reports, exact artifact IDs and the administrator procedure.
+**Integrated corrective verification.** The exact candidate was integrated by [merge a6a0491](https://github.com/hermesbaby/sphinx-tracey/commit/a6a04916d07c91e61141b7af96d991daa4b2f6d1). All post-integration CI passed, including [implementation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52554767153) (1,058 Linux and 1,045 Windows passes; one and 14 documented omissions with complementary witnesses, plus all 260 newer-stack cases), [documentation](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52554767200), both linters, candidate and integrated actual PDF checks and all four external Handbook links. RF-020 remains a monitored residual dependency risk within the documented trusted-source boundary; the original advisory is not fixed in the old lock. RF-021 is closed. RF-019 is the remaining G-4 blocker; the software preflight deliberately fails while the external authority controls are absent. See the continuation ledger for raw reports, exact artifact IDs and the administrator procedure.
 
 ## Footnote syntax coexistence review — 2026-12-30
 
@@ -391,7 +394,7 @@ The product owner asked whether caret definitions can collide with MyST footnote
 ### ^RF-022 — Definition directly after a footnote reference was lost silently
 
 - Severity: Medium (silent loss of an authored definition).
-- Status: Closed. Candidate and post-integration CI passed.
+- Is in ST_done. Candidate and post-integration CI passed.
 - Work package: Maintenance after WP-18.
 - Affected requirements and scenario: REQ-002, REQ-013, REQ-021, REQ-023; TST-07.
 

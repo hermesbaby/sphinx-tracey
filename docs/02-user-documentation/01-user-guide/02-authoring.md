@@ -317,7 +317,7 @@ TC-001 verifica REQ-001.
 REQ-001 è verificata da TC-001.
 ~~~
 
-All four declarations describe the same canonical edge, with separate authored evidence. The [complete built-in type and phrase reference](../04-reference/03-vocabulary-and-allocation.md#built-in-relationship-vocabulary) lists the accepted aliases. See has forward vocabulary only. Generic bare references and structural containment remain separate. Use the same keys in views, constraints and exports.
+All four declarations describe the same canonical edge, with separate authored evidence. The [complete built-in type and phrase reference](../04-reference/03-vocabulary-and-allocation.md#built-in-relationship-vocabulary) lists the accepted aliases. The types `see` and `is-in` have forward vocabulary only. Generic bare references and structural containment remain separate. Use the same keys in views, constraints and exports.
 
 For other languages or organization-specific terms, extend the vocabulary with inline YAML in Sphinx configuration:
 

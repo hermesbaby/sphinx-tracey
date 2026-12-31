@@ -2,7 +2,7 @@
 
 **DR;TL:** Tracey already derives an engineering knowledge graph. The read-only, interactive traceability explorer approved for Release 1 is designed to make that graph useful to engineers through tables, cards, trees, matrices, backlinks and findings, not a 2D node-edge visualization. It uses the existing versioned semantic model. The design extends the common CLI for automated inspection and evaluation, including AI agents, and preserves the document-centric, configuration-light philosophy.
 
-Design discussion, 2026-12-27. The product owner's direction and explicit exclusions below inform future evolution. The explorer is approved for Release 1 at G1; WP-15 implements the embedded form and defines the detailed interface below. The integrated baseline passed browser CI; see the continuation ledger for corrective and release acceptance. This document complements [alignment with Foam and Obsidian](../../01-overview/05-ecosystem-and-interoperability.md) and the [evolution strategy](../../06-evolution/01-evolution-strategy.md).
+Design discussion, 2026-12-27. The product owner's direction and explicit exclusions below inform future evolution. The explorer is approved for Release 1 at G-1; WP-15 implements the embedded form and defines the detailed interface below. The integrated baseline passed browser CI; see the continuation ledger for corrective and release acceptance. This document complements [alignment with Foam and Obsidian](../../01-overview/05-ecosystem-and-interoperability.md) and the [evolution strategy](../../06-evolution/01-evolution-strategy.md).
 
 ## Decisions and disposition of ideas
 

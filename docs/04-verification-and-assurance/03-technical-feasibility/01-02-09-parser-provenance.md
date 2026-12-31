@@ -1,4 +1,4 @@
-# WP-1: parser observation and physical source provenance
+# `WP-1`: parser observation and physical source provenance
 
 **Status:** partial evidence for EXP-01, EXP-02 and EXP-09; OD-01, OD-02 and OD-11 remain open. No production code, supported-version range, complete semantic model or acceptance-test pass is claimed.
 
@@ -52,7 +52,7 @@ The narrow observer retains native token and HTML output for the tested fixture,
 - EXP-09: native table shapes and TinyTeX compilation are established, not full Tracey semantic parity. Embedded rST bypasses the tested Markdown inline observer; use a distinct native rST adapter that captures authored input before destructive normalization. CSV requires a dialect-aware physical field map and correct association to native row/cell semantics; prior scanner handles only one dialect. Verify inline/external CSV resource provenance, rST includes, multi-format allocator and actual output/links. The existing negative colon-fenced eval-rst result is reproduced; OD-11 remains open pending product-owner decision. No Excel support.
 - Actual Tracey link rendering, native label interoperability, PDF destinations and bookmarks are EXP-03, not inferred from successful native PDF compilation.
 
-Do not close the open decisions or freeze the detailed adapter interfaces on the strength of these selected fixtures alone. Continue with the remaining WP-1 gates, then carry forward the observed native-scope and physical-source separation into WP-2.
+Do not close the open decisions or freeze the detailed adapter interfaces on the strength of these selected fixtures alone. Continue with the remaining `WP-1` gates, then carry forward the observed native-scope and physical-source separation into `WP-2`.
 
 ## Round-2 follow-up
 
