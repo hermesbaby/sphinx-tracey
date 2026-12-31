@@ -201,3 +201,9 @@ The product owner asked whether every CI check is necessary for every change. Pu
 **Reliability.** Every job has a time limit. The installation of Ubuntu packages is stopped after a limit and repeated up to three times; a simulation with stand-in commands covers success, one blocked attempt and permanent failure. All GitHub actions now use versions on Node.js 24.
 
 The expected use for a documentation change is below 10 runner minutes for each run. Confirm this with the first documentation-only pull request.
+
+## Page breaks of PDF listings — 2026-12-31
+
+This increment removes the height problem that the release record describes. The debug output of framed.sty 0.96 shows the cause: the package splits a listing without the depth of its last line, but includes this depth in the size of the frame. Depending on the position on the page, the frame becomes up to 3.6 pt too high. The earlier changes of padding and text only moved the page breaks.
+
+The correction includes the depth in the split. In a local experiment with 750 combinations of listing length and position, the uncorrected package exceeded the page height in 127 places and the corrected package in none, with five padding values. In the complete binder, the padding values 1 pt and 1.5 pt caused three overflows each before the correction and none afterwards. The strict page check and the listing padding are unchanged. The new compiled test failed before the correction and passes afterwards; its negative control confirms that it detects the original defect.
