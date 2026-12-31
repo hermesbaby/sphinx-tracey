@@ -15,8 +15,8 @@ assert SPEC is not None and SPEC.loader is not None
 benchmark = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(benchmark)
 
-CLEAN = "b1a016cc121d52a9fe09c865d7ba1e7b728b68a4b7811d3ff44d6234e056826b"
-CHANGED = "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a"
+CLEAN = "d7e02c209b401eef5168b518af6972432050da4dece32b38bde9492bb8d88160"
+CHANGED = "600c7c1f0ed26b4db49e5a34e3414467e66d0117fccc56ba9c4c3239b6fab95d"
 
 
 def report():
