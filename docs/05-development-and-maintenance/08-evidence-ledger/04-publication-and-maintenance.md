@@ -198,6 +198,6 @@ The product owner asked whether every CI check is necessary for every change. Pu
 - For changes to source, tests, tools or dependencies, the full matrix with all three Python versions on both platforms is unchanged. The release workflow is unchanged and always complete.
 - The comparison with the old binder structure applied to one former branch only. The step and its tool are removed.
 
-**Reliability.** Every job has a time limit. The installation of Ubuntu packages is stopped after a limit and repeated up to three times; a simulation with stand-in commands covers success, one blocked attempt and permanent failure. All GitHub actions now use versions on Node.js 24.
+**Reliability.** Every job has a time limit. The installation of Ubuntu packages is stopped after a limit and repeated up to three times; a simulation with stand-in commands covers success, one blocked attempt and permanent failure. The first run of this change used a limit of 150 seconds and failed: the package server delivered about 200 kB/s, too slow for 122 MB. The limit is now six minutes for each attempt, and stalled connections are dropped after 20 seconds. All GitHub actions now use versions on Node.js 24.
 
 The expected use for a documentation change is below 10 runner minutes for each run. Confirm this with the first documentation-only pull request.
