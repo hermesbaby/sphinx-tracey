@@ -40,9 +40,14 @@ jobs:
         if: runner.os == 'Windows'
         run: npm run test:editor
       - run: npm run package
+      - name: Record the digest of the tested package
+        if: runner.os == 'Linux'
+        run: sha256sum -- *.vsix > SHA256SUMS
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
           name: vscode-extension
-          path: editors/vscode/*.vsix
+          path: |
+            editors/vscode/*.vsix
+            editors/vscode/SHA256SUMS
           if-no-files-found: error

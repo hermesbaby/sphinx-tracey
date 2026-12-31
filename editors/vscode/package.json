@@ -2,7 +2,7 @@
   "name": "tracey",
   "displayName": "Tracey",
   "description": "Navigate engineering traceability in Sphinx documentation written with sphinx-tracey. Works without Sphinx or Python.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "hermesbaby",
   "author": "Alexander Mann-Wahrenberg (basejumpa)",
   "license": "MIT",
@@ -100,14 +100,14 @@
     "check": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs && node --test test/*.test.mjs",
-    "package": "npm run check && node scripts/build.mjs --production && vsce package --no-dependencies",
+    "package": "npm run check && node scripts/build.mjs --production && node scripts/package.mjs",
     "test:editor": "node scripts/build.mjs && node test/editor/run.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/vscode": "~1.91.0",
     "@vscode/test-electron": "^2.5.2",
-    "@vscode/vsce": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.0",
     "typescript": "^5.5.0",
     "yaml": "^2.5.0"
