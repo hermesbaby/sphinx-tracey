@@ -34,7 +34,7 @@ From this page, Tracey knows that the test verifies the alarm requirement and th
 
 ## Light for the writer
 
-- **Nothing to set up.** Add `sphinx_tracey` to the Sphinx extensions and start. You do not declare item types, prefixes or a data model.
+- **Nothing to set up.** Run `pip install sphinx-tracey`, add `sphinx_tracey` to the Sphinx extensions and start. You do not declare item types, prefixes or a data model.
 - **One character to learn.** A caret in front of an identifier defines an item. The bare identifier refers to it from anywhere, regardless of files and folders.
 - **Start whenever you like.** Identify items while you write, or add identifiers to finished documents months later. The text does not move.
 - **No number bookkeeping.** Write `^REQ-000`, and the allocation command assigns the next free number.
@@ -98,11 +98,9 @@ All capabilities in this table are implemented and covered by automated tests.
 
 Tracey does not manage typed item fields, status workflows or test results, and a declared link is not evidence that a test passed. It does not certify compliance.
 
-The first release on PyPI is still pending. Until then, [install Tracey from the repository](../02-user-documentation/01-user-guide/01-getting-started.md). See the [current project status](../05-development-and-maintenance/05-current-status.md) for the remaining release steps.
-
 ## Where to go next
 
-- **Try it:** The [tutorial](../02-user-documentation/01-user-guide/01-getting-started.md) takes you from an empty folder to a linked document with a matrix.
+- **Try it:** Tracey is available on [PyPI](https://pypi.org/project/sphinx-tracey/). The [tutorial](../02-user-documentation/01-user-guide/01-getting-started.md) takes you from an empty folder to a linked document with a matrix.
 - **Use it with your notes:** [Alignment with Foam and Obsidian](05-ecosystem-and-interoperability.md) shows how one repository serves both.
 - **Compare it:** [Comparison with other Sphinx traceability extensions](06-solution-comparison.md) shows how Tracey, mlx.traceability and Sphinx-Needs differ.
 
