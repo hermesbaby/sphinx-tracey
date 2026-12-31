@@ -23,7 +23,7 @@ A Sphinx extension for docs-as-code engineering traceability, using minimal Mark
 
 Highly conceptually aligned with [Foam](https://foambubble.github.io/) and [Obsidian](https://obsidian.md/), sphinx-tracey shares their Markdown-first, interconnected-knowledge philosophy and identifier-based block references. It extends these ideas with structural engineering scopes, location-independent references and typed traceability. The same source repository can serve both workflows; full syntactic or graph interoperability is not implied. See [alignment and shared-repository authoring](https://hermesbaby.github.io/sphinx-tracey/01-overview/05-ecosystem-and-interoperability.html).
 
-**Status:** All approved first-release functionality is implemented. Releases are available on [PyPI](https://pypi.org/project/sphinx-tracey/); install with `python -m pip install sphinx-tracey`, `uv add sphinx-tracey` or `poetry add "sphinx-tracey>=2026.12.31.1"`. See the [current project status](https://hermesbaby.github.io/sphinx-tracey/05-development-and-maintenance/05-current-status.html).
+**Status:** All approved first-release functionality is implemented. Releases are available on [PyPI](https://pypi.org/project/sphinx-tracey/); install with `python -m pip install sphinx-tracey`, `uv add sphinx-tracey` or `poetry add sphinx-tracey`. See the [current project status](https://hermesbaby.github.io/sphinx-tracey/05-development-and-maintenance/05-current-status.html).
 
 Build trusted documentation projects only: Sphinx executes project configuration and extensions. See the [trust boundaries](https://hermesbaby.github.io/sphinx-tracey/02-user-documentation/01-user-guide/01-getting-started.html#trust-boundaries) before processing unreviewed inputs.
 
