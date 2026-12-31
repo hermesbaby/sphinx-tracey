@@ -9,7 +9,6 @@ The approved Release 1 scope is integrated, verified and accepted. The external 
 ## Next activities
 
 - Configure the protection of the default branch so that it requires pull requests and the check `CI result`.
-- Correct the PDF layout of listings that continue on the next page, so that unrelated text changes cannot exceed the page height.
 - Implement and validate the local Lucide extension against its separate component specification. This documentation enhancement does not change the approved Tracey runtime scope or release authorization.
 
 The [development plan](06-development-plan.md) preserves the approved work-package structure and original technical decisions. The [evidence ledger](08-evidence-ledger/index.md) retains the detailed dated records, including failed experiments, revisions and CI references. The [review register](07-review-findings.md) is authoritative for individual findings.

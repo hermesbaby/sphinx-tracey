@@ -221,3 +221,9 @@ The product owner asked how to make the CI faster and whether every change needs
 - A container image with the native tools is not introduced. It could save only a part of the 40 seconds, does not help on Windows and needs its own maintenance.
 
 **Remaining risk.** A defect that appears only in an omitted combination, or a performance regression, can reach main and is found there. The release gate is unchanged and rejects both.
+
+## Page breaks of PDF listings — 2026-12-31
+
+This increment removes the height problem that the release record describes. The debug output of framed.sty 0.96 shows the cause: the package splits a listing without the depth of its last line, but includes this depth in the size of the frame. Depending on the position on the page, the frame becomes up to 3.6 pt too high. The earlier changes of padding and text only moved the page breaks.
+
+The correction includes the depth in the split. In a local experiment with 750 combinations of listing length and position, the uncorrected package exceeded the page height in 127 places and the corrected package in none, with five padding values. In the complete binder, the padding values 1 pt and 1.5 pt caused three overflows each before the correction and none afterwards. The strict page check and the listing padding are unchanged. The new compiled test failed before the correction and passes afterwards; its negative control confirms that it detects the original defect.
