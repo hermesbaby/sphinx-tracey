@@ -164,13 +164,22 @@ The product owner created the tag and the [GitHub release](https://github.com/he
 
 **Release run.** [Run 52873448862](https://github.com/hermesbaby/sphinx-tracey/actions/runs/52873448862) passed on the first attempt: 25 jobs succeeded, and the two jobs that do not apply to a tag were skipped. It validated the tag, ran the complete tests and both documentation builds, built the distributions on Python 3.14.11 and checked the live protections again before the upload. The upload used Trusted Publishing without an API token.
 
-| Distribution                                  | SHA-256                                                            |
-| :-------------------------------------------- | :----------------------------------------------------------------- |
-| `sphinx_tracey-2026.12.31.1-py3-none-any.whl` | `9c9c974d48b7cdc87dc4f65e030e286d566db9b6d14c9df3c675b0c854e3ca94` |
-| `sphinx_tracey-2026.12.31.1.tar.gz`           | `4ab744530e0e68e919dc1215dd741efb5c080c9d2f5356454afe828a771992d4` |
+SHA-256 of the wheel `sphinx_tracey-2026.12.31.1-py3-none-any.whl`:
+
+~~~text
+9c9c974d48b7cdc87dc4f65e030e286d566db9b6d14c9df3c675b0c854e3ca94
+~~~
+
+SHA-256 of the source distribution `sphinx_tracey-2026.12.31.1.tar.gz`:
+
+~~~text
+4ab744530e0e68e919dc1215dd741efb5c080c9d2f5356454afe828a771992d4
+~~~
 
 **Verification of the publication.** Both files were downloaded from PyPI and are identical to the files that the release run tested. The wheel and the source distribution were each installed from PyPI on Linux with Python 3.12, 3.13 and 3.14. In all six environments, allocation assigned the expected number, the strict HTML build produced the expected link and the index passed validation. Python 3.13 and 3.14 received Docutils 0.23.2, Python 3.12 received Docutils 0.22.4 as described in RF-020.
 
 **Disposition.** The release smoke test for OD-10 passed. The published metadata, the tag and the tested files agree, as RSK-011 requires. The maintenance phase begins with the pull request that contains this record. The repository protections for the pull-request workflow are still to be configured by an administrator; WP-19 remains open until then.
 
 **Limitation.** The rendered HTML and PDF of the release run exist only as CI artifacts, which GitHub deletes after its retention period. They were not archived separately.
+
+**PDF check of this record.** The first version of this record failed the strict PDF check: a listing in the user guide exceeded the page height by 0.62 pt after a text change, and a checksum table exceeded the page width. The text was rearranged; the check and the listing layout are unchanged. A local experiment with five padding values shows that the height problem depends on the position of the page break and can return after unrelated changes. A layout correction for listings that continue on the next page remains open.

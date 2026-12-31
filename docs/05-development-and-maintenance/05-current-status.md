@@ -10,6 +10,7 @@ The approved Release 1 scope is integrated, verified and accepted. The external 
 
 - Configure the protection of the default branch so that it requires pull requests and passing checks.
 - Limit the duration of the native tool installation in CI, which stopped responding once during the release preparation.
+- Correct the PDF layout of listings that continue on the next page, so that unrelated text changes cannot exceed the page height.
 - Update the GitHub actions that still target the deprecated Node.js 20.
 - Implement and validate the local Lucide extension against its separate component specification. This documentation enhancement does not change the approved Tracey runtime scope or release authorization.
 
