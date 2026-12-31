@@ -1,6 +1,6 @@
 # User reference
 
-Use this chapter to look up authoring syntax, supported scopes, commands, configuration, views, vocabulary and diagnostics. For a first project and practical workflows, start with the [user guide](../01-user-guide/index.md). Unless explicitly identified as planned or partial, the interfaces described here are implemented in the development version; see the [continuation](../../05-development-and-maintenance/08-evidence-ledger/index.md) for release acceptance evidence.
+Use this chapter to look up authoring syntax, supported scopes, commands, configuration, views, vocabulary and diagnostics. For a first project and practical workflows, start with the [user guide](../01-user-guide/index.md). Unless explicitly identified as planned or partial, the interfaces described here are implemented.
 
 - [Identifiers and structural scopes](01-identifiers-and-scopes.md)
 - [Configuration and command line](02-configuration-and-cli.md)

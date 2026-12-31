@@ -94,7 +94,7 @@ Follow the [development methodology](https://hermesbaby.github.io/engineering-ha
 
 Once the first production-grade version has been accepted and the maintenance phase begins, switch to a pull-request workflow: changes are developed on branches, reviewed and checked by CI before merging into the default branch. Configure repository protections to support this workflow at the transition. The release tag and publication procedure remains unchanged.
 
-Create and maintain a root CONTRIBUTING.md linked from README, covering onboarding, development commands, conventions, tests and traceability, the two-phase contribution workflow, documentation/evidence, and release procedure. Its creation and verification are mandatory tasks in the [continuation](../../05-development-and-maintenance/08-evidence-ledger/index.md).
+Create and maintain a root CONTRIBUTING.md linked from README, covering onboarding, development commands, conventions, tests and traceability, the two-phase contribution workflow, documentation/evidence, and release procedure.
 
 ### Source quality gates
 

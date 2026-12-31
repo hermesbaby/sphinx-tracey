@@ -1,6 +1,6 @@
 # Domain-specific vocabulary examples
 
-Tracey remains domain-independent. The optional declarative relationship vocabulary introduced by WP-14 (ADR-020, REQ-064) allows projects to tailor the language of typed claims without changing the engine. This chapter is informative; its examples are not official standard vocabularies or evidence of regulatory conformity.
+Tracey remains domain-independent. The optional declarative relationship vocabulary (ADR-020, REQ-064) allows projects to tailor the language of typed claims without changing the engine. This chapter is informative; its examples are not official standard vocabularies or evidence of regulatory conformity.
 
 ## Composition and usage
 
@@ -326,7 +326,7 @@ qev --> ca : evidences-action
 
 The vocabulary defines language: canonical types, aliases, direction and eligible endpoint pairs. A compliance-oriented profile defines expectations, such as a minimum direct verification coverage or required risk-control implementation evidence. A valid vocabulary does not require the presence of a relationship and cannot establish the effectiveness of a risk control, a passed test or compliance with a standard.
 
-Use the existing explicit CLI checks and report parameters to examine such questions. A reusable declarative compliance-profile format is a possible future enhancement, not functionality introduced by WP-14. Keep the vocabulary and the acceptance rules independently reviewable; neither substitutes for product-specific applicability assessment or engineering evidence.
+Use the existing explicit CLI checks and report parameters to examine such questions. A reusable declarative compliance-profile format is not provided. Keep the vocabulary and the acceptance rules independently reviewable; neither substitutes for product-specific applicability assessment or engineering evidence.
 
 ## References for tailoring
 

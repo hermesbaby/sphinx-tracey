@@ -49,7 +49,7 @@ Generated indexes, lists, next-number views, matrices, backlinks and machine-rea
 
 Typical diagnostics: duplicate unique identifier or numeric slot; stray/misplaced/multiple anchors; invalid candidate; unresolved references and similar suggestions; near-duplicate definitions or families; conflicting typed relationship; inaccessible or stale inventory. Warnings fail a strict Sphinx build with -W. Similarity never resolves a reference or edits source. Use literal code or escaped anchor syntax when you need to show an identifier without semantics.
 
-The core implementation, native adapters and current JSON/inventory contracts are available for development. The graphical reader implements its bounded subset; full release verification remains open. The TIF local writer and independent reader are implemented; the standalone CLI is implemented and the HTML explorer is available; see the continuation ledger. The supported version matrix remains subject to verification. See [requirements](../../03-specification/02-software-requirements.md), [design](../../03-specification/03-software-design/index.md) and [tests](../../04-verification-and-assurance/02-test-specification.md).
+The graphical reader implements a bounded subset. See [requirements](../../03-specification/02-software-requirements.md), [design](../../03-specification/03-software-design/index.md) and [tests](../../04-verification-and-assurance/02-test-specification.md).
 
 ### On-demand multi-hop traceability analysis
 
@@ -96,18 +96,18 @@ The explorer is included in HTML only; PDF and model exports omit it. It embeds 
 
 ### Current feature boundary
 
-| Capability                              | Status                                         |
-| :-------------------------------------- | :--------------------------------------------- |
-| Definitions, scopes, references         | Implemented; final acceptance pending          |
-| Allocation, direct typed relationships  | Implemented; final acceptance pending          |
-| Native views and diagnostic JSON export | Implemented; final acceptance pending          |
-| Git snapshot inventory                  | Implemented; legacy read-only and TIF writing  |
-| Graphical sources and datatemplates     | Implemented within documented bounded profiles |
-| Internationalized documents             | Implemented; WP-12 accepted                    |
-| TIF local writer and independent reader | Implemented; WP-10 accepted                    |
-| Unified TIF Git inventory               | Implemented; localization supported            |
-| Multi-hop analysis, CLI queries, gates  | Implemented; acceptance pending                |
-| Automatic type discovery                | Planned                                        |
-| HTML explorer                           | Implemented; acceptance pending                |
+| Capability                              | Boundary                                     |
+| :-------------------------------------- | :------------------------------------------- |
+| Definitions, scopes, references         | Available                                    |
+| Allocation, direct typed relationships  | Available                                    |
+| Native views and diagnostic JSON export | Available                                    |
+| Git snapshot inventory                  | Legacy format read-only, TIF writing         |
+| Graphical sources and datatemplates     | Available within documented bounded profiles |
+| Internationalized documents             | Available                                    |
+| TIF local writer and independent reader | Available                                    |
+| Unified TIF Git inventory               | Available, with localization support         |
+| Multi-hop analysis, CLI queries, gates  | Available                                    |
+| Automatic type discovery                | Available                                    |
+| HTML explorer                           | Available in HTML only                       |
 
-See the [user reference](../04-reference/index.md) for current interfaces and the [continuation](../../05-development-and-maintenance/08-evidence-ledger/index.md) for authoritative evidence and remaining work. This status overview is not a new acceptance gate.
+See the [user reference](../04-reference/index.md) for the interfaces.
