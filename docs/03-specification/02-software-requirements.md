@@ -236,6 +236,9 @@ The existing inventory requirements remain applicable, with the configuration na
 ^REQ-072
 : For the source formats of REQ-071 and valid documents, the extension shall determine the same definitions, references, direct relationships and undefined identifiers as Tracey, at the same source positions. Automated tests shall derive the expected results from Tracey and shall fail if the two implementations differ. The Sphinx build shall remain the authority for diagnostics and quality gates, and messages of the extension shall not claim otherwise. The extension shall disclose configuration that it cannot determine without executing it. It shall obtain items that a build generates or imports only from an existing index of a Tracey build. Structural scopes, coverage evaluation, allocation, and access to inventories shall remain outside of the extension.
 
+^REQ-073
+: The project shall release the VS Code extension independently of the Python package, with its own version of the form `X.Y.Z`. An even minor version shall identify a stable release and an odd one a preview. The project shall publish only the package that the checks of the same workflow run have tested, from an immutable release tag that matches the version of the extension and is reachable from main, and only after approval by a release authority. The publication shall use no stored credential. The published package shall also be available for installation without a marketplace.
+
 (stakeholder-derivation)=
 
 ## Stakeholder derivation
@@ -318,6 +321,7 @@ The release-engineering and dogfood obligations remain in the normative baseline
 | REQ-070              | STR-011, STR-012, STR-013, STR-014, STR-023                   |
 | REQ-071              | STR-003, STR-009, STR-015, STR-016, STR-024                   |
 | REQ-072              | STR-006, STR-009, STR-014, STR-021                            |
+| REQ-073              | STR-013, STR-018, STR-021                                     |
 
 ## Syntax and boundaries
 

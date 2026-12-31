@@ -137,6 +137,12 @@ The grammar of the extension is a port (ADR-027). After a change of the identifi
 the vocabulary or the source adapters, `tests/integration/test_vscode_extension.py` fails. Update its expectations
 with `TRACEY_UPDATE_VSCODE=1`, review the difference and adapt the extension until `npm test` passes.
 
+To release the extension, change its version with `npm version X.Y.Z --no-git-tag-version`, describe the version in its
+`CHANGELOG.md` and integrate the change into main. An even minor version is stable, an odd one is a preview. Then an
+authorized person creates the tag `vscode-vX.Y.Z` on main and approves the deployment. Run the public preflight with
+`python tools/check_release_controls.py hermesbaby/sphinx-tracey --environment vscode-marketplace --tags "vscode-v*"`.
+See the [release of the VS Code extension](docs/03-specification/03-software-design/05-infrastructure-and-release.md#release-of-the-vs-code-extension).
+
 ## Feasibility, source safety and release
 
 Keep fixture experiments isolated from authored documentation, and record exact platform/dependency

@@ -4,7 +4,11 @@
 
 ## Installation
 
-Build the extension from its [sources](https://github.com/hermesbaby/sphinx-tracey/tree/main/editors/vscode), or download the artifact `vscode-extension` of a CI run. Then use the command *Extensions: Install from VSIX* in VS Code. There is nothing to configure for an ordinary project.
+Releases of the extension are published in the Visual Studio Marketplace under the name `hermesbaby.tracey`. Install them in the Extensions view of VS Code, which also updates them.
+
+Without access to the marketplace, download the `.vsix` file from the [releases](https://github.com/hermesbaby/sphinx-tracey/releases) whose names begin with "VS Code extension", or build it from the [sources](https://github.com/hermesbaby/sphinx-tracey/tree/main/editors/vscode). Then use the command *Extensions: Install from VSIX*. You update such an installation yourself.
+
+There is nothing to configure for an ordinary project. A version with an odd second number, such as 0.3.0, is a preview.
 
 ## Features
 
