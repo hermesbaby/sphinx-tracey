@@ -1,0 +1,17 @@
+% Keep framed listings within the page when they continue on the next page.
+%
+% framed.sty 0.96 splits the listing without the depth of its last line, because
+% \splitmaxdepth is unlimited, but includes this depth in the size of the frame.
+% Depending on the position of the listing, the result is up to 3.6 pt too high.
+% Include the depth in the split. An unknown version of the package is an error.
+\RequirePackage{etoolbox}
+\makeatletter
+\patchcmd{\fb@put@frame}
+  {\setbox\tw@\vsplit\@tempboxa to\dimen@}
+  {\edef\TraceySplitMaxDepth{\the\splitmaxdepth}\splitmaxdepth\z@
+   \setbox\tw@\vsplit\@tempboxa to\dimen@
+   \splitmaxdepth\TraceySplitMaxDepth\relax}
+  {}
+  {\PackageError{listing-breaks}{framed.sty does not contain the expected split}
+    {Review the correction for the installed version of framed.sty.}}
+\makeatother

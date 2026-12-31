@@ -92,7 +92,7 @@ Add the following directive wherever navigation through the effective model is u
 ```
 ~~~
 
-The explorer is included in HTML only; PDF and model exports omit it. It embeds the reference-only TIF snapshot and its controls in the generated page without external runtime retrieval. Browse tables, cards or a tree, inspect authored evidence and backlinks, select a relationship matrix or multi-hop path view, and narrow findings with filters. The current model validity and completeness remain visible. Use the independent CLI for CI quality gates. The [live binder explorer](../../03-specification/05-interface-specifications/02-traceability-explorer.md) is a working example.
+The explorer is included in HTML only; PDF and model exports omit it. It embeds the reference-only TIF snapshot and its controls in the generated page without external runtime retrieval. Browse tables, cards or a tree, inspect authored evidence and backlinks, select a relationship matrix or multi-hop path view, and narrow findings with filters. The current model validity and completeness remain visible. Use the independent CLI for CI quality gates. The [live binder explorer](../../03-specification/05-interface-specifications/02-traceability-explorer.md#live-explorer) is a working example.
 
 ### Current feature boundary
 

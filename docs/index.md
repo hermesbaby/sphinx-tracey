@@ -6,6 +6,10 @@
    <p><strong><a href="sphinx-tracey.pdf">Download the complete software specification (PDF)</a></strong></p>
 ~~~
 
+~~~{only} html
+**[Try the live traceability explorer](03-specification/05-interface-specifications/02-traceability-explorer.md#live-explorer)** — browse the requirements and tests of this project, follow their links and inspect the coverage.
+~~~
+
 > “Sphinx, trace why!”
 
 **Trace what. Understand why.**

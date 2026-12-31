@@ -76,7 +76,7 @@ The document that you are reading is written this way. The following report is n
 :uncovered:
 ~~~
 
-The report shows declared links, not test results. In the HTML edition, you can also browse all items in the [live explorer](../03-specification/05-interface-specifications/02-traceability-explorer.md).
+The report shows declared links, not test results. In the HTML edition, you can also browse all items in the [live explorer](../03-specification/05-interface-specifications/02-traceability-explorer.md#live-explorer).
 
 (product-capabilities)=
 
