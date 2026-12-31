@@ -187,3 +187,17 @@ SHA-256 of the source distribution `sphinx_tracey-2026.12.31.1.tar.gz`:
 ## Short name and slogan — 2026-12-31
 
 The product owner decided that the short name of the tool is Tracey, pronounced like the first name. “Sphinx, trace why!” is the slogan and no longer the pronunciation. The README and the documentation landing page are adjusted accordingly. The PDF cover already shows the sentence as the slogan and is unchanged. The package, repository and command remain `sphinx-tracey`.
+
+(optional-colon-in-relationship-declarations-2026-12-31)=
+
+## Optional colon in relationship declarations — 2026-12-31
+
+The product owner requested that `Verifies: REQ-001` declares the same relationship as `Verifies REQ-001`. Until now, the form with a colon resolved only as a generic reference, without a diagnostic. The baseline is `4322b68`.
+
+**Change.** The declaration grammar accepts one optional colon between the predicate and its targets (REQ-016, REQ-018, REQ-019, REQ-052). The requirements, the detailed design, the scenarios TST-15, TST-16 and TST-40, the user guide and the vocabulary reference describe the rule. The vocabulary, its schema, the exported format and the directives are unchanged.
+
+**Effect on existing documents.** Text such as `See: REQ-001` now creates a typed relationship instead of a generic reference. Views, exports and coverage results can therefore change. Outside an identified scope, such a line now reports `missing_subject`, which fails a build that treats warnings as errors. A project that configured a phrase with a colon as a workaround keeps its meaning.
+
+**Evidence.** Before the implementation, 35 of the first 55 new test cases failed, and the 20 negative and regression controls among them passed. With the implementation and one additional header control, the complete local suite passed: 1147 tests with Python 3.14 on Linux, none skipped and no expected failures. Ruff and Markdown lint passed. The binder contains the same 300 items and 879 canonical relationships with and without the changed grammar. The strict HTML and PDF builds with Filetree passed, and the PDF link and layout checks reported no problems.
+
+**Limitation.** The local PDF was built with TeX Live 2023 and PlantUML 1.2020.02 from Ubuntu packages, not with the pinned TinyTeX distribution. The CI checks with the pinned tools, on Windows and with Python 3.12 and 3.13, remain open until the pull request runs.

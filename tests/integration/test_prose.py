@@ -120,6 +120,89 @@ def test_no_partial_prose_claim(site, body):
     assert all(e[1] == "references" for e in result.edges)
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        "## Speed test ^TST-1\n\nVerifies REQ-1.\nVerifies: REQ_2",
+        "## Speed test ^TST-1\n\nVerifies: REQ-1, REQ_2",
+        "## Speed test ^TST-1\n\nOther sentence. Verifies: REQ-1 and\nREQ_2. Other.",
+        "## Speed test ^TST-1\n\nVerifies:\nREQ-1, REQ_2",
+        "^TST-1 Speed test\n: Other sentence. Verifies: REQ-1, REQ_2.",
+        "| ID | Notes |\n|---|---|\n| ^TST-1 | Verifies: REQ-1, REQ_2 |",
+        "| ID | Verifies |\n|---|---|\n| ^TST-1 | Verifies: REQ-1, REQ_2 |",
+    ],
+)
+def test_colon_declaration(site, body):
+    """TST-40 (REQ-052, REQ-016, REQ-018): same edges with and without a colon."""
+    result = site.model(
+        f"# T\n\n^REQ-1 Requirement.\n\n^REQ_2 Other.\n\n{body}\n", strict=True
+    )
+    assert result.statuscode == 0, result.warnings
+    assert result.edges == {
+        ("TST-1", "verifies", "REQ-1"),
+        ("TST-1", "verifies", "REQ_2"),
+    }
+    assert result.owners == [("REQ-1", "TST-1"), ("REQ_2", "TST-1")]
+    evidence = [e for r in result.model["relationships"] for e in r["evidence"]]
+    assert len(evidence) == 2
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Not applicable:\nVerifies: REQ-1",
+        "Other sentence. If feasible, verifies: REQ-1.",
+        "Other sentence. Verifies: REQ-1 or REQ-2.",
+        "Other sentence. Verifies: REQ-1?",
+        'The note reads "Verifies: REQ-1."',
+        "Other sentence. `Verifies: REQ-1`",
+    ],
+)
+def test_no_partial_colon_claim(site, body):
+    """TST-40 (REQ-052): the colon does not weaken the negative controls."""
+    result = site.model(
+        f"# T\n\n^REQ-1 Requirement.\n\n^REQ-2 Other.\n\n^TST-1 {body}\n", strict=True
+    )
+    assert result.statuscode == 0, result.warnings
+    assert all(e[1] == "references" for e in result.edges)
+
+
+def test_column_header_has_no_colon(site):
+    """TST-40 (REQ-016, REQ-018): the colon belongs to a declaration, not a header."""
+    result = site.model(
+        """\
+        # T
+
+        ^REQ-1 Requirement.
+
+        | ID | Verifies: |
+        |---|---|
+        | ^TST-1 | REQ-1 |
+        """,
+        strict=True,
+    )
+    assert result.statuscode == 0, result.warnings
+    assert result.edges == {("TST-1", "references", "REQ-1")}
+
+
+def test_colon_declaration_endpoint_diagnostics(site):
+    """TST-40 (REQ-052, REQ-017): a colon declaration is a checked claim."""
+    result = site.model("""\
+        # T
+
+        ^REQ-1 Requirement.
+
+        ^TST-1 Details. Verifies: REQ-2.
+
+        Verifies: REQ-1
+        """)
+    assert result.edges == set()
+    assert {c.split(":")[-1] for c in result.codes} == {
+        "undefined_reference",
+        "missing_subject",
+    }
+
+
 def test_decimal_and_abbreviation_before_real_sentence(site):
     """TST-40 (REQ-052): internal punctuation does not invent boundaries."""
     result = site.model(

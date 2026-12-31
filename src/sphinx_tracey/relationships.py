@@ -193,8 +193,11 @@ class Vocabulary:
         separator = rf"(?:\s*[,&+]\s*(?:{conjunction}\s+)?|\s+{conjunction}\s+)"
         targets = rf"{identifier}(?:{separator}{identifier})*"
         predicates = alternatives(phrases) or r"(?!)"
+        # The whitespace after the optional colon is mandatory, because a colon
+        # within a token is a delimiter of an identifier (REQ-002).
+        colon = r"(?:\s*:)?\s+"
         declaration = re.compile(
-            rf"\s*(?:(?:(?P<subject>{identifier})\s+)??(?P<predicate>{predicates})\s+)?"
+            rf"\s*(?:(?:(?P<subject>{identifier})\s+)??(?P<predicate>{predicates}){colon})?"
             rf"(?P<targets>{targets})\s*[.;]?\s*",
             re.IGNORECASE,
         )

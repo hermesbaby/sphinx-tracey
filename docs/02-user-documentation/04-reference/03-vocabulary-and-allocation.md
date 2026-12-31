@@ -6,7 +6,7 @@
 
 All five built-in authoring languages are enabled together. The following tables list every accepted built-in forward and inverse phrase, including aliases and supported singular gender variants. Use the canonical key when filtering model exports, views or relationship-count constraints. An em dash means there is no built-in inverse phrase.
 
-The engineering meanings apply across languages. The tables describe engineering intent, not imposed item families or a standard-specific metamodel. Without optional family restrictions, any resolved item IDs may be endpoints. Inverse phrases reverse the written endpoints; they do not create a second canonical type.
+The engineering meanings apply across languages. The tables describe engineering intent, not imposed item families or a standard-specific metamodel. Without optional family restrictions, any resolved item IDs may be endpoints. Inverse phrases reverse the written endpoints; they do not create a second canonical type. In a declaration, each phrase may be followed by a colon and a space, as in `Verifies: REQ-001`.
 
 `addresses` expresses that an item addresses a problem or finding without necessarily solving it. Use `fixes` for correcting a defect, `solves` for providing a solution to a problem, and `resolves` for settling an issue or conflict. These are separate authored claims, not evidence that a defect has been verified as corrected or that an issue tracker has been closed. No one relationship implies another. Some natural-language translations overlap; the controlled vocabulary uses different phrases to preserve the intended canonical type.
 

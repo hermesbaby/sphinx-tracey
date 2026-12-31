@@ -6,6 +6,8 @@
 
 The approved Release 1 scope is integrated, verified and accepted. The external release controls are configured. No blocking review finding is open. The project's own build uses Python 3.14 with the corrected Docutils. RF-020 remains a monitored residual risk on Python 3.12 only, within the trusted native-source boundary.
 
+Since the release, declarations accept an optional colon after the predicate. The [change record](08-evidence-ledger/04-publication-and-maintenance.md#optional-colon-in-relationship-declarations-2026-12-31) describes the effect on existing documents. This change is not part of a published version yet.
+
 ## Next activities
 
 - Configure the protection of the default branch so that it requires pull requests and passing checks.
