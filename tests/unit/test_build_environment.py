@@ -24,16 +24,30 @@ def workflow(name):
     return yaml.load(text, Loader=yaml.BaseLoader)
 
 
-def selected(value):
-    """Return the matrix values for the complete tests and for documentation."""
+def selected(value, tests):
+    """Evaluate a matrix value for the selected extent of the *tests*."""
     if isinstance(value, list):
-        return value, value
+        return value
     match = re.fullmatch(
-        r"\$\{\{ fromJSON\(inputs\.tests == 'documentation'"
+        r"\$\{\{ fromJSON\(inputs\.tests == '(\w+)'"
         r" && '(\[.*\])' \|\| '(\[.*\])'\) \}\}",
         value,
     )
-    return json.loads(match[2]), json.loads(match[1])
+    return json.loads(match[2] if tests == match[1] else match[3])
+
+
+def combinations(job, tests):
+    """Return the (system, version) pairs, as GitHub expands the matrix."""
+    matrix = {key: selected(v, tests) for key, v in job["strategy"]["matrix"].items()}
+    return {
+        (system, version)
+        for system in matrix["os"]
+        for version in matrix["python"]
+        if not any(
+            rule.items() <= {"os": system, "python": version}.items()
+            for rule in matrix.get("exclude", ())
+        )
+    }
 
 
 def python_versions(job):
@@ -47,20 +61,34 @@ def python_versions(job):
 @pytest.mark.parametrize("name", ["test", "installed-distributions"])
 def test_full_matrix_covers_every_supported_python(name):
     job = workflow("implementation.yml")["jobs"][name]
-    matrix = job["strategy"]["matrix"]
-    systems, reduced_systems = selected(matrix["os"])
-    versions, reduced_versions = selected(matrix["python"])
-    assert systems == ["ubuntu-latest", "windows-latest"]
-    assert versions == SUPPORTED
+    assert combinations(job, "full") == {
+        (system, version)
+        for system in ("ubuntu-latest", "windows-latest")
+        for version in SUPPORTED
+    }
+    # Both locked dependency stacks and both platforms remain represented.
+    assert combinations(job, "representative") == {
+        ("ubuntu-latest", SUPPORTED[0]),
+        ("ubuntu-latest", PRIMARY),
+        ("windows-latest", PRIMARY),
+    }
     if name == "test":
-        assert (reduced_systems, reduced_versions) == (["ubuntu-latest"], [PRIMARY])
+        assert combinations(job, "documentation") == {("ubuntu-latest", PRIMARY)}
     assert job["env"] == {"UV_PYTHON": "${{ matrix.python }}"}
     assert python_versions(job) == ["${{ matrix.python }}"]
 
 
-def test_platform_omissions_are_compared_for_every_supported_python():
-    job = workflow("implementation.yml")["jobs"]["complementary-execution"]
-    assert job["strategy"]["matrix"] == {"python": SUPPORTED}
+def test_platform_omissions_are_compared_for_every_python_on_both_platforms():
+    jobs = workflow("implementation.yml")["jobs"]
+    job = jobs["complementary-execution"]
+    for tests, expected in (("full", SUPPORTED), ("representative", [PRIMARY])):
+        assert selected(job["strategy"]["matrix"]["python"], tests) == expected
+        cells = combinations(jobs["test"], tests)
+        assert expected == [
+            version
+            for version in SUPPORTED
+            if {("ubuntu-latest", version), ("windows-latest", version)} <= cells
+        ]
     command = job["steps"][-1]["run"]
     for system in ("ubuntu", "windows"):
         assert (

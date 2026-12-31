@@ -2,13 +2,23 @@ name: Implementation
 
 on:
   workflow_dispatch:
+    inputs:
+      tests:
+        type: choice
+        options: [full, representative, documentation]
+        default: full
+      performance:
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       release:
         type: boolean
         default: false
-      # "documentation" runs the complete tests on the primary Python version
-      # on Linux only. Every other value runs the full matrix.
+      # Every value runs the complete tests:
+      # "documentation" on Linux with the primary Python version only,
+      # "representative" on Linux with the oldest and the primary version and
+      # on Windows with the primary version, "full" on every combination.
       tests:
         type: string
         default: full
@@ -26,6 +36,8 @@ jobs:
       matrix:
         os: ${{ fromJSON(inputs.tests == 'documentation' && '["ubuntu-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
         python: ${{ fromJSON(inputs.tests == 'documentation' && '["3.14"]' || '["3.12", "3.13", "3.14"]') }}
+        # Python 3.13 locks the same dependency stack as the primary version.
+        exclude: ${{ fromJSON(inputs.tests == 'representative' && '[{"python":"3.13"}, {"os":"windows-latest", "python":"3.12"}]' || '[]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
@@ -60,7 +72,7 @@ jobs:
           TRACEY_TEST_COLLECTION: integration-collected.json
           TRACEY_REQUIRE_PDF: ${{ runner.os == 'Linux' && '1' || '' }}
           TRACEY_REQUIRE_DIAGRAMS: ${{ runner.os == 'Linux' && '1' || '' }}
-        run: uv run --no-sync pytest --runxfail --junitxml=integration-results.xml
+        run: uv run --no-sync pytest --runxfail -n auto --dist worksteal --junitxml=integration-results.xml
       - name: Check actual scenario and platform execution evidence
         if: always()
         run: uv run --no-sync python tools/check_test_evidence.py integration-results.xml --collection integration-collected.json --profile ${{ runner.os == 'Windows' && 'windows' || 'linux' }} --output integration-evidence.json
@@ -76,7 +88,7 @@ jobs:
       - run: uv build
 
   reference-performance:
-    if: github.event_name == 'workflow_dispatch' && !inputs.tests || inputs.performance
+    if: inputs.performance
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -148,6 +160,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         python: ["3.12", "3.13", "3.14"]
+        # Python 3.13 locks the same dependency stack as the primary version.
+        exclude: ${{ fromJSON(inputs.tests == 'representative' && '[{"python":"3.13"}, {"os":"windows-latest", "python":"3.12"}]' || '[]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
@@ -217,7 +231,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.12", "3.13", "3.14"]
+        # The versions that the selected tests run on both platforms.
+        python: ${{ fromJSON(inputs.tests == 'representative' && '["3.14"]' || '["3.12", "3.13", "3.14"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -28,18 +28,25 @@ def workflow(name):
         (["docs/index.md"], "documentation", True, False),
         (["docs/_pdf/layout.py", "docs/conf.py"], "documentation", True, False),
         (["README.md", "CONTRIBUTING.md"], "documentation", False, False),
-        (["tests/unit/test_syntax.py"], "full", False, False),
-        (["docs/index.md", "tests/unit/test_syntax.py"], "full", True, False),
-        (["src/sphinx_tracey/parser.py"], "full", True, True),
-        (["docs/index.md", "src/sphinx_tracey/parser.py"], "full", True, True),
+        (["tests/unit/test_syntax.py"], "representative", False, False),
+        (["docs/index.md", "tests/unit/test_syntax.py"], "representative", True, False),
+        (["src/sphinx_tracey/parser.py"], "representative", True, True),
+        (
+            ["docs/index.md", "src/sphinx_tracey/parser.py"],
+            "representative",
+            True,
+            True,
+        ),
         (["uv.lock"], "full", True, True),
         (["pyproject.toml"], "full", True, True),
-        (["tools/benchmark.py"], "full", False, True),
-        (["tools/check_pdf.py"], "full", True, False),
-        (["examples/vocabularies/safety.yaml"], "full", True, False),
+        (["requirements-dogfood.txt"], "full", True, False),
+        (["src/sphinx_tracey/parser.py", "uv.lock"], "full", True, True),
+        (["tools/benchmark.py"], "representative", False, True),
+        (["tools/check_pdf.py"], "representative", True, False),
+        (["examples/vocabularies/safety.yaml"], "representative", True, False),
         ([".github/workflows/implementation.yml"], "full", True, True),
-        (["LICENSE"], "full", False, False),
-        (["some/new/file.xyz"], "full", False, False),
+        (["LICENSE"], "representative", False, False),
+        (["some/new/file.xyz"], "representative", False, False),
     ],
 )
 def test_scope_follows_the_affected_files(paths, tests, documentation, performance):
@@ -88,7 +95,7 @@ def test_renamed_and_deleted_files_count_with_their_old_name(tmp_path):
 
 def test_each_change_is_checked_once():
     ci = workflow("ci.yml")
-    assert set(ci["on"]) == {"pull_request", "push", "workflow_dispatch"}
+    assert set(ci["on"]) == {"pull_request", "push", "schedule", "workflow_dispatch"}
     assert ci["on"]["push"] == {"branches": ["main"]}
     # A path filter would leave a required check pending forever.
     assert not ci["on"]["pull_request"]
@@ -97,6 +104,27 @@ def test_each_change_is_checked_once():
             "workflow_call",
             "workflow_dispatch",
         }
+
+
+def test_nightly_run_is_complete_and_separate():
+    ci = workflow("ci.yml")
+    (nightly,) = ci["on"]["schedule"]
+    assert len(nightly["cron"].split()[2:]) == 3
+    assert nightly["cron"].split()[2:] == ["*", "*", "*"]
+    # A scheduled run has no earlier revision, which selects every check.
+    assert ci_scope.scope(ci_scope.changed_paths("")) == EVERYTHING
+    # It must not cancel the integration check of the same revision.
+    assert "github.event_name" in ci["concurrency"]["group"]
+
+
+def test_performance_is_not_measured_for_pull_requests():
+    call = workflow("ci.yml")["jobs"]["implementation"]["with"]
+    assert call["performance"] == (
+        "${{ github.event_name != 'pull_request'"
+        " && needs.scope.outputs.performance == 'true' }}"
+    )
+    job = workflow("implementation.yml")["jobs"]["reference-performance"]
+    assert job["if"] == "inputs.performance"
 
 
 def test_required_result_covers_every_job():
@@ -111,9 +139,10 @@ def test_required_result_covers_every_job():
 def test_release_is_never_reduced():
     release = workflow("release.yml")["jobs"]
     assert release["test"]["with"] == {"release": "true"}
-    inputs = workflow("implementation.yml")["on"]["workflow_call"]["inputs"]
-    assert inputs["tests"]["default"] == "full"
-    assert inputs["performance"]["default"] == "true"
+    for trigger in ("workflow_call", "workflow_dispatch"):
+        inputs = workflow("implementation.yml")["on"][trigger]["inputs"]
+        assert inputs["tests"]["default"] == "full"
+        assert inputs["performance"]["default"] == "true"
 
 
 def test_every_job_has_a_time_limit():
