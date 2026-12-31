@@ -1,39 +1,6 @@
 name: Documentation
 
 on:
-  push:
-    branches-ignore: [main]
-    paths:
-      - "docs/**"
-      - "examples/vocabularies/**"
-      - "src/**"
-      - "tools/check_pdf.py"
-      - "tools/check_provenance.py"
-      - "tools/check_tif_runtime.py"
-      - "tools/check_handbook_federation.py"
-      - "tools/check_handbook_destinations.py"
-      - ".github/workflows/docs.yml"
-      - ".github/workflows/pages.yml"
-      - ".github/scripts/setup-tinytex.sh"
-      - "pyproject.toml"
-      - "uv.lock"
-      - "requirements-dogfood.txt"
-  pull_request:
-    paths:
-      - "docs/**"
-      - "examples/vocabularies/**"
-      - "src/**"
-      - "tools/check_pdf.py"
-      - "tools/check_provenance.py"
-      - "tools/check_tif_runtime.py"
-      - "tools/check_handbook_federation.py"
-      - "tools/check_handbook_destinations.py"
-      - ".github/workflows/docs.yml"
-      - ".github/workflows/pages.yml"
-      - ".github/scripts/setup-tinytex.sh"
-      - "pyproject.toml"
-      - "uv.lock"
-      - "requirements-dogfood.txt"
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -52,7 +19,7 @@ jobs:
   docs:
     name: Build ${{ matrix.format }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       TRACEY_DOCS_DOGFOOD: "1"
       TRACEY_DOCS_HTML_BASEURL: ${{ github.ref == 'refs/heads/main' && 'https://hermesbaby.github.io/sphinx-tracey/' || '' }}
@@ -61,16 +28,22 @@ jobs:
       matrix:
         format: [html, pdf]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      # A pull request checks out an unnamed merge commit. Publication to the
+      # disposable inventory needs a branch, as on the default branch.
+      - name: Name the merge candidate
+        if: github.event_name == 'pull_request'
+        run: git switch -c ci-candidate
+
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -93,11 +66,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends plantuml graphviz
+          bash .github/scripts/install-native-tools.sh plantuml graphviz
           # REQ-065: verify an actual native UML class diagram, not just versions.
           # PlantUML 1.2020.02's -version exits 254 with newer Graphviz versions.
-          dpkg-query -W plantuml graphviz
           dot -V
           printf '@startuml\nclass Source\nclass Target\nSource --> Target : verifies\n@enduml\n' \
             | plantuml -tsvg -pipe > docs/_build/ci/plantuml-smoke.svg
@@ -110,8 +81,7 @@ jobs:
       - name: Install SVG vector converter
         if: matrix.format == 'pdf'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends inkscape
+          bash .github/scripts/install-native-tools.sh inkscape
           inkscape --version
 
       - name: Install pinned TinyTeX distribution
@@ -137,18 +107,8 @@ jobs:
           .venv/bin/python tools/check_provenance.py docs docs/_build/tracey/tracey.json
           .venv/bin/python tools/check_tif_runtime.py . docs/_build/tracey/index.tracey.json
 
-      - name: Compare semantic model to the original binder
-        if: matrix.format == 'html' && github.ref == 'refs/heads/docs/binder-refactor'
-        shell: bash
-        run: |
-          set -euo pipefail
-          baseline="$RUNNER_TEMP/tracey-binder-baseline"
-          git worktree add -b "tracey-binder-baseline-$GITHUB_RUN_ID" "$baseline" 5b6ee9790f7b844464a138c17299cc4700caa569
-          .venv/bin/python -m sphinx -M tracey "$baseline/docs" "$baseline/docs/_build" -W --keep-going
-          .venv/bin/python tools/check_binder_refactor.py "$baseline/docs/_build/tracey/index.tracey.json" docs/_build/tracey/index.tracey.json
-
       - name: Verify actual product publication and independent handbook backlinks
-        if: matrix.format == 'html' && github.event_name == 'push' && github.ref_type == 'branch'
+        if: matrix.format == 'html' && github.ref_type == 'branch' && (github.event_name == 'push' || github.event_name == 'pull_request')
         run: .venv/bin/python tools/check_handbook_federation.py docs/_build/tracey/index.tracey.json
 
       - name: Build howto PDF with TinyTeX
@@ -175,15 +135,14 @@ jobs:
           fi
           .venv/bin/python tools/check_pdf.py docs/_build/latex/sphinx-tracey.pdf --layout
           if ! command -v pdfinfo >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends poppler-utils
+            bash .github/scripts/install-native-tools.sh poppler-utils
           fi
           pdfinfo docs/_build/latex/sphinx-tracey.pdf | tee docs/_build/ci/pdf-info.txt
           grep -Eq '^Pages:[[:space:]]+[1-9][0-9]*$' docs/_build/ci/pdf-info.txt
 
       - name: Upload HTML artifact
         if: matrix.format == 'html'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sphinx-tracey-html
           path: docs/_build/html/
@@ -191,7 +150,7 @@ jobs:
 
       - name: Upload PDF artifact
         if: matrix.format == 'pdf'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sphinx-tracey-pdf
           path: |
@@ -201,7 +160,7 @@ jobs:
 
       - name: Upload build evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: docs-${{ matrix.format }}-logs
           path: |
@@ -214,14 +173,15 @@ jobs:
     needs: docs
     if: ${{ !inputs.release }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Download verified HTML
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: sphinx-tracey-html
           path: site
       - name: Download verified PDF
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: sphinx-tracey-pdf
           path: pdf
@@ -237,7 +197,7 @@ jobs:
           cmp pdf/sphinx-tracey.pdf site/sphinx-tracey.pdf
           sha256sum site/index.html site/index.tracey.json site/sphinx-tracey.pdf
       - name: Upload assembled preview site
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sphinx-tracey-site
           path: site/

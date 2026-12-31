@@ -188,6 +188,40 @@ SHA-256 of the source distribution `sphinx_tracey-2026.12.31.1.tar.gz`:
 
 The product owner decided that the short name of the tool is Tracey, pronounced like the first name. “Sphinx, trace why!” is the slogan and no longer the pronunciation. The README and the documentation landing page are adjusted accordingly. The PDF cover already shows the sentence as the slogan and is unchanged. The package, repository and command remain `sphinx-tracey`.
 
+## Necessary CI checks — 2026-12-31
+
+The product owner asked whether every CI check is necessary for every change. Pull request 3, which contains the release record, was integrated by merge `1ece8ac` before this increment.
+
+**Measurement.** Between 2026-12-30 and the morning of 2026-12-31 the implementation workflow ran 56 times. In 29 runs only documentation had changed, and in 11 further runs only documentation and tests. One run used 59 to 65 runner minutes; the tests on Windows took more than half of them and the reference performance 7 to 8.5 minutes. Each state of a pull request was checked twice, by the push and by the pull request, and once more after the integration. A change of one sentence therefore used about 190 runner minutes.
+
+**Findings and decisions.**
+
+- The second run for each pull request state added no information. Branch pushes no longer start checks.
+- A documentation change cannot affect Windows, older Python versions, the installed package or the performance. It now runs the complete tests once, on Linux with the primary Python version, because many tests read the documentation.
+- The performance measurement now runs only if package source, dependencies or the measurement itself change.
+- For changes to source, tests, tools or dependencies, the full matrix with all three Python versions on both platforms is unchanged. The release workflow is unchanged and always complete.
+- The comparison with the old binder structure applied to one former branch only. The step and its tool are removed.
+
+**Reliability.** Every job has a time limit. The installation of Ubuntu packages is stopped after a limit and repeated up to three times; a simulation with stand-in commands covers success, one blocked attempt and permanent failure. The first run of this change used a limit of 150 seconds and failed: the package server delivered about 200 kB/s, too slow for 122 MB. The limit is now six minutes for each attempt, and stalled connections are dropped after 20 seconds. All GitHub actions now use versions on Node.js 24.
+
+The expected use for a documentation change is below 10 runner minutes for each run. Confirm this with the first documentation-only pull request.
+
+## Parallel tests and representative matrix — 2026-12-31
+
+The product owner asked how to make the CI faster and whether every change needs all combinations of Python version and platform. This increment is based on the necessary CI checks above and changes two of its decisions: the full matrix and the performance measurement no longer run for every change of source or tests.
+
+**Measurement.** The last 100 runs until the morning of 2026-12-31 used about 1,670 runner minutes. The tests on Windows used 48 % of them, with 11 to 13 minutes for each job, almost only for the tests themselves. The installation of the native tools and TinyTeX needs 35 to 40 seconds for each Linux test job. A complete run has 28 jobs and used 71 runner minutes.
+
+**Findings and decisions.**
+
+- The suite used one processor only. It now runs in parallel with `pytest-xdist`. A local comparison with two processors needed 91 instead of 155 seconds, and all 1,091 tests had the same result. Seven PDF tests failed in both runs because the local LaTeX installation is incomplete; CI verifies them.
+- Changes now run on Linux with Python 3.12 and 3.14 and on Windows with Python 3.14. Python 3.13 uses the same locked dependency stack as Python 3.14. In 28 unsuccessful implementation runs, Windows failed alone twice; no Python version failed alone, but the three versions had been tested for less than a day.
+- The full matrix runs every night, for each release and for changes of dependencies or of the implementation workflow.
+- The reference performance is measured after the integration, every night and for each release. A pull request no longer waits for it.
+- A container image with the native tools is not introduced. It could save only a part of the 40 seconds, does not help on Windows and needs its own maintenance.
+
+**Remaining risk.** A defect that appears only in an omitted combination, or a performance regression, can reach main and is found there. The release gate is unchanged and rejects both.
+
 ## Work packages, gates and states as items — 2026-12-31
 
 The product owner decided that work packages and gates become items and that they and the review findings share a lightweight [status model](../06-development-plan.md#status-model). The new built-in relationship type `is-in` with the phrase “is in” and its equivalents in the other four languages connects an item to its state (REQ-019, TST-15). It has no inverse phrase.

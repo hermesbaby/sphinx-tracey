@@ -14,8 +14,9 @@ jobs:
   preflight:
     name: Release-control preflight
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Require visible tag and deployment protections
