@@ -1,0 +1,6 @@
+@startuml
+!include shared.puml
+component "Alarm unit REQ-001" as Alarm
+Alarm --> Panel : IF-001
+' comment REQ-002
+@enduml

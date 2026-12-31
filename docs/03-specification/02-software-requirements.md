@@ -228,6 +228,14 @@ The existing inventory requirements remain applicable, with the configuration na
 ^REQ-070
 : Tracey shall permit read-only consumption of independently published indexes through filesystem paths and HTTP(S) URLs in the existing inventory configuration. An explicit `index.tracey.json` locator or directory locator ending in a slash shall select the direct index, with Git transport locators retaining their storage-ref semantics. A direct input shall identify one exact published source revision, not a Git branch-selection namespace. Reject direct publication targets before access. Independently validate the retrieved authoritative index, record the exact input byte digest and freshness status, and combine it with other selected inputs under REQ-068. Never accept an export or malformed publication as authoritative; preserve a valid cache only for access failure, report stale evidence and never retrieve external dependencies transitively. Relative HTML destinations received via HTTP(S) shall resolve relative to the index location; a filesystem input without a public destination provides semantic evidence only.
 
+## Source-level navigation in the editor
+
+^REQ-071
+: Tracey shall provide a VS Code extension for navigation at source level. The extension shall require neither Sphinx nor Python nor network access. For the identifiers of a documentation project it shall offer the definition, the references, relationship backlinks, titles and direct relationships on hover, completion with titles, and a search over all items. It shall include unsaved editor content. It shall cover MyST Markdown, files of any type that Markdown includes, embedded reStructuredText, CSV tables, PlantUML, Mermaid, SVG and Draw.io. It shall also find numbered identifiers of known items in other text files, such as source code, and count these mentions separately from references. It shall report undefined identifiers of known families and items with several definitions. It shall neither execute project configuration nor write an index, and it shall change a source only when the author selects an offered correction.
+
+^REQ-072
+: For the source formats of REQ-071 and valid documents, the extension shall determine the same definitions, references, direct relationships and undefined identifiers as Tracey, at the same source positions. Automated tests shall derive the expected results from Tracey and shall fail if the two implementations differ. The Sphinx build shall remain the authority for diagnostics and quality gates, and messages of the extension shall not claim otherwise. The extension shall disclose configuration that it cannot determine without executing it. It shall obtain items that a build generates or imports only from an existing index of a Tracey build. Structural scopes, coverage evaluation, allocation, and access to inventories shall remain outside of the extension.
+
 (stakeholder-derivation)=
 
 ## Stakeholder derivation
@@ -308,6 +316,8 @@ The release-engineering and dogfood obligations remain in the normative baseline
 | REQ-068              | STR-011, STR-013, STR-014, STR-015                            |
 | REQ-069              | STR-011, STR-012, STR-017, STR-020, STR-023                   |
 | REQ-070              | STR-011, STR-012, STR-013, STR-014, STR-023                   |
+| REQ-071              | STR-003, STR-009, STR-015, STR-016, STR-024                   |
+| REQ-072              | STR-006, STR-009, STR-014, STR-021                            |
 
 ## Syntax and boundaries
 
@@ -467,4 +477,4 @@ No unknown-family typo or similar-definition warning constitutes an occurrence, 
 
 ## Acceptance and out of scope
 
-Acceptance includes deterministic clean/incremental/parallel outputs, strict real HTML/PDF builds, exact links, protected parsing, safe source updates, Git inventory concurrency/failure tests, Linux/Windows matrix, actual tested wheel/sdist, and dogfooding. See [test specification](../04-verification-and-assurance/02-test-specification.md). Datatemplate source/template write-back, Excel/XLSX and other spreadsheet semantics, graphical source definitions/write-back, required element-level graphical hyperlinks, OCR, remote diagram/CSV discovery, standalone mystmd, a language server, editor plugin, fuzzy semantic resolution, item transclusion, arbitrary NLP, central numbering service, product variants, external test-result execution, and automatic regulatory certification are not Release 1 commitments.
+Acceptance includes deterministic clean/incremental/parallel outputs, strict real HTML/PDF builds, exact links, protected parsing, safe source updates, Git inventory concurrency/failure tests, Linux/Windows matrix, actual tested wheel/sdist, and dogfooding. See [test specification](../04-verification-and-assurance/02-test-specification.md). Datatemplate source/template write-back, Excel/XLSX and other spreadsheet semantics, graphical source definitions/write-back, required element-level graphical hyperlinks, OCR, remote diagram/CSV discovery, standalone mystmd, a language server, editor integrations beyond REQ-071, fuzzy semantic resolution, item transclusion, arbitrary NLP, central numbering service, product variants, external test-result execution, and automatic regulatory certification are not Release 1 commitments.

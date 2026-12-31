@@ -32,6 +32,7 @@ jobs:
       tests: ${{ steps.scope.outputs.tests }}
       documentation: ${{ steps.scope.outputs.documentation }}
       performance: ${{ steps.scope.outputs.performance }}
+      extension: ${{ steps.scope.outputs.extension }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -65,9 +66,14 @@ jobs:
       tests: ${{ needs.scope.outputs.tests }}
       performance: ${{ github.event_name != 'pull_request' && needs.scope.outputs.performance == 'true' }}
 
+  vscode-extension:
+    needs: scope
+    if: needs.scope.outputs.extension == 'true'
+    uses: ./.github/workflows/vscode-extension.yml
+
   result:
     name: CI result
-    needs: [scope, markdown-lint, python-lint, documentation, implementation]
+    needs: [scope, markdown-lint, python-lint, documentation, implementation, vscode-extension]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

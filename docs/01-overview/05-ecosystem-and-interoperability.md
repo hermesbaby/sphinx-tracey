@@ -164,11 +164,11 @@ Foam can navigate the authored documents, recognize compatible trailing identifi
 
 The same documentation can also be opened as an Obsidian vault. Distinguish shared source readability from native rendering and graph equivalence; no dedicated editor integration is required for basic co-use.
 
-### Possible future integration
+### Editor navigation for Tracey identifiers
 
-A Foam/VS Code adapter could derive navigation, completions and backlinks from the Tracey registry or exported semantic model. It could project the typed item graph without adding redundant wikilinks to authored sources or configuration for each identifier family.
+The [VS Code extension of Tracey](../02-user-documentation/01-user-guide/06-editor-navigation.md) provides navigation, completion and backlinks for Tracey identifiers and typed relationships (ADR-027). It needs neither redundant wikilinks in the authored sources nor configuration for each identifier family. It can be used together with Foam: Foam navigates notes and wikilinks, and Tracey navigates items.
 
-This is an opportunity, not an approved implementation commitment. A shared-reference representation or an editor adapter would require explicit design, feasibility and interoperability tests; do not silently change the protected wikilink rule or infer typed relationships from arbitrary links.
+A shared representation of both graphs is not part of the extension. It would require explicit design, feasibility and interoperability tests; do not silently change the protected wikilink rule or infer typed relationships from arbitrary links.
 
 The product-owner discussion of Foam-inspired features is developed further in the [traceability explorer concept and evolution decisions](../03-specification/05-interface-specifications/02-traceability-explorer.md). The implemented explorer provides interactive tabular and hierarchical exploration with backlinks and orphan findings, plus CLI-based agent access, without copying Foam's note graph visualization or adopting placeholders and transclusion.
 
@@ -176,7 +176,7 @@ The product-owner discussion of Foam-inspired features is developed further in t
 
 Tracey's [user guide](../02-user-documentation/01-user-guide/index.md), [requirements](../03-specification/02-software-requirements.md) and [design](../03-specification/03-software-design/index.md) specify these boundaries. The [test specification](../04-verification-and-assurance/02-test-specification.md) covers structural scopes, ownership and protected contexts. The [scope integration tests](https://github.com/hermesbaby/sphinx-tracey/blob/main/tests/integration/test_scopes.py) exercise leading/trailing paragraphs, headings, lists, tables, structured elements and protection of wikilinks in real Sphinx fixtures.
 
-No independent cross-tool compatibility test was performed, and neither the compatibility subset nor the proposed adapter changes the release acceptance criteria.
+No independent cross-tool compatibility test was performed, and the compatibility subset does not change the release acceptance criteria.
 
 ## Further reading
 

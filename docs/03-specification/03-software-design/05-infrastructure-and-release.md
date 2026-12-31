@@ -21,6 +21,7 @@ sphinx-tracey/
     tests/unit/
     tests/integration/
     tools/chronver.py
+    editors/vscode/
     docs/
 ~~~
 
@@ -34,6 +35,7 @@ Continuous integration and publication tooling:
     .github/workflows/implementation.yml
     .github/workflows/markdown-lint.yml
     .github/workflows/python-lint.yml
+    .github/workflows/vscode-extension.yml
     .github/workflows/release.yml
     .github/workflows/release-controls.yml
 ~~~
@@ -60,7 +62,7 @@ The main-only Pages workflow calls the existing reusable documentation workflow 
 
 ### Selection of CI checks
 
-The CI workflow at `.github/workflows/ci.yml` is the only entry point for the checks of a change. It runs once for each state of a pull request, once for each integration into main, every night on main and on manual request. A newer state of a pull request cancels the run of the previous one. A push to a branch without a pull request starts no checks. The lint, documentation and implementation workflows are reusable parts without triggers of their own, except for manual runs. On main, the Documentation Pages workflow builds the documentation instead, so that it is not built twice.
+The CI workflow at `.github/workflows/ci.yml` is the only entry point for the checks of a change. It runs once for each state of a pull request, once for each integration into main, every night on main and on manual request. A newer state of a pull request cancels the run of the previous one. A push to a branch without a pull request starts no checks. The lint, documentation, implementation and extension workflows are reusable parts without triggers of their own, except for manual runs. On main, the Documentation Pages workflow builds the documentation instead, so that it is not built twice.
 
 `tools/ci_scope.py` selects the checks from the changed files. It omits a check if the change cannot affect its result. It also defers combinations and measurements that rarely differ to the nightly run and the release. It selects everything if the change is unknown.
 
@@ -71,6 +73,8 @@ The CI workflow at `.github/workflows/ci.yml` is the only entry point for the ch
 | Dependencies, the lock or the implementation workflow       | Full           | Yes                  | After the integration              |
 | Any other file, including tests and development tools       | Representative | If affected          | After the integration, if affected |
 | Nightly run, release, manual run or unknown change          | Full           | Yes                  | Yes                                |
+
+Changes in `editors/vscode/` also run the workflow of the VS Code extension, on Linux and Windows. It checks the types, runs the comparison and editor tests of TST-57 and packages the extension. A nightly, manual or unknown change always includes it. A change of the grammar in the package source reaches it through the expectations: the Python tests fail until the expectations in `editors/vscode/` are updated.
 
 Every selection runs the complete test suite. The selections differ in the combinations of Python version and platform:
 
@@ -98,7 +102,7 @@ Create and maintain a root CONTRIBUTING.md linked from README, covering onboardi
 
 ### Source quality gates
 
-Maintain readable Markdown source, including vertically aligned pipe-table separators and delimiter rows, and consistent Python source structure, imports and formatting. The root Markdownlint CLI2 configuration and Ruff configuration in pyproject.toml are authoritative. Markdownlint is a development-only npm dependency locked by package-lock.json; Ruff is a development-only uv dependency locked by uv.lock. Node.js is not a runtime dependency.
+Maintain readable Markdown source, including vertically aligned pipe-table separators and delimiter rows, and consistent Python source structure, imports and formatting. The root Markdownlint CLI2 configuration and Ruff configuration in pyproject.toml are authoritative. Markdownlint is a development-only npm dependency locked by package-lock.json; Ruff is a development-only uv dependency locked by uv.lock. Node.js is not a runtime dependency of the Python package. The VS Code extension has its own npm project and lock in `editors/vscode/`.
 
 Run independent, non-mutating Markdown lint and Python lint/format checks in GitHub Actions for every pull request and every integration into main. Both workflows also support manual runs. Documentation builds and implementation tests follow the [selection of CI checks](#selection-of-ci-checks). Applicable quality checks must pass before integration; a lint check is not a replacement for strict documentation builds or behavioral tests.
 

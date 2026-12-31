@@ -1,0 +1,48 @@
+# Checks and packages the VS Code extension (REQ-071, REQ-072, ADR-027).
+# The implementation workflow compares its expectations with Tracey.
+name: VS Code Extension
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Extension (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Test in VS Code (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:editor
+      - name: Test in VS Code (Windows)
+        if: runner.os == 'Windows'
+        run: npm run test:editor
+      - run: npm run package
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: vscode-extension
+          path: editors/vscode/*.vsix
+          if-no-files-found: error

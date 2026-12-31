@@ -1,0 +1,377 @@
+{
+ "see": {
+  "forward": [
+   "see",
+   "see also",
+   "siehe",
+   "siehe auch",
+   "voir",
+   "voir aussi",
+   "véase",
+   "véase también",
+   "ver",
+   "ver también",
+   "vedi",
+   "vedi anche"
+  ]
+ },
+ "satisfies": {
+  "forward": [
+   "satisfies",
+   "erfüllt",
+   "satisfait",
+   "satisface",
+   "soddisfa"
+  ],
+  "inverse": [
+   "is satisfied by",
+   "satisfied by",
+   "wird erfüllt durch",
+   "wird erfüllt von",
+   "ist erfüllt durch",
+   "erfüllt durch",
+   "est satisfait par",
+   "est satisfaite par",
+   "es satisfecho por",
+   "es satisfecha por",
+   "è soddisfatto da",
+   "è soddisfatta da"
+  ]
+ },
+ "verifies": {
+  "forward": [
+   "verifies",
+   "verifiziert",
+   "prüft",
+   "vérifie",
+   "verifica"
+  ],
+  "inverse": [
+   "is verified by",
+   "verified by",
+   "wird verifiziert durch",
+   "verifiziert durch",
+   "wird geprüft durch",
+   "geprüft durch",
+   "est vérifié par",
+   "est vérifiée par",
+   "es verificado por",
+   "es verificada por",
+   "è verificato da",
+   "è verificata da"
+  ]
+ },
+ "implements": {
+  "forward": [
+   "implements",
+   "implementiert",
+   "implémente",
+   "implementa"
+  ],
+  "inverse": [
+   "is implemented by",
+   "implemented by",
+   "wird implementiert durch",
+   "implementiert durch",
+   "est implémenté par",
+   "est implémentée par",
+   "es implementado por",
+   "es implementada por",
+   "è implementato da",
+   "è implementata da"
+  ]
+ },
+ "depends-on": {
+  "forward": [
+   "depends on",
+   "hängt ab von",
+   "dépend de",
+   "depende de",
+   "dipende da"
+  ],
+  "inverse": [
+   "is required by",
+   "required by",
+   "wird benötigt von",
+   "wird benötigt durch",
+   "benötigt von",
+   "est requis par",
+   "est requise par",
+   "es requerido por",
+   "es requerida por",
+   "è richiesto da",
+   "è richiesta da"
+  ]
+ },
+ "supersedes": {
+  "forward": [
+   "supersedes",
+   "ersetzt",
+   "remplace",
+   "reemplaza",
+   "sustituye",
+   "sostituisce"
+  ],
+  "inverse": [
+   "is superseded by",
+   "superseded by",
+   "wird ersetzt durch",
+   "ersetzt durch",
+   "est remplacé par",
+   "est remplacée par",
+   "es reemplazado por",
+   "es reemplazada por",
+   "es sustituido por",
+   "es sustituida por",
+   "è sostituito da",
+   "è sostituita da"
+  ]
+ },
+ "derives-from": {
+  "forward": [
+   "derives from",
+   "is derived from",
+   "leitet sich ab von",
+   "ist abgeleitet von",
+   "wird abgeleitet aus",
+   "découle de",
+   "dérive de",
+   "se deriva de",
+   "deriva da"
+  ],
+  "inverse": [
+   "is the basis for",
+   "ist Grundlage für",
+   "dient als Grundlage für",
+   "sert de base à",
+   "sirve de base para",
+   "è alla base di"
+  ]
+ },
+ "validates": {
+  "forward": [
+   "validates",
+   "validiert",
+   "valide",
+   "valida"
+  ],
+  "inverse": [
+   "is validated by",
+   "validated by",
+   "wird validiert durch",
+   "validiert durch",
+   "est validé par",
+   "est validée par",
+   "es validado por",
+   "es validada por",
+   "è validato da",
+   "è validata da"
+  ]
+ },
+ "mitigates": {
+  "forward": [
+   "mitigates",
+   "mindert",
+   "reduziert",
+   "atténue",
+   "mitiga"
+  ],
+  "inverse": [
+   "is mitigated by",
+   "mitigated by",
+   "wird gemindert durch",
+   "wird reduziert durch",
+   "est atténué par",
+   "est atténuée par",
+   "es mitigado por",
+   "es mitigada por",
+   "è mitigato da",
+   "è mitigata da"
+  ]
+ },
+ "evaluates": {
+  "forward": [
+   "evaluates",
+   "bewertet",
+   "evaluiert",
+   "évalue",
+   "evalúa",
+   "valuta"
+  ],
+  "inverse": [
+   "is evaluated by",
+   "evaluated by",
+   "wird bewertet durch",
+   "wird evaluiert durch",
+   "est évalué par",
+   "est évaluée par",
+   "es evaluado por",
+   "es evaluada por",
+   "è valutato da",
+   "è valutata da"
+  ]
+ },
+ "evidences": {
+  "forward": [
+   "evidences",
+   "belegt",
+   "atteste",
+   "aporta evidencia de",
+   "attesta"
+  ],
+  "inverse": [
+   "is evidenced by",
+   "evidenced by",
+   "wird belegt durch",
+   "ist belegt durch",
+   "est attesté par",
+   "est attestée par",
+   "está respaldado por",
+   "está respaldada por",
+   "è attestato da",
+   "è attestata da"
+  ]
+ },
+ "results-from": {
+  "forward": [
+   "results from",
+   "resultiert aus",
+   "ergibt sich aus",
+   "résulte de",
+   "resulta de",
+   "risulta da"
+  ],
+  "inverse": [
+   "results in",
+   "führt zu",
+   "donne lieu à",
+   "da lugar a",
+   "dà luogo a"
+  ]
+ },
+ "justifies": {
+  "forward": [
+   "justifies",
+   "begründet",
+   "rechtfertigt",
+   "justifie",
+   "justifica",
+   "giustifica"
+  ],
+  "inverse": [
+   "is justified by",
+   "justified by",
+   "wird begründet durch",
+   "wird gerechtfertigt durch",
+   "est justifié par",
+   "est justifiée par",
+   "es justificado por",
+   "es justificada por",
+   "è giustificato da",
+   "è giustificata da"
+  ]
+ },
+ "affects": {
+  "forward": [
+   "affects",
+   "betrifft",
+   "beeinflusst",
+   "affecte",
+   "afecta",
+   "influisce su"
+  ],
+  "inverse": [
+   "is affected by",
+   "affected by",
+   "ist betroffen von",
+   "wird beeinflusst durch",
+   "est affecté par",
+   "est affectée par",
+   "es afectado por",
+   "es afectada por",
+   "è influenzato da",
+   "è influenzata da"
+  ]
+ },
+ "addresses": {
+  "forward": [
+   "addresses",
+   "adressiert",
+   "traite",
+   "aborda",
+   "affronta"
+  ],
+  "inverse": [
+   "is addressed by",
+   "addressed by",
+   "wird adressiert durch",
+   "est traité par",
+   "est traitée par",
+   "es abordado por",
+   "es abordada por",
+   "è affrontato da",
+   "è affrontata da"
+  ]
+ },
+ "fixes": {
+  "forward": [
+   "fixes",
+   "behebt",
+   "corrige",
+   "corregge"
+  ],
+  "inverse": [
+   "is fixed by",
+   "fixed by",
+   "wird behoben durch",
+   "behoben durch",
+   "est corrigé par",
+   "est corrigée par",
+   "es corregido por",
+   "es corregida por",
+   "è corretto da",
+   "è corretta da"
+  ]
+ },
+ "solves": {
+  "forward": [
+   "solves",
+   "löst",
+   "résout",
+   "soluciona",
+   "fornisce una soluzione a"
+  ],
+  "inverse": [
+   "is solved by",
+   "solved by",
+   "wird gelöst durch",
+   "gelöst durch",
+   "est résolu par",
+   "est résolue par",
+   "es solucionado por",
+   "es solucionada por",
+   "trova soluzione in"
+  ]
+ },
+ "resolves": {
+  "forward": [
+   "resolves",
+   "klärt",
+   "règle",
+   "resuelve",
+   "risolve"
+  ],
+  "inverse": [
+   "is resolved by",
+   "resolved by",
+   "wird geklärt durch",
+   "geklärt durch",
+   "est réglé par",
+   "est réglée par",
+   "es resuelto por",
+   "es resuelta por",
+   "è risolto da",
+   "è risolta da"
+  ]
+ }
+}

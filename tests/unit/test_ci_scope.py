@@ -14,7 +14,12 @@ spec = importlib.util.spec_from_file_location("ci_scope", ROOT / "tools/ci_scope
 ci_scope = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ci_scope)
 
-EVERYTHING = {"tests": "full", "documentation": "true", "performance": "true"}
+EVERYTHING = {
+    "tests": "full",
+    "documentation": "true",
+    "performance": "true",
+    "extension": "true",
+}
 
 
 def workflow(name):
@@ -54,7 +59,25 @@ def test_scope_follows_the_affected_files(paths, tests, documentation, performan
         "tests": tests,
         "documentation": str(documentation).lower(),
         "performance": str(performance).lower(),
+        "extension": "false",
     }
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "editors/vscode/src/core/syntax.ts",
+        "editors/vscode/test/grammar.expected.json",
+        "editors/vscode/README.md",
+        ".github/workflows/vscode-extension.yml",
+    ],
+)
+def test_scope_includes_the_extension(path):
+    """TST-57 (REQ-071): changes of the extension run its own tests as well."""
+    selection = ci_scope.scope([path])
+    assert selection["extension"] == "true"
+    assert selection["tests"] == "representative"
+    assert selection["performance"] == "false"
 
 
 def test_unknown_changes_require_everything():
@@ -99,7 +122,13 @@ def test_each_change_is_checked_once():
     assert ci["on"]["push"] == {"branches": ["main"]}
     # A path filter would leave a required check pending forever.
     assert not ci["on"]["pull_request"]
-    for name in ("implementation", "docs", "markdown-lint", "python-lint"):
+    for name in (
+        "implementation",
+        "docs",
+        "markdown-lint",
+        "python-lint",
+        "vscode-extension",
+    ):
         assert set(workflow(f"{name}.yml")["on"]) <= {
             "workflow_call",
             "workflow_dispatch",
@@ -172,6 +201,22 @@ def test_repository_paths_leave_room_for_windows():
             },
             True,
         ),
+        (
+            {
+                "scope": "success",
+                "implementation": "success",
+                "vscode-extension": "skipped",
+            },
+            True,
+        ),
+        (
+            {
+                "scope": "success",
+                "implementation": "success",
+                "vscode-extension": "failure",
+            },
+            False,
+        ),
         ({"scope": "success", "implementation": "failure"}, False),
         ({"scope": "success", "implementation": "cancelled"}, False),
         ({"scope": "success", "implementation": "skipped"}, False),
@@ -190,10 +235,26 @@ def test_result_accepts_only_intended_omissions(results, accepted):
         name: {"result": result, "outputs": {}} for name, result in results.items()
     }
     if "scope" in needs:
-        needs["scope"]["outputs"] = {"documentation": "false"}
+        needs["scope"]["outputs"] = {"documentation": "false", "extension": "false"}
     assert (module.failures(needs, "pull_request") == []) is accepted
     if "documentation" in needs:
         needs["scope"]["outputs"] = {"documentation": "true"}
         assert module.failures(needs, "pull_request") != []
         # Documentation Pages builds the documentation of the default branch.
         assert module.failures(needs, "push") == []
+
+
+def test_result_requires_the_selected_extension_check():
+    """TST-57 (REQ-071): a selected check of the extension cannot be omitted."""
+    spec = importlib.util.spec_from_file_location(
+        "check_ci_result", ROOT / "tools/check_ci_result.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    needs = {
+        "scope": {"result": "success", "outputs": {"extension": "true"}},
+        "implementation": {"result": "success", "outputs": {}},
+        "vscode-extension": {"result": "skipped", "outputs": {}},
+    }
+    for event in ("pull_request", "push"):
+        assert module.failures(needs, event) == ["vscode-extension: skipped"]
