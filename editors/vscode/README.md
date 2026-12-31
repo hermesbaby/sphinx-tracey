@@ -46,6 +46,7 @@ The extension looks for a `conf.py` that names `sphinx_tracey` and for `.hermesb
 
     npm install
     npm test                       # compares with an index built by Tracey itself
+    npm run test:editor            # runs in a downloaded VS Code
     npm run package                # creates the .vsix
     node dist/cli.js path/to/repo  # prints the index
 

@@ -1,6 +1,7 @@
 import { posix } from 'node:path';
 import { Mode } from './collector';
 import { ALL_FEATURES, Features } from './inline';
+import { relativePath, resolvePath } from './paths';
 import { Literal, readAssignments } from './python';
 import { FileScan, OwnerId, Position, scan } from './scan';
 import { parseIdentifier } from './syntax';
@@ -69,6 +70,9 @@ export function globs(patterns: string[]): (path: string) => boolean {
 const texts = (v: Literal | undefined): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 const HERMESBABY = ['README.md', ...['.git', '.venv', '_attachments', '_listings', '_unused', '_locales'].flatMap(d => [d, `**/${d}`])];
 
+/** sphinx-filetree takes names that start with an underscore for auxiliary files. */
+const FILETREE = ['_*', '**/_*'];
+
 export async function readConfig(directory: string, files: Files, hermesbaby = false): Promise<ProjectConfig> {
   const source = await files.read(posix.join(directory, 'conf.py'));
   const names = ['exclude_patterns', 'templates_path', 'myst_enable_extensions', 'tracey_vocabulary', 'tracey_relationships', 'tracey_conjunctions'];
@@ -89,14 +93,14 @@ export async function readConfig(directory: string, files: Files, hermesbaby = f
     } catch { unread.push(origin); }
   };
   for (const file of texts(settings.files)) {
-    const text = await files.read(posix.resolve(directory, file));
+    const text = await files.read(resolvePath(directory, file));
     if (text === undefined) unread.push(file); else yaml(text, file);
   }
   if (typeof settings.inline === 'string' && settings.inline.trim()) yaml(settings.inline, 'tracey_vocabulary');
   relationships.push(normalizeRelationships(values.tracey_relationships));
   return {
     directory, features, unread,
-    exclude: [...SKIPPED, ...(hermesbaby ? HERMESBABY : []), ...texts(values.exclude_patterns), ...texts(values.templates_path)],
+    exclude: [...SKIPPED, ...(hermesbaby ? HERMESBABY : []), ...(/\bsphinx_filetree\b/.test(source ?? '') ? FILETREE : []), ...texts(values.exclude_patterns), ...texts(values.templates_path)],
     vocabulary: new Vocabulary(relationships, texts(values.tracey_conjunctions)),
   };
 }
@@ -121,7 +125,7 @@ export class Project {
   /** Read the documentation and everything that it includes; then resolve the identifiers. */
   async index(others: string[] = [], external: Item[] = []): Promise<ProjectIndex> {
     const { config } = this, root = config.directory, excluded = globs(config.exclude);
-    const documents = (await this.files.list(root)).filter(p => documentMode(p) && !excluded(posix.relative(root, p))).sort();
+    const documents = (await this.files.list(root)).filter(p => documentMode(p) && !excluded(relativePath(root, p))).sort();
     const queue: { path: string; mode: Mode; document: boolean; owner: OwnerId; options?: Record<string, string>; cells?: 'markdown' | 'rst'; depth: number }[] =
       documents.map(path => ({ path, mode: documentMode(path)!, document: true, owner: undefined, depth: 0 }));
     const scans: { path: string; owner: OwnerId; scan: FileScan }[] = [], done = new Set<string>(), files = new Set<string>();
@@ -136,7 +140,7 @@ export class Project {
       scans.push({ path, owner, scan: result });
       if (depth >= 32) continue;
       for (const i of result.inclusions) {
-        const target = i.path.startsWith('/') ? posix.join(root, i.path) : posix.resolve(posix.dirname(path), i.path);
+        const target = i.path.startsWith('/') ? posix.join(root, i.path) : resolvePath(posix.dirname(path), i.path);
         queue.push({ path: target, mode: i.mode, document: false, owner: i.owner === undefined ? owner : i.owner, options: i.options, cells: i.cells, depth: depth + 1 });
       }
     }
@@ -233,7 +237,7 @@ export function readExternal(text: string, root: string): Item[] {
     const where = marker?.invocation ?? marker, uri = !foreign && where?.source ? sources.get(where.source) : undefined;
     out.push({
       id: identity.id, title: title ?? '', row: true,
-      places: uri ? [{ path: posix.resolve(root, uri), line: Math.max(0, (where?.line ?? 1) - 1), char: 0 }] : [],
+      places: uri ? [{ path: resolvePath(root, uri), line: Math.max(0, (where?.line ?? 1) - 1), char: 0 }] : [],
       external: { project: identity.project, uri: foreign ? uris.get(`${identity.project} ${identity.id}`) : undefined },
     });
   }

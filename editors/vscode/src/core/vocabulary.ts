@@ -82,8 +82,9 @@ export class Vocabulary {
     const conjunction = `(?:${alternatives([...CONJUNCTIONS, ...conjunctions])})`;
     const separator = `(?:\\s*[,&+]\\s*(?:${conjunction}\\s+)?|\\s+${conjunction}\\s+)`;
     const predicates = this.phrases.size ? alternatives(this.phrases.keys()) : '(?!)';
+    // The whitespace after the optional colon is mandatory: a colon within a token is a delimiter.
     this.declaration = new RegExp(
-      `^\\s*(?:(?:(${ID})\\s+)??(${predicates})\\s+)?(${ID}(?:${separator}${ID})*)\\s*[.;]?\\s*$`, 'diu');
+      `^\\s*(?:(?:(${ID})\\s+)??(${predicates})(?:\\s*:)?\\s+)?(${ID}(?:${separator}${ID})*)\\s*[.;]?\\s*$`, 'diu');
     this.separator = new RegExp(separator, 'giu');
   }
 

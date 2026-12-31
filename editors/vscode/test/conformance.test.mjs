@@ -9,7 +9,15 @@ import { fileURLToPath } from 'node:url';
 const here = p => fileURLToPath(new URL(p, import.meta.url));
 const mine = JSON.parse(execFileSync(process.execPath, [here('../dist/cli.js'), here('fixture')], { encoding: 'utf8' }))[0];
 const tracey = JSON.parse(readFileSync(here('fixture.expected.json'), 'utf8'));
+const samples = JSON.parse(readFileSync(here('grammar.expected.json'), 'utf8'));
 const sorted = list => [...new Set(list)].sort();
+
+test('interprets the samples of the grammar tests of Tracey equally', () => {
+  const actual = JSON.parse(execFileSync(process.execPath, [here('../dist/cli.js'), '--grammar'],
+    { encoding: 'utf8', input: JSON.stringify(samples.map(s => s.text)) }));
+  assert.ok(samples.length > 300);
+  samples.forEach((expected, n) => assert.deepEqual(actual[n], expected, JSON.stringify(expected.text)));
+});
 
 test('defines the same items at the same places', () => {
   assert.ok(tracey.items.length > 10);

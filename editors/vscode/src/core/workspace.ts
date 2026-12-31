@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as nodePath from 'node:path';
 import { posix } from 'node:path';
+import { resolvePath } from './paths';
 import { Files, ProjectConfig, readConfig } from './project';
 
 const SKIP = new Set(['.git', 'node_modules', '.venv', 'venv', '__pycache__', '.tox', '.nox', '.mypy_cache', '.ruff_cache', '.pytest_cache', '_build', '.hg', '.svn']);
@@ -55,7 +56,7 @@ export class DiskFiles implements Files {
 /** Find the documentation projects of a folder: `conf.py` with Tracey, hermesbaby, or the folder itself. */
 export async function findProjects(folder: string, files: DiskFiles, given: string[] = []): Promise<ProjectConfig[]> {
   if (given.length) {
-    return Promise.all(given.map(d => readConfig(posix.resolve(folder, d), files)));
+    return Promise.all(given.map(d => readConfig(resolvePath(folder, d), files)));
   }
   const found = await files.list(folder, name => name === 'conf.py' || name === '.hermesbaby');
   const sphinx: string[] = [], tracey: string[] = [], baby: string[] = [];
@@ -63,7 +64,7 @@ export async function findProjects(folder: string, files: DiskFiles, given: stri
     const text = await files.read(path) ?? '';
     if (path.endsWith('/.hermesbaby')) {
       const source = /^CONFIG_BUILD__DIRS__SOURCE="([^"]*)"/m.exec(text)?.[1] ?? 'docs';
-      baby.push(posix.resolve(posix.dirname(path), source));
+      baby.push(resolvePath(posix.dirname(path), source));
     } else if (/sphinx_tracey/.test(text)) tracey.push(posix.dirname(path));
     else if (/^\s*extensions\b/m.test(text)) sphinx.push(posix.dirname(path));
   }

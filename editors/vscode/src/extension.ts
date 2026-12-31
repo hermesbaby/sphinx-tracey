@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { posix } from 'node:path';
+import { resolvePath } from './core/paths';
 import { Edge, Item, Place, Project, ProjectIndex, readExternal } from './core/project';
 import { byNaturalOrder, identifierAt, parseIdentifier } from './core/syntax';
 import { DiskFiles, findIndex, findProjects, otherFiles, toPosix } from './core/workspace';
@@ -63,7 +63,7 @@ class Workspace implements vscode.Disposable {
         const configs = await findProjects(folder, this.files, setting<string[]>('sourceDirectories', root));
         const others = setting<boolean>('otherFiles', root) ? await otherFiles(folder, this.files, vscode.workspace.isTrusted) : [];
         for (const config of configs) {
-          const given = setting<string>('index', root), path = given ? posix.resolve(folder, given) : await findIndex(config.directory, folder);
+          const given = setting<string>('index', root), path = given ? resolvePath(folder, given) : await findIndex(config.directory, folder);
           const text = path ? await this.files.read(path) : undefined, external = text ? readExternal(text, config.directory) : [];
           if (path) this.log.info(`${path}: ${plural(external.length, 'external or generated item')}`);
           if (config.unread.length) this.log.warn(`${config.directory}: cannot read ${config.unread.join(', ')} without running Python`);
@@ -274,8 +274,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
               const targets = t.ids.flatMap(id => definitions(index.items.get(id)!).slice(0, 1));
               if (targets.length) show(`${t.phrase} ${t.ids.length > 4 ? plural(t.ids.length, 'item') : t.ids.join(', ')}`, targets);
             }
-            const all = [...index.references.get(item.id) ?? [], ...index.mentions.get(item.id) ?? []];
-            show(all.length ? plural(all.length, 'reference') : 'no references', all.map(p => location(p, item.id)));
+            const traced = index.references.get(item.id) ?? [], mentioned = index.mentions.get(item.id) ?? [];
+            show(`${traced.length ? plural(traced.length, 'reference') : 'no references'}${mentioned.length ? `, ${plural(mentioned.length, 'mention')}` : ''}`,
+              [...traced, ...mentioned].map(p => location(p, item.id)));
           }
         }
       }

@@ -10,4 +10,4 @@
 :header-rows: 1
 ```
 
-^TST-005 Dauerlauf. Prüft REQ-001 und REQ-002.
+^TST-005 Dauerlauf. Prüft: REQ-001 und REQ-002.
