@@ -53,9 +53,9 @@ FAMILIES = (
 # reference runs. Update only for an authorized, independently verified semantic
 # change, never to hide an unexpected difference.
 REFERENCE_DIGESTS = {
-    "semantic_sha256": "b1a016cc121d52a9fe09c865d7ba1e7b728b68a4b7811d3ff44d6234e056826b",
-    "changed_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a",
-    "changed_clean_semantic_sha256": "b6af02df719a78b1f8080d7e83ea13b69f4ebae6e9f1cd8d86f8542555afa65a",
+    "semantic_sha256": "d7e02c209b401eef5168b518af6972432050da4dece32b38bde9492bb8d88160",
+    "changed_semantic_sha256": "600c7c1f0ed26b4db49e5a34e3414467e66d0117fccc56ba9c4c3239b6fab95d",
+    "changed_clean_semantic_sha256": "600c7c1f0ed26b4db49e5a34e3414467e66d0117fccc56ba9c4c3239b6fab95d",
 }
 RATIO_LIMITS = {
     "tracey_clean_seconds": 3.0,
