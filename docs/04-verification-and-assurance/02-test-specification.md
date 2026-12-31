@@ -339,6 +339,19 @@ Verifies REQ-071 and REQ-072. Tracey is the oracle: the Python tests derive the 
 
 Agreement on the fixture and the samples does not prove agreement for every document.
 
+### ^TST-58 — Release of the VS Code extension
+
+Verifies REQ-073. Use disposable Git repositories and the actual workflow definitions.
+
+- **Version:** derive the marketplace version from representative tags, including single-digit months and days and counters with two digits. Over several years, require three valid numbers that are unique for each day and increase with the calendar.
+- **Positive controls:** accept consecutive tags on main beside tags of the Python package, which has an independent counter. The release notes contain exactly the changes of the extension since its previous release.
+- **Negative controls:** reject other tag formats, an impossible or future date, a gap in the counter, another version than `0.0.0` in the sources, another publisher or name, a missing tag, a commit outside of main and a tag that is not checked out.
+- **Separation:** the tags of one product start neither the release of the other one nor change the version of the Python package.
+- **Publication:** only one job has the OIDC permission. It requires the protected environment and all checks, verifies the digest and does not build the package again. No workflow uses a stored marketplace credential.
+- **Protection:** the preflight rejects an environment without a reviewer or with other permitted tags.
+
+The tests do not verify the Trusted Publishing policy of the marketplace. A release administrator verifies it.
+
 ## Performance optimization controls
 
 Verifies REQ-042 (TST-31). Run the executable reference benchmark and acceptance evaluator using the workload and measurement protocol in EXP-07. Require three serial fresh trials on Linux with 10,000 items and 30,000 original references each, zero diagnostics, expected original and edited semantic digests, and edited incremental-to-clean equivalence. Median paired clean, unchanged and changed elapsed-time ratios to native clean shall be at most 3.0, 0.5 and 1.5; each serialized domain-fact set shall be at most 30 MiB and each machine index at most 32 MiB; peak process RSS shall be at most 2 GiB. The runner shall fail on a crossed limit, missing or invalid observation, wrong corpus, digest mismatch, or incomplete protocol. Include independent positive, exact-boundary and negative controls for each acceptance criterion. Preserve raw results even when acceptance fails. The reference witness digests may change only after verification of an authorized semantic or interchange change; changing them merely to pass a failing test is prohibited. Independently compare semantic exports, diagnostics, authored physical ranges and exact source bytes. Include a repeated-word and protected-syntax control that counts lexical scans to ensure a line is not rescanned per candidate. Verify unchanged, one-document-change and clean rebuild equivalence; report validation, serialization and collection phase costs without masking failures. Evaluate the fixed held-out family-pair calibration in the feasibility chapter; require at least 90% precision and 80% recall on these authored labels, preserve the individual false-positive and missed-typo outcomes, and verify scorer/index equivalence in both directions. The original individually specified positive and negative controls and no-fuzzy-resolution rules remain mandatory.

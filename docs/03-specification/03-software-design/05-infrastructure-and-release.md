@@ -36,6 +36,7 @@ Continuous integration and publication tooling:
     .github/workflows/markdown-lint.yml
     .github/workflows/python-lint.yml
     .github/workflows/vscode-extension.yml
+    .github/workflows/vscode-release.yml
     .github/workflows/release.yml
     .github/workflows/release-controls.yml
 ~~~
@@ -59,6 +60,17 @@ The release administrator establishes two active tag rulesets for the `v*` name 
 The complete rendered specification binder shall be available at <https://hermesbaby.github.io/sphinx-tracey/>. A successful current main-branch documentation build may update the living website independently of production software release. The generated HTML homepage shall offer a prominent link to the complete, compiled PDF immediately after its title. The published PDF and canonical HTML traceability index shall be available at the site root as `sphinx-tracey.pdf` and `index.tracey.json`, respectively. The main HTML build uses the public site URL as its canonical destination; other branches and release-tag builds remain previews without claiming that public destination.
 
 The main-only Pages workflow calls the existing reusable documentation workflow for strict HTML and PDF builds with the same checked-out source revision. The artifact assembly job copies the already verified PDF into the verified HTML tree without rebuilding either output and checks the actual homepage link, PDF and index. Pages publication requires both build jobs and assembly to pass. Feature-branch pushes, pull requests, tag builds and manual runs from non-main refs cannot deploy. A failed build or assembly leaves the previous publication unchanged. Manual Pages runs from main support recovery. The Pages workflow serializes main deployments and uses GitHub's native Pages artifact and deployment actions; only the deployment job receives Pages write and OIDC permissions. Repository settings select GitHub Actions as the publishing source and restrict the `github-pages` deployment environment to main. Pages publication does not create a release tag, package or GitHub release or change the PyPI release gates.
+
+### Release of the VS Code extension
+
+The workflow at `.github/workflows/vscode-release.yml` releases the extension (REQ-073, ADR-028). It starts only with a tag `vscode-vYYYY.MM.DD.i` and does not affect the package release.
+
+1. `tools/vscode_release.py` applies the checks of `tools/chronver.py` to the tags with the prefix `vscode-`: a real calendar date that is not in the future, a contiguous counter, the checked-out commit and its reachability from main. It also requires the published identity and the version `0.0.0` in the sources, and it derives the marketplace version. The release-control preflight requires the tag rules and the protection of the environment.
+2. The Python tests compare the expectations of the extension with Tracey at the tagged commit. The extension workflow sets the derived version, runs its checks on Linux and Windows and records the digest of the package.
+3. After the approval of the environment `vscode-marketplace`, a job with the only OIDC permission of the workflow verifies the digest and publishes exactly this package. It installs only the locked publishing tool, without install scripts. A repeated run accepts a version that is already published.
+4. The same package and its digest are attached to a GitHub release. Its notes list the changes of the extension since its previous release.
+
+The release administrator prepares the publication once. The environment `vscode-marketplace` permits only deployments of the tags `vscode-v*` and requires an authorized reviewer. The Trusted Publishing policy of the marketplace publisher `hermesbaby` names the owner `hermesbaby`, the repository `sphinx-tracey`, the workflow `vscode-release.yml` and the environment `vscode-marketplace`. The public preflight cannot verify this policy.
 
 ### Selection of CI checks
 

@@ -1,0 +1,134 @@
+# Publishes the VS Code extension from a valid tag on main only (REQ-073, ADR-028).
+#
+# Prerequisites outside this file: the protected "vscode-marketplace" environment,
+# a trusted publishing policy of the Marketplace publisher "hermesbaby" for this
+# workflow and environment, and the rules that protect the tags.
+name: Release VS Code Extension
+
+on:
+  push:
+    tags: ["vscode-v[0-9]+.[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vscode-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Validate tag, sequence and reachability from main
+        id: release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          version="$(python3 tools/vscode_release.py validate "$TAG" --main origin/main)"
+          echo "version=$version" | tee -a "$GITHUB_OUTPUT"
+      - name: Require visible tag and deployment protections
+        run: python3 tools/check_release_controls.py "$GITHUB_REPOSITORY" --environment vscode-marketplace --tags "vscode-v*"
+
+  # The expectations in the extension must agree with Tracey at this commit.
+  expectations:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run --locked pytest tests/integration/test_vscode_extension.py
+
+  test:
+    needs: validate
+    uses: ./.github/workflows/vscode-extension.yml
+    with:
+      version: ${{ needs.validate.outputs.version }}
+
+  publish:
+    needs: [validate, expectations, test]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: vscode-marketplace
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      # Only the locked publishing tool is necessary here, no install script.
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode-extension
+          path: editors/vscode/release/
+      - name: Verify the exact tested package
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          cd release
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 2
+          test -s "tracey-$VERSION.vsix"
+          sha256sum --check --strict SHA256SUMS
+      - name: Publish with a short-lived credential
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        # A repeated run accepts a version that is already published.
+        run: npx --no-install vsce publish --oidc --skip-duplicate --packagePath "release/tracey-$VERSION.vsix"
+
+  # The package for installations without a marketplace.
+  github-release:
+    needs: [validate, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode-extension
+          path: release/
+      - name: Attach the published package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum --check --strict SHA256SUMS)
+          python3 tools/vscode_release.py notes "$TAG" > notes.md
+          # The latest release of the repository remains the one of the Python package.
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" \
+            --verify-tag --latest=false \
+            --title "VS Code extension $VERSION" --notes-file notes.md
+          gh release upload "$TAG" release/* --clobber

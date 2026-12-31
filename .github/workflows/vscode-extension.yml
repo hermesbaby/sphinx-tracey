@@ -4,6 +4,11 @@ name: VS Code Extension
 
 on:
   workflow_call:
+    inputs:
+      version:
+        description: Version of a release; the sources contain only 0.0.0
+        type: string
+        default: ""
   workflow_dispatch:
 
 permissions:
@@ -31,6 +36,12 @@ jobs:
           cache: npm
           cache-dependency-path: editors/vscode/package-lock.json
       - run: npm ci
+      - name: Set the version that the release tag determines
+        if: inputs.version != ''
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: npm version "$VERSION" --no-git-tag-version
       - run: npm run check
       - run: npm test
       - name: Test in VS Code (Linux)
@@ -40,9 +51,14 @@ jobs:
         if: runner.os == 'Windows'
         run: npm run test:editor
       - run: npm run package
+      - name: Record the digest of the tested package
+        if: runner.os == 'Linux'
+        run: sha256sum -- *.vsix > SHA256SUMS
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
           name: vscode-extension
-          path: editors/vscode/*.vsix
+          path: |
+            editors/vscode/*.vsix
+            editors/vscode/SHA256SUMS
           if-no-files-found: error

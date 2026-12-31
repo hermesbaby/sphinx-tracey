@@ -6,6 +6,11 @@ package version from the tag; this tool checks the rules it does not know::
 
     python tools/chronver.py next                  # tag to create next
     python tools/chronver.py validate TAG --main origin/main
+
+The VS Code extension uses the same profile with its own sequence of tags
+(ADR-028). Its tags have a prefix: ``vscode-vYYYY.MM.DD.i``::
+
+    python tools/chronver.py --prefix vscode- next
 """
 
 from __future__ import annotations
@@ -121,12 +126,22 @@ def git(*args: str, cwd: Path = ROOT) -> str:
     ).stdout.strip()
 
 
-def validate_release(tag: str, main: str, cwd: Path = ROOT) -> Release:
+def without_prefix(tags: list[str], prefix: str) -> list[str]:
+    """Return the tags of one product without their *prefix*."""
+    return [tag.removeprefix(prefix) for tag in tags if tag.startswith(prefix)]
+
+
+def validate_release(
+    tag: str, main: str, cwd: Path = ROOT, prefix: str = ""
+) -> Release:
     """Fail closed unless *tag* is a valid release tag on *main* (DD-16)."""
+    if not tag.startswith(prefix):
+        raise ChronVerError(f"{tag!r} does not begin with {prefix!r}")
     try:
         if git("rev-parse", "--is-shallow-repository", cwd=cwd) != "false":
             raise ChronVerError("history is incomplete (shallow clone)")
-        release = check_sequence(tag, git("tag", "--list", cwd=cwd).splitlines())
+        tags = without_prefix(git("tag", "--list", cwd=cwd).splitlines(), prefix)
+        release = check_sequence(tag.removeprefix(prefix), tags)
         if release.date > dt.datetime.now(dt.UTC).date():
             raise ChronVerError("release date is in the future")
         commit = git("rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}", cwd=cwd)
@@ -145,6 +160,7 @@ def validate_release(tag: str, main: str, cwd: Path = ROOT) -> Release:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
+    parser.add_argument("--prefix", default="", help="prefix of the product's tags")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("next", help="print the next release tag")
     validate = commands.add_parser("validate", help="validate a release tag")
@@ -154,9 +170,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "next":
             today = dt.datetime.now(dt.UTC).date()
-            print(next_release(git("tag", "--list").splitlines(), today).tag)
+            tags = without_prefix(git("tag", "--list").splitlines(), args.prefix)
+            print(args.prefix + next_release(tags, today).tag)
         else:
-            print(validate_release(args.tag, args.main).version)
+            print(validate_release(args.tag, args.main, prefix=args.prefix).version)
     except ChronVerError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

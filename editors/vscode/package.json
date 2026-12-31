@@ -1,8 +1,8 @@
 {
   "name": "tracey",
-  "displayName": "Tracey",
-  "description": "Navigate engineering traceability in Sphinx documentation written with sphinx-tracey. Works without Sphinx or Python.",
-  "version": "0.1.0",
+  "displayName": "Tracey for Sphinx",
+  "description": "Navigate engineering traceability in Sphinx documentation written with sphinx-tracey. Works without a Sphinx installation.",
+  "version": "0.0.0",
   "publisher": "hermesbaby",
   "author": "Alexander Mann-Wahrenberg (basejumpa)",
   "license": "MIT",
@@ -22,8 +22,15 @@
     "sphinx",
     "myst",
     "markdown",
+    "restructuredtext",
+    "docs-as-code",
+    "documentation",
     "traceability",
-    "requirements"
+    "requirements",
+    "requirements engineering",
+    "systems engineering",
+    "backlinks",
+    "cross-references"
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
@@ -107,7 +114,7 @@
     "@types/node": "^20.0.0",
     "@types/vscode": "~1.91.0",
     "@vscode/test-electron": "^2.5.2",
-    "@vscode/vsce": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.0",
     "typescript": "^5.5.0",
     "yaml": "^2.5.0"
