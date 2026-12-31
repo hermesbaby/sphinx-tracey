@@ -6,11 +6,13 @@
    <p><strong><a href="sphinx-tracey.pdf">Download the complete software specification (PDF)</a></strong></p>
 ~~~
 
-Pronounced *“Sphinx, trace why!”*
+> “Sphinx, trace why!”
 
 **Trace what. Understand why.**
 
-The name reflects the purpose of engineering traceability: follow the relationships between items to understand why a requirement exists, why a design decision was made, or why a test is necessary. Traceability should be a natural part of writing engineering documentation, not a separate bureaucratic exercise.
+sphinx-tracey is called **Tracey** for short, pronounced like the first name.
+
+The name and the slogan reflect the purpose of engineering traceability: follow the relationships between items to understand why a requirement exists, why a design decision was made, or why a test is necessary. Traceability should be a natural part of writing engineering documentation, not a separate bureaucratic exercise.
 
 ## Why sphinx-tracey?
 
