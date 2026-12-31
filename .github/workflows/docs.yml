@@ -19,7 +19,7 @@ jobs:
   docs:
     name: Build ${{ matrix.format }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       TRACEY_DOCS_DOGFOOD: "1"
       TRACEY_DOCS_HTML_BASEURL: ${{ github.ref == 'refs/heads/main' && 'https://hermesbaby.github.io/sphinx-tracey/' || '' }}
