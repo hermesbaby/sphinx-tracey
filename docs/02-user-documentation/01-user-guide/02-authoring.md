@@ -247,6 +247,17 @@ When a configured neutral phrase does not establish a direction, an allowed sour
 
 All five authoring languages work together, independently of the output language. Use the canonical key in views, constraints and exports. The [complete vocabulary reference](../04-reference/03-vocabulary-and-allocation.md#built-in-relationship-vocabulary) contains all accepted forward and inverse phrases, their engineering meanings, and additive conjunctions. The built-in types impose no item family semantics.
 
+### Optional colon
+
+A colon may follow the predicate. Both lines declare the same type of relationship:
+
+~~~markdown
+Verifies REQ-001.
+Verifies: REQ_002
+~~~
+
+This works for all built-in and configured phrases in every language, in lines, sentences and table cells. Put a space after the colon. `Verifies:REQ_002` is a single identifier candidate, because a colon can also be a delimiter within an identifier. A column header contains the phrase without a colon.
+
 ### Declaring multiple targets
 
 A declaration can contain several full target identifiers. Use commas, ampersands, plus signs or a recognized additive conjunction; an Oxford comma is allowed.

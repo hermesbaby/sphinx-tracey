@@ -76,6 +76,75 @@ def test_prose_is_not_interpreted(text):
     assert parse(text) is None
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Verifies: REQ-001", (None, "verifies", "forward", ["REQ-001"])),
+        (
+            "verifies: REQ-001, REQ_002 and REQ.003.",
+            (None, "verifies", "forward", ["REQ-001", "REQ_002", "REQ.003"]),
+        ),
+        ("Verified by: TC-001;", (None, "verifies", "inverse", ["TC-001"])),
+        ("Depends on:  A-1", (None, "depends-on", "forward", ["A-1"])),
+        ("Siehe auch: A-1", (None, "see", "forward", ["A-1"])),
+        # French typography puts a (non-breaking) space before the colon.
+        ("Vérifie : A-1", (None, "verifies", "forward", ["A-1"])),
+        ("Vérifie\N{NO-BREAK SPACE}: A-1", (None, "verifies", "forward", ["A-1"])),
+        ("TC-001 verifies: REQ:001", ("TC-001", "verifies", "forward", ["REQ:001"])),
+    ],
+)
+def test_colon_after_predicate(text, expected):
+    """TST-15 (REQ-016, REQ-019): a colon may separate the phrase and the targets."""
+    assert parse(text) == expected
+
+
+@pytest.mark.parametrize("type_", sorted(BUILTIN))
+def test_colon_after_every_builtin_phrase(type_):
+    """TST-15 (REQ-016, REQ-019): the colon belongs to the grammar, not to a phrase."""
+    for direction, phrases in BUILTIN[type_].items():
+        for phrase in phrases:
+            assert parse(f"{phrase}: B-2") == (None, type_, direction, ["B-2"])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Verifies:REQ-001",  # one identifier with a colon as its delimiter
+        "Verifies:",
+        "Verifies:: REQ-001",
+        "Verifies: : REQ-001",
+        "Verifies; REQ-001",
+        "Verifies - REQ-001",
+        ": REQ-001",
+        "TC-001: verifies REQ-001",
+        "Note: verifies REQ-001",
+        "Does not verify: REQ-001",
+        "Verifies: REQ-001 or REQ-002",
+        "Verifies: REQ-001: REQ-002",
+        "Verifies: the login of REQ-001",
+        "Status: REQ-001",
+    ],
+)
+def test_colon_does_not_relax_the_grammar(text):
+    """TST-16 (REQ-016, REQ-019): one colon, only between phrase and targets."""
+    assert parse(text) is None
+
+
+def test_colon_in_configured_phrase():
+    """TST-15 (REQ-019): a phrase that contains the colon keeps its own meaning."""
+    vocabulary = Vocabulary.create(
+        {
+            "has-state": {"forward": ["State"]},
+            "verifies": {"forward": ["Verifies:"]},
+            "lists": {"forward": ["see:"]},
+        }
+    )
+    assert parse("State: OPEN", vocabulary) == (None, "has-state", "forward", ["OPEN"])
+    assert parse("Verifies: A-1", vocabulary) == (None, "verifies", "forward", ["A-1"])
+    assert parse("see: A-1", vocabulary) == (None, "lists", "forward", ["A-1"])
+    assert parse("see A-1", vocabulary) == (None, "see", "forward", ["A-1"])
+
+
 def test_additive_configuration():
     """TST-15 (REQ-019): project vocabulary extends the reusable one."""
     vocabulary = Vocabulary.create(
