@@ -106,7 +106,7 @@ An inline reference uses the need role. Compact list-based authoring is also pos
 
 **Yes** denotes native or configured functionality. **Partial** means a restricted, indirect or alternative mechanism. **No** means that Tracey does not provide the capability. **Not identified** means that the reviewed sources show no directly comparable native mechanism, not that a custom implementation is impossible.
 
-For Tracey, **Yes** means implemented and covered by automated tests. The [current project status](../05-development-and-maintenance/05-current-status.md) records the state of the first production release.
+For Tracey, **Yes** means implemented and covered by automated tests. The [current project status](../05-development-and-maintenance/05-current-status.md) records the release state.
 
 ### Authoring and identity
 
@@ -166,7 +166,7 @@ For interactive exploration, Tracey offers tables, cards, trees and matrices in 
 | Verification result reporting                    | No                     | Yes                        | Companion extensions / model queries      |
 | Dynamic field computation                        | No                     | Callbacks                  | Native dynamic functions                  |
 | License                                          | MIT                    | GPL-3.0                    | MIT                                       |
-| Maturity at comparison date                      | First release pending  | Established                | Established                               |
+| Maturity at comparison date                      | Released 2026-12-31    | Established                | Established                               |
 
 Tracey selects one snapshot for each external project: the matching branch, or otherwise the default branch. A tag or commit of the inventory can be selected explicitly. Identifiers must be unique across all connected projects. Sphinx-Needs supports prefixes and explicit versions, which can be preferable for independently released projects with overlapping identifiers.
 

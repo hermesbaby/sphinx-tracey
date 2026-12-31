@@ -2,7 +2,7 @@
 
 ## Getting started
 
-This tutorial takes an existing Python installation to a small, navigable documentation project. Tracey requires Python 3.12 or newer. Prefer Python 3.13 or newer, because only these versions can use the [corrected Docutils release](#trust-boundaries). The development baseline uses Python 3.14, Sphinx 9.2 and MyST 5.2. Install the released package in a dedicated virtual environment. To evaluate the development source instead, clone the [repository](https://github.com/hermesbaby/sphinx-tracey) and install the checkout.
+This tutorial takes an existing Python installation to a small, navigable documentation project. Tracey requires Python 3.12 or newer. Prefer Python 3.13 or newer, because only these versions can use the [corrected Docutils release](#trust-boundaries). The development baseline uses Python 3.14, Sphinx 9.2 and MyST 5.2. Install the released package in a dedicated virtual environment.
 
 ~~~bash
 python -m venv .venv
@@ -13,6 +13,8 @@ python -m pip install sphinx-tracey
 mkdir my-project
 cd my-project
 ~~~
+
+To evaluate the current development source instead, clone the [repository](https://github.com/hermesbaby/sphinx-tracey) and install the checkout with `python -m pip install ./sphinx-tracey`.
 
 Create `conf.py`:
 
@@ -33,7 +35,11 @@ The system shall authenticate its users.
 ## Authentication test ^DEMO-TC-001
 
 Verifies DEMO-REQ-001.
+~~~
 
+Add a matrix at the end of `index.md`:
+
+~~~markdown
 ```{tracey-matrix}
 :rows: DEMO-REQ
 :columns: DEMO-TC

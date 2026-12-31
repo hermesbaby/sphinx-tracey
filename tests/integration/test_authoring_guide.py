@@ -71,9 +71,11 @@ def test_getting_started_tutorial(site):
         "## Purpose and workflow", 1
     )[0]
     conf = re.search(r"^~~~python\n(.*?)\n~~~", section, re.M | re.S)[1]
-    source = re.search(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)[1]
+    # The reader creates the document and then adds the matrix at its end.
+    steps = re.findall(r"^~~~markdown\n(.*?)\n~~~", section, re.M | re.S)
+    assert len(steps) == 2
     site.put("conf.py", conf)
-    site.index(source)
+    site.index("\n\n".join(steps))
     model = site.model(strict=True)
     assert model.statuscode == 0, model.warnings
     assert model.ids == {"DEMO-REQ-001": "section", "DEMO-TC-001": "section"}
