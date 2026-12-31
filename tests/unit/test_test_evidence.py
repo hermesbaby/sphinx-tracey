@@ -1,6 +1,10 @@
 """Controls for the execution-evidence gate, separate from static trace coverage."""
 
 import importlib.util
+import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location(
@@ -129,3 +133,31 @@ def test_parameter_nodeid_preserves_comma(tmp_path):
         </testcase>""",
     )
     assert evidence.summarize(report, "windows", set(), [nodeid])["failures"] == []
+
+
+def test_parallel_run_keeps_complete_evidence(tmp_path):
+    """TST-29 (REQ-040): parallel workers lose neither results nor associations."""
+    root = Path(__file__).resolve().parents[2]
+    environment = {
+        key: value for key, value in os.environ.items() if not key.startswith("PYTEST_")
+    }
+    environment["TRACEY_TEST_COLLECTION"] = str(tmp_path / "collected.json")
+    command = [sys.executable, "-m", "pytest", "-q", "-n", "2", "--dist", "worksteal"]
+    subprocess.run(
+        [
+            *command,
+            "tests/unit/test_chronver.py",
+            "tests/unit/test_syntax.py",
+            f"--junitxml={tmp_path / 'report.xml'}",
+            f"--basetemp={tmp_path / 'base'}",
+        ],
+        cwd=root,
+        env=environment,
+        check=True,
+        capture_output=True,
+    )
+    collected = json.loads((tmp_path / "collected.json").read_text(encoding="utf-8"))
+    report = evidence.summarize(tmp_path / "report.xml", "linux", set(), collected)
+    assert report["failures"] == []
+    assert len(report["cases"]) == len(collected) > 2
+    assert report["scenario_passes"]

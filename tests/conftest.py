@@ -11,7 +11,8 @@ import pytest
 @pytest.hookimpl(trylast=True)
 def pytest_collection_modifyitems(items):
     manifest = os.environ.get("TRACEY_TEST_COLLECTION")
-    if manifest:
+    # Every parallel worker collects the same tests; only one writes the file.
+    if manifest and os.environ.get("PYTEST_XDIST_WORKER", "gw0") == "gw0":
         Path(manifest).write_text(
             json.dumps([item.nodeid for item in items], indent=2) + "\n",
             encoding="utf-8",

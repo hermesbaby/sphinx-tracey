@@ -156,6 +156,8 @@ Foam can continue to serve its knowledge-management use cases on the same Markdo
 
 Apply the [development methodology](https://hermesbaby.github.io/engineering-handbook/02-methodology.html) and formal requirements, design and verification process to the selected increment. None of these candidates changes the current release acceptance baseline.
 
+(live-explorer)=
+
 ## Live explorer
 
 The following instance explores the effective traceability model of this binder. It is included only in HTML output.

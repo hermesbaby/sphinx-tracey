@@ -589,3 +589,58 @@ def test_pdf_artwork_inclusion_structure(tmp_path):
     assert form["/Subtype"] == "/Form"
     group = form["/Group"].get_object()
     assert group == source_group
+
+
+@pytest.mark.parametrize("padding", ["1pt", "2pt", "3pt"])
+@pytest.mark.parametrize("corrected", [False, True])
+def test_listings_break_within_the_page(tmp_path, padding, corrected):
+    """Break listings at many positions; the uncorrected package is the control."""
+    import shutil
+    import sys
+    from pathlib import Path
+
+    if not shutil.which("pdflatex"):
+        pytest.skip("PDF fixture requires the documentation TeX toolchain")
+    support = Path(__file__).resolve().parent / "listing-breaks.sty"
+    source = tmp_path / "source"
+    output = tmp_path / "latex"
+    source.mkdir()
+    preamble = r"\input{listing-breaks.sty}" if corrected else ""
+    (source / "conf.py").write_text(
+        "project = 'Listing fixture'\nextensions = ['myst_parser']\n"
+        f"latex_additional_files = [{str(support)!r}]\n"
+        "latex_documents = [('index', 'fixture.tex', 'Fixture', 'Test', 'howto')]\n"
+        "latex_elements = {'papersize': 'a4paper', "
+        f"'sphinxsetup': 'pre_padding-top={padding},pre_padding-bottom={padding}', "
+        f"'preamble': {preamble!r}}}\n",
+        encoding="utf-8",
+    )
+    # The distances cover every phase of a 12 pt line at the end of the page.
+    cases = [(lines, 20 + 7.3 * step) for lines in (14, 30, 75) for step in range(60)]
+    text = ["# Listing fixture\n"]
+    for lines, distance in cases:
+        text.append(
+            "```{raw} latex\n"
+            rf"\clearpage\noindent Start.\par\vspace*{{{distance:.2f}pt}}"
+            "\n```\n\nBefore.\n\n```text\n"
+            + "".join(f"line {number}\n" for number in range(lines))
+            + "```\n\nAfter.\n"
+        )
+    (source / "index.md").write_text("\n".join(text), encoding="utf-8")
+    subprocess.run(
+        [sys.executable, "-m", "sphinx", "-W", "-b", "latex", str(source), str(output)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    result = subprocess.run(
+        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "fixture.tex"],
+        cwd=output,
+        capture_output=True,
+        text=True,
+        errors="replace",
+    )
+    assert result.returncode == 0, result.stdout[-2000:]
+    log = (output / "fixture.log").read_text(encoding="utf-8", errors="replace")
+    overflows = log.count(r"Overfull \vbox")
+    assert overflows == 0 if corrected else overflows > 10
