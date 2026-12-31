@@ -11,10 +11,14 @@ REQUIRED = {"scope", "implementation"}
 def failures(needs: dict, event: str) -> list[str]:
     """Return the jobs of the ``needs`` context that prevent acceptance."""
     problems = [f"{name}: missing" for name in sorted(REQUIRED - set(needs))]
-    selected = needs.get("scope", {}).get("outputs", {}).get("documentation")
-    for name, job in needs.items():
+    selected = needs.get("scope", {}).get("outputs", {})
+    omissions = {
         # The Documentation Pages workflow builds the pushed default branch.
-        omitted = name == "documentation" and (event == "push" or selected == "false")
+        "documentation": event == "push" or selected.get("documentation") == "false",
+        "vscode-extension": selected.get("extension") == "false",
+    }
+    for name, job in needs.items():
+        omitted = omissions.get(name, False)
         if job["result"] != "success" and not (job["result"] == "skipped" and omitted):
             problems.append(f"{name}: {job['result']}")
     return problems

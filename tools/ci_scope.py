@@ -34,6 +34,11 @@ PERFORMANCE_INPUT = re.compile(
     r"src/.*|pyproject\.toml|uv\.lock|\.github/workflows/implementation\.yml"
     r"|tools/(benchmark\w*|check_similarity_quality)\.py|tests/fixtures/similarity.*"
 )
+#: The tests of the VS Code extension (REQ-071) depend on these files. A change of
+#: the grammar reaches them through the expectations that the extension contains.
+EXTENSION_INPUT = re.compile(
+    r"editors/vscode/.*|\.github/workflows/vscode-extension\.yml"
+)
 
 
 def scope(paths: list[str] | None) -> dict[str, str]:
@@ -53,6 +58,7 @@ def scope(paths: list[str] | None) -> dict[str, str]:
         "tests": tests,
         "documentation": affected(DOCUMENTATION_INPUT),
         "performance": affected(PERFORMANCE_INPUT),
+        "extension": affected(EXTENSION_INPUT),
     }
 
 
