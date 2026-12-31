@@ -1,0 +1,64 @@
+{
+  "name": "tracey",
+  "displayName": "Tracey",
+  "description": "Navigate engineering traceability in Sphinx documentation written with sphinx-tracey. Works without Sphinx or Python.",
+  "version": "0.1.0",
+  "publisher": "hermesbaby",
+  "author": "Alexander Mann-Wahrenberg (basejumpa)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/hermesbaby/sphinx-tracey.git", "directory": "editors/vscode" },
+  "engines": { "vscode": "^1.91.0" },
+  "categories": ["Programming Languages", "Other"],
+  "keywords": ["sphinx", "myst", "markdown", "traceability", "requirements"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["workspaceContains:**/conf.py", "workspaceContains:**/.hermesbaby", "onLanguage:markdown", "onLanguage:restructuredtext"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": { "supported": false, "description": "Tracey reads the files of the project from disk." }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "tracey.refresh", "title": "Rebuild Index", "category": "Tracey" },
+      { "command": "tracey.status", "title": "Show Status", "category": "Tracey" }
+    ],
+    "configuration": {
+      "title": "Tracey",
+      "properties": {
+        "tracey.sourceDirectories": {
+          "type": "array", "items": { "type": "string" }, "default": [], "scope": "resource",
+          "markdownDescription": "Documentation source directories, relative to the workspace folder. If empty, Tracey looks for a `conf.py` that names `sphinx_tracey`, for `.hermesbaby`, then for any Sphinx `conf.py`; otherwise it reads the whole folder."
+        },
+        "tracey.codeLens": {
+          "type": "boolean", "default": true,
+          "description": "Show backlinks and the number of references above definitions. Table rows show them on hover only."
+        },
+        "tracey.unknownIdentifiers": {
+          "type": "string", "enum": ["information", "hint", "off"], "default": "information",
+          "description": "How to show identifiers of a known family that are not defined. The Sphinx build remains the authority."
+        },
+        "tracey.otherFiles": {
+          "type": "boolean", "default": true, "scope": "resource",
+          "description": "Also find identifiers in files outside of the documentation, such as source code, data files and unused diagrams."
+        },
+        "tracey.index": {
+          "type": "string", "default": "", "scope": "resource",
+          "markdownDescription": "Path of an `index.tracey.json` from a Sphinx build, relative to the workspace folder. It adds items of other projects and items from generated content. If empty, Tracey looks for the newest one in the usual build directories."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test test/*.test.mjs",
+    "package": "npm run check && node scripts/build.mjs --production && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.91.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.5.0",
+    "yaml": "^2.5.0"
+  }
+}

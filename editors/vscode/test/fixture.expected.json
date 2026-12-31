@@ -1,0 +1,280 @@
+{
+ "items": [
+  {
+   "id": "CMP-001",
+   "place": [
+    "architecture.md",
+    27,
+    1
+   ]
+  },
+  {
+   "id": "FIG-001",
+   "place": [
+    "architecture.md",
+    4,
+    11
+   ]
+  },
+  {
+   "id": "FIG-002",
+   "place": [
+    "architecture.md",
+    14,
+    1
+   ]
+  },
+  {
+   "id": "FIG-003",
+   "place": [
+    "architecture.md",
+    21,
+    1
+   ]
+  },
+  {
+   "id": "IF-001",
+   "place": [
+    "architecture.md",
+    24,
+    1
+   ]
+  },
+  {
+   "id": "REQ-001",
+   "place": [
+    "requirements.md",
+    3,
+    27
+   ]
+  },
+  {
+   "id": "REQ-002",
+   "place": [
+    "requirements.md",
+    9,
+    1
+   ]
+  },
+  {
+   "id": "REQ-003",
+   "place": [
+    "requirements.md",
+    11,
+    1
+   ]
+  },
+  {
+   "id": "RSK-001",
+   "place": [
+    "shared/risks.inc",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "TST-001",
+   "place": [
+    "tests.md",
+    5,
+    3
+   ]
+  },
+  {
+   "id": "TST-002",
+   "place": [
+    "tests.md",
+    6,
+    3
+   ]
+  },
+  {
+   "id": "TST-003",
+   "place": [
+    "tables/tests.csv",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "TST-004",
+   "place": [
+    "tables/tests.csv",
+    3,
+    1
+   ]
+  },
+  {
+   "id": "TST-005",
+   "place": [
+    "tests.md",
+    13,
+    1
+   ]
+  }
+ ],
+ "occurrences": [
+  [
+   "IF-001",
+   "resolved"
+  ],
+  [
+   "IF-001",
+   "resolved"
+  ],
+  [
+   "REQ-0001",
+   "undefined"
+  ],
+  [
+   "REQ-001",
+   "resolved"
+  ],
+  [
+   "REQ-001",
+   "resolved"
+  ],
+  [
+   "REQ-001",
+   "resolved"
+  ],
+  [
+   "REQ-001",
+   "resolved"
+  ],
+  [
+   "REQ-001",
+   "resolved"
+  ],
+  [
+   "REQ-001",
+   "resolved"
+  ],
+  [
+   "REQ-001",
+   "resolved"
+  ],
+  [
+   "REQ-001",
+   "resolved"
+  ],
+  [
+   "REQ-001",
+   "resolved"
+  ],
+  [
+   "REQ-002",
+   "resolved"
+  ],
+  [
+   "REQ-002",
+   "resolved"
+  ],
+  [
+   "REQ-002",
+   "resolved"
+  ],
+  [
+   "REQ-002",
+   "resolved"
+  ],
+  [
+   "REQ-002",
+   "resolved"
+  ],
+  [
+   "REQ-002",
+   "resolved"
+  ],
+  [
+   "REQ-003",
+   "resolved"
+  ],
+  [
+   "REQ-003",
+   "resolved"
+  ],
+  [
+   "REQ-003",
+   "resolved"
+  ],
+  [
+   "REQ-003",
+   "resolved"
+  ],
+  [
+   "REQ-003",
+   "resolved"
+  ],
+  [
+   "REQ-009",
+   "undefined"
+  ],
+  [
+   "RSK-001",
+   "resolved"
+  ]
+ ],
+ "relationships": [
+  [
+   "CMP-001",
+   "satisfies",
+   "REQ-001"
+  ],
+  [
+   "REQ-001",
+   "controls-risk",
+   "RSK-001"
+  ],
+  [
+   "REQ-003",
+   "derives-from",
+   "REQ-001"
+  ],
+  [
+   "RSK-001",
+   "see",
+   "REQ-001"
+  ],
+  [
+   "TST-001",
+   "verifies",
+   "REQ-001"
+  ],
+  [
+   "TST-001",
+   "verifies",
+   "REQ-002"
+  ],
+  [
+   "TST-002",
+   "verifies",
+   "REQ-003"
+  ],
+  [
+   "TST-003",
+   "verifies",
+   "REQ-002"
+  ],
+  [
+   "TST-004",
+   "verifies",
+   "REQ-001"
+  ],
+  [
+   "TST-004",
+   "verifies",
+   "REQ-003"
+  ],
+  [
+   "TST-005",
+   "verifies",
+   "REQ-001"
+  ],
+  [
+   "TST-005",
+   "verifies",
+   "REQ-002"
+  ]
+ ]
+}

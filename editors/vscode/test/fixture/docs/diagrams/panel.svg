@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="60">
+  <title>REQ-002 is metadata</title>
+  <text x="10" y="20">Confirm <tspan font-weight="bold">REQ-003</tspan></text>
+  <text x="10" y="45" style="display:none">REQ-001</text>
+</svg>
