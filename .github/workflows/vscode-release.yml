@@ -7,7 +7,7 @@ name: Release VS Code Extension
 
 on:
   push:
-    tags: ["vscode-v[0-9]+.[0-9]+.[0-9]+"]
+    tags: ["vscode-v[0-9]+.[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
   contents: read
@@ -22,21 +22,21 @@ jobs:
     timeout-minutes: 15
     outputs:
       version: ${{ steps.release.outputs.version }}
-      preview: ${{ steps.release.outputs.preview }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: false
-      - name: Validate tag, version, notes and reachability from main
+      - name: Validate tag, sequence and reachability from main
         id: release
         env:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          python3 tools/vscode_release.py validate "$TAG" --main origin/main | tee -a "$GITHUB_OUTPUT"
+          version="$(python3 tools/vscode_release.py validate "$TAG" --main origin/main)"
+          echo "version=$version" | tee -a "$GITHUB_OUTPUT"
       - name: Require visible tag and deployment protections
         run: python3 tools/check_release_controls.py "$GITHUB_REPOSITORY" --environment vscode-marketplace --tags "vscode-v*"
 
@@ -59,6 +59,8 @@ jobs:
   test:
     needs: validate
     uses: ./.github/workflows/vscode-extension.yml
+    with:
+      version: ${{ needs.validate.outputs.version }}
 
   publish:
     needs: [validate, expectations, test]
@@ -109,6 +111,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
@@ -119,13 +123,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.validate.outputs.version }}
-          PREVIEW: ${{ needs.validate.outputs.preview }}
         run: |
           set -euo pipefail
           (cd release && sha256sum --check --strict SHA256SUMS)
-          python3 tools/vscode_release.py notes > notes.md
+          python3 tools/vscode_release.py notes "$TAG" > notes.md
           # The latest release of the repository remains the one of the Python package.
           gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" \
-            --verify-tag --latest=false --prerelease="$PREVIEW" \
+            --verify-tag --latest=false \
             --title "VS Code extension $VERSION" --notes-file notes.md
           gh release upload "$TAG" release/* --clobber

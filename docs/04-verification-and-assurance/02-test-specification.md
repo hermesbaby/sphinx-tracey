@@ -343,8 +343,9 @@ Agreement on the fixture and the samples does not prove agreement for every docu
 
 Verifies REQ-073. Use disposable Git repositories and the actual workflow definitions.
 
-- **Positive controls:** accept increasing versions on main beside tags of the Python package; accept the version that the extension of this repository declares, including its changelog. Package an even minor version as a stable release and an odd one as a preview.
-- **Negative controls:** reject other tag formats, a version that differs from the package or its lock, a missing description in the changelog, another publisher or name, a missing tag, a commit outside of main, a tag that is not checked out, and a version that is not newer than every released one.
+- **Version:** derive the marketplace version from representative tags, including single-digit months and days and counters with two digits. Over several years, require three valid numbers that are unique for each day and increase with the calendar.
+- **Positive controls:** accept consecutive tags on main beside tags of the Python package, which has an independent counter. The release notes contain exactly the changes of the extension since its previous release.
+- **Negative controls:** reject other tag formats, an impossible or future date, a gap in the counter, another version than `0.0.0` in the sources, another publisher or name, a missing tag, a commit outside of main and a tag that is not checked out.
 - **Separation:** the tags of one product start neither the release of the other one nor change the version of the Python package.
 - **Publication:** only one job has the OIDC permission. It requires the protected environment and all checks, verifies the digest and does not build the package again. No workflow uses a stored marketplace credential.
 - **Protection:** the preflight rejects an environment without a reviewer or with other permitted tags.

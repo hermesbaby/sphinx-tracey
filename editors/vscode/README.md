@@ -47,7 +47,7 @@ The extension looks for a `conf.py` that names `sphinx_tracey` and for `.hermesb
     npm install
     npm test                       # compares with an index built by Tracey itself
     npm run test:editor            # runs in a downloaded VS Code
-    npm run package                # creates the .vsix
+    npm run package                # creates the .vsix with the development version 0.0.0
     node dist/cli.js path/to/repo  # prints the index
 
 The grammar in `src/core/syntax.ts` and `src/core/vocabulary.ts` is a port of the Python modules of sphinx-tracey.

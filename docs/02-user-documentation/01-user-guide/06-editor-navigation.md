@@ -8,7 +8,7 @@ Releases of the extension are published in the Visual Studio Marketplace under t
 
 Without access to the marketplace, download the `.vsix` file from the [releases](https://github.com/hermesbaby/sphinx-tracey/releases) whose names begin with "VS Code extension", or build it from the [sources](https://github.com/hermesbaby/sphinx-tracey/tree/main/editors/vscode). Then use the command *Extensions: Install from VSIX*. You update such an installation yourself.
 
-There is nothing to configure for an ordinary project. A version with an odd second number, such as 0.3.0, is a preview.
+There is nothing to configure for an ordinary project. The version contains the date of the release: `2027.105.2` is the second release of the extension, published on 5 January 2027.
 
 ## Features
 

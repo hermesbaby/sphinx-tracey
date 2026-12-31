@@ -63,12 +63,12 @@ The main-only Pages workflow calls the existing reusable documentation workflow 
 
 ### Release of the VS Code extension
 
-The workflow at `.github/workflows/vscode-release.yml` releases the extension (REQ-073, ADR-028). It starts only with a tag `vscode-vX.Y.Z` and does not affect the package release.
+The workflow at `.github/workflows/vscode-release.yml` releases the extension (REQ-073, ADR-028). It starts only with a tag `vscode-vYYYY.MM.DD.i` and does not affect the package release.
 
-1. `tools/vscode_release.py` requires that the tag matches the version in `package.json` and `package-lock.json`, that the changelog describes this version, that the version is newer than every released one, and that the tagged commit is reachable from main. The release-control preflight requires the tag rules and the protection of the environment.
-2. The Python tests compare the expectations of the extension with Tracey at the tagged commit. The extension workflow runs its checks on Linux and Windows and records the digest of the package.
+1. `tools/vscode_release.py` applies the checks of `tools/chronver.py` to the tags with the prefix `vscode-`: a real calendar date that is not in the future, a contiguous counter, the checked-out commit and its reachability from main. It also requires the published identity and the version `0.0.0` in the sources, and it derives the marketplace version. The release-control preflight requires the tag rules and the protection of the environment.
+2. The Python tests compare the expectations of the extension with Tracey at the tagged commit. The extension workflow sets the derived version, runs its checks on Linux and Windows and records the digest of the package.
 3. After the approval of the environment `vscode-marketplace`, a job with the only OIDC permission of the workflow verifies the digest and publishes exactly this package. It installs only the locked publishing tool, without install scripts. A repeated run accepts a version that is already published.
-4. The same package and its digest are attached to a GitHub release with the text of the changelog.
+4. The same package and its digest are attached to a GitHub release. Its notes list the changes of the extension since its previous release.
 
 The release administrator prepares the publication once. The environment `vscode-marketplace` permits only deployments of the tags `vscode-v*` and requires an authorized reviewer. The Trusted Publishing policy of the marketplace publisher `hermesbaby` names the owner `hermesbaby`, the repository `sphinx-tracey`, the workflow `vscode-release.yml` and the environment `vscode-marketplace`. The public preflight cannot verify this policy.
 
