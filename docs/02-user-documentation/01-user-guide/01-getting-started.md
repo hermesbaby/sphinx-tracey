@@ -14,6 +14,25 @@ mkdir my-project
 cd my-project
 ~~~
 
+With [uv](https://docs.astral.sh/uv/), use these commands instead:
+
+~~~bash
+uv init --bare my-project
+cd my-project
+uv add sphinx-tracey
+~~~
+
+With [Poetry](https://python-poetry.org/), use these commands instead:
+
+~~~bash
+mkdir my-project
+cd my-project
+poetry init --no-interaction
+poetry add "sphinx-tracey>=2026.12.31.1"
+~~~
+
+In an existing uv or Poetry project, you only need the `add` command. Put `uv run` or `poetry run` in front of the commands in this guide, for example `uv run sphinx-build`. The explicit lower bound for Poetry matters: Tracey versions start with the year, and a plain `poetry add sphinx-tracey` would exclude all versions of the following years.
+
 To evaluate the current development source instead, clone the [repository](https://github.com/hermesbaby/sphinx-tracey) and install the checkout with `python -m pip install ./sphinx-tracey`.
 
 Create `conf.py`:
@@ -21,7 +40,10 @@ Create `conf.py`:
 ~~~python
 project = "My first Tracey project"
 extensions = ["sphinx_tracey"]
+exclude_patterns = ["_build", ".venv"]
 ~~~
+
+The exclusion keeps Sphinx from reading the documentation of installed packages when the virtual environment is inside the project, as with uv.
 
 Create `index.md`:
 
