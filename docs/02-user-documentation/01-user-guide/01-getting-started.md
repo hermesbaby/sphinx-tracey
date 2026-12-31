@@ -35,7 +35,11 @@ The system shall authenticate its users.
 ## Authentication test ^DEMO-TC-001
 
 Verifies DEMO-REQ-001.
+~~~
 
+Add a matrix at the end of `index.md`:
+
+~~~markdown
 ```{tracey-matrix}
 :rows: DEMO-REQ
 :columns: DEMO-TC
