@@ -241,7 +241,7 @@ For Tracey's own dogfood documentation, wording and structural changes can affec
 
 ### Progress and records
 
-The binder contains no progress information. The [writing conventions](https://hermesbaby.github.io/engineering-handbook/04-conventions.html) contain the general rules and the reviewer's checklist. For Tracey:
+The binder contains no progress information. The [writing conventions](https://hermesbaby.github.io/engineering-handbook/04-conventions.html) contain the general rules, and the [playbooks](https://hermesbaby.github.io/engineering-handbook/06-playbooks/index.html) contain the reviewer's checklist. For Tracey:
 
 | Information                        | Place                                                                                                                  |
 | :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
