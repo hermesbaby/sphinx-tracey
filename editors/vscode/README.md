@@ -1,4 +1,4 @@
-# Tracey for VS Code
+# Tracey for Sphinx
 
 Navigate the engineering traceability of documentation written with
 [sphinx-tracey](https://github.com/hermesbaby/sphinx-tracey), at source level and while you type.

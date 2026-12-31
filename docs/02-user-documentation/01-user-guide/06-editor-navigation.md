@@ -4,7 +4,7 @@
 
 ## Installation
 
-Releases of the extension are published in the Visual Studio Marketplace under the name `hermesbaby.tracey`. Install them in the Extensions view of VS Code, which also updates them.
+Releases of the extension are published in the Visual Studio Marketplace as **Tracey for Sphinx**, with the identifier `hermesbaby.tracey`. Install them in the Extensions view of VS Code, which also updates them.
 
 Without access to the marketplace, download the `.vsix` file from the [releases](https://github.com/hermesbaby/sphinx-tracey/releases) whose names begin with "VS Code extension", or build it from the [sources](https://github.com/hermesbaby/sphinx-tracey/tree/main/editors/vscode). Then use the command *Extensions: Install from VSIX*. You update such an installation yourself.
 
