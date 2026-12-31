@@ -2,7 +2,7 @@
 
 **DR;TL:** Append or prepend a caret-prefixed identifier to an eligible structural element in MyST, embedded reStructuredText or CSV. Use its bare, case-sensitive identifier anywhere an authored reference is intended. No per-family configuration is necessary.
 
-This guide describes current user-facing functionality unless explicitly marked partial or planned. Implementation is not final release acceptance. Examples are independent literal fixtures unless marked as live views. See the [user reference](../04-reference/index.md) for comprehensive syntax, configuration, commands and diagnostics, and the [continuation](../../05-development-and-maintenance/08-evidence-ledger/index.md) for acceptance evidence.
+This guide describes current user-facing functionality unless explicitly marked partial or planned. Examples are independent literal fixtures unless marked as live views. See the [user reference](../04-reference/index.md) for comprehensive syntax, configuration, commands and diagnostics.
 
 - [Getting started and concepts](01-getting-started.md)
 - [Authoring traceable documents](02-authoring.md)

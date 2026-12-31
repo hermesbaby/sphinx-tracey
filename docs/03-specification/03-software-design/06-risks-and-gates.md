@@ -21,7 +21,7 @@
 | ^RSK-015 | Resource reuse, nested includes, malformed/compressed data or stale dependency caches yield ambiguous ownership or incomplete evidence. | EXP-10, EXP-11; safe bounded parsing, path/cycle checks, placement provenance and incremental equivalence. |
 | ^RSK-016 | Directive variants produce incompatible scopes or extension-specific generated nodes introduce unintended definitions.                  | EXP-02, EXP-09; explicit compatibility fixtures, supported extension/version matrix and negative controls. |
 
-See the [technical feasibility plan](../../04-verification-and-assurance/03-technical-feasibility/index.md) and [continuation](../../05-development-and-maintenance/08-evidence-ledger/index.md). Implementation interfaces, supported dependency versions, exact diagnostic/Sphinx event mapping, experimental thresholds and failure-export details remain technical gates, not silently assumed product behavior.
+See the [technical feasibility plan](../../04-verification-and-assurance/03-technical-feasibility/index.md).
 
 ### ^ADR-026 — Published documentation indexes
 

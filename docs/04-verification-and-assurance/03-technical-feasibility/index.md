@@ -1,6 +1,6 @@
 # Technical feasibility
 
-**DR;TL:** The historical six probes established useful mechanisms on one limited configuration. The current implementation and integration suites provide evidence for the caret grammar, structural scopes, exact identity, inventory, diagnostics and adapters. Complete compatibility and acceptance remain open. Use the evidence and remaining gates below; historical probes do not establish production acceptance.
+**DR;TL:** The historical six probes established useful mechanisms on one limited configuration. The current implementation and integration suites provide evidence for the caret grammar, structural scopes, exact identity, inventory, diagnostics and adapters. Historical probes do not establish production acceptance.
 
 ## Current experiment plan
 
@@ -19,7 +19,11 @@
 | ^EXP-11 | Transitive effective-resource discovery and placement ownership are builder-independent and stable in incremental/parallel builds, including reuse of read-only diagrams, external CSV, removals and changed source without changed document.              | TST-28, TST-33, TST-36, TST-37; clean-equivalent model and real HTML/PDF navigation to authored figure destinations, native dependency tracking, path safety and cycle controls; no element-level image hyperlinks required.       |
 | ^EXP-12 | Native sphinxcontrib.datatemplates output can be observed as read-only semantic input, distinguishing its invocation and rendered structures from protected/generated output and tracking data/template dependencies.                                      | TST-38; real native builds, rendered definitions/references/typed edges and exact HTML/PDF targets, no write-back, dependency changes and deterministic clean/incremental/parallel equivalence on supported versions.              |
 
-EXP-01, EXP-02 and EXP-09 have partial WP-1 experimental evidence: see [parser observation and physical source provenance](01-02-09-parser-provenance.md) and [round-2 lexical, scope and adapter follow-up](01-02-09-adapter-followup.md). EXP-09, EXP-10 and EXP-11 also have the earlier [source-adapter and resource probes](09-11-source-adapters.md). These experiments remain open until all acceptance gates pass. EXP-03 and EXP-04 now have partial [WP-2 mechanism evidence](03-04-link-allocation.md); neither is closed. Production regression evidence also exists for all workstreams, including EXP-05 through EXP-08 and EXP-12; the [continuation](../../05-development-and-maintenance/08-evidence-ledger/index.md) records the current disposition of each experiment and remaining acceptance gaps. Do not equate implementation fixtures with completed feasibility reports. Record hypothesis, exact versions/platform, inputs, commands, assertions, logs and output artifacts; retain failed controls and limitations. Isolate historical code from production.
+EXP-01, EXP-02 and EXP-09 have partial experimental evidence: see [parser observation and physical source provenance](01-02-09-parser-provenance.md) and [round-2 lexical, scope and adapter follow-up](01-02-09-adapter-followup.md). EXP-09, EXP-10 and EXP-11 also have the earlier [source-adapter and resource probes](09-11-source-adapters.md). EXP-03 and EXP-04 have partial [mechanism evidence](03-04-link-allocation.md). The regression suites provide production evidence for all experiments.
+
+The experiment reports are records of their time. They call the first two probes WP-1 and WP-2 and refer to technical questions with the prefix OD. [Issue 66](https://github.com/hermesbaby/sphinx-tracey/issues/66) contains these questions and their disposition.
+
+Do not equate implementation fixtures with completed feasibility reports. Record hypothesis, exact versions/platform, inputs, commands, assertions, logs and output artifacts; retain failed controls and limitations. Isolate historical code from production.
 
 ~~~{toctree}
 :hidden:
@@ -32,7 +36,7 @@ EXP-01, EXP-02 and EXP-09 have partial WP-1 experimental evidence: see [parser o
 
 ## Proposed performance workloads
 
-For WP-17 and EXP-07, evaluate representative workloads of increasing size. The following item counts are benchmark scenarios, not capacity requirements. The approved runtime, memory and storage limits for the 10,000-item workload are specified by REQ-042.
+For EXP-07, evaluate representative workloads of increasing size. The following item counts are benchmark scenarios, not capacity requirements. The approved runtime, memory and storage limits for the 10,000-item workload are specified by REQ-042.
 
 | Workload                    | Item count     |
 | :-------------------------- | -------------: |

@@ -2,7 +2,7 @@
 
 Start with the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md),
 including Initial Assessment, Definition of Ready, the common workflow and Definition of Done for human and AI contributors.
-Read the [current project status](docs/05-development-and-maintenance/05-current-status.md), [development plan](docs/05-development-and-maintenance/06-development-plan.md) and [specification binder](docs/index.md) and the [continuation checklist](docs/05-development-and-maintenance/08-evidence-ledger/index.md).
+Read the [open issues](https://github.com/hermesbaby/sphinx-tracey/issues) and the [specification binder](docs/index.md).
 The [Tracey engineering tailoring](docs/05-development-and-maintenance/01-engineering-tailoring.md) records supplementary obligations. The [standards framework](docs/05-development-and-maintenance/01-engineering-tailoring.md#standards-and-conformance), [quality objectives](docs/05-development-and-maintenance/01-engineering-tailoring.md#quality-management) and [tool assurance](docs/05-development-and-maintenance/01-engineering-tailoring.md#tool-assurance) complement the methodology.
 AI contributors shall also follow [AGENTS.md](AGENTS.md).
 
@@ -13,7 +13,7 @@ Integrate with a merge commit only after review and when the applicable checks p
 Do not delete branches without authorization; verify commit reachability from main before any authorized cleanup.
 Keep requirements, design, ADRs, test scenarios, user-facing documentation and tests consistent.
 Ask the product owner before changing approved observable behavior or scope.
-Record progress and reproducible evidence in the continuation checklist; never claim an unverified gate has passed.
+Record progress in issues and reproducible evidence in the pull request, not in the binder; see [progress and records](docs/05-development-and-maintenance/01-engineering-tailoring.md#progress-and-records). Never claim an unverified gate has passed.
 Link changes to their requirement, test scenario and issue or decision when applicable; record why a change is needed.
 
 ## Setup and checks
@@ -28,7 +28,7 @@ uv sync --locked --python 3.14
 npm ci
 ```
 
-Run the applicable non-mutating checks before integration. The traceability completeness assertions in tests/unit/test_traceability.py require every release-allocated requirement and scenario to be traced. G3b added the inventory federation and published-index requirements and scenarios; the implementation is integrated. Reverify the expanded baseline in WP-16. The exact-gap regression records any not-yet-traced items until their implementation and test traces exist. The ordinary CI and release gate run the full suite with `--runxfail` to prevent masked failures. The installed-distribution matrix exercises each candidate wheel and source distribution without a release tag, across the documented runtime versions. Do not remove or suppress other failing checks.
+Run the applicable non-mutating checks before integration. The traceability completeness assertions in tests/unit/test_traceability.py require every release-allocated requirement and scenario to be traced. The exact-gap regression records any not-yet-traced items until their implementation and test traces exist. The ordinary CI and release gate run the full suite with `--runxfail` to prevent masked failures. The installed-distribution matrix exercises each candidate wheel and source distribution without a release tag, across the documented runtime versions. Do not remove or suppress other failing checks.
 
 ```bash
 npm run lint:markdown

@@ -131,7 +131,7 @@ def check():
         ],
     )
     # Cross-field checks deliberately outside JSON Schema: these are independent
-    # fixture witnesses, not the production semantic validator planned in WP-10.
+    # fixture witnesses, not the production semantic validator.
     raw = (FIXTURES / "example-source.txt").read_bytes()
     assert hashlib.sha256(raw).hexdigest() == reference["sources"][0]["sha256"]
     assert len(raw) == reference["sources"][0]["byteLength"]

@@ -176,7 +176,7 @@ The product-owner discussion of Foam-inspired features is developed further in t
 
 Tracey's [user guide](../02-user-documentation/01-user-guide/index.md), [requirements](../03-specification/02-software-requirements.md) and [design](../03-specification/03-software-design/index.md) specify these boundaries. The [test specification](../04-verification-and-assurance/02-test-specification.md) covers structural scopes, ownership and protected contexts. The [scope integration tests](https://github.com/hermesbaby/sphinx-tracey/blob/main/tests/integration/test_scopes.py) exercise leading/trailing paragraphs, headings, lists, tables, structured elements and protection of wikilinks in real Sphinx fixtures.
 
-See the [continuation ledger](../05-development-and-maintenance/08-evidence-ledger/index.md) for implementation and verification status. No independent cross-tool compatibility test was performed, and neither the compatibility subset nor the proposed adapter changes the release acceptance criteria.
+No independent cross-tool compatibility test was performed, and neither the compatibility subset nor the proposed adapter changes the release acceptance criteria.
 
 ## Further reading
 

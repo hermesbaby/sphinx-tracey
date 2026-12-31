@@ -7,7 +7,7 @@ Do not infer previously approved requirements from chat history or historical ev
 
 1. [CONTRIBUTING.md](CONTRIBUTING.md) — local commands, source conventions, exclusions and Git workflow.
 2. [Engineering philosophy](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/01-philosophy.md) and [writing conventions](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/04-conventions.md); [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md) — Initial Assessment, Definition of Ready, workflow, feedback paths, TDD, feasibility and Definition of Done; [Tracey engineering tailoring](docs/05-development-and-maintenance/01-engineering-tailoring.md) — supplementary product obligations.
-3. [Current project status](docs/05-development-and-maintenance/05-current-status.md), [development plan](docs/05-development-and-maintenance/06-development-plan.md), [documentation index](docs/index.md) and [continuation](docs/05-development-and-maintenance/08-evidence-ledger/index.md) — current baseline, work remaining and recorded evidence; [review findings](docs/05-development-and-maintenance/07-review-findings.md) — open findings and closure evidence.
+3. [Documentation index](docs/index.md) — current baseline; [open issues](https://github.com/hermesbaby/sphinx-tracey/issues) — outstanding work and findings. Closed issues contain the former development plan, review findings and evidence ledger; [issue 71](https://github.com/hermesbaby/sphinx-tracey/issues/71) lists them.
 4. [User guide](docs/02-user-documentation/01-user-guide/index.md), [stakeholder requirements](docs/03-specification/01-stakeholder-requirements.md), [software requirements](docs/03-specification/02-software-requirements.md), [software design](docs/03-specification/03-software-design/index.md) and [test specification](docs/04-verification-and-assurance/02-test-specification.md) — intended behavior, normative details and verification.
 5. [Technical feasibility](docs/04-verification-and-assurance/03-technical-feasibility/index.md) — relevant experiments, limits and open gates.
 
@@ -28,7 +28,8 @@ invocation to the binder in the same increment. Verify the actual supported
 HTML/PDF output and specified behavior in other builders, in addition to
 independent tests. A fenced syntax sample is not a dogfood invocation.
 
-Keep requirement-to-test traceability, the review register and the continuation ledger current.
+Keep requirement-to-test traceability current. Do not write progress into the binder: record it in issues and pull requests
+as described in [progress and records](docs/05-development-and-maintenance/01-engineering-tailoring.md#progress-and-records).
 Distinguish a passing test from a planned scenario, and partial feasibility from production acceptance.
 Do not silently remove, weaken, skip or rewrite tests merely to make a check pass.
 

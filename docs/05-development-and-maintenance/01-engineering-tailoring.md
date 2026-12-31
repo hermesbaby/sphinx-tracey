@@ -67,17 +67,17 @@ The applicability of any regulation or sector-specific standard depends on the u
 
 The following mapping is a starting point for the gap analysis. It identifies relevant existing practices, not verified coverage of individual normative provisions.
 
-| Engineering area        | Existing binder or repository evidence                                                                   | Assessment reference         |
-| :---------------------- | :------------------------------------------------------------------------------------------------------- | :--------------------------- |
-| Life cycle and planning | [Methodology][handbook-methodology], [continuation](08-evidence-ledger/index.md)                         | 12207, 29110                 |
-| Requirements            | [Software requirements](../03-specification/02-software-requirements.md) and acceptance criteria         | 29148                        |
-| Architecture and design | [Architecture and design](../03-specification/03-software-design/index.md), decisions and rationale      | 42010                        |
-| Testing                 | [Test specification](../04-verification-and-assurance/02-test-specification.md), executable tests and CI | 29119                        |
-| Information items       | Version-controlled binder, user guide, test evidence and decision records                                | 15289                        |
-| Quality characteristics | [Quality management](01-engineering-tailoring.md#quality-management)                                     | 25010                        |
-| Improvement             | [Review register](07-review-findings.md), corrective actions and feedback                                | 12207, 29110                 |
-| Secure development      | Dependency locks, CI controls and release gates                                                          | 27001, 18974, Baseline, SSDF |
-| License compliance      | Project license and dependency metadata                                                                  | 5230                         |
+| Engineering area        | Existing binder or repository evidence                                                                                   | Assessment reference         |
+| :---------------------- | :----------------------------------------------------------------------------------------------------------------------- | :--------------------------- |
+| Life cycle and planning | [Methodology][handbook-methodology], [issues](https://github.com/hermesbaby/sphinx-tracey/issues)                        | 12207, 29110                 |
+| Requirements            | [Software requirements](../03-specification/02-software-requirements.md) and acceptance criteria                         | 29148                        |
+| Architecture and design | [Architecture and design](../03-specification/03-software-design/index.md), decisions and rationale                      | 42010                        |
+| Testing                 | [Test specification](../04-verification-and-assurance/02-test-specification.md), executable tests and CI                 | 29119                        |
+| Information items       | Version-controlled binder, user guide, test evidence and decision records                                                | 15289                        |
+| Quality characteristics | [Quality management](01-engineering-tailoring.md#quality-management)                                                     | 25010                        |
+| Improvement             | [Review findings](https://github.com/hermesbaby/sphinx-tracey/issues?q=label%3Afinding), corrective actions and feedback | 12207, 29110                 |
+| Secure development      | Dependency locks, CI controls and release gates                                                                          | 27001, 18974, Baseline, SSDF |
+| License compliance      | Project license and dependency metadata                                                                                  | 5230                         |
 
 ### Traceability of conformance
 
@@ -144,9 +144,9 @@ No universal line-coverage percentage, performance limit or severity threshold i
 
 ### Quality management in the workflow
 
-For Tracey's own development, supplement the common Initial Assessment by inspecting the applicable numbered binder chapters, the continuation ledger and review register, the pinned Handbook source and inventory, current Git branches and integration candidates, and applicable CI and actual-rendering evidence. Check for concurrent changes and reconcile reported work-package status with observed behavior, tests and exact revision evidence. A discrepant baseline is not authority to change approved product behavior. Confirm release authorization separately from engineering acceptance.
+For Tracey's own development, supplement the common Initial Assessment by inspecting the applicable numbered binder chapters, the open issues and review findings, the pinned Handbook source and inventory, current Git branches and integration candidates, and applicable CI and actual-rendering evidence. Check for concurrent changes and reconcile the reported status with observed behavior, tests and exact revision evidence. A discrepant baseline is not authority to change approved product behavior. Confirm release authorization separately from engineering acceptance.
 
-Use the [development methodology](https://hermesbaby.github.io/engineering-handbook/02-methodology.html) and its Initial Assessment, Definition of Ready and Definition of Done to assess impacted requirements, design, tests, documentation and verification. The dedicated [review register](07-review-findings.md) records issues and closure evidence; the [continuation ledger](08-evidence-ledger/index.md) records gate status and planned work. These are maintained within the same controlled repository rather than duplicated in a parallel quality system.
+Use the [development methodology](https://hermesbaby.github.io/engineering-handbook/02-methodology.html) and its Initial Assessment, Definition of Ready and Definition of Done to assess impacted requirements, design, tests, documentation and verification. [Progress and records](#progress-and-records) defines where findings, planned work and evidence are recorded.
 
 For security and open-source supply chain assurance, assess the practices identified in the [standards framework](01-engineering-tailoring.md#standards-and-conformance). Candidate improvements include dependency inventory and license review, vulnerability reporting and remediation policy, restricted CI permissions, controlled release credentials, and verifiable artifact provenance. Record their status and assess gaps; their appearance here does not assert implementation.
 
@@ -199,7 +199,7 @@ The same assurance criteria apply to engineering information written by humans a
 | Misleading rendered view           | Reader misunderstands relationships or status.  | Inspect actual rendered outputs and independent data. |
 | Unsafe inputs or dependencies      | Analysis integrity or availability compromised. | Threat review and supply chain assurance.             |
 
-This is an illustrative failure-mode inventory, not a completed risk analysis or a list of known defects. Evaluate consequences, controls and residual risks in context. Record actual project risks and decisions in the [software design](../03-specification/03-software-design/index.md) and issues in the [review register](07-review-findings.md).
+This is an illustrative failure-mode inventory, not a completed risk analysis or a list of known defects. Evaluate consequences, controls and residual risks in context. Record actual project risks and decisions in the [software design](../03-specification/03-software-design/index.md) and findings as [issues](https://github.com/hermesbaby/sphinx-tracey/issues).
 
 ### Independent assurance and dogfooding
 
@@ -225,17 +225,34 @@ Independent positive, negative, boundary and regression fixtures remain mandator
 
 Keep tutorials, how-to tasks and the structural reference grounded in the actual user interface. Extract copyable examples directly from the maintained guide/reference into disposable Sphinx projects and verify their observable results, including generated hyperlinks, items, scope, occurrence ownership, relationships, diagnostics and allocation edits where relevant. Check the vocabulary and diagnostic reference against the implementation instead of relying on manually synchronized lists. Keep negative examples and limitations explicit; do not make a documented command appear to work by weakening a test or silently changing the example semantics.
 
-These executable examples complement rather than replace independent behavioral tests and live binder dogfooding. The reference catalog records the expected structural kind, extent and owned references for each positive scope-conformance witness. Keep those documented inputs and their independent oracles synchronized when refining the conformance suite. Planned capabilities are labeled and linked to the continuation ledger rather than demonstrated as implemented.
+These executable examples complement rather than replace independent behavioral tests and live binder dogfooding. The reference catalog records the expected structural kind, extent and owned references for each positive scope-conformance witness. Keep those documented inputs and their independent oracles synchronized when refining the conformance suite. Planned capabilities are issues; the guide does not demonstrate them as implemented.
 
 ### Additional obligations and integration
 
 Keep the semantic core independent of source adapters, rendering and infrastructure. Check actual Sphinx HTML and compiled PDF destinations where relevant, not just successful compilation; use independent fixtures alongside dogfooding. Record feasibility evidence in [technical feasibility](../04-verification-and-assurance/03-technical-feasibility/index.md), including exact dependency versions, platform, input fixtures, commands and observed outputs.
 
-Use ordinary Tracey references to affected requirements, design decisions and scenarios in the [review register](07-review-findings.md). The [continuation ledger](08-evidence-ledger/index.md) records work-package and gate status. In addition to the shared Definition of Done, ensure each new or materially changed Tracey directive has a meaningful live invocation in the project documentation, with expected behavior verified in supported and other builders as applicable.
+In addition to the shared Definition of Done, ensure each new or materially changed Tracey directive has a meaningful live invocation in the project documentation, with expected behavior verified in supported and other builders as applicable.
 
-During initial implementation, make small coherent commits for minor steps and use feature branches for major increments. Integrate directly into main after applicable checks pass, without pull requests. After acceptance of the first production-grade version, use the pull-request workflow. The repository's CONTRIBUTING.md provides commands, Markdown and Python source conventions, lint/format rules and narrow exclusion policy; the [software design](../03-specification/03-software-design/index.md) specifies infrastructure, ChronVer and release gates.
+Use the pull-request workflow. The repository's CONTRIBUTING.md provides commands, Markdown and Python source conventions, lint/format rules and narrow exclusion policy; the [software design](../03-specification/03-software-design/index.md) specifies infrastructure, ChronVer and release gates.
 
 For Tracey's own dogfood documentation, wording and structural changes can affect recognized occurrences and typed edges even when the prose appears equivalent. The [writing conventions](https://hermesbaby.github.io/engineering-handbook/04-conventions.html) require comparison of both meanings and trace models. The [common methodology](https://hermesbaby.github.io/engineering-handbook/02-methodology.html) applies without other deviations. Select the writing references and modal conventions in the common conventions chapter without asserting conformance to those publications.
+
+(progress-and-records)=
+
+### Progress and records
+
+The binder contains no progress information. The [writing conventions](https://hermesbaby.github.io/engineering-handbook/04-conventions.html) contain the general rules and the reviewer's checklist. For Tracey:
+
+| Information                        | Place                                                                                                                  |
+| :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| Work that fits in one pull request | The pull request; no issue is necessary.                                                                               |
+| Larger work or an open decision    | [Issue](https://github.com/hermesbaby/sphinx-tracey/issues). Bundle small related tasks in one issue with a checklist. |
+| Review finding                     | Issue with the label `finding`; name the affected items, for example REQ-056.                                          |
+| Decision with its reasons          | Architectural decision (ADR) in the software design.                                                                   |
+| Evidence for a change              | Description of the pull request, with the revision and the CI runs.                                                    |
+| Evidence for a release             | Issue with the label `gate`.                                                                                           |
+
+Tracey does not check item references in issues. The verified relationship is the one between the test and the requirement.
 
 ### Technology selection
 

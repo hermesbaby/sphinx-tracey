@@ -476,67 +476,11 @@
     }
   },
   "99-review-findings.html": {
-    "default": "05-development-and-maintenance/07-review-findings.html",
+    "default": "05-development-and-maintenance/index.html",
     "pages": [
-      "05-development-and-maintenance/07-review-findings.html"
+      "05-development-and-maintenance/index.html"
     ],
-    "preferred": {
-      "review-findings": "05-development-and-maintenance/07-review-findings.html",
-      "finding-index": "05-development-and-maintenance/07-review-findings.html",
-      "independent-wp-09-review-2026-12-27": "05-development-and-maintenance/07-review-findings.html",
-      "rf-001-structural-scope-across-file-boundaries": "05-development-and-maintenance/07-review-findings.html",
-      "rf-002-generated-content-without-inline-nodes-loses-provenance": "05-development-and-maintenance/07-review-findings.html",
-      "rf-003-occurrence-ranges-near-protected-inline-content": "05-development-and-maintenance/07-review-findings.html",
-      "rf-004-csv-encoding-and-bom-limitations": "05-development-and-maintenance/07-review-findings.html",
-      "rf-005-verification-of-completeness-and-ownership": "05-development-and-maintenance/07-review-findings.html",
-      "rf-006-inconsistent-current-implementation-description": "05-development-and-maintenance/07-review-findings.html",
-      "independent-wp-11-fallback-review-2026-12-27": "05-development-and-maintenance/07-review-findings.html",
-      "rf-007-conflicting-default-branch-declarations": "05-development-and-maintenance/07-review-findings.html",
-      "independent-wp-13-cache-upgrade-review-2026-12-27": "05-development-and-maintenance/07-review-findings.html",
-      "rf-008-persisted-report-data-schema-version": "05-development-and-maintenance/07-review-findings.html",
-      "independent-g3-review-2026-12-28": "05-development-and-maintenance/07-review-findings.html",
-      "rf-009-equivalent-family-restrictions-conflict": "05-development-and-maintenance/07-review-findings.html",
-      "rf-010-explorer-findings-ignore-the-selected-maximum-depth": "05-development-and-maintenance/07-review-findings.html",
-      "independent-wp-20-federation-review-2026-12-28": "05-development-and-maintenance/07-review-findings.html",
-      "rf-011-missing-remote-head-treated-as-empty-inventory": "05-development-and-maintenance/07-review-findings.html",
-      "rf-012-independent-schema-verification-omitted-tif-2": "05-development-and-maintenance/07-review-findings.html",
-      "rf-013-newline-terminated-tif-2-input-hashes": "05-development-and-maintenance/07-review-findings.html",
-      "rf-014-concurrent-deletion-of-an-explicit-inventory-branch": "05-development-and-maintenance/07-review-findings.html",
-      "rf-015-handbook-pdf-overflow-diagnostic-check": "05-development-and-maintenance/07-review-findings.html",
-      "wp-17-performance-feasibility-review-2026-12-29": "05-development-and-maintenance/07-review-findings.html",
-      "rf-016-inherited-tif-exact-string-schema-constraints": "05-development-and-maintenance/07-review-findings.html",
-      "wp-16-rendered-artifact-inspection-2026-12-29": "05-development-and-maintenance/07-review-findings.html",
-      "rf-017-duplicate-pdf-transparency-group-dictionary-entries": "05-development-and-maintenance/07-review-findings.html",
-      "rf-018-unbounded-family-similarity-index-allocation": "05-development-and-maintenance/07-review-findings.html",
-      "wp-18-release-preparation-review-2026-12-29": "05-development-and-maintenance/07-review-findings.html",
-      "rf-019-production-publication-authority-not-configured": "05-development-and-maintenance/07-review-findings.html",
-      "rf-020-vulnerability-advisories-in-the-locked-native-rendering-dependency": "05-development-and-maintenance/07-review-findings.html",
-      "rf-021-sqlite-dbm-journal-side-effects-and-provenance": "05-development-and-maintenance/07-review-findings.html",
-      "footnote-syntax-coexistence-review-2026-12-30": "05-development-and-maintenance/07-review-findings.html",
-      "rf-022-definition-directly-after-a-footnote-reference-was-lost-silently": "05-development-and-maintenance/07-review-findings.html",
-      "RF-001": "05-development-and-maintenance/07-review-findings.html",
-      "RF-002": "05-development-and-maintenance/07-review-findings.html",
-      "RF-003": "05-development-and-maintenance/07-review-findings.html",
-      "RF-004": "05-development-and-maintenance/07-review-findings.html",
-      "RF-005": "05-development-and-maintenance/07-review-findings.html",
-      "RF-006": "05-development-and-maintenance/07-review-findings.html",
-      "RF-007": "05-development-and-maintenance/07-review-findings.html",
-      "RF-008": "05-development-and-maintenance/07-review-findings.html",
-      "RF-009": "05-development-and-maintenance/07-review-findings.html",
-      "RF-010": "05-development-and-maintenance/07-review-findings.html",
-      "RF-011": "05-development-and-maintenance/07-review-findings.html",
-      "RF-012": "05-development-and-maintenance/07-review-findings.html",
-      "RF-013": "05-development-and-maintenance/07-review-findings.html",
-      "RF-014": "05-development-and-maintenance/07-review-findings.html",
-      "RF-015": "05-development-and-maintenance/07-review-findings.html",
-      "RF-016": "05-development-and-maintenance/07-review-findings.html",
-      "RF-017": "05-development-and-maintenance/07-review-findings.html",
-      "RF-018": "05-development-and-maintenance/07-review-findings.html",
-      "RF-019": "05-development-and-maintenance/07-review-findings.html",
-      "RF-020": "05-development-and-maintenance/07-review-findings.html",
-      "RF-021": "05-development-and-maintenance/07-review-findings.html",
-      "RF-022": "05-development-and-maintenance/07-review-findings.html"
-    }
+    "preferred": {}
   },
   "05-feasibility/index.html": {
     "default": "04-verification-and-assurance/03-technical-feasibility/index.html",
@@ -904,96 +848,66 @@
     }
   },
   "06-continuation.html": {
-    "default": "05-development-and-maintenance/08-evidence-ledger/index.html",
+    "default": "05-development-and-maintenance/index.html",
     "pages": [
-      "05-development-and-maintenance/08-evidence-ledger/index.html",
-      "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "05-development-and-maintenance/06-development-plan.html",
-      "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html"
+      "05-development-and-maintenance/index.html"
     ],
-    "preferred": {
-      "continuation-and-development-plan": "05-development-and-maintenance/08-evidence-ledger/index.html",
-      "baseline-and-evidence": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "completed-foundations": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "verification-status-at-the-reviewed-revision": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "reconciliation-verification": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "linguistic-refactoring-feature-branch-review": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "user-guide-and-reference-review-feature-branch": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "pdf-figure-placement": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "adaptive-pdf-figures": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "pdf-table-presentation-verification": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "standards-oriented-binder": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "live-binder-navigation": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "historical-requirement-review-at-the-initial-baseline": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "historical-scenario-and-evidence-review": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "historical-feasibility-and-risk-review": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "architecture-review-and-scope": "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html",
-      "technical-decisions-and-their-original-questions": "05-development-and-maintenance/06-development-plan.html",
-      "approved-release-1-decisions-g1-2026-12-27": "05-development-and-maintenance/06-development-plan.html",
-      "development-plan": "05-development-and-maintenance/06-development-plan.html",
-      "phase-1-consolidation": "05-development-and-maintenance/06-development-plan.html",
-      "phase-2-existing-functionality": "05-development-and-maintenance/06-development-plan.html",
-      "phase-3-new-architecture-and-functionality": "05-development-and-maintenance/06-development-plan.html",
-      "phase-3b-inventory-federation-and-engineering-handbook": "05-development-and-maintenance/06-development-plan.html",
-      "phase-4-production-readiness": "05-development-and-maintenance/06-development-plan.html",
-      "deferred-or-excluded": "05-development-and-maintenance/06-development-plan.html",
-      "integration-and-next-step": "05-development-and-maintenance/06-development-plan.html",
-      "domain-vocabulary-example-increment": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "embedded-explorer-increment": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "directive-namespace-verification": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "g3-integration-review": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "g3b-entry-baseline": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-20-implementation-increment": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-20-verification-follow-up": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-20-independent-review-and-corrective-increment": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-20-storage-reference-scope-refinement": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-20-integration-and-wp-23-allocation": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-23-implementation-and-independent-review": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-21-preparation-entry": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-21-preparation-implementation": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-21-integration-and-g3b-convergence": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-23-integration-and-wp-22-entry": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-22-extraction-increment": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "item-vocabulary-and-index-filename": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-24-published-indexes-and-direct-inventory-inputs-integrated": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-hb-01-common-initial-assessment-and-definition-of-ready": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "parallel-session-reconciliation-2026-12-29": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "g3b-final-acceptance-record-2026-12-29": "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html",
-      "wp-16-integrated-verification-preparation-2026-12-29": "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "wp-17-performance-feasibility-increment-2026-12-29": "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "approved-performance-acceptance-baseline": "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "current-wp-16-and-wp-17-acceptance-disposition-2026-12-29": "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "current-technical-decision-and-risk-disposition": "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "wp-17-integration-and-wp-18-preparation-2026-12-29": "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "release-preparation-evidence-and-remaining-authority": "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "g4-readiness-assessment-and-wp-18-integrated-disposition-2026-12-29": "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "g4-acceptance-review-and-outstanding-work": "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html",
-      "continuous-specification-publication-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "handbook-publication-navigation-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "hermesbaby-html-presentation-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "ideas-and-impulses-chapter-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "stakeholder-baseline-and-ai-assisted-engineering-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "three-panel-authoring-paradigm-illustration-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "natural-document-structure-in-the-binder-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "release-readiness-reassessment-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "footnote-syntax-coexistence-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "local-icon-extension-specification-2026-12-30": "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html",
-      "OD-01": "05-development-and-maintenance/06-development-plan.html",
-      "OD-02": "05-development-and-maintenance/06-development-plan.html",
-      "OD-03": "05-development-and-maintenance/06-development-plan.html",
-      "OD-04": "05-development-and-maintenance/06-development-plan.html",
-      "OD-05": "05-development-and-maintenance/06-development-plan.html",
-      "OD-06": "05-development-and-maintenance/06-development-plan.html",
-      "OD-07": "05-development-and-maintenance/06-development-plan.html",
-      "OD-08": "05-development-and-maintenance/06-development-plan.html",
-      "OD-09": "05-development-and-maintenance/06-development-plan.html",
-      "OD-10": "05-development-and-maintenance/06-development-plan.html",
-      "OD-11": "05-development-and-maintenance/06-development-plan.html",
-      "OD-12": "05-development-and-maintenance/06-development-plan.html",
-      "OD-13": "05-development-and-maintenance/06-development-plan.html",
-      "OD-14": "05-development-and-maintenance/06-development-plan.html"
-    }
+    "preferred": {}
+  },
+  "05-development-and-maintenance/05-current-status.html": {
+    "default": "05-development-and-maintenance/index.html",
+    "pages": [
+      "05-development-and-maintenance/index.html"
+    ],
+    "preferred": {}
+  },
+  "05-development-and-maintenance/06-development-plan.html": {
+    "default": "05-development-and-maintenance/index.html",
+    "pages": [
+      "05-development-and-maintenance/index.html"
+    ],
+    "preferred": {}
+  },
+  "05-development-and-maintenance/07-review-findings.html": {
+    "default": "05-development-and-maintenance/index.html",
+    "pages": [
+      "05-development-and-maintenance/index.html"
+    ],
+    "preferred": {}
+  },
+  "05-development-and-maintenance/08-evidence-ledger/index.html": {
+    "default": "05-development-and-maintenance/index.html",
+    "pages": [
+      "05-development-and-maintenance/index.html"
+    ],
+    "preferred": {}
+  },
+  "05-development-and-maintenance/08-evidence-ledger/01-baselines-and-review.html": {
+    "default": "05-development-and-maintenance/index.html",
+    "pages": [
+      "05-development-and-maintenance/index.html"
+    ],
+    "preferred": {}
+  },
+  "05-development-and-maintenance/08-evidence-ledger/02-integration-increments.html": {
+    "default": "05-development-and-maintenance/index.html",
+    "pages": [
+      "05-development-and-maintenance/index.html"
+    ],
+    "preferred": {}
+  },
+  "05-development-and-maintenance/08-evidence-ledger/03-production-readiness.html": {
+    "default": "05-development-and-maintenance/index.html",
+    "pages": [
+      "05-development-and-maintenance/index.html"
+    ],
+    "preferred": {}
+  },
+  "05-development-and-maintenance/08-evidence-ledger/04-publication-and-maintenance.html": {
+    "default": "05-development-and-maintenance/index.html",
+    "pages": [
+      "05-development-and-maintenance/index.html"
+    ],
+    "preferred": {}
   }
 }

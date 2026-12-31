@@ -49,7 +49,7 @@ Modern engineering documentation is increasingly authored, reviewed and maintain
 
 **DR;TL:** Define an engineering item by placing ^ immediately before its identifier at a supported structural boundary; reference it by writing its full identifier. Authored documentation and its incorporated source resources are the source of truth. MyST, embedded reStructuredText and local CSV support item authoring; diagrams contribute read-only references. Tracey derives identity, scope, explicit traceability and navigable output without a proprietary database.
 
-Status: the first production release, 2026.12.31.1, is published and verified. The approved Release 1 software baseline includes 70 software requirements, 56 test scenarios and 26 architectural decisions. The stakeholder specification records their motivation and allocation. The documents below supersede the earlier exclamation-delimited and line-oriented design. Read [current project status](05-development-and-maintenance/05-current-status.md) for the remaining gates and the [evidence ledger](05-development-and-maintenance/08-evidence-ledger/index.md) for supporting records.
+The software baseline includes 70 software requirements, 56 test scenarios and 26 architectural decisions. The stakeholder specification records their motivation and allocation. The documents below supersede the earlier exclamation-delimited and line-oriented design. [GitHub issues](https://github.com/hermesbaby/sphinx-tracey/issues) contain the outstanding work and the records of completed work.
 
 ## Find your reading path
 

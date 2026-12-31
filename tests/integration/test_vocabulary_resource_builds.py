@@ -1,4 +1,4 @@
-"""WP-14 vocabulary-resource end-to-end checks."""
+"""Vocabulary-resource end-to-end checks."""
 
 
 def test_resources_change_incremental_build(site):
