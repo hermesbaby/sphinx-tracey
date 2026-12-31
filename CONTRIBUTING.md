@@ -1,6 +1,6 @@
 # Contributing to sphinx-tracey
 
-Start with the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/2bdfe525d0de7e096bd5459f3bec23cef6c7333d/docs/02-methodology.md),
+Start with the [development methodology](https://github.com/hermesbaby/engineering-handbook/blob/32a9840a88c8c8cc23193006372206c3aa469a7f/docs/02-methodology.md),
 including Initial Assessment, Definition of Ready, the common workflow and Definition of Done for human and AI contributors.
 Read the [open issues](https://github.com/hermesbaby/sphinx-tracey/issues) and the [specification binder](docs/index.md).
 The [Tracey engineering tailoring](docs/05-development-and-maintenance/01-engineering-tailoring.md) records supplementary obligations. The [standards framework](docs/05-development-and-maintenance/01-engineering-tailoring.md#standards-and-conformance), [quality objectives](docs/05-development-and-maintenance/01-engineering-tailoring.md#quality-management) and [tool assurance](docs/05-development-and-maintenance/01-engineering-tailoring.md#tool-assurance) complement the methodology.

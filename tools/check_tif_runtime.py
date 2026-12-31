@@ -10,8 +10,8 @@ from sphinx_tracey.tif import load, verify_source_bytes
 HANDBOOK = "engineering-handbook"
 HANDBOOK_URL = "https://github.com/hermesbaby/engineering-handbook.git"
 HANDBOOK_SNAPSHOT = ".tracey/snapshots/engineering-handbook/main/index.tracey.json"
-APPROVED_SOURCE = "2bdfe525d0de7e096bd5459f3bec23cef6c7333d"
-APPROVED_INVENTORY = "f3e1b2242b5b064d6ec4f6b16de9f59bf73a6cf5"
+APPROVED_SOURCE = "32a9840a88c8c8cc23193006372206c3aa469a7f"
+APPROVED_INVENTORY = "9b31e95b113f4ed2c4b58693f20b2dc85407eaeb"
 HANDBOOK_IDS = {"HB-001", "HB-002", "HB-003", "HB-004"}
 
 
