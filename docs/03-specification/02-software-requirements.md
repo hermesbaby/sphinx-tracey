@@ -66,6 +66,9 @@ The [stakeholder specification](01-stakeholder-requirements.md) establishes the 
 ^REQ-020
 : Tracey shall emit deterministic, actionable diagnostics for similar completed definitions, similar families and unresolved references with sufficiently similar candidates. Definition similarity shall exclude ordinary numeric variations within a family. Tracey shall use a similarity library. It shall never fuzzy-resolve, auto-correct, allocate or create semantic occurrences for unknown-family typo candidates.
 
+^REQ-076
+: Tracey shall warn if locally defined or pending identifiers of one family use different delimiters. It shall compare all delimiter positions, including a missing delimiter before the number. It shall report each deviating spelling once per family, with its first location and the prevailing spelling. The most frequent spelling prevails; the first one in source order prevails among equally frequent ones. Identifiers of other projects shall neither cause the warning nor influence it. The warning shall not change identity, family membership or allocation.
+
 ^REQ-021
 : Tracey shall use stable diagnostic codes, physical source path, line/column or format-native location and related inclusion locations where available. Invalid semantic data shall be excluded. Tracey shall preserve useful preview when safe; strict Sphinx warning mode shall fail as native Sphinx does.
 
@@ -269,6 +272,7 @@ The release-engineering and dogfood obligations remain in the normative baseline
 | REQ-018              | STR-002, STR-007                                              |
 | REQ-019              | STR-003, STR-007, STR-008                                     |
 | REQ-020              | STR-009, STR-014, STR-025                                     |
+| REQ-076              | STR-009, STR-014                                              |
 | REQ-021              | STR-009, STR-014, STR-018, STR-025                            |
 | REQ-022              | STR-001, STR-005, STR-017                                     |
 | REQ-023              | STR-001, STR-002, STR-004, STR-017, STR-019                   |
@@ -467,6 +471,7 @@ All five languages are available together with no mandatory language selection. 
 | duplicate_id, duplicate_number, anchor_collision                                       | Error      | Identity, numeric slot or native label conflict                                                         |
 | undefined_reference, potential_typo                                                    | Warning    | Known unresolved or conservative unknown-family suggestion                                              |
 | similar_definition, similar_family                                                     | Warning    | Near-duplicate; valid identities retained                                                               |
+| mixed_delimiters                                                                       | Warning    | Different delimiters within one family; valid identities retained                                       |
 | pending_allocation                                                                     | Warning    | Read-only build has pending allocation                                                                  |
 | allocation_exhausted                                                                   | Error      | Next number exceeds the 18-digit suffix limit; reject the whole batch before writes                     |
 | allocation_conflict, allocation_write_failed                                           | Error      | Unsafe plan/snapshot or partial write                                                                   |

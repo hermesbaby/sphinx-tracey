@@ -64,7 +64,12 @@ BOOK = {
         > Quote FIG-001 ^Q-001
         """,
 }
-DIAGNOSTICS = ["11:similar_family", "6:undefined_reference", "8:relationship_conflict"]
+DIAGNOSTICS = [
+    "11:similar_family",
+    "12:mixed_delimiters",
+    "6:undefined_reference",
+    "8:relationship_conflict",
+]
 PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de0000000c4944415408d763f8"
     "cfc000000301010018dd8db00000000049454e44ae426082"
@@ -912,3 +917,16 @@ def test_localized_catalog_refresh_and_parallel(site):
     catalog("Prüft REQ-001. ^TC-001")
     refreshed = site.build(strict=True, **opts)
     assert refreshed.statuscode == 0, refreshed.warnings
+
+
+def test_mixed_delimiters_can_be_suppressed(site):
+    """TST-60 (REQ-076): the advice fails a strict build unless it is suppressed."""
+    text = "# Title\n\n^REQ-001 One.\n\n^REQ_002 Two, see REQ-001.\n"
+    strict = site.model(text, strict=True)
+    assert strict.statuscode == 1
+    assert strict.codes == ["5:mixed_delimiters"]
+    site.conf('suppress_warnings = ["tracey.mixed_delimiters"]')
+    suppressed = site.model(text, strict=True)
+    assert suppressed.statuscode == 0, suppressed.warnings
+    assert set(suppressed.ids) == {"REQ-001", "REQ_002"}
+    assert suppressed.edges == strict.edges == {("REQ_002", "references", "REQ-001")}

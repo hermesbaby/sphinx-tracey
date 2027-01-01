@@ -34,6 +34,8 @@ The allocation workflow begins with discovery of all definitions and recognized 
 
 RapidFuzz (MIT) is the selected library. Similarity compares case-preserving exact identifiers and canonical numbered family shapes; case-folded comparison may aid warnings only. Edit distance including transpositions is a candidate metric. Near-definition warnings exclude nominal numeric-only variations in one family. For unresolved known-family occurrences, similarity ranks candidate corrections (including alternate delimiter spelling and padding). For unknown families, it compares only defensible identifier-shaped lexical candidates to known family shapes; these do not count as references or numeric reservations. Precision takes precedence over recall. Sorting and tie-breaking are stable by exact ID and source provenance, with a cap on suggestion count. Threshold, short-ID heuristics and workload performance must be determined empirically, not treated as semantic grammar. EXP-07.
 
+The check for mixed delimiters (REQ-076) is exact and needs no similarity. The segments of a family are equal, so two different prefixes of its identifiers differ in their delimiters only. The check groups local definitions and allocation requests by family and prefix. It matters because references, text search and the patterns of the option `:id:` depend on the exact spelling: in a mixed family, a pattern such as `REQ-*` omits items without a message. An allocation request is the best time for a correction, because a completed identifier is permanent. A project with a mixed stock of completed identifiers suppresses `tracey.mixed_delimiters` instead of renaming them.
+
 ### 6.4 Git inventory
 
 Storage shape on the selected inventory branch or read-only commit (ADR-024, ADR-025):

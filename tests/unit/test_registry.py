@@ -18,6 +18,7 @@ from sphinx_tracey.model import (
 )
 from sphinx_tracey.registry import Constraint, build_model
 from sphinx_tracey.relationships import ConfigurationError, Vocabulary
+from sphinx_tracey.syntax import parse_identifier
 
 
 class Corpus:
@@ -99,9 +100,92 @@ def test_uniqueness(corpus):
         corpus.define(text)
     corpus.define("TC-001", doc="b")
     model = corpus.build()
-    assert codes(model) == ["duplicate_number", "similar_family", "duplicate_id"]
+    assert codes(model) == [
+        "duplicate_number",
+        "mixed_delimiters",
+        "similar_family",
+        "duplicate_id",
+    ]
     assert set(model.items) == {"REQ-001", "REQ_001", "req-001"}
     assert model.ambiguous == {"TC-001"}
+
+
+def mixed(model):
+    return [
+        (d.location.line, d.message, [r.line for r in d.related])
+        for d in model.diagnostics
+        if d.code == "mixed_delimiters"
+    ]
+
+
+def test_mixed_delimiters(corpus):
+    """TST-60 (REQ-076): one advice for each spelling that deviates."""
+    for text in (
+        "REQ_001",
+        "REQ-002",
+        "REQ-003",
+        "REQ004",
+        "REQ_005",
+        "TC:001",
+        "REQ-006",
+    ):
+        corpus.define(text)
+    model = corpus.build()
+    assert codes(model) == ["mixed_delimiters"] * 2
+    assert mixed(model) == [
+        (
+            1,
+            "2 identifiers of family REQ begin with 'REQ_', such as REQ_001; the prevailing spelling is 'REQ-'",
+            [3],
+        ),
+        (
+            7,
+            "REQ004 of family REQ begins with 'REQ'; the prevailing spelling is 'REQ-'",
+            [3],
+        ),
+    ]
+    assert set(model.items) == {
+        "REQ_001",
+        "REQ-002",
+        "REQ-003",
+        "REQ004",
+        "REQ_005",
+        "TC:001",
+        "REQ-006",
+    }
+
+
+def test_delimiters_within_the_prefix(corpus):
+    """TST-60 (REQ-076): every position counts, families are independent."""
+    for text in ("SW-REQ_001", "SW-REQ_002", "SW_REQ_003", "SW:TC.001", "SWREQ-001"):
+        corpus.define(text)
+    assert [(line, related) for line, _, related in mixed(corpus.build())] == [(5, [1])]
+
+
+def test_first_spelling_prevails_in_a_tie(corpus):
+    """TST-60 (REQ-076): the result does not depend on the sorting of identifiers."""
+    corpus.define("REQ_002")
+    corpus.define("REQ-001")
+    assert [(line, related) for line, _, related in mixed(corpus.build())] == [(3, [1])]
+
+
+def test_pending_and_external_delimiters(corpus):
+    """TST-60 (REQ-031, REQ-076): requests are still free, other projects are not."""
+    corpus.define("REQ-001")
+    corpus.define("REQ_000")
+    corpus.define("EXT-001")
+    model = corpus.build(external=[external("EXT_002"), external("EXT_003")])
+    assert codes(model) == ["mixed_delimiters", "pending_allocation"]
+    assert mixed(model)[0][0] == 3
+
+
+def test_consistent_names_of_a_family(corpus):
+    """TST-60 (REQ-076): identifiers are compared exactly if they share a family."""
+    names = ("STK:Author", "STK:Engineer", "STK-Reviewer")
+    for text in names:
+        corpus.define(text)
+    shared = len({parse_identifier(text).family for text in names}) == 1
+    assert codes(corpus.build()) == ["mixed_delimiters"] * shared
 
 
 def test_moved_identity_still_resolves(corpus):
