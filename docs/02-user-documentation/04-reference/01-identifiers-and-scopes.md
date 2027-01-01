@@ -4,16 +4,18 @@
 
 An identifier starts with an ASCII letter; it may contain ASCII letters and digits, with internal hyphen, underscore, dot or colon separators. No slash, whitespace, adjacent separators or trailing separator is allowed. The final decimal suffix (if present) contains at most 18 digits, including leading zeroes. A caret immediately precedes a definition at an eligible boundary; a bare exact, case-sensitive identifier denotes a reference. A zero-only suffix requests allocation, not a reference target.
 
-| Example                        | Meaning                                   |
-| :----------------------------- | :---------------------------------------- |
-| `^REQ-001` or `^REQ_001`       | Different spellings; same numerical slot. |
-| `^REQ-002`, `^REQ.003`         | Same numbered family, distinct slots.     |
-| `^REQ-2D-001`                  | Valid family with an internal digit.      |
-| `^AUTHENTICATION`              | Singleton identifier.                     |
-| `^REQ-000`                     | Request a new number.                     |
-| `^123`, `^2D-REQ-001`, `^REQ-` | Invalid.                                  |
-| `REQ-001`                      | An exact reference if defined.            |
-| `REQ-001abc`                   | Never a partial reference to `REQ-001`.   |
+| Example                        | Meaning                                     |
+| :----------------------------- | :------------------------------------------ |
+| `^REQ-001` or `^REQ_001`       | Different spellings; same numerical slot.   |
+| `^REQ-002`, `^REQ.003`         | Same numbered family, distinct slots.       |
+| `^REQ-2D-001`                  | Valid family with an internal digit.        |
+| `^STK:Author`, `^STK:Engineer` | Same named family `STK:*`, without numbers. |
+| `^STK:Tier1`                   | Numbered family `STK-Tier`, not `STK:*`.    |
+| `^AUTHENTICATION`              | Singleton identifier.                       |
+| `^REQ-000`                     | Request a new number.                       |
+| `^123`, `^2D-REQ-001`, `^REQ-` | Invalid.                                    |
+| `REQ-001`                      | An exact reference if defined.              |
+| `REQ-001abc`                   | Never a partial reference to `REQ-001`.     |
 
 See the [normative grammar](../../03-specification/02-software-requirements.md) in the requirements for all token-boundary cases.
 

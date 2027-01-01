@@ -33,7 +33,7 @@ from .relationships import (
     parse_family,
 )
 from .similarity import MAX_SUGGESTIONS, FamilyIndex, IdentifierIndex, closest
-from .syntax import Family, Identifier, natural_key, parse_identifier
+from .syntax import Family, Identifier, Kind, natural_key, parse_identifier
 
 
 @dataclass(frozen=True)
@@ -112,18 +112,20 @@ class _Builder:
             self.model.diagnostics.extend(self.documents[name].diagnostics)
         self.collect_definitions()
         self.check_numbers()
-        self.families = {a.identifier.family for a in self.model.items.values()}
-        self.families |= {
-            parse_identifier(text).family for text in self.model.ambiguous
-        }
-        self.families |= {parse_identifier(d.id).family for d in self.model.pending}
-        self.index = FamilyIndex(self.families)
+        identifiers = [a.identifier for a in self.model.items.values()]
+        identifiers += map(parse_identifier, self.model.ambiguous)
+        identifiers += [parse_identifier(d.id) for d in self.model.pending]
+        self.families = {i.family for i in identifiers}
+        self.index = FamilyIndex(self.families | {i.shape for i in identifiers})
+        #: The items of each family and, for similarity, of each complete name.
         self.members: dict[Family, list[str]] = defaultdict(list)
         self._number_members: dict[Family, dict[int | None, list[str]]] = {}
         self._identifier_indexes: dict[Family, IdentifierIndex] = {}
         self._suggestions: Counter[Family] = Counter()
         for text in sorted(self.model.items, key=natural_key):
-            self.members[self.model.items[text].identifier.family].append(text)
+            identifier = self.model.items[text].identifier
+            for family in {identifier.family, identifier.shape}:
+                self.members[family].append(text)
         self.check_similarity()
         self.resolve()
         self.import_edges()
@@ -279,9 +281,9 @@ class _Builder:
                 if local[suspect] is None:
                     continue  # Both belong to other projects.
                 code, what = (
-                    ("similar_family", "family ")
-                    if family.numbered
-                    else ("similar_definition", "")
+                    ("similar_definition", "")
+                    if family.kind is Kind.SINGLE
+                    else ("similar_family", "family ")
                 )
                 self.report(
                     code,
@@ -317,12 +319,10 @@ class _Builder:
 
     def typo(self, identifier: Identifier) -> list[str]:
         """Suggest existing items for a word of an unknown family."""
-        if not identifier.family.numbered and not any(
-            c in identifier.text for c in "-_.:"
-        ):
+        if identifier.family.kind is Kind.SINGLE:
             return []  # an ordinary word
         found = []
-        for family in self.index.similar(identifier.family):
+        for family in self.index.similar(identifier.shape):
             found += self.number_members(family, identifier.number)
         return found[:MAX_SUGGESTIONS]
 
@@ -681,6 +681,18 @@ class _Builder:
     # Constraints (REQ-027)
 
     def check_constraints(self) -> None:
+        """Report violations (REQ-027) and constraints that check nothing (REQ-075)."""
+        local = {
+            parse_identifier(d.id).family
+            for document in self.documents.values()
+            for d in document.definitions
+        }
+        for family in sorted({c.family for c in self.constraints} - local):
+            self.report(
+                "empty_constraint",
+                f"the constraint of family {family} applies to no local item; "
+                "check the family or remove the constraint",
+            )
         for constraint in self.constraints:
             counts: Counter[str] = Counter()
             for edge in self.model.edges:

@@ -14,7 +14,7 @@ from collections.abc import Iterable, Sequence
 from rapidfuzz import process
 from rapidfuzz.distance import OSA
 
-from .syntax import Family, natural_key
+from .syntax import Family, Kind, natural_key
 
 MAX_SUGGESTIONS = 3
 _MIN_LENGTH = 5
@@ -46,9 +46,9 @@ def similar_segments(a: str, b: str) -> bool:
 
 def similar_families(a: Family, b: Family) -> bool:
     """Compare families segment by segment."""
-    if a == b or a.numbered != b.numbered:
+    if a == b or a.kind != b.kind:
         return False
-    if a.numbered:
+    if a.kind is not Kind.SINGLE:
         left, right = a.segments, b.segments
     else:
         left, right = (tuple(re.split("[-_.:]", f.segments[0])) for f in (a, b))
@@ -70,7 +70,7 @@ class FamilyIndex:
     """Find similar families without comparing all pairs (REQ-042)."""
 
     def __init__(self, families: Iterable[Family]) -> None:
-        self._index: dict[tuple[bool, str], list[Family]] = {}
+        self._index: dict[tuple[Kind, str], list[Family]] = {}
         self._families = tuple(sorted(set(families)))
         self._fallback: list[Family] = []
         budget = 8_000_000
@@ -82,7 +82,7 @@ class FamilyIndex:
                 continue
             budget -= cost
             for key in _keys(family):
-                self._index.setdefault((family.numbered, key), []).append(family)
+                self._index.setdefault((family.kind, key), []).append(family)
 
     def similar(self, family: Family) -> list[Family]:
         """Return the similar known families in a deterministic order."""
@@ -93,7 +93,7 @@ class FamilyIndex:
             found.update(
                 candidate
                 for key in _keys(family)
-                for candidate in self._index.get((family.numbered, key), ())
+                for candidate in self._index.get((family.kind, key), ())
             )
         return sorted(
             candidate for candidate in found if similar_families(family, candidate)

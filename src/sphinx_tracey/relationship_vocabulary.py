@@ -13,7 +13,7 @@ import yaml
 from jsonschema import Draft202012Validator
 from referencing import Registry
 
-from .syntax import Family, parse_identifier
+from .syntax import Family, parse_selector
 
 
 class ConfigurationError(ValueError):
@@ -21,11 +21,11 @@ class ConfigurationError(ValueError):
 
 
 def parse_family(text: str) -> Family:
-    """Return the numbered family named by a configuration value."""
-    identifier = parse_identifier(f"{text}-1") if isinstance(text, str) else None
-    if identifier is None:
+    """Return the family that an option or a setting selects (REQ-074)."""
+    family = parse_selector(text) if isinstance(text, str) else None
+    if family is None:
         raise ConfigurationError(f"{text!r} is not an identifier family")
-    return identifier.family
+    return family
 
 
 def family_pairs(values):

@@ -181,9 +181,9 @@ Do not put the identifier of a definition in square brackets: the result is a fo
 
 ## Identifier families and allocation
 
-Allowed identifier characters are ASCII letters/digits with internal hyphen, underscore, dot or colon separators. Slash, whitespace, empty segments and terminating separators are not allowed. The final contiguous decimal digits form a number; absence of such a suffix gives a non-numbered singleton identity.
+Allowed identifier characters are ASCII letters/digits with internal hyphen, underscore, dot or colon separators. Slash, whitespace, empty segments and terminating separators are not allowed. The final contiguous decimal digits form a number. Without such a suffix, the last segment is a name.
 
-Numbered family selection ignores the kind of delimiter, including the separator immediately before the numeric suffix. Case and internal segment boundaries remain significant (see termination and family rules in the requirements). `REQ-001` and `REQ_002` share the same number space. An identifier without numbers, such as `AUTHENTICATION`, is a valid singleton. Exact references still require the authored spelling. The agreed Release 1 grammar requires an ASCII letter at the start; for example, `REQ-2D-001` is valid but `2D-REQ-001` and `123` are not. A numerical suffix may contain up to 18 digits, including leading zeros.
+Numbered family selection ignores the kind of delimiter, including the separator immediately before the numeric suffix. Case and internal segment boundaries remain significant (see termination and family rules in the requirements). `REQ-001` and `REQ_002` share the same number space. Identifiers with a name instead of a number, such as `STK:Author` and `STK:Engineer`, form a named family, here `STK:*`. It is separate from the numbered family `STK` of `STK-001`. A name that ends with a digit is a number: `STK:Tier1` belongs to the numbered family `STK-Tier`. An identifier with neither a number nor a delimiter, such as `AUTHENTICATION`, is a singleton without a family. Exact references still require the authored spelling. The agreed Release 1 grammar requires an ASCII letter at the start; for example, `REQ-2D-001` is valid but `2D-REQ-001` and `123` are not. A numerical suffix may contain up to 18 digits, including leading zeros.
 
 ~~~markdown
 ^REQ-000 New requirement.

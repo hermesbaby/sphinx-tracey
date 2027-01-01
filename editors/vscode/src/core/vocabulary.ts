@@ -2,7 +2,7 @@
  * Relationship phrases and controlled declarations.
  * A port of `sphinx_tracey/relationships.py`; keep both in step.
  */
-import { IDENTIFIER_SOURCE as ID, parseIdentifier, scanReferences } from './syntax';
+import { IDENTIFIER_SOURCE as ID, parseIdentifier, parseSelector, scanReferences } from './syntax';
 import builtin from '../../data/vocabulary.json';
 
 export type Direction = 'forward' | 'inverse' | 'neutral';
@@ -75,7 +75,7 @@ export class Vocabulary {
         }
       }
       if (spec.families) {
-        const family = (name: string) => parseIdentifier(`${name}-1`)?.family ?? name;
+        const family = (name: string) => parseSelector(name) ?? name;
         this.pairs.set(type, new Set(spec.families.map(([a, b]) => `${family(a)}>${family(b)}`)));
       }
     }

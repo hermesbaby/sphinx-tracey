@@ -290,10 +290,12 @@ def _query(
 
 # Common argument vocabulary for both CLI commands.
 Source = Annotated[
-    list[str] | None, typer.Option("--source", help="Source family (repeatable)")
+    list[str] | None,
+    typer.Option("--source", help="Source family, such as REQ or 'STK:*' (repeatable)"),
 ]
 Target = Annotated[
-    list[str] | None, typer.Option("--target", help="Target family (repeatable)")
+    list[str] | None,
+    typer.Option("--target", help="Target family, such as REQ or 'STK:*' (repeatable)"),
 ]
 SourceId = Annotated[
     list[str] | None, typer.Option("--source-id", help="Exact source ID")

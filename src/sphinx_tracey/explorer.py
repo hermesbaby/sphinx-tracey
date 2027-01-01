@@ -55,8 +55,7 @@ def render_explorer(model, options, domain, linker):
             presentation.append(
                 {
                     "identity": item,
-                    "family": str(identifier.family),
-                    "numbered": identifier.family.numbered,
+                    "family": identifier.family.selector,
                     "href": native_destination(linker, item["id"]),
                 }
             )

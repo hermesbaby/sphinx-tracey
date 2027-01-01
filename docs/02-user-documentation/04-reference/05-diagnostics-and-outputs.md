@@ -37,6 +37,7 @@ Tracey uses stable diagnostic codes, normally displayed by Sphinx as `[tracey.co
 | `invalid_configuration`     | Error            | Check type, values, vocabulary and configuration format.                      |
 | `report_coverage`           | Warning          | Correct the criterion or supply complete evidence for the selected paths.     |
 | `constraint_violation`      | Warning          | Check unique direct links against the configured min/max and type.            |
+| `empty_constraint`          | Warning          | Correct the family selector; the constraint applies to no local item.         |
 
 Constraint severity can be configured as `error`. Allocation can report errors directly on the command line; correct the source and retry rather than bypassing safety checks. If an external ID resolves but cannot link, inspect its published destination. A generic edge instead of the expected typed edge usually means a declaration is not a complete supported sentence/cell (or it is in a protected context). A caret not disappearing can indicate a literal/escaped context, an invalid placement or a parser configuration conflict. Do not edit generated output as a remedy.
 

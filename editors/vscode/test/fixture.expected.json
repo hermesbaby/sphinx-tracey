@@ -73,6 +73,30 @@
    ]
   },
   {
+   "id": "STK-Technician",
+   "place": [
+    "requirements.md",
+    22,
+    3
+   ]
+  },
+  {
+   "id": "STK:Nurse",
+   "place": [
+    "requirements.md",
+    21,
+    3
+   ]
+  },
+  {
+   "id": "STK:Ward:Manager",
+   "place": [
+    "requirements.md",
+    23,
+    3
+   ]
+  },
+  {
    "id": "TST-001",
    "place": [
     "tests.md",
@@ -163,7 +187,7 @@
    "resolved"
   ],
   [
-   "REQ-002",
+   "REQ-001",
    "resolved"
   ],
   [
@@ -184,6 +208,18 @@
   ],
   [
    "REQ-002",
+   "resolved"
+  ],
+  [
+   "REQ-002",
+   "resolved"
+  ],
+  [
+   "REQ-002",
+   "resolved"
+  ],
+  [
+   "REQ-003",
    "resolved"
   ],
   [
@@ -234,6 +270,16 @@
   [
    "RSK-001",
    "see",
+   "REQ-001"
+  ],
+  [
+   "STK-Technician",
+   "represents",
+   "REQ-002"
+  ],
+  [
+   "STK:Nurse",
+   "represents",
    "REQ-001"
   ],
   [

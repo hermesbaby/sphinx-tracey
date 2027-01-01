@@ -53,6 +53,11 @@ def _families(argument: str) -> list[Family]:
         raise ValueError(str(exc)) from exc
 
 
+def _selectors(argument: str) -> list[str]:
+    """Canonical selectors, which the explorer compares as text (REQ-074)."""
+    return [family.selector for family in _families(argument)]
+
+
 def _columns(argument: str) -> list[str]:
     values = _list(argument)
     unknown = [value for value in values if value not in COLUMNS]
@@ -266,7 +271,7 @@ class TraceExplorer(_View):
             value,
             ("table", "cards", "tree", "relationships", "matrix", "findings", "paths"),
         ),
-        "family": _list,
+        "family": _selectors,
         "project": _list,
         "relationship": _list,
     }
@@ -475,7 +480,7 @@ def _render_index(
         "id": lambda a: [linker.link(a.id)],
         "title": lambda a: [nodes.Text(a.title)],
         "document": document,
-        "family": lambda a: [nodes.Text(str(a.identifier.family))],
+        "family": lambda a: [nodes.Text(a.identifier.family.selector)],
         "scope": lambda a: [nodes.Text(a.kind)],
         "outgoing": lambda a: _relations(outgoing.get(a.id, ()), linker, False),
         "incoming": lambda a: _relations(incoming.get(a.id, ()), linker, True),

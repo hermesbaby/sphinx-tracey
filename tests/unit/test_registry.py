@@ -281,6 +281,74 @@ def test_constraints(corpus):
             Constraint.create(spec)
 
 
+def test_named_families_create_no_references(corpus):
+    """TST-10 (REQ-007, REQ-020): unknown names remain prose, typos are advice."""
+    corpus.define("STK:Author", "STK:Reviewer", "STK:Autor", "STK-Author")
+    corpus.define("Real-Time", "Real-World")
+    model = corpus.build()
+    assert not model.occurrences and not model.unresolved
+    assert [(d.code, d.message.split()[0]) for d in model.diagnostics] == [
+        ("potential_typo", "STK:Autor"),
+        ("potential_typo", "STK-Author"),
+    ]
+
+
+def test_similar_names_of_one_family(corpus):
+    """TST-18 (REQ-020): a common family does not hide a near-duplicate."""
+    for text in ("STK:Engineer", "STK:Author", "STK:Engineeer", "STK-Author"):
+        corpus.define(text)
+    model = corpus.build()
+    similar = [d for d in model.diagnostics if d.code == "similar_definition"]
+    assert sorted(d.message.split(";")[0] for d in similar) == [
+        "STK:Author is similar to STK-Author",
+        "STK:Engineer is similar to STK:Engineeer",
+    ]
+
+
+def test_similar_named_families(corpus):
+    """TST-18 (REQ-020): a typing error in the common part of several names."""
+    for text in ("STK:Author", "STK:Auditor", "SKT:Reader", "ACT:Agent"):
+        corpus.define(text)
+    model = corpus.build()
+    assert [(d.code, d.location.line) for d in model.diagnostics] == [
+        ("similar_family", 5)
+    ]
+    assert "family SKT:* is similar to family STK:*" in model.diagnostics[0].message
+
+
+def test_constraints_of_named_families(corpus):
+    """TST-59 (REQ-027, REQ-074): the selector addresses names, not numbers."""
+    corpus.define("NEED-001")
+    owner = corpus.define("STK:Author")
+    corpus.define("STK:Engineer")
+    corpus.define("STK-001")
+    corpus.declare("Depends on NEED-001", owner=owner)
+    spec = {"type": "depends-on", "direction": "outgoing"}
+    for family, violation in (("STK:*", "STK:Engineer"), ("STK", "STK-001")):
+        constraint = Constraint.create({"family": family, **spec})
+        model = corpus.build(constraints=[constraint])
+        assert [(d.code, d.message.split()[0]) for d in model.diagnostics] == [
+            ("constraint_violation", violation)
+        ]
+
+
+def test_constraint_without_items(corpus):
+    """TST-59 (REQ-075): a constraint that checks nothing is reported."""
+    corpus.define("STK:Author")
+    corpus.define("NEW-000")
+    constraints = [
+        Constraint.create({"family": family, "min": 0, "severity": "error"})
+        for family in ("STK", "STK:*", "NEW", "EXT", "STK")
+    ]
+    model = corpus.build(constraints=constraints, external=[external("EXT-001")])
+    empty = [d for d in model.diagnostics if d.code == "empty_constraint"]
+    assert [d.message.split(";")[0] for d in empty] == [
+        "the constraint of family EXT applies to no local item",
+        "the constraint of family STK applies to no local item",
+    ]
+    assert {d.severity for d in empty} == {"warning"}
+
+
 def external(text, project="other", uri="https://x.org/#a"):
     return External(text, project, "main", "section", "Title", uri)
 

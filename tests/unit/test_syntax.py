@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from sphinx_tracey.relationships import ConfigurationError, parse_family
 from sphinx_tracey.syntax import (
     CANDIDATE,
     explain_malformed,
@@ -51,6 +52,58 @@ def test_families():
     )
     assert parse_identifier("REQ").number is None
     assert parse_identifier("REQ-CAMERA2-010").family.segments == ("REQ", "CAMERA2")
+
+
+@pytest.mark.parametrize(
+    ("text", "family"),
+    [
+        ("REQ-001", "REQ"),
+        ("REQ_002", "REQ"),
+        ("REQ-CAMERA-001", "REQ-CAMERA"),
+        ("REQCAMERA-003", "REQCAMERA"),
+        ("STK:Author", "STK:*"),
+        ("STK-Engineer", "STK:*"),
+        ("STK:Medical:Nurse", "STK:Medical:*"),
+        ("stk:Author", "stk:*"),
+        ("STK:Tier1", "STK-Tier"),
+        ("AUTHENTICATION", ""),
+    ],
+)
+def test_family_follows_from_the_identifier_alone(text, family):
+    """TST-09 (REQ-006): the examples of the requirement."""
+    assert parse_identifier(text).family.selector == family
+
+
+def test_kinds_of_families_are_distinct():
+    """TST-09 (REQ-006): equal segments do not join numbered, named and single IDs."""
+    families = [parse_identifier(t).family for t in ("STK-001", "STK:Author", "STK")]
+    assert len(set(families)) == 3
+    assert [f.numbered for f in families] == [True, False, False]
+
+
+@pytest.mark.parametrize("text", ["STK:*", "STK-*", "STK_*", "STK.*"])
+def test_named_family_selector(text):
+    """TST-59 (REQ-074): the kind of the delimiter is irrelevant."""
+    assert parse_family(text) == parse_identifier("STK:Author").family
+    assert str(parse_family(text)) == "STK:*"
+
+
+def test_family_selectors_are_separate():
+    """TST-59 (REQ-074): a plain name selects numbered identifiers only."""
+    assert parse_family("STK") == parse_identifier("STK-001").family
+    assert parse_family("STK") != parse_family("STK:*")
+    assert parse_family("STK:*") != parse_family("STK:Medical:*")
+    nurse = parse_identifier("STK-Medical.Nurse").family
+    assert parse_family("STK:Medical:*") == nurse
+
+
+@pytest.mark.parametrize(
+    "text", ["*", ":*", "STK*", "STK::*", "STK:**", "STK:A*", "2D:*", "", None]
+)
+def test_invalid_family_selectors(text):
+    """TST-59 (REQ-074): a selector is no general pattern."""
+    with pytest.raises(ConfigurationError):
+        parse_family(text)
 
 
 @pytest.mark.parametrize(

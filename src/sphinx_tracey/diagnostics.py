@@ -39,6 +39,7 @@ SEVERITY: dict[str, str] = {
     "inventory_conflict": ERROR,
     "invalid_configuration": ERROR,
     "constraint_violation": WARNING,
+    "empty_constraint": WARNING,
 }
 
 #: Definitions are incomplete or contradictory: neither allocate numbers

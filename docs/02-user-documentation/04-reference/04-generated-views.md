@@ -56,7 +56,7 @@ This compact list links to the selected test scenarios and displays their titles
 :direction: incoming
 ~~~
 
-In this live view the rows are two provenance requirements and the column is the guide's physical provenance example. An incoming mark denotes a direct relationship from the column item to a row item (generic by default if present alongside other types). A mark and totals count intersections, not occurrences or test outcomes. Both `:rows:` and `:columns:` are required and accept comma-separated family names. Matrix filters act on rows; column selection uses column families and external visibility. `:direction:` defaults to `outgoing`; `:type:` restricts the included canonical keys (when absent, all types are considered).
+In this live view the rows are two provenance requirements and the column is the guide's physical provenance example. An incoming mark denotes a direct relationship from the column item to a row item (generic by default if present alongside other types). A mark and totals count intersections, not occurrences or test outcomes. Both `:rows:` and `:columns:` are required and accept comma-separated family selectors. Matrix filters act on rows; column selection uses column families and external visibility. `:direction:` defaults to `outgoing`; `:type:` restricts the included canonical keys (when absent, all types are considered).
 
 ### Next-ID view
 
@@ -78,7 +78,7 @@ These options apply to the index and list; the matrix has the same row filters e
 
 | Option             | Meaning                                                        |
 | :----------------- | :------------------------------------------------------------- |
-| `:family:`         | Comma-separated inferred family names.                         |
+| `:family:`         | Comma-separated family selectors, such as `REQ` or `STK:*`.    |
 | `:id:`             | Comma-separated case-sensitive identifier/glob patterns.       |
 | `:document:`       | Sphinx document names or glob patterns, without extensions.    |
 | `:scope:`          | Comma-separated scope kinds (see scope catalog).               |
@@ -88,6 +88,26 @@ These options apply to the index and list; the matrix has the same row filters e
 | `:external:`       | Presence flag to include external inventory items.             |
 
 Filters combine conjunctively; a comma-separated filter permits any of its listed values. Empty selections render a message rather than inventing items. A matrix always represents direct links, not implicit containment, reachability or transitive satisfaction.
+
+(family-selectors)=
+
+### Family selectors
+
+A family selector is either a plain name or ends with a delimiter and an asterisk. `REQ` selects the identifiers with a number, such as `REQ-001`. `STK:*` selects the identifiers with a name, such as `STK:Author`. The kind of the delimiter is irrelevant, and families with further segments are not included: neither does `REQ` select `REQ-CAMERA-001`, nor does `STK:*` select `STK:Medical:Nurse`. The same selectors apply to constraints, vocabulary pairs, reports, the command line and the explorer. In contrast, `:id: STK:*` is a pattern that matches the exact spelling.
+
+~~~markdown
+```{tracey-index}
+:family: STK:*
+:columns: id,family
+```
+~~~
+
+The following live view shows the stakeholder roles of this binder.
+
+~~~{tracey-index}
+:family: STK:*
+:columns: id,family
+~~~
 
 ### Multi-hop analysis and coverage report
 
@@ -103,7 +123,7 @@ All three commands accept `--format text` (default) or `--format json`. Validati
 
 | CLI option                             | Meaning                                                       |
 | :------------------------------------- | :------------------------------------------------------------ |
-| `--source`, `--target`                 | Select source and target by inferred family.                  |
+| `--source`, `--target`                 | Select source and target by family selector; quote `'STK:*'`. |
 | `--source-id`, `--target-id`           | Select exact, case-sensitive completed identifiers.           |
 | `--source-project`, `--target-project` | Select endpoint projects by exact project identity.           |
 | `--project`                            | Restrict all vertices, including intermediate path vertices.  |

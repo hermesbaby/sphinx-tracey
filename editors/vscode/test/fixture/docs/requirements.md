@@ -15,3 +15,11 @@ Controls risk RSK-001.
 ```
 
 A typo such as REQ-0001 or REQ-009 is reported, `REQ-009` in code is not.
+
+| ID                | Represents |
+| :---------------- | :--------- |
+| ^STK:Nurse        | REQ-001    |
+| ^STK-Technician   | REQ-002    |
+| ^STK:Ward:Manager | REQ-003    |
+
+Names such as STK:Patient remain prose.
