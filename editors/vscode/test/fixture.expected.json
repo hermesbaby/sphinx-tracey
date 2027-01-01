@@ -33,6 +33,14 @@
    ]
   },
   {
+   "id": "GRP-001",
+   "place": [
+    "stakeholders.md",
+    9,
+    1
+   ]
+  },
+  {
    "id": "IF-001",
    "place": [
     "architecture.md",
@@ -75,24 +83,24 @@
   {
    "id": "STK-Technician",
    "place": [
-    "requirements.md",
-    22,
+    "stakeholders.md",
+    6,
     3
    ]
   },
   {
    "id": "STK:Nurse",
    "place": [
-    "requirements.md",
-    21,
+    "stakeholders.md",
+    5,
     3
    ]
   },
   {
    "id": "STK:Ward:Manager",
    "place": [
-    "requirements.md",
-    23,
+    "stakeholders.md",
+    7,
     3
    ]
   },
@@ -138,6 +146,18 @@
   }
  ],
  "occurrences": [
+  [
+   "GRP-001",
+   "resolved"
+  ],
+  [
+   "GRP-001",
+   "resolved"
+  ],
+  [
+   "GRP-001",
+   "resolved"
+  ],
   [
    "IF-001",
    "resolved"
@@ -187,10 +207,6 @@
    "resolved"
   ],
   [
-   "REQ-001",
-   "resolved"
-  ],
-  [
    "REQ-002",
    "resolved"
   ],
@@ -212,14 +228,6 @@
   ],
   [
    "REQ-002",
-   "resolved"
-  ],
-  [
-   "REQ-002",
-   "resolved"
-  ],
-  [
-   "REQ-003",
    "resolved"
   ],
   [
@@ -275,12 +283,12 @@
   [
    "STK-Technician",
    "represents",
-   "REQ-002"
+   "GRP-001"
   ],
   [
    "STK:Nurse",
    "represents",
-   "REQ-001"
+   "GRP-001"
   ],
   [
    "TST-001",

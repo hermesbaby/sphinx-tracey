@@ -1,5 +1,7 @@
 # Identifiers and structural scopes
 
+(identifiers-and-references)=
+
 ## Identifiers and references
 
 An identifier starts with an ASCII letter; it may contain ASCII letters and digits, with internal hyphen, underscore, dot or colon separators. No slash, whitespace, adjacent separators or trailing separator is allowed. The final decimal suffix (if present) contains at most 18 digits, including leading zeroes. A caret immediately precedes a definition at an eligible boundary; a bare exact, case-sensitive identifier denotes a reference. A zero-only suffix requests allocation, not a reference target.
@@ -16,6 +18,8 @@ An identifier starts with an ASCII letter; it may contain ASCII letters and digi
 | `^123`, `^2D-REQ-001`, `^REQ-` | Invalid.                                    |
 | `REQ-001`                      | An exact reference if defined.              |
 | `REQ-001abc`                   | Never a partial reference to `REQ-001`.     |
+
+The last segment of an identifier is a number or a name, and everything before it determines the family. The named family `STK:*` is separate from the numbered family `STK` of `STK-001`. A name that ends with a digit is a number: `STK:Tier1` belongs to `STK-Tier`. An identifier with neither a number nor a delimiter, such as `AUTHENTICATION`, is a singleton without a family.
 
 See the [normative grammar](../../03-specification/02-software-requirements.md) in the requirements for all token-boundary cases.
 

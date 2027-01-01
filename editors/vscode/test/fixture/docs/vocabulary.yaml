@@ -5,4 +5,4 @@ relationships:
     inverse: [is controlled by]
   represents:
     forward: [represents]
-    families: {source: "STK:*", target: REQ}
+    families: {source: "STK:*", target: GRP}
