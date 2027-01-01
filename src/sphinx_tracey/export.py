@@ -13,7 +13,7 @@ from .diagnostics import ERROR, Location
 from .model import Definition, Generated, Model, PhysicalRange, Resource
 
 #: Increment when a consumer has to adapt.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def _location(location: Location | None) -> dict[str, Any] | None:

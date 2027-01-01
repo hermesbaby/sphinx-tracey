@@ -184,7 +184,7 @@ Verifies REQ-066 and REQ-067. Build a strict HTML site containing multiple explo
 Verifies REQ-074 and REQ-075. Use numbered, named and single identifiers, including a numbered and a named family with the same segments and a named family with a further segment.
 
 - **Selectors:** accept every delimiter before the asterisk; reject general patterns. Confirm that `STK` and `STK:*` select disjoint items and that neither includes a family with further segments.
-- **Interfaces:** select a named family in the list, the explorer, a constraint, YAML and Python vocabulary pairs and the command line. The index and the explorer show its canonical selector; the next-ID view omits it.
+- **Interfaces:** select a named family in the list, the explorer, a constraint, YAML and Python vocabulary pairs and the command line. The index and the explorer show its canonical selector; the next-ID view omits it. Equivalent selectors in the explorer act as one. The JSON model contains the segments of the family.
 - **Constraints:** report an unfulfilled constraint of a named family. Warn once about each constrained family without a local definition or allocation request, also if only another project defines its items or the severity of the constraint is an error. An allocation request prevents the warning.
 
 ### ^TST-54 — Federated inventory selection and isolation

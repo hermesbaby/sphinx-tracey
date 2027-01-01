@@ -64,6 +64,26 @@ def test_explorer(site):
     assert "&quot;family&quot;:[&quot;STK:*&quot;,&quot;NEED&quot;]" in result.body()
 
 
+def test_equivalent_selectors_of_the_explorer(site):
+    """TST-59 (REQ-066, REQ-074): two spellings of one family are one filter value."""
+    site.index(BOOK + "\n```{tracey-explorer}\n:family: STK:*, STK-*\n```\n")
+    result = site.build(strict=True)
+    assert result.statuscode == 0, result.warnings
+    assert "&quot;family&quot;:[&quot;STK:*&quot;]" in result.body()
+
+
+def test_model_export(site):
+    """TST-59 (REQ-006, REQ-025): the segments of the family, in schema version 2."""
+    site.index(BOOK)
+    model = site.model(strict=True).model
+    assert model["schema_version"] == 2
+    families = {a["id"]: (a["family"], a["number"]) for a in model["items"]}
+    assert families["STK:Author"] == (["STK"], None)
+    assert families["STK-001"] == (["STK"], 1)
+    assert families["STK:Medical:Nurse"] == (["STK", "Medical"], None)
+    assert families["AUTHENTICATION"] == (["AUTHENTICATION"], None)
+
+
 def test_vocabulary_pairs(site):
     """TST-59 (REQ-019, REQ-064, REQ-074): YAML and Python family pairs."""
     text = """\

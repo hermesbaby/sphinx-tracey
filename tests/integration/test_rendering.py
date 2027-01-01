@@ -516,7 +516,7 @@ def test_export(site):
         "# T\n\n^REQ-001 One\n\n^REQ-000 New\n\n^TC-001 See REQ-001 REQ-9\n"
     )
     model = result.model
-    assert model["schema_version"] == 1 and model["project"] == "Fixture"
+    assert model["schema_version"] == 2 and model["project"] == "Fixture"
     assert model["valid"] is True
     assert [p["id"] for p in model["pending"]] == ["REQ-000"]
     assert [d["code"] for d in model["diagnostics"]] == [

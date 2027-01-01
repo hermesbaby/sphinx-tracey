@@ -55,7 +55,7 @@ def _families(argument: str) -> list[Family]:
 
 def _selectors(argument: str) -> list[str]:
     """Canonical selectors, which the explorer compares as text (REQ-074)."""
-    return [family.selector for family in _families(argument)]
+    return list(dict.fromkeys(family.selector for family in _families(argument)))
 
 
 def _columns(argument: str) -> list[str]:
