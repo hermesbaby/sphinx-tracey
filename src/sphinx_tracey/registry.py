@@ -128,6 +128,7 @@ class _Builder:
         self.resolve()
         self.import_edges()
         self.check_constraints()
+        self.check_delimiters()
         self.model.occurrences.sort(key=lambda o: (o.location, o.target, o.docname))
         self.model.edges = dict(
             sorted(
@@ -245,6 +246,39 @@ class _Builder:
                     f"family {family}",
                     self.location(text),
                     filter(None, [self.location(texts[0])]),
+                )
+
+    def check_delimiters(self) -> None:
+        """Advise one spelling of the common part of a family (REQ-076).
+
+        The segments of a family are equal, so different prefixes differ in
+        their delimiters only. Other projects cannot be corrected here.
+        """
+        local = [a.definition for a in self.model.items.values() if a.definition]
+        local += self.model.pending
+        families: dict[Family, dict[str, list[Definition]]] = {}
+        for item in sorted(local, key=lambda d: (d.location, d.id)):
+            identifier = parse_identifier(item.id)
+            spellings = families.setdefault(identifier.family, {})
+            spellings.setdefault(identifier.prefix, []).append(item)
+        for family, spellings in families.items():
+            # The first of equally frequent spellings prevails.
+            usual = max(spellings, key=lambda prefix: len(spellings[prefix]))
+            for prefix, items in spellings.items():
+                if prefix == usual:
+                    continue
+                first = items[0]
+                subject = (
+                    f"{first.id} of family {family} begins with {prefix!r}"
+                    if len(items) == 1
+                    else f"{len(items)} identifiers of family {family} begin with "
+                    f"{prefix!r}, such as {first.id}"
+                )
+                self.report(
+                    "mixed_delimiters",
+                    f"{subject}; the prevailing spelling is {usual!r}",
+                    first.location,
+                    [spellings[usual][0].location],
                 )
 
     def occupy(self, identifier: Identifier) -> None:

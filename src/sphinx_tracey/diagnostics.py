@@ -20,6 +20,7 @@ SEVERITY: dict[str, str] = {
     "potential_typo": WARNING,
     "similar_definition": WARNING,
     "similar_family": WARNING,
+    "mixed_delimiters": WARNING,
     "pending_allocation": WARNING,
     "allocation_exhausted": ERROR,
     "allocation_conflict": ERROR,

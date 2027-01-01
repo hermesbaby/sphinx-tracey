@@ -2,6 +2,9 @@
 
 import pytest
 
+#: These documents use every kind of delimiter on purpose (REQ-076).
+MIXED = 'suppress_warnings = ["tracey.mixed_delimiters"]\n'
+
 
 @pytest.mark.parametrize(
     "body",
@@ -32,6 +35,7 @@ def test_definition_list_prose(site, body):
 
 def test_prose_multiple_directions_and_wrapped_targets(site):
     """TST-40 (REQ-052, REQ-017): each authored occurrence has one witness."""
+    site.conf(MIXED)
     result = site.model(
         """\
         # Title
@@ -134,6 +138,7 @@ def test_no_partial_prose_claim(site, body):
 )
 def test_colon_declaration(site, body):
     """TST-40 (REQ-052, REQ-016, REQ-018): same edges with and without a colon."""
+    site.conf(MIXED)
     result = site.model(
         f"# T\n\n^REQ-1 Requirement.\n\n^REQ_2 Other.\n\n{body}\n", strict=True
     )

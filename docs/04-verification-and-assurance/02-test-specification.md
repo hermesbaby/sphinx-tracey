@@ -352,6 +352,15 @@ Verifies REQ-073. Use disposable Git repositories and the actual workflow defini
 
 The tests do not verify the Trusted Publishing policy of the marketplace. A release administrator verifies it.
 
+### ^TST-60 — Consistent delimiters within a family
+
+Verifies REQ-076.
+
+- **Positive controls:** use several spellings in one family, including a missing delimiter before the number and a difference within the prefix. Require one warning for each deviating spelling, with the location of its first identifier and the prevailing spelling. In a tie, the first spelling in source order prevails, independently of the order of the identifiers.
+- **Allocation:** an allocation request with another delimiter causes the warning before it receives a number.
+- **Negative controls:** different delimiters in different families, and identifiers of other projects, cause no warning.
+- **Preservation:** items, references and relationships stay the same. Sphinx can suppress the warning, and a strict build then passes.
+
 ## Performance optimization controls
 
 Verifies REQ-042 (TST-31). Run the executable reference benchmark and acceptance evaluator using the workload and measurement protocol in EXP-07. Require three serial fresh trials on Linux with 10,000 items and 30,000 original references each, zero diagnostics, expected original and edited semantic digests, and edited incremental-to-clean equivalence. Median paired clean, unchanged and changed elapsed-time ratios to native clean shall be at most 3.0, 0.5 and 1.5; each serialized domain-fact set shall be at most 30 MiB and each machine index at most 32 MiB; peak process RSS shall be at most 2 GiB. The runner shall fail on a crossed limit, missing or invalid observation, wrong corpus, digest mismatch, or incomplete protocol. Include independent positive, exact-boundary and negative controls for each acceptance criterion. Preserve raw results even when acceptance fails. The reference witness digests may change only after verification of an authorized semantic or interchange change; changing them merely to pass a failing test is prohibited. Independently compare semantic exports, diagnostics, authored physical ranges and exact source bytes. Include a repeated-word and protected-syntax control that counts lexical scans to ensure a line is not rescanned per candidate. Verify unchanged, one-document-change and clean rebuild equivalence; report validation, serialization and collection phase costs without masking failures. Evaluate the fixed held-out family-pair calibration in the feasibility chapter; require at least 90% precision and 80% recall on these authored labels, preserve the individual false-positive and missed-typo outcomes, and verify scorer/index equivalence in both directions. The original individually specified positive and negative controls and no-fuzzy-resolution rules remain mandatory.

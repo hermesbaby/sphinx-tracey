@@ -18,6 +18,7 @@ Tracey uses stable diagnostic codes, normally displayed by Sphinx as `[tracey.co
 | `potential_typo`            | Warning          | Confirm the intended ID; suggestions never resolve automatically.             |
 | `similar_definition`        | Warning          | Check whether closely similar IDs are deliberate.                             |
 | `similar_family`            | Warning          | Check whether closely similar families are deliberate.                        |
+| `mixed_delimiters`          | Warning          | Use the prevailing delimiters of the family for new identifiers.              |
 | `pending_allocation`        | Warning          | Save and run explicit allocation; pending IDs are not targets.                |
 | `allocation_exhausted`      | Error            | The 18-digit slot limit was reached; whole batch rejected.                    |
 | `allocation_conflict`       | Error            | Fix contradictory/stale observations or competing writes; try again.          |
