@@ -25,7 +25,7 @@ const FULL = new RegExp(`^${ID}$`);
 
 export interface Identifier {
   text: string;
-  /** Equal keys share a number space; delimiters do not matter, case does. */
+  /** `REQ` of a number space, `STK:*` of names, `=X` of a single item; delimiters do not matter, case does. */
   family: string;
   number: string | undefined;
   width: number;
@@ -46,7 +46,9 @@ function parse(text: string): Identifier | undefined {
   if (!/^[A-Za-z]/.test(text) || !FULL.test(text)) return undefined;
   const digits = /[0-9]+$/.exec(text)?.[0];
   if (digits === undefined) {
-    return { text, family: `=${text}`, number: undefined, width: 0, pending: false };
+    const common = text.split(/[-_.:]/).slice(0, -1);
+    const family = common.length ? [...common, '*'].join(':') : `=${text}`;
+    return { text, family, number: undefined, width: 0, pending: false };
   }
   if (digits.length > MAX_DIGITS) return undefined;
   const segments = text.slice(0, -digits.length).split(/[-_.:]/).filter(Boolean);
@@ -54,6 +56,12 @@ function parse(text: string): Identifier | undefined {
   return {
     text, family: segments.join('-'), number, width: digits.length, pending: number === '0',
   };
+}
+
+/** The family that `REQ` or `STK:*` selects. */
+export function parseSelector(text: string): string | undefined {
+  const named = /^(.*[-_.:])\*$/s.exec(text);
+  return parseIdentifier(named ? `${named[1]}x` : `${text}-1`)?.family;
 }
 
 export interface Word { at: number; id: string }

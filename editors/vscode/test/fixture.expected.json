@@ -33,6 +33,14 @@
    ]
   },
   {
+   "id": "GRP-001",
+   "place": [
+    "stakeholders.md",
+    9,
+    1
+   ]
+  },
+  {
    "id": "IF-001",
    "place": [
     "architecture.md",
@@ -70,6 +78,30 @@
     "shared/risks.inc",
     1,
     1
+   ]
+  },
+  {
+   "id": "STK-Technician",
+   "place": [
+    "stakeholders.md",
+    6,
+    3
+   ]
+  },
+  {
+   "id": "STK:Nurse",
+   "place": [
+    "stakeholders.md",
+    5,
+    3
+   ]
+  },
+  {
+   "id": "STK:Ward:Manager",
+   "place": [
+    "stakeholders.md",
+    7,
+    3
    ]
   },
   {
@@ -114,6 +146,18 @@
   }
  ],
  "occurrences": [
+  [
+   "GRP-001",
+   "resolved"
+  ],
+  [
+   "GRP-001",
+   "resolved"
+  ],
+  [
+   "GRP-001",
+   "resolved"
+  ],
   [
    "IF-001",
    "resolved"
@@ -235,6 +279,16 @@
    "RSK-001",
    "see",
    "REQ-001"
+  ],
+  [
+   "STK-Technician",
+   "represents",
+   "GRP-001"
+  ],
+  [
+   "STK:Nurse",
+   "represents",
+   "GRP-001"
   ],
   [
    "TST-001",

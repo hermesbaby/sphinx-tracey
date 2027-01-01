@@ -3,3 +3,6 @@ relationships:
   controls-risk:
     forward: [controls risk]
     inverse: [is controlled by]
+  represents:
+    forward: [represents]
+    families: {source: "STK:*", target: GRP}

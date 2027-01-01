@@ -4,4 +4,5 @@
 requirements
 architecture
 tests
+stakeholders
 ```

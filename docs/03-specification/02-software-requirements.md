@@ -22,13 +22,24 @@ The [stakeholder specification](01-stakeholder-requirements.md) establishes the 
 : Tracey shall require exact, case-sensitive identifier uniqueness within the effective inventory. It shall preserve authored spelling and location-independent identity. It shall never normalize spelling for semantic resolution.
 
 ^REQ-006
-: Tracey shall derive numbered and singleton families automatically, without author-specified patterns. Family keys shall be delimiter-independent and case-sensitive, preserve internal segment boundaries and distinguish singleton from numbered families.
+: Tracey shall derive the family of an item from its identifier alone, without author-specified patterns and independently of other items. An identifier with a trailing number belongs to a numbered family. An identifier without one belongs to the named family formed by all segments before its last; if it has only one segment, it is a singleton. Family keys shall be delimiter-independent and case-sensitive, preserve internal segment boundaries and distinguish these three kinds. Examples:
+
+  | Identifier                       | Kind      | Family          |
+  | :------------------------------- | :-------- | :-------------- |
+  | `REQ-001`, `REQ_002`             | Numbered  | `REQ`           |
+  | `REQ-CAMERA-001`                 | Numbered  | `REQ-CAMERA`    |
+  | `REQCAMERA-003`                  | Numbered  | `REQCAMERA`     |
+  | `STK:Author`, `STK:Engineer`     | Named     | `STK:*`         |
+  | `STK:Medical:Nurse`              | Named     | `STK:Medical:*` |
+  | `stk:Author`                     | Named     | `stk:*`         |
+  | `STK:Tier1`                      | Numbered  | `STK-Tier`      |
+  | `AUTHENTICATION`                 | Singleton | none            |
 
 ^REQ-007
-: Tracey shall discover definitions, pending requests and the selected external inventory before classifying references. It shall recognize all known exact IDs and known-family candidates regardless of document processing order. Unknown unrelated text remains ordinary prose.
+: Tracey shall discover definitions, pending requests and the selected external inventory before classifying references. It shall recognize all known exact IDs and candidates of known numbered families regardless of document processing order. Unknown unrelated text, including an unknown name of a named family, remains ordinary prose.
 
 ^REQ-008
-: Tracey shall allocate only a definition whose entire trailing decimal suffix has the value zero. A non-numbered definition remains a valid singleton. Tracey shall reject trailing separators.
+: Tracey shall allocate only a definition whose entire trailing decimal suffix has the value zero. A definition without a trailing number is complete and shall not be allocated. Tracey shall reject trailing separators.
 
 ^REQ-009
 : Tracey shall enforce unique integer slots within an effective numbered family, even when two spellings or zero padding differ. It shall reserve slots of recognized unresolved references.
@@ -82,7 +93,7 @@ The [stakeholder specification](01-stakeholder-requirements.md) establishes the 
 : Tracey shall expose a project-wide, machine-readable, deterministic and versioned JSON model of definitions, scopes, occurrences, direct edges, structural metadata, diagnostics and provenance. Tracey-generated links shall never become authored occurrences; eligible datatemplate-rendered input is governed by REQ-050.
 
 ^REQ-026
-: Tracey shall provide next-ID, index, list and trace matrix views with sensible filtering and sorting, incoming and outgoing direct coverage and support for empty results. Next-ID includes inferred numbered families, excluding singletons; no configured family catalog is mandatory. At the numerical limit, the view shall display exhaustion instead of an invalid proposed identifier. Viewing an exhausted family is not an allocation request.
+: Tracey shall provide next-ID, index, list and trace matrix views with sensible filtering and sorting, incoming and outgoing direct coverage and support for empty results. Next-ID includes inferred numbered families, excluding named families and singletons; no configured family catalog is mandatory. At the numerical limit, the view shall display exhaustion instead of an invalid proposed identifier. Viewing an exhausted family is not an allocation request.
 
 ^REQ-027
 : Tracey shall support optional explicit relationship-count constraints over selected families, direction and relationship type. It shall never treat a generic mention or declared verification as successful execution. Unreferenced objects, self-references and semantic cycles are allowed.
@@ -196,7 +207,7 @@ The [TIF wire contract](05-interface-specifications/01-tracey-interchange-format
 : Tracey shall provide a Typer command-line interface retaining the existing allocation command, options, safety and exit behavior. The independent `validate`, `query` and `check` commands shall accept a local versioned TIF file without invoking Sphinx, rebuilding, writing sources, publishing or retrieving external data. Validation shall distinguish wire-contract failure and model validity, and allow explicit source-byte verification against a supplied checkout. Query and check shall expose versioned JSON on stdout and human-readable text by default; diagnostics about invalid inputs shall go to stderr. Exit status 0 denotes successful execution or a satisfied criterion, 1 an evaluated failed quality criterion, and 2 invalid input or indeterminate evaluation.
 
 ^REQ-062
-: One independent engine shall select exact project-qualified items by case-sensitive identifier or existing family grammar, intersecting source/target filters with optional project scope; repeated values within a filter are alternatives. It shall traverse resolved canonical direct relationships in forward, backward or both directions, filtered by canonical relationship keys, with maximum hop count (one by default, zero for unbounded). It shall count unique target identities and return a deterministic shortest nonempty path for each reachable distinct target, retaining direct edge keys, canonical orientation and traversal direction. Cycles shall terminate and shall not make a starting item cover itself. Paths are observations, never new authored edges. Intermediate nodes need not match source or target families but shall be in the selected traversal projects. Direct and indirect coverage count unique source items having at least one qualifying target, report numerator, denominator and uncovered identities, and compare exact ratios before rounding. Orphans are selected items with no incident eligible edge. Reports shall distinguish known results in an incomplete/unknown model from complete valid results. Empty source or target sets, invalid/partial/stale evidence, or invalid arguments shall not satisfy a quality gate.
+: One independent engine shall select exact project-qualified items by case-sensitive identifier or family selector (REQ-074), intersecting source/target filters with optional project scope; repeated values within a filter are alternatives. It shall traverse resolved canonical direct relationships in forward, backward or both directions, filtered by canonical relationship keys, with maximum hop count (one by default, zero for unbounded). It shall count unique target identities and return a deterministic shortest nonempty path for each reachable distinct target, retaining direct edge keys, canonical orientation and traversal direction. Cycles shall terminate and shall not make a starting item cover itself. Paths are observations, never new authored edges. Intermediate nodes need not match source or target families but shall be in the selected traversal projects. Direct and indirect coverage count unique source items having at least one qualifying target, report numerator, denominator and uncovered identities, and compare exact ratios before rounding. Orphans are selected items with no incident eligible edge. Reports shall distinguish known results in an incomplete/unknown model from complete valid results. Empty source or target sets, invalid/partial/stale evidence, or invalid arguments shall not satisfy a quality gate.
 
 ^REQ-063
 : The same analysis semantics shall be available in locally parameterized Sphinx-generated reports for coverage, uncovered items and explainable paths. The reports shall render source and target links using native destinations in HTML and PDF, show completeness and empty selections, and shall not introduce authored references or inferred edges. An optional minimum-coverage criterion shall emit a native diagnostic when false or indeterminate. Existing direct index/list/matrix and allocation views retain compatible behavior. The live binder shall use the new report directive and its output shall be verified.
@@ -231,7 +242,7 @@ The existing inventory requirements remain applicable, with the configuration na
 ## Source-level navigation in the editor
 
 ^REQ-071
-: Tracey shall provide a VS Code extension for navigation at source level. The extension shall require neither Sphinx nor Python nor network access. For the identifiers of a documentation project it shall offer the definition, the references, relationship backlinks, titles and direct relationships on hover, completion with titles, and a search over all items. It shall include unsaved editor content. It shall cover MyST Markdown, files of any type that Markdown includes, embedded reStructuredText, CSV tables, PlantUML, Mermaid, SVG and Draw.io. It shall also find numbered identifiers of known items in other text files, such as source code, and count these mentions separately from references. It shall report undefined identifiers of known families and items with several definitions. It shall neither execute project configuration nor write an index, and it shall change a source only when the author selects an offered correction.
+: Tracey shall provide a VS Code extension for navigation at source level. The extension shall require neither Sphinx nor Python nor network access. For the identifiers of a documentation project it shall offer the definition, the references, relationship backlinks, titles and direct relationships on hover, completion with titles, and a search over all items. It shall include unsaved editor content. It shall cover MyST Markdown, files of any type that Markdown includes, embedded reStructuredText, CSV tables, PlantUML, Mermaid, SVG and Draw.io. It shall also find numbered identifiers of known items in other text files, such as source code, and count these mentions separately from references. It shall report undefined identifiers of known numbered families and items with several definitions. It shall neither execute project configuration nor write an index, and it shall change a source only when the author selects an offered correction.
 
 ^REQ-072
 : For the source formats of REQ-071 and valid documents, the extension shall determine the same definitions, references, direct relationships and undefined identifiers as Tracey, at the same source positions. Automated tests shall derive the expected results from Tracey and shall fail if the two implementations differ. The Sphinx build shall remain the authority for diagnostics and quality gates, and messages of the extension shall not claim otherwise. The extension shall disclose configuration that it cannot determine without executing it. It shall obtain items that a build generates or imports only from an existing index of a Tracey build. Structural scopes, coverage evaluation, allocation, and access to inventories shall remain outside of the extension.
@@ -240,6 +251,14 @@ The existing inventory requirements remain applicable, with the configuration na
 : The project shall release the VS Code extension independently of the Python package, but with the same version scheme: a calendar date and a counter of its own releases, determined only by an immutable release tag. The version for the marketplace shall combine month and day into one number, because the marketplace accepts only three numbers; later releases shall have higher versions. The project shall publish only the package that the checks of the same workflow run have tested, from a tag that is reachable from main, and only after approval by a release authority. The publication shall use no stored credential. The published package shall also be available for installation without a marketplace.
 
 (stakeholder-derivation)=
+
+## Family selection
+
+^REQ-074
+: Wherever Tracey accepts a family, a plain name such as `STK` shall select the numbered family, and a name followed by a delimiter and an asterisk, such as `STK:*`, shall select the named family. This applies to views, reports, constraints, vocabulary pairs, the CLI and the explorer. The kind of the delimiter shall not matter. A selector shall not include families with further segments. Generated views shall display named families in the same form.
+
+^REQ-075
+: Tracey shall warn if the family of a configured constraint contains no local definition or allocation request, because such a constraint checks nothing. Items of other projects shall not count, because constraints apply to local items only.
 
 ## Stakeholder derivation
 
@@ -322,6 +341,8 @@ The release-engineering and dogfood obligations remain in the normative baseline
 | REQ-071              | STR-003, STR-009, STR-015, STR-016, STR-024                   |
 | REQ-072              | STR-006, STR-009, STR-014, STR-021                            |
 | REQ-073              | STR-013, STR-018, STR-021                                     |
+| REQ-074              | STR-003, STR-008                                              |
+| REQ-075              | STR-009, STR-014                                              |
 
 ## Syntax and boundaries
 
@@ -337,15 +358,14 @@ alphanumeric = ASCII letter | ASCII decimal digit ;
 
 A definition has no internal whitespace, repeated separator, trailing separator or slash. Tracey shall not accept a prefix of a longer malformed candidate as a valid identifier. Carets inside native syntax are protected. A leading/trailing anchor lies at a logical content boundary (after structural Markdown markers), not merely at the start/end of an arbitrary wrapped line. Whitespace outside the token is permitted. A detached leading marker warns. For a table row the first cell must start with the anchor or the last cell end with it; one-column tables permit either. Header cells are not row items. Explicit captions/title associations take precedence.
 
-The maximal nonempty decimal suffix determines a numbered identity; zero is reserved for pending allocations. Separator type before the suffix is immaterial, and the other separators separate family segments irrespective of kind. Case and segment boundaries remain significant. A contiguous prefix without internal delimiter is one segment. A non-numbered identity is a singleton with a distinct family kind. Every identifier starts with an ASCII letter; numeric-only and digit-leading identifiers are invalid. The trailing decimal suffix, if present, contains at most 18 digits, including leading zeros. Internal digits remain permitted. Family membership does not normalize the exact identifier used for linking.
+The maximal nonempty decimal suffix determines a numbered identity; zero is reserved for pending allocations. Separator type before the suffix is immaterial, and the other separators separate family segments irrespective of kind. Case and segment boundaries remain significant. A contiguous prefix without internal delimiter is one segment. An identity without a trailing number consists of a common part and a name, which is its last segment. The common part determines a named family; it may contain several segments. A non-numbered identity with a single segment is a singleton. Numbered families, named families and singletons are distinct even if their segments are equal. Every identifier starts with an ASCII letter; numeric-only and digit-leading identifiers are invalid. The trailing decimal suffix, if present, contains at most 18 digits, including leading zeros. Internal digits remain permitted. Family membership does not normalize the exact identifier used for linking.
 
 | Literal candidate                                                   | Interpretation                                                                        |
 | :------------------------------------------------------------------ | :------------------------------------------------------------------------------------ |
 | `^REQ-001, ^REQ_001, ^REQ.001, ^REQ:001, ^REQ001`                   | Same numbered family and integer slot; distinct spellings, not aliases                |
-| `^REQ-CAMERA-001, ^REQ_CAMERA.002`                                  | Same family of segments REQ and CAMERA                                                |
-| `^REQCAMERA-003`                                                    | Distinct family, one segment                                                          |
 | `^req-001`                                                          | Different case-sensitive family                                                       |
-| `^REQ, ^AUTHENTICATION`                                             | Completed singletons                                                                  |
+| `^REQ, ^AUTHENTICATION`                                             | Completed singletons, not members of the numbered family REQ                          |
+| `^STK:Author, ^STK-Engineer`                                        | Completed members of one named family; no number, no allocation                       |
 | `^123, ^2D-REQ-001, ^REQ-1000000000000000000`                       | Invalid initial character or suffix longer than 18 digits                             |
 | `^REQ-000, ^REQ:0`                                                  | Pending allocation                                                                    |
 | `^REQ-010, ^REQ-100`                                                | Completed IDs                                                                         |
@@ -465,7 +485,7 @@ All five languages are available together with no mandatory language selection. 
 | malformed_definition, misplaced_anchor, stray_identifier                               | Warning    | Invalid token or placement; no semantic occurrence                                                      |
 | multiple_definitions, ambiguous_scope                                                  | Error      | Competing or duplicate scope definitions                                                                |
 | duplicate_id, duplicate_number, anchor_collision                                       | Error      | Identity, numeric slot or native label conflict                                                         |
-| undefined_reference, potential_typo                                                    | Warning    | Known unresolved or conservative unknown-family suggestion                                              |
+| undefined_reference, potential_typo                                                    | Warning    | Known unresolved, or conservative suggestion for an unknown family or name                              |
 | similar_definition, similar_family                                                     | Warning    | Near-duplicate; valid identities retained                                                               |
 | pending_allocation                                                                     | Warning    | Read-only build has pending allocation                                                                  |
 | allocation_exhausted                                                                   | Error      | Next number exceeds the 18-digit suffix limit; reject the whole batch before writes                     |
@@ -476,6 +496,7 @@ All five languages are available together with no mandatory language selection. 
 | inventory_conflict, invalid_configuration                                              | Error      | Ambiguous/unsafe state                                                                                  |
 | resource_unavailable, resource_unsupported                                             | Warning    | Incorporated supported resource unreadable, malformed or unsupported variant; no fabricated occurrences |
 | constraint_violation                                                                   | Configured | Explicit coverage constraint not satisfied                                                              |
+| empty_constraint                                                                       | Warning    | Constraint of a family without a local item; it checks nothing                                          |
 
 No unknown-family typo or similar-definition warning constitutes an occurrence, a relationship or an allocation request. Strict builds fail warnings; ordinary builds remain source-read-only. The allocator shall refuse invalid configuration, malformed anchors, duplicate slots or unsafe snapshots, even if ordinary preview could proceed.
 

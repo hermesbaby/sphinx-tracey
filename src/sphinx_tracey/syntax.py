@@ -1,13 +1,14 @@
 """Lexical rules of identifiers, definitions and references.
 
 This module knows neither Markdown nor Sphinx. It realizes the grammar of
-REQ-001 and REQ-002 and the family rules of REQ-006 (DD-01, DD-03, ADR-002).
+REQ-001 and REQ-002 and the family rules of REQ-006 (DD-01, DD-03, ADR-002, ADR-029).
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from enum import IntEnum
 from functools import lru_cache
 from typing import NamedTuple
 
@@ -16,6 +17,7 @@ from typing import NamedTuple
 _ID = r"[A-Za-z0-9]+(?:[-_.:][A-Za-z0-9]+)*"
 _INITIAL_LETTER = re.compile(r"[A-Za-z]")
 _DELIMITER = re.compile(r"[-_.:]")
+_NAMED_SELECTOR = re.compile(r"(.*[-_.:])\*", re.DOTALL)
 _SUFFIX = re.compile(r"(.*?)([0-9]+)", re.DOTALL)
 #: Maximum trailing decimal suffix width (REQ-002, REQ-010).
 MAX_DIGITS = 18
@@ -43,18 +45,38 @@ _PROTECTED = re.compile(
 )
 
 
-class Family(NamedTuple):
-    """A number space (numbered) or the single place of an unnumbered identity.
+class Kind(IntEnum):
+    """The kinds of families (REQ-006, ADR-029)."""
 
-    The kinds of the delimiters are irrelevant, case and the boundaries
-    between the segments are not (REQ-006).
+    SINGLE = 0
+    NUMBERED = 1
+    NAMED = 2
+
+
+class Family(NamedTuple):
+    """What an identifier has in common with others, by its spelling alone.
+
+    A number space, the common part of several names or the single place of an
+    identity without delimiters. The kinds of the delimiters are irrelevant,
+    case and the boundaries between the segments are not (REQ-006).
     """
 
-    numbered: bool
+    kind: Kind
     segments: tuple[str, ...]
 
+    @property
+    def numbered(self) -> bool:
+        return self.kind is Kind.NUMBERED
+
+    @property
+    def selector(self) -> str:
+        """The canonical name of a family, empty for a single item (REQ-074)."""
+        if self.kind is Kind.NAMED:
+            return ":".join((*self.segments, "*"))
+        return "-".join(self.segments) if self.numbered else ""
+
     def __str__(self) -> str:
-        return "-".join(self.segments)
+        return self.selector or "".join(self.segments)
 
 
 class Identifier(NamedTuple):
@@ -62,7 +84,7 @@ class Identifier(NamedTuple):
 
     text: str
     family: Family
-    #: Everything before the trailing number, as authored.
+    #: Everything before the trailing number or the last segment, as authored.
     prefix: str
     number: int | None
     width: int
@@ -71,6 +93,13 @@ class Identifier(NamedTuple):
     def pending(self) -> bool:
         """An all-zero number requests an allocation (REQ-008)."""
         return self.number == 0
+
+    @property
+    def shape(self) -> Family:
+        """What similarity compares: a number space or a complete name (REQ-020)."""
+        if self.number is not None:
+            return self.family
+        return Family(Kind.SINGLE, (self.text,))
 
     def with_number(self, number: int, width: int) -> str:
         """Keep the authored spelling and replace the number (REQ-010)."""
@@ -84,12 +113,24 @@ def parse_identifier(text: str) -> Identifier | None:
         return None
     match = _SUFFIX.fullmatch(text)
     if match is None:
-        return Identifier(text, Family(False, (text,)), text, None, 0)
+        *common, name = _DELIMITER.split(text)
+        if not common:
+            return Identifier(text, Family(Kind.SINGLE, (text,)), text, None, 0)
+        family = Family(Kind.NAMED, tuple(common))
+        return Identifier(text, family, text[: -len(name)], None, 0)
     prefix, digits = match.groups()
     if len(digits) > MAX_DIGITS:
         return None
     segments = tuple(filter(None, _DELIMITER.split(prefix)))
-    return Identifier(text, Family(True, segments), prefix, int(digits), len(digits))
+    family = Family(Kind.NUMBERED, segments)
+    return Identifier(text, family, prefix, int(digits), len(digits))
+
+
+def parse_selector(text: str) -> Family | None:
+    """Return the family that ``REQ`` or ``STK:*`` selects (REQ-074)."""
+    common = _NAMED_SELECTOR.fullmatch(text)
+    identifier = parse_identifier(f"{common[1]}x" if common else f"{text}-1")
+    return identifier.family if identifier else None
 
 
 def explain_malformed(candidate: str) -> str:

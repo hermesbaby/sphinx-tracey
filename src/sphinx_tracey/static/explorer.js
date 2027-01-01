@@ -168,7 +168,7 @@
         const branch=(a)=>{const li=add(el("li"),btn(a.identity));if(children.has(key(a.identity)))li.append(add(el("ul"),...children.get(key(a.identity)).map(branch)));return li;};
         return add(result,add(el("ul"),...(children.get("")||[]).map(branch)));
       }
-      for(const a of items){const k=group.value==="family"?meta.get(key(a.identity)).family:group.value==="project"?a.identity.project:a.identity.project+" · "+(a.document||"Unknown");if(!maps.has(k))maps.set(k,[]);maps.get(k).push(a);}
+      for(const a of items){const k=group.value==="family"?meta.get(key(a.identity)).family||"No family":group.value==="project"?a.identity.project:a.identity.project+" · "+(a.document||"Unknown");if(!maps.has(k))maps.set(k,[]);maps.get(k).push(a);}
       for(const [name,rows] of maps)result.append(add(el("details"),el("summary",name+" ("+rows.length+")"),...rows.map(a=>add(el("p"),btn(a.identity)))));
       return result;
     }
